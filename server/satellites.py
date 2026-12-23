@@ -306,7 +306,7 @@ class Station:
             history, levels = (history + [chunk])[-HISTORY:], (levels + [voice.level(chunk)])[-HISTORY:]
             if ears.score(chunk) < 0.5:
                 continue
-            noise = sorted(levels)[int(len(levels) * 0.2)]
+            noise = voice.noise_of(levels)
             if self.owner.arbiter.claim(self.id, voice.clearness(levels)):
                 self.set("checking")
                 heard = array.array("h")

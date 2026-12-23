@@ -105,13 +105,19 @@ def level(chunk):
     return (sum(sample * sample for sample in samples) / len(samples)) ** 0.5 if len(samples) else 0.0
 
 
+def noise_of(levels):
+    """The room's own noise among the last chunk levels. One that has only just begun to listen (at the start, after an
+    answer) has little but the speech itself: its quietest chunk then."""
+    ordered = sorted(levels)
+    return ordered[int(len(ordered) * 0.2) if len(ordered) >= 2 * RATE / STEP else 0] if ordered else 0.0
+
+
 def clearness(levels):
     """How clearly speech stands out of the room's own noise in the last seconds' chunk levels: what is compared when
     several microphones hear the same sentence (their loudness alone depends on each one's gain)."""
-    ordered = sorted(levels)
-    if not ordered:
+    if not levels:
         return 0.0
-    return ordered[int(len(ordered) * 0.9)] / max(ordered[int(len(ordered) * 0.2)], 20.0)
+    return sorted(levels)[int(len(levels) * 0.9)] / max(noise_of(levels), 20.0)
 
 
 class Arbiter:

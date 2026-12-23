@@ -83,6 +83,7 @@ class Home:
     def add(self, name, **data):
         row = self.satellites.add({"name": name, "room": name, "simulated": True, **data}, "u")
         self.wait_state(row["id"], "listening")
+        wait_for(lambda: self.satellites.mocks[row["id"]].sent_audio > 10)  # it has heard the quiet room
         return row["id"]
 
     def state(self, satellite_id):
@@ -192,6 +193,8 @@ class ArbiterTest(unittest.TestCase):
         quiet_but_clear = [50] * 25 + [1500] * 12
         self.assertGreater(voice.clearness(quiet_but_clear), voice.clearness(loud_but_noisy))
         self.assertEqual(voice.clearness([]), 0.0)
+        # Only just listening: two chunks of noise before the sentence, and still the nearer one is clearer.
+        self.assertGreater(voice.clearness([40] * 2 + [12000] * 12), voice.clearness([40] * 2 + [2400] * 12))
 
 
 class SatellitesTest(unittest.TestCase):
