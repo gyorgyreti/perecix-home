@@ -63,6 +63,7 @@ TCP_MODELS = (C200,)     # the real C200 answers over CS2 TCP (go2rtc's list of 
 FPS = 4
 SLICE = 1000           # media bytes per CS2 data frame over UDP
 TCP_SLICE = 32000      # and over TCP
+UNANSWERED = 500       # data frames kept until the app acknowledges them (UDP), sent again at the next picture
 
 
 def _sign(device_public, app_public):
@@ -387,6 +388,7 @@ class Peer:
         self.sequence = {protocol.CH_COMMAND: 0, protocol.CH_MEDIA: 0}
         self.items = {protocol.CH_COMMAND: protocol.Items(), protocol.CH_SPEAKER: protocol.Items()}
         self.seen = {}
+        self.unanswered = {}  # (channel, sequence) -> its frame, over UDP
         self.lock = threading.Lock()
         self.thread = None
 
@@ -394,13 +396,28 @@ class Peer:
         with self.lock:
             sequence = self.sequence[channel]
             self.sequence[channel] = (sequence + 1) & 0xFFFF
-            try:
-                self.send_raw(protocol.drw(channel, sequence, payload))
-            except OSError as error:
-                # Over UDP a datagram that could not go now (a full buffer on a busy machine) is lost, as a real
-                # camera's: the video goes on. Its socket closed, or a TCP link broken: the session is over.
-                if not self.udp or error.errno == errno.EBADF:
-                    self.open = False
+            frame = protocol.drw(channel, sequence, payload)
+            if self.udp:
+                self.unanswered[channel, sequence] = frame
+                while len(self.unanswered) > UNANSWERED:  # the app is gone
+                    del self.unanswered[next(iter(self.unanswered))]
+            self._put(frame)
+
+    def _put(self, frame):
+        try:
+            self.send_raw(frame)
+        except OSError as error:
+            # Over UDP a datagram that could not go now (a full buffer on a busy machine) is lost, as a real
+            # camera's, and sent again later. Its socket closed, or a TCP link broken: the session is over.
+            if not self.udp or error.errno == errno.EBADF:
+                self.open = False
+
+    def _send_again(self):
+        """What the app has not acknowledged: a datagram may be lost on the way too, and the app waits for it before
+        it takes the ones after it."""
+        with self.lock:
+            for frame in list(self.unanswered.values()):
+                self._put(frame)
 
     def received(self, data):
         kind, body = protocol.parse_message(data)
@@ -409,6 +426,12 @@ class Peer:
             return
         if kind == protocol.PING:
             self.send_raw(protocol.message(protocol.PONG))
+            return
+        if kind == protocol.DRW_ACK:
+            channel, sequences = protocol.parse_ack(body)
+            with self.lock:
+                for sequence in sequences:
+                    self.unanswered.pop((channel, sequence), None)
             return
         if kind != protocol.DRW:
             return
@@ -482,6 +505,7 @@ class Peer:
         heard = 0  # 16 kHz samples of sound sent
         self.opus = None
         while self.open:
+            self._send_again()
             if self.lens is not None:
                 payload = b"".join(b"\x00\x00\x00\x01" + nal for nal in self.camera.picture(self.lens))
                 sealed = protocol.seal(self.key, payload)

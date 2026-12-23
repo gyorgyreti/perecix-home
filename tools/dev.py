@@ -90,6 +90,13 @@ def environment(config, name):
     return None
 
 
+def accept_ctrl_c():
+    """Started in the background (a script's "&"), this script has Ctrl+C ignored, and its processes would inherit that:
+    they could not be stopped cleanly, only killed. A handled Ctrl+C is not inherited: they start with the usual one."""
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
 class Process:
     """One process of the stack: its log, its restarts after an update, stopped and started on demand."""
 
@@ -112,10 +119,10 @@ class Process:
             self.log.parent.mkdir(parents=True, exist_ok=True)
             self.note("start: python %s" % " ".join(self.arguments))
             # Its own process group: a Ctrl+C here reaches only this script, which stops each process cleanly.
-            # Started in the background (a script's "&"), this script has Ctrl+C ignored, and its processes would inherit
-            # that: they could not be stopped cleanly, only killed.
+            # No preexec_fn: a restart comes from the pump's thread, and there the new process could stand still before
+            # it even started, with this lock held (accept_ctrl_c does what it was for).
             group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
-                     else {"start_new_session": True, "preexec_fn": lambda: signal.signal(signal.SIGINT, signal.SIG_DFL)})
+                     else {"start_new_session": True})
             self.popen = subprocess.Popen([sys.executable, "-u", *self.arguments], cwd=ROOT, stdin=subprocess.DEVNULL,
                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                           encoding="utf-8", errors="replace", env=self.environment, **group)
@@ -162,6 +169,7 @@ def main():
     parser.add_argument("names", nargs="*", help="only these processes (default: all)")
     parser.add_argument("--verbose", "-v", action="store_true", help="their output in this terminal too")
     args = parser.parse_args()
+    accept_ctrl_c()
 
     config = ensure_config()
     ensure_credentials(config)
