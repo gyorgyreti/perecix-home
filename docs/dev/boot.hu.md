@@ -3,7 +3,8 @@
 [English version](boot.md)
 
 A Raspberry Pi-kép egy üres gépre telepíti a Perecix Home-ot. A boot-pendrive szintén telepíti, és átvált egy gépet a
-Perecix Home és a Home Assistant között. **Még egyik sincs megírva:** ez a környezet, amelyben készülnek.
+Perecix Home és a Home Assistant között. A kép és egy otthon átköltöztetése a Home Assistantba már kipróbálható az itt
+leírt környezetben; maga a boot-pendrive még nincs megírva.
 
 Minden Dockerben fut. Semmi nem ír valódi lemezre, kártyára vagy pendrive-ra: a képek fájlok a `perecix-boot-work`
 Docker-kötetben.
@@ -18,7 +19,9 @@ python -m tools.boot_env check     # minden részt kipróbál
 | Parancs | Mit csinál |
 |---|---|
 | `setup` | elkészíti a műhely-konténert, letölti a Raspberry Pi-képet és a Home Assistantot (rögzített verzió, ellenőrizve) |
-| `emulate` | elindítja a Raspberry Pi-képet az emulátorban, és megvárja a bejelentkezési sort |
+| `image` | elkészíti a Perecix Home képét (`perecix-home.img` a kötetben) a Raspberry Pi képéből; előtte `npm run build` kell |
+| `emulate` | elindítja a Perecix Home képét az emulátorban, amíg a weboldala válaszol; `--base`: az érintetlen kép |
+| `move` | egy kitalált Perecix Home-ot új Home Assistantba költöztet, szimulált eszközökkel; a `--keep` futva hagyja |
 | `ha` | elindítja a próba Home Assistantot a `http://127.0.0.1:18123/` címen; a `--fresh` újra elkészíti az otthonát |
 | `ha-stop` | leállítja; az adatai a `perecix-boot-ha` kötetben maradnak |
 | `check` | a műhely, a kép partíciói, a Home Assistant és az emulátor, egymás után |
@@ -31,10 +34,20 @@ A próba Home Assistant belépése az első indításkor készül, és a `data/b
 | Mappa | Mi van benne |
 |---|---|
 | `boot/docker/` | a műhely: partíciókezelő eszközök, az emulátor |
-| `boot/ha-sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók) |
-| `boot/image/` | üres: a Raspberry Pi-kép elkészítése |
+| `boot/sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók); `home.py` a kitalált Perecix Home, `devices.py` a szimulált eszközei |
+| `boot/image/` | a kép elkészítése: `customise.sh`, a szolgáltatás és a hálózati neve (`perecix.local`) |
 | `boot/drive/` | üres: a boot-pendrive |
-| `boot/migration/` | üres: amit a két rendszer között átviszünk |
+| `boot/migration/` | a `to_ha.py` elkészíti a költözés tervét, a `perecix_import/` a Home Assistantban végrehajtja |
+
+## Költözés a Home Assistantba
+
+A Home Assistant saját fájljaiba nem írunk: a formájuk a verzióival változik. A `perecix_import` egy egyszer használatos
+integráció, amely egy új Home Assistant beállításai mellé kerül. A Home Assistanttal hozatja létre a szobákat és
+állíttatja be az eszközöket, még az első fiók előtt, majd törli magát és az eszközök kulcsait.
+
+Átkerül: az otthon neve, időzónája és nyelve, a szobák, és azok az eszközök, amelyeket a Home Assistant a felhasználója
+nélkül is be tud állítani (`WAYS` és `TOGETHER` a `to_ha.py` fájlban). A többit az okával együtt felsorolja a
+felhasználónak. A fiókok jelszava, a jelenetek és az automatizmusok nem kerülnek át.
 
 ## Mit mutat meg az emulátor
 

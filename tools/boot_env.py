@@ -1,9 +1,12 @@
 """The development environment of the boot drive and the Raspberry Pi image (docs/dev/boot.md), all of it in Docker.
 
     python -m tools.boot_env setup          the workshop container, the Raspberry Pi image and Home Assistant (downloads)
-    python -m tools.boot_env emulate        starts the Raspberry Pi image in the emulator and waits for its login prompt
+    python -m tools.boot_env image          makes the Perecix Home image (perecix-home.img in the volume)
+    python -m tools.boot_env emulate        starts the Perecix Home image in the emulator until its web page answers
+                             --base         the untouched Raspberry Pi image instead, until its login prompt
     python -m tools.boot_env ha [--fresh]   starts the test Home Assistant with an invented home
     python -m tools.boot_env ha-stop        stops it (its data stays)
+    python -m tools.boot_env move           moves an invented Perecix Home into a new Home Assistant (simulated devices)
     python -m tools.boot_env check          tries every part and says what works
     python -m tools.boot_env shell          a shell in the workshop
 
@@ -17,6 +20,8 @@ import os
 import secrets
 import subprocess
 import sys
+import tarfile
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -37,6 +42,8 @@ HA_IMAGE = "perecix-boot/home-assistant:" + HA_VERSION
 HA_CONTAINER = HA_VOLUME = "perecix-boot-ha"
 HA_PORT = 18123
 EMULATOR = "perecix-boot-emulator"
+HOME_IMAGE = "perecix-home.img"
+HOME_PORT = 18080
 
 
 def docker(*args, check=True, quiet=False, **kwargs):
@@ -78,22 +85,48 @@ def setup(_args=None):
     print("Ready.")
 
 
+# --- the Perecix Home image ---------------------------------------------------------------------------------------
+
+# What a home runs, from git's own list (so nothing of a developer's folder gets in), and the built web UI.
+APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py",
+       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image")
+
+
+def app_files():
+    listed = subprocess.run(["git", "ls-files", "--", *APP], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
+    built = ROOT / "central" / "dist"
+    if not (built / "index.html").exists():
+        raise SystemExit("The web UI is not built: npm run build")
+    return listed.splitlines() + sorted(path.relative_to(ROOT).as_posix() for path in built.rglob("*") if path.is_file())
+
+
+def image(args=None):
+    STATE.mkdir(parents=True, exist_ok=True)
+    package = STATE / "app.tar"
+    with tarfile.open(package, "w") as file:
+        for name in app_files():
+            file.add(ROOT / name, arcname=name)
+    workshop((BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix")),
+             "--privileged", "-v", "%s:/tmp/app.tar:ro" % package)
+    return True
+
+
 # --- the emulator -------------------------------------------------------------------------------------------------
 
 EMULATE = r"""
     # The kernel and the device tree come out of the image's first partition: the emulator has no Pi firmware.
-    offset=$(( $(sfdisk -J base.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])') * 512 ))
+    offset=$(( $(sfdisk -J $IMAGE | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])') * 512 ))
     mkdir -p kernel
-    mcopy -n -o -i base.img@@$offset ::kernel8.img ::bcm2710-rpi-3-b-plus.dtb ::overlays/disable-bt.dtbo kernel/
+    mcopy -n -o -i $IMAGE@@$offset ::kernel8.img ::bcm2710-rpi-3-b-plus.dtb ::overlays/disable-bt.dtbo kernel/
     # On a Pi 3 the Bluetooth chip has the serial port that is read here: this overlay gives it to the console.
     fdtoverlay -i kernel/bcm2710-rpi-3-b-plus.dtb -o kernel/emulated.dtb kernel/disable-bt.dtbo
     # Every start is on a new layer over the image, which stays as it was. A card's size must be a power of two.
     rm -f card.qcow2 serial.log
-    qemu-img create -q -f qcow2 -F raw -b base.img card.qcow2 8G
+    qemu-img create -q -f qcow2 -F raw -b $IMAGE card.qcow2 8G
     # systemd's hardware watchdog is off: QEMU restarts the machine as soon as it is turned on.
     exec qemu-system-aarch64 -M raspi3b -kernel kernel/kernel8.img -dtb kernel/emulated.dtb \
       -drive file=card.qcow2,format=qcow2,if=sd -display none -monitor none -serial file:serial.log -no-reboot \
-      -device usb-net,netdev=net -netdev user,id=net \
+      -device usb-net,netdev=net,mac=00:16:3e:00:00:01 -netdev user,id=net,hostfwd=tcp::80-:80 \
       -append "earlycon=pl011,mmio32,0x3f201000 console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 systemd.show_status=1 systemd.watchdog_sec=0"
 """
 
@@ -108,28 +141,48 @@ def serial_copy():
     return workshop("cat serial.log", check=False, quiet=True).stdout
 
 
+def home_answers():
+    """What the web page of the home in the emulator says about its first start; None while it does not answer."""
+    answer = docker("exec", EMULATOR, "curl", "-s", "-m", "10", "http://127.0.0.1/api/setup", check=False, quiet=True)
+    try:
+        return json.loads(answer.stdout) if answer.returncode == 0 else None
+    except ValueError:
+        return None
+
+
 def emulate(args=None):
     """QEMU has no Pi 4/5 with a network, so this is a Pi 3: it shows that the system starts, not the real boot."""
-    limit = getattr(args, "seconds", 600)
+    limit, base = getattr(args, "seconds", 900), getattr(args, "base", False)
     docker("rm", "-f", EMULATOR, check=False, quiet=True)
     # Without --rm: when the emulator itself fails, its message is in the container's log.
-    docker("run", "-d", "--name", EMULATOR, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", EMULATE, quiet=True)
+    docker("run", "-d", "--name", EMULATOR, "-e", "IMAGE=" + ("base.img" if base else HOME_IMAGE), "-p",
+           "127.0.0.1:%d:80" % HOME_PORT, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", EMULATE, quiet=True)
     started = time.monotonic()
     log = ""
+    keep = getattr(args, "keep", False)
     try:
         while time.monotonic() - started < limit:
             time.sleep(3)
             log = serial_log() or log
-            if " login:" in log:
-                print("The Raspberry Pi image started in the emulator in %d s." % (time.monotonic() - started))
+            took = time.monotonic() - started
+            if base and " login:" in log:
+                print("The Raspberry Pi image started in the emulator in %d s." % took)
                 return True
+            said = None if base else home_answers()
+            if said is not None:
+                print("The Perecix Home image started in the emulator in %d s; its first start: %s" % (took, json.dumps(said)))
+                if keep:
+                    print("It runs on: http://127.0.0.1:%d/ (docker rm -f %s stops it)" % (HOME_PORT, EMULATOR))
+                return said == {"needed": True, "installed": True}
             if "Kernel panic" in log or not docker("ps", "-q", "-f", "name=" + EMULATOR, quiet=True).stdout.strip():
                 break
+        keep = False
         said = docker("logs", EMULATOR, check=False, quiet=True).stdout + (serial_copy() or log)
-        print("The image did not get to its login prompt. The end of its console:\n" + "\n".join(said.splitlines()[-25:]))
+        print("The image did not start. The end of its console:\n" + "\n".join(said.splitlines()[-25:]))
         return False
     finally:
-        docker("rm", "-f", EMULATOR, check=False, quiet=True)
+        if not keep:
+            docker("rm", "-f", EMULATOR, check=False, quiet=True)
 
 
 # --- the test Home Assistant --------------------------------------------------------------------------------------
@@ -158,7 +211,7 @@ def ha(args=None):
         docker("volume", "rm", "-f", HA_VOLUME, quiet=True)
     docker("create", "--name", HA_CONTAINER, "-p", "127.0.0.1:%d:8123" % HA_PORT, "-v", HA_VOLUME + ":/config", HA_IMAGE,
            quiet=True)
-    docker("cp", str(BOOT / "ha-sample" / "config") + "/.", HA_CONTAINER + ":/config/", quiet=True)
+    docker("cp", str(BOOT / "sample" / "config") + "/.", HA_CONTAINER + ":/config/", quiet=True)
     docker("start", HA_CONTAINER, quiet=True)
     for _ in range(90):
         if ha_answers():
@@ -168,7 +221,7 @@ def ha(args=None):
         print("The test Home Assistant did not start: docker logs " + HA_CONTAINER)
         return False
     login = ha_login()
-    seed = (BOOT / "ha-sample" / "seed.py").read_text(encoding="utf-8")
+    seed = (BOOT / "sample" / "seed.py").read_text(encoding="utf-8")
     result = docker("exec", "-i", "-e", "SAMPLE_LOGIN=" + login.read_text(encoding="utf-8"), HA_CONTAINER, "python3", "-",
                     input=seed, check=False, quiet=True)
     print(result.stdout.strip())
@@ -182,6 +235,66 @@ def ha_stop(_args=None):
     # Home Assistant writes its rooms and devices to its files when it stops: it gets the time for it.
     docker("stop", "-t", "60", HA_CONTAINER, check=False, quiet=True)
     return True
+
+
+# --- PH -> HA, into a new Home Assistant ----------------------------------------------------------------------------
+
+NETWORK, SUBNET = "perecix-boot-net", "10.77.0."
+DEVICES = {"shelly": 11, "hue": 12, "cast": 13}  # the simulated devices' addresses in it
+NEW_HA, NEW_HA_VOLUME, NEW_HA_PORT = "perecix-boot-ha-new", "perecix-boot-ha-new", 18124
+
+
+def devices_start():
+    docker("network", "create", "--subnet", SUBNET + "0/24", NETWORK, check=False, quiet=True)
+    for name, number in DEVICES.items():
+        docker("rm", "-f", "perecix-boot-device-" + name, check=False, quiet=True)
+        docker("run", "-d", "--name", "perecix-boot-device-" + name, "--network", NETWORK, "--ip", SUBNET + str(number),
+               "-v", "%s:/src:ro" % ROOT, "-e", "PYTHONPATH=/src", "-e", "PYTHONDONTWRITEBYTECODE=1", "--entrypoint", "python3",
+               HA_IMAGE, "/src/boot/sample/devices.py", name, quiet=True)
+
+
+def python(*arguments):
+    subprocess.run([sys.executable, *arguments], cwd=ROOT, check=True)
+
+
+def move(args=None):
+    """An invented Perecix Home moves into a new Home Assistant, which has no account yet."""
+    devices_start()
+    docker("rm", "-f", NEW_HA, check=False, quiet=True)
+    docker("volume", "rm", "-f", NEW_HA_VOLUME, quiet=True)
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            home, target = Path(folder) / "home", Path(folder) / "ha"
+            python("boot/sample/home.py", str(home))
+            python("-m", "boot.migration.to_ha", str(home), str(target))
+            docker("create", "--name", NEW_HA, "--network", NETWORK, "-p", "127.0.0.1:%d:8123" % NEW_HA_PORT, "-v",
+                   NEW_HA_VOLUME + ":/config", HA_IMAGE, quiet=True)
+            docker("cp", str(target) + "/.", NEW_HA + ":/config/", quiet=True)
+        docker("start", NEW_HA, quiet=True)
+        for _ in range(120):
+            time.sleep(2)
+            answer = docker("exec", NEW_HA, "cat", "/config/perecix_import_result.json", check=False, quiet=True)
+            if answer.returncode == 0 and answer.stdout.strip():
+                break
+        else:
+            print("Nothing moved: docker logs " + NEW_HA)
+            return False
+        result = json.loads(answer.stdout)
+        for device in result["ready"]:
+            print("moved    %s (%s)%s" % (device["name"], device["room"], "" if device["placed"] else ", but not found in it"))
+        for device in result["missing"]:
+            print("left     %s: %s" % (device["name"], device["reason"]))
+        with urllib.request.urlopen("http://127.0.0.1:%d/api/onboarding" % NEW_HA_PORT, timeout=10) as page:
+            untouched = not any(step["done"] for step in json.load(page))
+        time.sleep(1)
+        left = docker("exec", NEW_HA, "sh", "-c", "grep -l perecix_import /config/configuration.yaml; "
+                      "ls -d /config/perecix_import.json /config/custom_components/perecix_import 2>/dev/null", check=False, quiet=True).stdout.split()
+        print("The first page still waits for the user: %s; left behind of the move: %s" % (untouched, ", ".join(left) or "nothing"))
+        return len(result["ready"]) == len(DEVICES) and all(device["placed"] for device in result["ready"]) and untouched and not left
+    finally:
+        if not getattr(args, "keep", False):
+            docker("rm", "-f", NEW_HA, *("perecix-boot-device-" + name for name in DEVICES), check=False, quiet=True)
+            docker("volume", "rm", "-f", NEW_HA_VOLUME, check=False, quiet=True)
 
 
 # --- all of it ----------------------------------------------------------------------------------------------------
@@ -221,12 +334,15 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("check", check),
+    for name, run in (("setup", setup), ("image", image), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("move", move), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)
         if name in ("emulate", "check"):
-            command.add_argument("--seconds", type=int, default=600, help="how long the image may take to start")
+            command.add_argument("--seconds", type=int, default=900, help="how long the image may take to start")
+            command.add_argument("--base", action="store_true", help="the untouched Raspberry Pi image, not ours")
+        if name in ("emulate", "move"):
+            command.add_argument("--keep", action="store_true", help="leave it running afterwards")
         if name in ("ha", "check"):
             command.add_argument("--fresh", action="store_true", help="forget the test home and make it again")
     args = parser.parse_args()

@@ -1031,6 +1031,8 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
   // A Screen in kiosk mode is the whole page: no app bar behind it (not even for the keyboard or a screen reader).
   const kiosk = loggedIn && route?.page === 'screens' && route.screens.view === 'show';
 
+  // A new home's wizard is alone on the page: nothing else can be opened until it is done.
+  const inside = loggedIn && !settingUp;
   return (
     <I18nProvider language={language} onLanguageChange={changeLanguage}>
       <Box minHeight="100vh" sx={{
@@ -1059,12 +1061,12 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
             </Tooltip>}
             <Box sx={{ flex: 1 }} />
             {/* On a phone these are in the bottom bar (PhoneNav). */}
-            {loggedIn && account && dataSource.listScreens && (narrow ? null : (
+            {inside && account && dataSource.listScreens && (narrow ? null : (
               <Button aria-current={route?.page === 'screens' ? 'page' : undefined} onClick={() => navigate(SCREENS_ROUTE)}
                 color={route?.page === 'screens' ? 'primary' : 'inherit'} variant={route?.page === 'screens' ? 'contained' : 'text'} disableElevation
                 startIcon={<DashboardCustomizeOutlined />}>{st('navLabel')}</Button>
             ))}
-            {loggedIn && account && (narrow ? null : (
+            {inside && account && (narrow ? null : (
               <Button aria-current={onAutomationPage ? 'page' : undefined} onClick={() => navigate(SCENES_ROUTE)}
                 color={onAutomationPage ? 'primary' : 'inherit'} variant={onAutomationPage ? 'contained' : 'text'} disableElevation
                 startIcon={<AutoModeOutlined />}>{ut('navLabel')}</Button>
@@ -1084,13 +1086,13 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
               <NotificationBell notifications={state.notifications} onNavigate={hash => (hash ? navigate(hash) : goHome())}
                 onRead={ids => void dataSource.markNotificationsRead(ids).catch(reason => setError(describe(reason)))} />
             )}
-            {loggedIn && account
+            {inside && account
               ? <AccountMenu account={account} onSettings={() => navigate(SETTINGS_ROUTE)} onLogout={logout} />
               : !loggedIn && <GuestMenu />}
           </Toolbar>
         </AppBar>}
         {kiosk ? content : (
-          <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 4 }, pb: narrow && loggedIn && account ? 11 : undefined }}>
+          <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 4 }, pb: narrow && inside && account ? 11 : undefined }}>
             {/* While an update restarts the central, the update bar says so instead. */}
             {loggedIn && !(state?.software?.update && state.software.update.state !== 'done') && <ConnectionBanner status={connection} />}
             {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
@@ -1098,7 +1100,7 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
           </Container>
         )}
         {/* A phone: the pages in a bottom bar (the header keeps the bell and the account), easy to reach with a thumb. */}
-        {!kiosk && narrow && loggedIn && account && (
+        {!kiosk && narrow && inside && account && (
           <Paper elevation={0} sx={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: theme => theme.zIndex.appBar,
             borderTop: 1, borderColor: 'divider', pb: 'env(safe-area-inset-bottom)' }}>
             <BottomNavigation showLabels value={route?.page === 'screens' ? 'screens' : onAutomationPage ? 'automations' : onAdminPage ? 'admin' : route ? '' : 'home'}
@@ -1206,7 +1208,7 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
           <AiApprovals approvals={aiState.approvals ?? []} stopped={aiState.stopped ?? null} api={dataSource}
             onNavigate={hash => { location.hash = hash; }} assistantOpen={assistantOpen} />
         )}
-        {loggedIn && !kiosk && account && dataSource.assist && (
+        {inside && !kiosk && account && dataSource.assist && (
           <AssistantWidget api={dataSource} userId={account.id} onNavigate={hash => { location.hash = hash; }}
             onOpenChange={setAssistantOpen} wokeAt={state?.voice?.woke_at} />
         )}

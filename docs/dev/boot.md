@@ -3,7 +3,8 @@
 [Magyar változat](boot.hu.md)
 
 The Raspberry Pi image installs Perecix Home on an empty machine. The boot drive installs it too, and switches a machine
-between Perecix Home and Home Assistant. **Neither is written yet:** this is the environment they are developed in.
+between Perecix Home and Home Assistant. The image and the move of a home into Home Assistant can be tried now, in the environment described here; the boot drive
+itself is not written yet.
 
 Everything runs in Docker. Nothing here writes to a real disk, card or USB stick: images are files in the Docker volume
 `perecix-boot-work`.
@@ -18,7 +19,9 @@ python -m tools.boot_env check     # tries every part
 | Command | What it does |
 |---|---|
 | `setup` | makes the workshop container, downloads the Raspberry Pi image and Home Assistant (pinned versions, checked) |
-| `emulate` | starts the Raspberry Pi image in the emulator and waits for its login prompt |
+| `image` | makes the Perecix Home image (`perecix-home.img` in the volume) from the Raspberry Pi one; needs `npm run build` first |
+| `emulate` | starts the Perecix Home image in the emulator until its web page answers; `--base`: the untouched image |
+| `move` | moves an invented Perecix Home into a new Home Assistant with simulated devices; `--keep` leaves it running |
 | `ha` | starts the test Home Assistant on `http://127.0.0.1:18123/`; `--fresh` makes its home again |
 | `ha-stop` | stops it; its data stays in the volume `perecix-boot-ha` |
 | `check` | the workshop, the image's partitions, Home Assistant and the emulator, one after the other |
@@ -31,10 +34,20 @@ The test Home Assistant's sign-in is made at its first start and kept in `data/b
 | Folder | What it holds |
 |---|---|
 | `boot/docker/` | the workshop: partition tools, the emulator |
-| `boot/ha-sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users) |
-| `boot/image/` | empty: the Raspberry Pi image's build |
+| `boot/sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users); `home.py` the invented Perecix Home, `devices.py` its simulated devices |
+| `boot/image/` | the image's build: `customise.sh`, the service and its network name (`perecix.local`) |
 | `boot/drive/` | empty: the boot drive |
-| `boot/migration/` | empty: what is carried between the two systems |
+| `boot/migration/` | `to_ha.py` makes the plan of a move, `perecix_import/` carries it out inside Home Assistant |
+
+## Moving into Home Assistant
+
+Home Assistant's own files are not written: their format changes with its versions. `perecix_import` is a one-time
+integration put beside a new Home Assistant's configuration. It asks Home Assistant to make the rooms and to set the
+devices up, before the first account is made, then removes itself and the devices' keys.
+
+Moved: the home's name, time zone and language, the rooms, and the devices Home Assistant can set up without its user
+(`WAYS` and `TOGETHER` in `to_ha.py`). The others are named to the user with the reason. Accounts' passwords, scenes and
+automations are not moved.
 
 ## What the emulator shows
 

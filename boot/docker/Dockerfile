@@ -3,6 +3,6 @@
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl xz-utils parted fdisk dosfstools e2fsprogs mtools rsync device-tree-compiler \
-      qemu-system-arm qemu-utils python3 skopeo \
+      qemu-system-arm qemu-efi-aarch64 qemu-utils python3 skopeo \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /work

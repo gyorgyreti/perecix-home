@@ -3,6 +3,17 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.117.0
+
+**A new home's first start** and the beginnings of the Raspberry Pi image. The controllers' protocol does not change.
+
+- An installed home has no factory password: its first account, the admin, is made in the browser, from the home network
+  only and only once. Then come the home's name and its devices. Its time zone is the browser's.
+- The Raspberry Pi image can be built and started in the emulator (`docs/dev/boot.md`). It is not published, and not tried
+  on a real Raspberry Pi yet.
+- A home can move into a new Home Assistant: its rooms, and the devices Home Assistant can set up by itself. Tried with
+  simulated devices only; the web UI does not offer it yet.
+
 ## 0.116.0
 
 **Voice satellites**: "Hé, Perec" in the other rooms. The controllers' protocol does not change. Tried with simulated satellites
