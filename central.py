@@ -89,6 +89,11 @@ config = load_config(config_path)
 cluster_settings = cluster.cluster_config(config)
 # Addresses the browser UI (HTTP + WebSocket) listens on; the LAN one only when explicitly given.
 listen_addresses = ("127.0.0.1",) + ((args.lan_address,) if args.lan_address else ())
+# An installed home (tools/home_machine.py, the Raspberry Pi image): the machine is there for this, so it serves the
+# home network on whatever address the router gives it. {"hostname": "perecix"} is its name on the network.
+home_machine = config.get("home_machine")
+if home_machine:
+    listen_addresses = ("0.0.0.0",)
 browser_hosts = frozenset({"localhost", "127.0.0.1"} | ({args.lan_address} if args.lan_address else set()))
 edge_ids = set(config["edge_ids"])
 fixed_edge_ids = frozenset(edge_ids)
@@ -104,6 +109,8 @@ fixed_display_names = {
     "edge-otthon-2": "Otthon 2",
     "edge-dev": "Fejlesztői gép",  # the developer's own machine ("Dev machine" in the English UI)
 }
+if home_machine and config.get("central_edge_id"):
+    fixed_display_names[config["central_edge_id"]] = "Perecix Home"  # until its admin gives it another name
 if not edge_ids or len(edge_ids) != len(config["edge_ids"]):
     raise ValueError("edge_ids must be nonempty and unique")
 # The central is a controller like the others (its own devices), plus the one reachable from outside.
@@ -194,6 +201,24 @@ voice_sample = None  # a sample sentence in a chosen voice (the Piper plugin's "
 announce_wav = None  # text -> WAV bytes in the central's voice (Piper, or the machine's own), for announcements
 ai_oauth = None  # the user's own AI signing in from the internet (ai_oauth.py)
 ai_guard = None  # an AI token's approvals, limits and emergency stop (ai_guard.py)
+
+
+def browser_host_allowed(host, reached):
+    """Whether the browser UI answers to this host name; `reached`: the address of this machine the request came in on.
+    An installed home answers to its own name and to that very address, so a foreign name pointed at it (DNS
+    rebinding) is still refused."""
+    if host in browser_hosts:
+        return True
+    if not home_machine:
+        return False
+    name = re.escape(home_machine["hostname"].lower())
+    # avahi numbers the second machine of the same name on a network: perecix-2.local
+    return host == reached or re.fullmatch(name + r"(-[0-9]{1,3})?(\.local)?", host) is not None
+
+
+def origin_of(host, port):
+    """The browser's Origin for this central's page: the port is left out when it is HTTP's own."""
+    return "http://%s" % host if int(port) == 80 else "http://%s:%s" % (host, port)
 
 
 def changed():
@@ -339,7 +364,8 @@ def initialize_database():
         for edge_id in edge_ids:
             db.execute("INSERT OR IGNORE INTO edges (id, seen, devices) VALUES (?, 0, '[]')", (edge_id,))
     # The key that encrypts the email account's password; kept beside the secrets, never in the database.
-    mailer = Mailer(db, lock, data_paths["mail_key"], config["central_url"])
+    mailer = Mailer(db, lock, data_paths["mail_key"],
+                    origin_of(home_machine["hostname"] + ".local", config["central_port"]) if home_machine else config["central_url"])
     mailer.initialize()
     accounts = Accounts(db, lock, config, credentials, changed, catalog, mailer)
     accounts.labels = stored_labels
@@ -1134,8 +1160,8 @@ def websocket_authorize(ws, incoming):
     if incoming.headers.get("X-George-Tunnel"):
         return websocket_authorize_remote(ws, incoming)
     host = incoming.headers.get("Host", "").lower()
-    valid_hosts = {"%s:%s" % (name, config["websocket_port"]) for name in browser_hosts}
-    if host not in valid_hosts or not local_or_private_client(ws.remote_address[0]):
+    name, _, host_port = host.partition(":")
+    if host_port != str(config["websocket_port"]) or not browser_host_allowed(name, ws.local_address[0]) or not local_or_private_client(ws.remote_address[0]):
         return ws.respond(HTTPStatus.FORBIDDEN, "Invalid host\n")
     parsed = urlsplit(incoming.path)
     if parsed.path == "/edge" and not ipaddress.ip_address(ws.remote_address[0]).is_loopback:
@@ -1143,7 +1169,7 @@ def websocket_authorize(ws, incoming):
         return ws.respond(HTTPStatus.FORBIDDEN, "Edges must connect locally\n")
     if parsed.path == "/browser" and not parsed.query:
         origin = incoming.headers.get("Origin", "")
-        expected_origin = "http://%s:%s" % (host.split(":")[0], config["central_port"])
+        expected_origin = origin_of(name, config["central_port"])
         if origin.lower() != expected_origin or session_user(session_token(incoming.headers)) is None:
             return ws.respond(HTTPStatus.FORBIDDEN, "Invalid browser session or origin\n")
         ws.role = "browser"
@@ -2429,6 +2455,9 @@ class ApiContext:
 class CentralHandler(Handler):
     allowed_hosts = browser_hosts
 
+    def host_allowed(self, host):
+        return browser_host_allowed(host, self.connection.getsockname()[0])
+
     def current_user(self):
         """The session's user; on /api/v1 also a personal API token's (`self.token_scope` says which kind)."""
         self.token_scope, self.token = None, None
@@ -2531,7 +2560,7 @@ class CentralHandler(Handler):
         if urlsplit(self.path).path == "/api/ping":
             host = self.headers.get("Host", "").split(":")[0].lower()
             through_tunnel = self.headers.get("X-George-Tunnel") is not None and self.allowed()
-            if not through_tunnel and (host not in self.allowed_hosts or not local_or_private_client(self.client_address[0])):
+            if not through_tunnel and (not self.host_allowed(host) or not local_or_private_client(self.client_address[0])):
                 return self.send(403, {"error": "Only local requests are allowed"})
             return self.send(200, {"role": "leaving" if handing_over else "central", "epoch": epoch,
                                    "port": config["central_port"]}, headers={"Access-Control-Allow-Origin": "*"})

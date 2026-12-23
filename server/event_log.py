@@ -46,6 +46,7 @@ ROUTES = {
     "/api/automations/run": ("automation", "automation_run"),
     "/api/automations/location": ("automation", "location"),
     "/api/register": ("account", "register"),
+    "/api/setup": ("account", "register"),
     "/api/logout": ("account", "logout"),
     "/api/account/password": ("account", "password"),
     "/api/account/profile": ("account", "profile"),

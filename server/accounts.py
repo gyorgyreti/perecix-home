@@ -297,7 +297,8 @@ class Accounts:
             db.execute("CREATE TABLE IF NOT EXISTS server_keys (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
             db.execute("""CREATE TABLE IF NOT EXISTS password_resets (
                 token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at REAL NOT NULL, expires_at REAL NOT NULL)""")
-            if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+            # Without a password in the secrets file (an installed home) the first admin is made in the browser (set_up).
+            if self.credentials.get("password_hash") and db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
                 self._bootstrap_admin()
             row = db.execute("SELECT value FROM server_keys WHERE name = 'vapid_private'").fetchone()
             if row is None:
@@ -354,21 +355,39 @@ class Accounts:
             return None
         return dict(row) if password_matches(password, row["password_salt"], row["password_hash"]) else None
 
+    def setup_needed(self):
+        """A new home: nobody has an account yet, so the first one made becomes its admin."""
+        with self.lock:
+            return self.db.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None
+
+    def set_up(self, data):
+        """The first account of a new home, an admin. Only once: of two at the same time the second is refused."""
+        return self._create(data, first=True)
+
     def register(self, data):
+        user = self._create(data, first=False)
+        self.notify(self._admin_ids(), "user_registered", {"user_id": user["id"], "name": user["name"], "email": user["email"]})
+        return user
+
+    def _create(self, data, first):
         email = clean_email(data.get("email"))
         password = clean_password(data.get("password"))
         name = clean_name(data.get("name"), email.split("@")[0][:80])
         salt, digest = hash_password(password)
         user_id = uuid.uuid4().hex
         with self.lock, self.db:
+            empty = self.db.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None
+            if first and not empty:
+                raise ApiFailure(409, "already_set_up", "This home already has its first account")
+            if not first and empty:
+                raise ApiFailure(409, "setup_needed", "This home has no first account yet")
             if self.db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
                 raise ApiFailure(409, "email_taken", "This email address is already registered", {"email": "email_taken"})
             self.db.execute("""INSERT INTO users (id, email, name, password_salt, password_hash, role, created_at)
-                VALUES (?, ?, ?, ?, ?, 'user', ?)""", (user_id, email, name, salt, digest, time.time()))
+                VALUES (?, ?, ?, ?, ?, ?, ?)""", (user_id, email, name, salt, digest, "admin" if first else "user", time.time()))
             if isinstance(data.get("language"), str) and data["language"] in TEXTS:
                 self.db.execute("INSERT INTO user_preferences (user_id, key, value) VALUES (?, 'language', ?)",
                                 (user_id, json.dumps(data["language"])))
-        self.notify(self._admin_ids(), "user_registered", {"user_id": user_id, "name": name, "email": email})
         return self.user(user_id)
 
     def _admin_ids(self):

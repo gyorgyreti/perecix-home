@@ -85,6 +85,22 @@ def password_reset(req, app):
     return req.send(200, {"ok": True})
 
 
+@get("/api/setup", access="public")
+def setup_state(req, app):
+    """Whether this is a new home still waiting for its first account (never said through the relay)."""
+    return req.send(200, {"needed": req.remote_address is None and app.accounts.setup_needed()})
+
+
+@post("/api/setup", access="public")
+def setup(req, app):
+    """The first account of a new home, its admin: from the home network only, and only while nobody has one."""
+    if req.remote_address is not None:
+        return req.send(403, {"error": "Only from the home network", "code": "forbidden"})
+    user = app.accounts.set_up(req.data)
+    req.event_user = user
+    return req.send(201, {"ok": True, "user": app.accounts.public(user)}, headers=app.start_session(user["id"]))
+
+
 @post("/api/register", access="public")
 def register(req, app):
     user = app.accounts.register(req.data)

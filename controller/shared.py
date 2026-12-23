@@ -212,10 +212,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         print("%s - %s" % (self.address_string(), format % args), flush=True)
 
+    def host_allowed(self, host):
+        return host in self.allowed_hosts
+
     def allowed(self):
         host = self.headers.get("Host", "").split(":")[0].lower()
         origin = self.headers.get("Origin")
-        if host not in self.allowed_hosts or not local_or_private_client(self.client_address[0]):
+        if not self.host_allowed(host) or not local_or_private_client(self.client_address[0]):
             return False
         if origin:
             parsed = urlparse(origin)
