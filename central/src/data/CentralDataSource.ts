@@ -1,5 +1,5 @@
 import { ApiError, type AccessLevel, type AccountHint, type AccountPreferences, type AccountSummary, type AnalyticsData, type AnalyticsRange, type CameraLayout, type ControllerRun, type DashboardState, type DeviceCommand, type DeviceSettingsData, type LiveValue, type NightDimming, type Screen, type ScreenTile, type SettingValue, type WidgetSize } from '@george-home/shared-ui';
-import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, VoiceTurn } from './api';
+import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SetupState, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, VoiceTurn } from './api';
 
 /** A change of the live state: replaced top-level parts, replaced controllers (by id), removed parts. */
 interface StatePatch {
@@ -121,6 +121,14 @@ export class CentralDataSource implements CentralApi {
 
   async register(data: RegistrationData) {
     await call('/api/register', data);
+  }
+
+  getSetup() {
+    return call<SetupState>('/api/setup');
+  }
+
+  async setUp(data: RegistrationData & { timezone?: string }) {
+    await call('/api/setup', data);
   }
 
   async setCameraLayout(target: string, deviceId: string, layout: CameraLayout | null, scope: 'mine' | 'home') {

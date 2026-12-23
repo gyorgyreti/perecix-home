@@ -11,7 +11,9 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import available_timezones
 
 from controller.updater import read_version
 
@@ -187,6 +189,44 @@ def local_or_private_client(address):
 def load_config(path):
     with open(path, encoding="utf-8") as file:
         return json.load(file)
+
+
+def set_timezone(path, name):
+    """The installed home's time zone, chosen in its browser setup: kept in a file, as the service may not change the
+    machine's own. False when the system does not know this name."""
+    if not isinstance(name, str) or name not in available_timezones():
+        return False
+    temporary = Path(str(path) + ".new")
+    temporary.write_text(name, encoding="utf-8")
+    temporary.replace(path)
+    return apply_timezone(path)
+
+
+def apply_timezone(path):
+    try:
+        name = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return False
+    if name not in available_timezones() or not hasattr(time, "tzset"):
+        return False
+    if os.environ.get("TZ") != name:
+        os.environ["TZ"] = name
+        time.tzset()
+    return True
+
+
+def follow_timezone(path):
+    """This process runs by the home's time zone, also when it is chosen later (by the central, another process)."""
+    def watch():
+        while True:
+            time.sleep(10)
+            apply_timezone(path)
+    apply_timezone(path)
+    threading.Thread(target=watch, name="timezone", daemon=True).start()
+
+
+def timezone_path(config_path, config):
+    return Path(config_path).resolve().parent / config.get("data_dir", ".") / "timezone"
 
 
 def local_url(url):

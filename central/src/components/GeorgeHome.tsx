@@ -19,7 +19,7 @@ import {
   type CameraAccess,
 } from '@george-home/shared-ui';
 import { accountMessages } from '../accountMessages';
-import type { CentralApi, ConnectionStatus, RegistrationData } from '../data/api';
+import type { CentralApi, ConnectionStatus, RegistrationData, SetupState } from '../data/api';
 import { CentralRoleCard, ConnectionBanner, ControllerAlerts } from './CentralRole';
 import { UpdateBanner } from './UpdateBanner';
 import { PluginBanner } from './PluginBanner';
@@ -46,6 +46,7 @@ import { AutomationPage, AUTOMATIONS_ROUTE, readAutomationRoute, SCENES_ROUTE, t
 import { BlockedAutomations } from './LoopGuard';
 import { automationMessages } from '../automationMessages';
 import AutoModeOutlined from '@mui/icons-material/AutoModeOutlined';
+import { SetupWizard } from './SetupWizard';
 import { AuthPage, readResetToken, ResetPasswordPage, type AuthMode } from './AuthPage';
 import { NotificationBell } from './NotificationBell';
 import { LayoutEditor, SortableWidget } from './LayoutEditor';
@@ -174,6 +175,9 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
   };
   const [toDelete, setToDelete] = useState<DeleteRequest>();
   const [authMode, setAuthMode] = useState<AuthMode>(() => (location.hash === REGISTER_ROUTE ? 'register' : 'login'));
+  // A new home's first start: undefined until the central has answered, null when it cannot say (then: sign-in).
+  const [setup, setSetup] = useState<SetupState | null | undefined>(dataSource.getSetup ? undefined : null);
+  const [settingUp, setSettingUp] = useState(false);
   const [resetToken, setResetToken] = useState(() => readResetToken(location.hash));
   const [notice, setNotice] = useState('');
   // A paired machine's controller to (re)install: the dialog with a new code.
@@ -365,6 +369,21 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
     setLoggedIn(true);
     if (location.hash === REGISTER_ROUTE) history.replaceState(null, '', location.pathname + location.search);
     setRoute(readRoute());
+  }
+
+  useEffect(() => {
+    let active = true;
+    dataSource.getSetup?.().then(value => {
+      if (!active) return;
+      setSetup(value);
+      setSettingUp(value.needed);
+    }).catch(() => { if (active) setSetup(null); });
+    return () => { active = false; };
+  }, [dataSource]);
+
+  async function setUp(data: RegistrationData) {
+    await dataSource.setUp!({ ...data, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    await signedIn();
   }
 
   async function signIn(email: string, password: string, code?: string) {
@@ -780,8 +799,16 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
         setLoggedIn(false);
         setAuthMode('login');
       }} />;
+  } else if (settingUp) {
+    const own = groups[0];
+    content = <SetupWizard accountMade={loggedIn} onAccount={setUp} homeName={own?.name}
+      onHomeName={own && dataSource.renameController ? name => dataSource.renameController!(own.id, name) : undefined}
+      onFindDevices={own ? () => { setSettingUp(false); setAddingTo({ target: own.target, name: own.name }); } : undefined}
+      onAlreadySetUp={() => setSettingUp(false)} onDone={() => setSettingUp(false)} />;
+  } else if (!loggedIn && setup === undefined) {
+    content = null;
   } else if (!loggedIn) {
-    content = <AuthPage mode={authMode} onModeChange={changeAuthMode} onLogin={signIn} onRegister={register}
+    content = <AuthPage installed={setup?.installed} mode={authMode} onModeChange={changeAuthMode} onLogin={signIn} onRegister={register}
       onForgot={dataSource.forgotPassword ? (email, language) => dataSource.forgotPassword!(email, language) : undefined} />;
   } else if (!account) {
     content = <Typography>{t('loading')}</Typography>;
@@ -1025,7 +1052,7 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
                 <AppLogo size={narrow ? 17 : 20} />
               </ButtonBase>
             ) : <AppLogo size={narrow ? 17 : 20} />}
-            {!tiny && <Tooltip title={t('devNotice')} describeChild>
+            {!tiny && setup !== undefined && !setup?.installed && <Tooltip title={t('devNotice')} describeChild>
               <Chip size="small" color="warning" variant="outlined" label={narrow ? t('devShort') : t('devLong')} aria-label={t('devNotice')} />
             </Tooltip>}
             <Box sx={{ flex: 1 }} />

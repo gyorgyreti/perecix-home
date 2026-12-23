@@ -34,10 +34,13 @@ from controller.shared import (
     APP_VERSION,
     Handler,
     clean_system_info,
+    follow_timezone,
     lan_address,
     load_config,
     local_or_private_client,
     serve,
+    set_timezone,
+    timezone_path,
 )
 from controller.storage import open_db, rollback_image
 from drivers._core import legacy
@@ -92,8 +95,10 @@ listen_addresses = ("127.0.0.1",) + ((args.lan_address,) if args.lan_address els
 # An installed home (tools/home_machine.py, the Raspberry Pi image): the machine is there for this, so it serves the
 # home network on whatever address the router gives it. {"hostname": "perecix"} is its name on the network.
 home_machine = config.get("home_machine")
+installed_home = bool(home_machine)
 if home_machine:
     listen_addresses = ("0.0.0.0",)
+    follow_timezone(timezone_path(config_path, config))
 browser_hosts = frozenset({"localhost", "127.0.0.1"} | ({args.lan_address} if args.lan_address else set()))
 edge_ids = set(config["edge_ids"])
 fixed_edge_ids = frozenset(edge_ids)
@@ -214,6 +219,12 @@ def browser_host_allowed(host, reached):
     name = re.escape(home_machine["hostname"].lower())
     # avahi numbers the second machine of the same name on a network: perecix-2.local
     return host == reached or re.fullmatch(name + r"(-[0-9]{1,3})?(\.local)?", host) is not None
+
+
+def use_timezone(name):
+    """The home's time zone, from the browser of its first admin; a development setup keeps the machine's."""
+    if home_machine and set_timezone(timezone_path(config_path, config), name):
+        print("Time zone: %s" % name, flush=True)
 
 
 def origin_of(host, port):

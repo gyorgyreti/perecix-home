@@ -529,6 +529,9 @@ export type AutomationInput = {
   loop_limit?: number | null;
 };
 
+/** `needed`: nobody has an account yet; `installed`: a home of its own (the Raspberry Pi image), not a dev setup. */
+export interface SetupState { needed: boolean; installed: boolean }
+
 export interface RegistrationData {
   email: string;
   password: string;
@@ -741,6 +744,10 @@ export interface CentralApi extends GeorgeHomeDataSource {
   /** Admins: the event log (who did what and when), newest first; `before` pages to the older ones. */
   getEvents?(filter: EventFilter): Promise<EventPage>;
   register(data: RegistrationData): Promise<void>;
+  /** Asked before sign-in: whether this is a new home without an account, and whether it is an installed home. */
+  getSetup?(): Promise<SetupState>;
+  /** The first account of a new home, its admin; signs in too. */
+  setUp?(data: RegistrationData & { timezone?: string }): Promise<void>;
   /** Where a camera's lenses' pictures are: the user's own ("mine"), or an admin's for everyone ("home"); null removes it. */
   setCameraLayout?(target: string, deviceId: string, layout: CameraLayout | null, scope: 'mine' | 'home'): Promise<void>;
   /** Admins: a TV's own app list (package name or link -> name). */

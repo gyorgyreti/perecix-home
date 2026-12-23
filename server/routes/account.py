@@ -87,8 +87,10 @@ def password_reset(req, app):
 
 @get("/api/setup", access="public")
 def setup_state(req, app):
-    """Whether this is a new home still waiting for its first account (never said through the relay)."""
-    return req.send(200, {"needed": req.remote_address is None and app.accounts.setup_needed()})
+    """Whether this is a new home still waiting for its first account (never said through the relay), and whether it is
+    an installed one (the Raspberry Pi image) or a development setup."""
+    return req.send(200, {"needed": req.remote_address is None and app.accounts.setup_needed(),
+                          "installed": app.installed_home})
 
 
 @post("/api/setup", access="public")
@@ -98,6 +100,7 @@ def setup(req, app):
         return req.send(403, {"error": "Only from the home network", "code": "forbidden"})
     user = app.accounts.set_up(req.data)
     req.event_user = user
+    app.use_timezone(req.data.get("timezone"))  # the browser's: automations run by the home's clock
     return req.send(201, {"ok": True, "user": app.accounts.public(user)}, headers=app.start_session(user["id"]))
 
 
