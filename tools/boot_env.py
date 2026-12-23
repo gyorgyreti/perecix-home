@@ -92,15 +92,19 @@ def setup(_args=None):
 
 # What a home runs, from git's own list (so nothing of a developer's folder gets in), and the built web UI.
 APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py", "relay.py",
-       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image")
+       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image", "boot/wifi/__init__.py", "boot/wifi/radio.py", "boot/wifi/server.py", "boot/wifi/setup.py")
+DRIVE_APP = ("boot/drive/__init__.py", "boot/drive/disk.py", "boot/drive/backup.py", "boot/drive/switch.py", "boot/drive/server.py", "boot/migration")
 
 
-def app_files():
-    listed = subprocess.run(["git", "ls-files", "--", *APP], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
+def app_files(more=()):
+    listed = subprocess.run(["git", "ls-files", "--", *APP, *more], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
     built = ROOT / "central" / "dist"
     if not (built / "index.html").exists():
         raise SystemExit("The web UI is not built: npm run build")
-    return listed.splitlines() + sorted(path.relative_to(ROOT).as_posix() for path in built.rglob("*") if path.is_file())
+    page = "boot/wifi/page/dist/index.html"
+    if not (ROOT / page).exists():
+        raise SystemExit("The Wi-Fi setup page is not built: npm run build")
+    return listed.splitlines() + [page] + sorted(path.relative_to(ROOT).as_posix() for path in built.rglob("*") if path.is_file())
 
 
 def image(args=None):
@@ -111,6 +115,26 @@ def image(args=None):
             file.add(ROOT / name, arcname=name)
     workshop((BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix")),
              "--privileged", "-v", "%s:/tmp/app.tar:ro" % package)
+    return True
+
+
+HAOS_PI = {"rpi4": "779431180f4dbe4d2c33801e6bfe1d6fbff9ff4434f56a15282d0f23d45bdef8",
+           "rpi5": "79004a2fda343f7cb9e6c510bfc56acac25f684d2ad20b7b116ef17c4c4b0136"}
+HAOS_PI_VERSION = "18.5"
+
+
+def drive_image(_args=None):
+    """The boot drive itself, as a file; nothing writes it to a real drive."""
+    for model, digest in HAOS_PI.items():
+        name = "haos_%s-64-%s.img.xz" % (model, HAOS_PI_VERSION)
+        workshop('[ -f "$NAME" ] || curl -fsSL --retry 3 -o "$NAME.part" "$URL/$NAME"; [ -f "$NAME" ] || mv "$NAME.part" "$NAME"; '
+                 'echo "$SHA  $NAME" | sha256sum -c - || { rm "$NAME"; exit 1; }', "-e", "NAME=" + name, "-e", "SHA=" + digest,
+                 "-e", "URL=https://github.com/home-assistant/operating-system/releases/download/" + HAOS_PI_VERSION)
+    package = STATE / "drive.tar"
+    with tarfile.open(package, "w") as file:
+        for name in [*app_files(DRIVE_APP), "boot/drive/page/dist/index.html"]:
+            file.add(ROOT / name, arcname=name)
+    workshop((BOOT / "image" / "drive.sh").read_text(encoding="utf-8"), "--privileged", "-v", "%s:/tmp/app.tar:ro" % package)
     return True
 
 
@@ -197,6 +221,64 @@ def emulate(args=None):
     finally:
         if not keep:
             docker("rm", "-f", EMULATOR, check=False, quiet=True)
+
+
+WIFI = r"""
+    trap 'umount /mnt 2>/dev/null || true; [ -z "${loop:-}" ] || losetup -d "$loop"; rm -f wifi.img wifi-card.qcow2' EXIT
+    cp --sparse=always $IMAGE wifi.img
+    offset=$(sfdisk -J wifi.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][1]["start"]*512)')
+    loop=$(losetup -f --show -o $offset wifi.img); mount "$loop" /mnt
+    cp -r /src/boot/wifi /mnt/opt/perecix-home/app/boot/; cp /src/boot/sample/wifi.sh /src/boot/sample/wifi_phone.py /mnt/root/; chmod +x /mnt/root/wifi.sh
+    printf '[keyfile]\nunmanaged-devices=interface-name:wlan1;interface-name:wlan2\n' > /mnt/etc/NetworkManager/conf.d/trial.conf
+    umount /mnt; losetup -d "$loop"; loop=
+    qemu-img create -q -f qcow2 -F raw -b wifi.img wifi-card.qcow2 8G
+    timeout $LIMIT qemu-system-aarch64 -M raspi3b -kernel kernel/kernel8.img -dtb kernel/emulated.dtb \
+      -drive file=wifi-card.qcow2,format=qcow2,if=sd -display none -monitor none -serial stdio -no-reboot \
+      -append "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 quiet init=/root/wifi.sh" \
+      < /dev/null | tee /tmp/console | sed -u -n '/networks and radios/,$p' || true
+    grep -q "WIFI-TEST OK" /tmp/console || { tail -40 /tmp/console; exit 1; }
+"""
+
+
+def wifi(args=None):
+    """The first connection without a cable, in the emulated Raspberry Pi with three virtual radios."""
+    return workshop(WIFI, "--privileged", "-e", "IMAGE=" + HOME_IMAGE, "-e", "LIMIT=%d" % (getattr(args, "seconds", None) or 900),
+                    "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0
+
+
+DRIVE_STARTS = r"""
+    trap 'umount /mnt 2>/dev/null || true; [ -z "${loop:-}" ] || losetup -d "$loop"; rm -f start.img start-card.qcow2 machine.qcow2' EXIT
+    [ -f drive/disk.raw ] || { echo "No machine to look at: python -m tools.boot_env drive"; exit 1; }
+    offset=$(( $(sfdisk -J perecix-drive.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])') * 512 ))
+    mkdir -p kernel
+    mcopy -n -o -i perecix-drive.img@@$offset ::kernel8.img ::bcm2710-rpi-3-b-plus.dtb ::overlays/disable-bt.dtbo ::cmdline.txt kernel/
+    fdtoverlay -i kernel/bcm2710-rpi-3-b-plus.dtb -o kernel/emulated.dtb kernel/disable-bt.dtbo
+    root=$(grep -o 'root=PARTUUID=[^ ]*' kernel/cmdline.txt)
+    cp --sparse=always perecix-drive.img start.img
+    offset=$(sfdisk -J start.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][1]["start"]*512)')
+    loop=$(losetup -f --show -o $offset start.img); mount "$loop" /mnt
+    cp /src/boot/sample/drive_starts.sh /src/boot/sample/drive_phone.py /mnt/root/
+    printf '[Service]\nExecStart=/bin/sh /root/drive_starts.sh\n' > /mnt/etc/systemd/system/trial.service
+    ln -s /etc/systemd/system/trial.service /mnt/etc/systemd/system/multi-user.target.wants/trial.service
+    umount /mnt; losetup -d "$loop"; loop=
+    qemu-img create -q -f qcow2 -F raw -b start.img start-card.qcow2 16G
+    qemu-img create -q -f qcow2 -F raw -b drive/disk.raw machine.qcow2
+    timeout $LIMIT qemu-system-aarch64 -M raspi3b -kernel kernel/kernel8.img -dtb kernel/emulated.dtb \
+      -drive file=start-card.qcow2,format=qcow2,if=sd -drive file=machine.qcow2,format=qcow2,if=none,id=machine -device usb-storage,drive=machine \
+      -display none -monitor none -serial stdio -no-reboot \
+      -append "console=ttyAMA0,115200 $root rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 systemd.show_status=1 systemd.watchdog_sec=0" \
+      < /dev/null > /tmp/console 2>&1 &
+    for i in $(seq $LIMIT); do sleep 1; grep -q "DRIVE-TEST" /tmp/console && break; done
+    kill %1 || true
+    grep -a -B3 "DRIVE-TEST" /tmp/console || tail -40 /tmp/console
+    grep -q "DRIVE-TEST OK" /tmp/console
+"""
+
+
+def drive_starts(args=None):
+    """The boot drive's own image in the emulator, with the virtual disk of `drive` as the machine's: does it start, and
+    does it see the machine and not itself?"""
+    return workshop(DRIVE_STARTS, "--privileged", "-e", "LIMIT=%d" % (getattr(args, "seconds", None) or 1200), "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0
 
 
 # --- the test Home Assistant --------------------------------------------------------------------------------------
@@ -331,6 +413,61 @@ def take(_args=None):
         docker("volume", "rm", "-f", NEW_HA_VOLUME, check=False, quiet=True)
 
 
+# --- the boot drive, on a virtual disk ------------------------------------------------------------------------------
+
+HAOS_VERSION = "18.4"  # for a virtual machine; a Raspberry Pi has its own images of the same system
+HAOS_URL = "https://github.com/home-assistant/operating-system/releases/download/%s/haos_generic-aarch64-%s.img.xz" % (HAOS_VERSION, HAOS_VERSION)
+HAOS_SHA256 = "16580d8baad9eae15e6e912a044526bed885cb8037cd0d426946bc03e1c0267b"
+HAOS_RUNS = "perecix-boot-haos"
+GET_HAOS = r"""
+    [ -f haos-generic.img ] && exit 0
+    curl -fsSL --retry 3 -o haos.part "$URL"
+    echo "$SHA  haos.part" | sha256sum -c - || { rm haos.part; exit 1; }
+    xz -T0 -dc haos.part > haos.img.part; rm haos.part; mv haos.img.part haos-generic.img
+"""
+RUN_HAOS = r"""
+    cp /usr/share/AAVMF/AAVMF_VARS.fd /tmp/vars.fd
+    exec qemu-system-aarch64 -M virt -cpu cortex-a72 -accel tcg,thread=multi -smp 4 -m 2560 -display none \
+      -monitor unix:/tmp/monitor,server,nowait -serial file:haos.log \
+      -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd -drive if=pflash,format=raw,file=/tmp/vars.fd \
+      -drive file=drive/disk.raw,format=raw,if=virtio -device virtio-net-pci,netdev=n,romfile="" -netdev user,id=n -device virtio-rng-pci
+"""
+STOP_HAOS = "import socket,time; s=socket.socket(socket.AF_UNIX); s.connect('/tmp/monitor'); s.sendall(b'system_powerdown\\n'); time.sleep(2)"
+
+
+def drive(args=None):
+    """PH -> HA -> PH and both ways back with the boot drive's own code, on a virtual disk; HA really starts from it."""
+    def stage(name, *more):
+        return workshop("exec python3 /src/boot/sample/drive.py " + name, "--privileged", "-v", "%s:/src:ro" % ROOT, "-e", "PYTHONDONTWRITEBYTECODE=1",
+                        *more, check=False).returncode
+
+    workshop(GET_HAOS, "-e", "URL=" + HAOS_URL, "-e", "SHA=" + HAOS_SHA256)
+    devices_start()
+    docker("rm", "-f", HAOS_RUNS, check=False, quiet=True)
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder) / "home"
+            python("boot/sample/home.py", str(home))
+            if stage("to-ha", "-v", "%s:/home-sample:ro" % home):
+                return False
+        docker("run", "-d", "--name", HAOS_RUNS, "--network", NETWORK, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", RUN_HAOS, quiet=True)
+        until = time.monotonic() + (getattr(args, "seconds", None) or 3600)
+        while stage("peek"):
+            if time.monotonic() > until or not docker("ps", "-q", "--filter", "name=" + HAOS_RUNS, quiet=True).stdout.strip():
+                print("HA took nothing over: haos.log in the volume " + WORK)
+                return False
+            time.sleep(30)
+        time.sleep(60)  # it writes its own lists a little later
+        docker("exec", HAOS_RUNS, "python3", "-c", STOP_HAOS, quiet=True)
+        docker("wait", HAOS_RUNS, quiet=True, timeout=600)
+        if stage("to-ph"):
+            return False
+        return workshop((BOOT / "sample" / "take.sh").read_text(encoding="utf-8"), "--privileged", "--network", NETWORK,
+                        "-e", "DISK=drive/disk.raw", "-e", "PLAY=arrives.py", "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0 and stage("returns") == 0
+    finally:
+        docker("rm", "-f", HAOS_RUNS, *("perecix-boot-device-" + name for name in DEVICES), check=False, quiet=True)
+
+
 # --- all of it ----------------------------------------------------------------------------------------------------
 
 def check(args=None):
@@ -368,7 +505,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("image", image), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("move", move), ("take", take), ("check", check),
+    for name, run in (("setup", setup), ("image", image), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("drive", drive), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)

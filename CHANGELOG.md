@@ -3,6 +3,21 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.119.0
+
+**The first connection by Wi-Fi, and the boot drive.** The controllers' protocol does not change. None of it was tried on a
+real Raspberry Pi yet, and no image is published.
+
+- A new home's Raspberry Pi without a cable opens its own Wi-Fi (`Perecix-XXXX`) for 15 minutes at most: on its page a phone
+  gives it the home Wi-Fi, in English or Hungarian. The password goes to the machine sealed. A wrong one is told, and it can be
+  given again.
+- The boot drive changes a machine between Perecix Home and Home Assistant, both ways: it makes an encrypted backup of the
+  whole system first and reads it back, then writes the other system, which takes over the rooms and the devices it can. A
+  backup can be put back bit by bit, also after a power cut in the middle.
+- A home that came in the place of a Home Assistant offers its rooms and devices at the first start, and under "Connect a
+  device", without a file.
+- New in the web pages of the machine itself: `@noble/ciphers`, `@noble/curves`, `@noble/hashes` (MIT, pinned).
+
 ## 0.118.0
 
 **Taking over from Home Assistant.** The controllers' protocol only grew (`adopt`); an older controller refuses it.

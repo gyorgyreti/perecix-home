@@ -672,6 +672,8 @@ export interface CentralApi extends GeorgeHomeDataSource {
   screenImageUrl?(imageId: string): string;
   /** Admins, from the home network: a Home Assistant's backup (.tar), read while it is sent and not stored. */
   readHomeBackup?(file: Blob, onProgress?: (share: number) => void): Promise<ImportedHome>;
+  /** The home that the boot drive brought over when it changed this machine's Home Assistant for this one, if any. */
+  waitingHome?(): Promise<ImportedHome | null>;
   /** One of its devices onto a controller, with its name and its room as a tag. */
   importHomeDevice?(id: string, index: number, target: string): Promise<void>;
   endHomeImport?(id: string): Promise<void>;

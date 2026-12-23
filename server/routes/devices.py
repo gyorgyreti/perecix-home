@@ -320,6 +320,13 @@ def _tag_channels(app, target, device_id, tag, seconds=6):
                            [(target, device_id, channel, json.dumps([tag], ensure_ascii=False)) for channel in channels])
 
 
+@post("/api/home-import/waiting", access="admin")
+def import_waiting(req, app):
+    """The home that the boot drive brought over from the machine's Home Assistant, as POST /api/home-import tells it."""
+    home = app.ha_imports.waiting(req.user["id"], app.config_path.parent) if req.remote_address is None else None
+    return req.send(200, {"home": home})
+
+
 @post("/api/home-import/end", access="admin")
 def import_end(req, app):
     app.ha_imports.end(req.user["id"], req.data.get("id"))

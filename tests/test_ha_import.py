@@ -102,6 +102,22 @@ class ReadBackupTest(unittest.TestCase):
         now[0] = ha_import.KEPT_SECONDS + 1
         self.assertIsNone(imports.device("anna", told["id"], index))
 
+    def test_a_home_that_the_boot_drive_left_waits_until_it_is_taken_over(self):
+        imports = ha_import.Imports()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / ha_import.LEFT_BY_DRIVE
+            self.assertIsNone(imports.waiting("anna", folder))
+            path.write_text("[1]", "utf-8")
+            self.assertIsNone(imports.waiting("anna", folder))
+            path.write_text(json.dumps(registries()), "utf-8")
+            told = imports.waiting("anna", folder)
+            self.assertEqual(told["rooms"], ["Konyha", "Nappali"])
+            self.assertNotIn("titkos", json.dumps(told))
+            imports.end("bela", told["id"])
+            self.assertTrue(path.exists())
+            imports.end("anna", told["id"])
+            self.assertFalse(path.exists())
+
     def test_a_file_that_is_no_open_backup_says_what_is_wrong(self):
         good = backup()
         for code, raw in (("not_a_backup", b""), ("not_a_backup", b"valami" * 1000), ("not_a_backup", tar([("a.txt", b"a")])),

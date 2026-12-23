@@ -9,6 +9,7 @@ const workspaces = [
   '@george-home/weather-station',
   '@george-home/central',
   '@george-home/edge-frontend',
+  '@george-home/wifi-setup',
 ];
 
 for (const workspace of workspaces) {

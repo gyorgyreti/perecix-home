@@ -35,9 +35,11 @@ in_image useradd --system --home-dir /var/lib/perecix-home --shell /usr/sbin/nol
 
 here=/mnt/opt/perecix-home/app/boot/image
 chmod +x $here/run.sh
-cp $here/perecix-home.service /mnt/etc/systemd/system/
+cp $here/perecix-home.service $here/perecix-wifi.service /mnt/etc/systemd/system/
 cp $here/perecix-home.avahi.xml /mnt/etc/avahi/services/perecix-home.service
-in_image systemctl enable perecix-home.service
+in_image systemctl enable perecix-home.service perecix-wifi.service
+# On the machine's own setup Wi-Fi every name leads to its page, so a phone shows it by itself.
+echo 'address=/#/10.42.0.1' > /mnt/etc/NetworkManager/dnsmasq-shared.d/perecix-setup.conf
 # Debian's own security fixes come by themselves.
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /mnt/etc/apt/apt.conf.d/20auto-upgrades
 echo "$name" > /mnt/etc/hostname

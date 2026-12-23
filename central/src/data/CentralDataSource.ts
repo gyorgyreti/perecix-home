@@ -791,6 +791,10 @@ export class CentralDataSource implements CentralApi {
     });
   }
 
+  async waitingHome() {
+    return (await call<{ home: ImportedHome | null }>('/api/home-import/waiting', {})).home;
+  }
+
   async importHomeDevice(id: string, index: number, target: string) {
     await call('/api/home-import/device', { id, index, target });
   }

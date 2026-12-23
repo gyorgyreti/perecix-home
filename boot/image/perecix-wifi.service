@@ -1,0 +1,24 @@
+[Unit]
+Description=Perecix Home's way onto the home Wi-Fi without a cable
+Wants=NetworkManager.service
+After=NetworkManager.service
+Before=perecix-home.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/perecix-home/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/opt/perecix-home/venv/bin/python -m boot.wifi.setup /var/lib/perecix-home
+# Whatever happens to it, the home starts: it is not required by the home, only ordered before it.
+TimeoutStartSec=25min
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

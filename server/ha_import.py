@@ -13,10 +13,12 @@ import secrets
 import tarfile
 import threading
 import time
+from pathlib import Path
 
 REGISTRIES = ("core.config", "core.config_entries", "core.area_registry", "core.device_registry")
 MAX_REGISTRY = 32 * 1024 * 1024
 MAX_DEVICES, MAX_ROOMS = 1000, 200
+LEFT_BY_DRIVE = "ha-home.json"  # boot/drive/switch.py
 KEPT_SECONDS = 60 * 60  # the devices' keys are in what is kept
 HOST = re.compile(r"[A-Za-z0-9.\-:]{1,120}")
 
@@ -224,15 +226,27 @@ class Imports:
         self.now, self.lock, self.kept = now, threading.Lock(), {}
 
     def read(self, user_id, stream):
-        home = home_of(read_registries(stream))
+        return self._keep(user_id, home_of(read_registries(stream)))
+
+    def _keep(self, user_id, home, path=None):
         with self.lock:
             self._forget_old()
             self.kept = {key: item for key, item in self.kept.items() if item["user"] != user_id}  # one each
             key = secrets.token_urlsafe(16)
-            self.kept[key] = {"user": user_id, "until": self.now() + KEPT_SECONDS, "home": home}
+            self.kept[key] = {"user": user_id, "until": self.now() + KEPT_SECONDS, "home": home, "path": path}
         return {"id": key, "name": home["name"], "rooms": home["rooms"], "devices": [
             {"name": device["name"], "room": device["room"], "integration": device["integration"],
              **({"reason": device["reason"]} if "reason" in device else {})} for device in home["devices"]]}
+
+    def waiting(self, user_id, folder):
+        """The home that the boot drive left beside this one's data when it changed Home Assistant for it, or None."""
+        path = Path(folder) / LEFT_BY_DRIVE
+        try:
+            registries = _json(path.read_bytes()) if path.stat().st_size <= MAX_REGISTRY else {}
+            home = home_of({name: registries[name] for name in REGISTRIES[1:]} | {"core.config": registries.get("core.config")})
+        except (OSError, KeyError, TypeError, BadBackup):
+            return None
+        return self._keep(user_id, home, path)
 
     def device(self, user_id, key, index):
         """The device with its way in, or None: unknown, too old, somebody else's, or one that needs its user."""
@@ -245,7 +259,9 @@ class Imports:
     def end(self, user_id, key):
         with self.lock:
             if isinstance(key, str) and self.kept.get(key, {}).get("user") == user_id:
-                del self.kept[key]
+                path = self.kept.pop(key)["path"]
+                if path:
+                    path.unlink(missing_ok=True)  # taken over: the devices' keys have no more business there
 
     def _forget_old(self):
         self.kept = {key: item for key, item in self.kept.items() if item["until"] > self.now()}

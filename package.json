@@ -14,7 +14,8 @@
     "packages/baby-swing",
     "central",
     "devtool",
-    "edge/frontend"
+    "edge/frontend",
+    "boot/wifi/page"
   ],
   "scripts": {
     "dev": "npm run dev --workspace @george-home/central",

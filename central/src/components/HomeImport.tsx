@@ -9,13 +9,16 @@ type Progress = 'working' | 'done' | { failure: string };
 
 /** The rooms and the devices of a Home Assistant's own backup: what comes over, what its user has to add, then each
  * device in turn. One that fails (e.g. it is switched off) can be tried again. */
-export function HomeImport({ api, target, onBack, onDone }: {
-  api: CentralApi; target: string; onBack: () => void; onDone: () => void;
+export function HomeImport({ api, target, waiting, onBack, onDone }: {
+  api: CentralApi; target: string;
+  /** Read already: the boot drive brought it, no file is asked for. */
+  waiting?: ImportedHome;
+  onBack: () => void; onDone: () => void;
 }) {
   const { t, error: describe } = useAccountText();
   const file = useRef<HTMLInputElement>(null);
   const [share, setShare] = useState<number>();
-  const [home, setHome] = useState<ImportedHome>();
+  const [home, setHome] = useState<ImportedHome | undefined>(waiting);
   const [failure, setFailure] = useState<unknown>();
   const [progress, setProgress] = useState<Record<number, Progress>>({});
   const [running, setRunning] = useState(false);

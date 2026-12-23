@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, Stack, Step, StepLabel, Stepper, TextField, Typography } from '@mui/material';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, useI18n } from '@george-home/shared-ui';
-import type { CentralApi, RegistrationData } from '../data/api';
+import type { CentralApi, ImportedHome, RegistrationData } from '../data/api';
 import { useAccountText } from './accountUi';
 import { HomeImport } from './HomeImport';
 
@@ -32,8 +32,22 @@ export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFi
   const [home, setHome] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [waiting, setWaiting] = useState<ImportedHome>();
   const [failure, setFailure] = useState<unknown>();
   const step = !accountMade ? 0 : named ? 2 : 1;
+  const api = importer?.api;
+
+  useEffect(() => {
+    if (step !== 2 || !api?.waitingHome) return;
+    let gone = false;
+    api.waitingHome().then(found => {
+      if (gone || !found) return;
+      setWaiting(found);
+      setImporting(true);
+    }).catch(() => undefined);  // the devices can be added in the other ways too
+    return () => { gone = true; };
+  }, [step, api]);
+
   const mismatch = repeat.length > 0 && repeat !== password;
   const homeValue = home ?? homeName ?? '';
 
@@ -106,7 +120,7 @@ export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFi
               <Button type="submit" variant="contained" size="large" disabled={busy || !homeValue.trim() || !onHomeName}>{t('setupNext')}</Button>
             </>
           )}
-          {step === 2 && importing && importer && <HomeImport {...importer} onBack={() => setImporting(false)} onDone={onDone} />}
+          {step === 2 && importing && importer && <HomeImport {...importer} waiting={waiting} onBack={() => setImporting(false)} onDone={onDone} />}
           {step === 2 && !importing && (
             <>
               <Button variant="contained" size="large" disabled={!onFindDevices} onClick={onFindDevices}>{t('setupFindDevices')}</Button>

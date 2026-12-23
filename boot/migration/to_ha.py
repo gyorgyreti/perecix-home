@@ -129,10 +129,13 @@ def plan(home):
             "entries": entries, "left_out": left_out}
 
 
-def write(import_plan, folder):
-    """Puts the plan and the integration into a new HA's configuration folder; one that is in use is refused."""
+def write(import_plan, folder, returning=False):
+    """Puts the plan and the integration into a new HA's configuration folder. One that is in use is refused, unless it is
+    `returning` from its backup: then it keeps its own settings and devices, and gets what is new."""
     folder = Path(folder)
-    if (folder / ".storage").exists():
+    if returning:
+        import_plan = {**import_plan, "returning": True}
+    elif (folder / ".storage").exists():
         raise ValueError("This Home Assistant is in use already: only a new one can take a home")
     (folder / "custom_components").mkdir(parents=True, exist_ok=True)
     shutil.copytree(HERE / "perecix_import", folder / "custom_components" / "perecix_import", dirs_exist_ok=True,

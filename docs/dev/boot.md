@@ -3,8 +3,8 @@
 [Magyar változat](boot.hu.md)
 
 The Raspberry Pi image installs Perecix Home on an empty machine. The boot drive installs it too, and switches a machine
-between Perecix Home and Home Assistant. The image and the move of a home into Home Assistant can be tried now, in the environment described here; the boot drive
-itself is not written yet.
+between Perecix Home and Home Assistant. All of it can be tried here, on virtual disks and in an emulator; none of it was
+tried on a real Raspberry Pi yet.
 
 Everything runs in Docker. Nothing here writes to a real disk, card or USB stick: images are files in the Docker volume
 `perecix-boot-work`.
@@ -24,6 +24,10 @@ python -m tools.boot_env check     # tries every part
 | `emulate` | starts the Perecix Home image in the emulator until its web page answers; `--base`: the untouched image |
 | `move` | moves an invented Perecix Home into a new Home Assistant with simulated devices; `--keep` leaves it running |
 | `take` | brings the home that `move` moved back, out of Home Assistant's own backup, into a home from the image |
+| `wifi` | the first connection without a cable: the emulated Raspberry Pi with a virtual router and a virtual phone |
+| `drive` | the boot drive's work on a virtual disk: PH, its backup, HA (which really starts from it), PH again, both backups put back |
+| `drive-image` | makes the boot drive's own image (`perecix-drive.img` in the volume) with the images of both systems |
+| `drive-starts` | starts that image in the emulator, with the virtual disk of `drive` as the machine's |
 | `ha` | starts the test Home Assistant on `http://127.0.0.1:18123/`; `--fresh` makes its home again |
 | `ha-stop` | stops it; its data stays in the volume `perecix-boot-ha` |
 | `check` | the workshop, the image's partitions, Home Assistant and the emulator, one after the other |
@@ -37,8 +41,9 @@ The test Home Assistant's sign-in is made at its first start and kept in `data/b
 |---|---|
 | `boot/docker/` | the workshop: partition tools, the emulator |
 | `boot/sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users); `home.py` the invented Perecix Home, `devices.py` its simulated devices |
-| `boot/image/` | the image's build: `customise.sh`, the service and its network name (`perecix.local`) |
-| `boot/drive/` | empty: the boot drive |
+| `boot/image/` | the image's build: `customise.sh`, the service and its network name (`perecix.local`); `drive.sh`: the boot drive's (`perecix-boot.local`) |
+| `boot/wifi/` | the first connection without a cable: `radio.py` (NetworkManager), `setup.py`, its page and the page's server |
+| `boot/drive/` | the boot drive: `disk.py` (what is on a disk), `backup.py`, `switch.py` (the switch and its journal), `server.py` and its page |
 | `boot/migration/` | `to_ha.py` makes the plan of a move, `perecix_import/` carries it out inside Home Assistant |
 
 ## Moving into Home Assistant
@@ -61,9 +66,45 @@ controller tries each before it keeps it (`adopt` in `controller/real_adding.py`
 A room becomes a tag. Users, scenes and automations are not taken over. An encrypted backup is refused with the way to
 download it decrypted.
 
+A home that the boot drive put in the place of a Home Assistant needs no file: the drive leaves the registries beside its
+data (`ha-home.json`, readable by the home only), and `/api/home-import/waiting` offers them until they are taken over.
+
+## The first connection by Wi-Fi
+
+`perecix-wifi.service` runs before the home. While the home has no account, no cable is in and no Wi-Fi was given, it opens
+an open Wi-Fi of its own for 15 minutes at most. Only one page is there, and only the home Wi-Fi can be set on it.
+
+The page seals the password to the machine's one-time key (X25519, ChaCha20-Poly1305), so who listens nearby cannot read
+it. What it does not stop: somebody nearby may open a false `Perecix-XXXX` Wi-Fi and ask for the password, or give a new,
+empty machine their own Wi-Fi first. The second is seen at once (the home does not come up on the home's network) and there
+is nothing on the machine yet.
+
+## The boot drive
+
+The drive is a Raspberry Pi OS of its own that starts `boot.drive.server` in the place of a home. Its page is on
+`http://perecix-boot.local`. The order of a switch:
+
+1. It reads what is on the machine's disk (`disk.system_on`) and what can go over (`switch.carried`). A system it does not
+   know is left alone, and it never offers the disk it runs from.
+2. The backup: the partition table and what the file systems use, in sealed pieces, then read back from the drive. The
+   recovery code is made on the phone, shown once and kept nowhere. It holds 100 bits; scrypt makes the key from it.
+3. The other system's image is written and read back. The disk's first part is written last, so half a system never starts.
+4. What goes over is put beside the new system, which takes it in at its first start.
+
+`journal.json` on the drive says how far it got. After a power cut the page tells that the job is unfinished; it can be done
+again, or the backup put back. A restore reads the whole backup through before it writes the first byte.
+
+The first browser that opens the page holds the drive until the machine is started again. Its commands are sealed and
+numbered, so they cannot be read or sent again. What it does not stop: somebody on the home network who opens the page
+first, while the machine runs from the drive. A backup's code and data stay unreadable to them, and the owner sees that the
+drive is taken.
+
+The drive has a disk id of its own. The machine's Perecix Home is made from the same image, and with the same id the
+machine could run from the disk that is being written.
+
 ## What the emulator shows
 
 QEMU's Raspberry Pi 3 starts the kernel directly. So it shows that the system in the image starts. It does not show the
-real boot from an SD card, SSD or USB stick, the Raspberry Pi 4 and 5, Wi-Fi or Bluetooth: those need a real machine.
+real boot from an SD card, SSD or USB stick, the Raspberry Pi 4 and 5, a real Wi-Fi radio or Bluetooth: those need a real machine.
 The emulated network did not let the page be
 opened from outside either: the home's own log on the console shows that it serves it. Every start is on a new layer, so the downloaded image never changes.

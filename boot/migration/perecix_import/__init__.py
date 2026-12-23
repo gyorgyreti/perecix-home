@@ -65,7 +65,7 @@ async def _run(hass):
         LOG.error("%s cannot be read: %s", PLAN, error)
         return
     settings = {key: plan[key] for key in ("location_name", "time_zone", "language") if plan.get(key)}
-    if settings:
+    if settings and not plan.get("returning"):
         await hass.config.async_update(**settings)
     rooms = area_registry.async_get(hass)
     for name in plan.get("rooms", []):
@@ -77,7 +77,7 @@ async def _run(hass):
         for item in waiting:
             reason = await _entry(hass, item)
             if reason is None:
-                ready += await _place(hass, item)
+                ready += await _place(hass, item, plan.get("returning"))
             else:
                 item["reason"] = reason
                 again.append(item)
@@ -134,7 +134,8 @@ def _existing(hass, item):
 
 async def _direct(hass, item):
     entry = _existing(hass, item)
-    if entry is None:
+    made = entry is None
+    if made:
         integration = await async_get_integration(hass, item["domain"])
         await integration.async_get_platform("config_flow")
         flow = HANDLERS[item["domain"]]
@@ -146,7 +147,7 @@ async def _direct(hass, item):
         await hass.config_entries.async_add(entry)
     item["entry_id"] = entry.entry_id
     reason = await _loaded(hass, entry.entry_id)
-    if reason:
+    if reason and made:  # one that was there before is its user's
         await hass.config_entries.async_remove(entry.entry_id)
     return reason
 
@@ -159,8 +160,9 @@ async def _loaded(hass, entry_id):
     return None if entry.state is ConfigEntryState.LOADED else entry.reason or entry.state.value
 
 
-async def _place(hass, item):
-    """The devices of a working entry get their own name and room."""
+async def _place(hass, item, returning=False):
+    """The devices of a working entry get their own name and room; one that was here before keeps a room it had, when none
+    is told."""
     devices, rooms = device_registry.async_get(hass), area_registry.async_get(hass)
     placed = []
     for wanted in item["devices"]:
@@ -173,7 +175,8 @@ async def _place(hass, item):
             await asyncio.sleep(1)
         room = rooms.async_get_area_by_name(wanted["room"]) if wanted.get("room") else None
         for device in match[:1]:
-            devices.async_update_device(device.id, name_by_user=wanted["name"], area_id=room.id if room else None)
+            keep = device.area_id if returning and room is None else None
+            devices.async_update_device(device.id, name_by_user=wanted["name"], area_id=room.id if room else keep)
         placed.append({"name": wanted["name"], "room": wanted.get("room"), "placed": bool(match)})
     return placed
 
