@@ -1,0 +1,28 @@
+# A simple one, which a switch may carry over.
+- id: "minta_este"
+  alias: Este felkapcsol
+  triggers:
+    - trigger: time
+      at: "18:30:00"
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.ceiling_lights
+# One with a template and a wait, which stays in the backup.
+- id: "minta_osszetett"
+  alias: Vendég üdvözlése
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.vendegek
+      to: "on"
+  conditions:
+    - condition: template
+      value_template: "{{ now().hour > 7 and is_state('light.kitchen_lights', 'off') }}"
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.kitchen_lights
+    - delay: "00:05:00"
+    - action: light.turn_off
+      target:
+        entity_id: light.kitchen_lights

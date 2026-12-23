@@ -1,0 +1,8 @@
+# The workshop of the Raspberry Pi image: everything that opens, changes and boots an image, so nothing has to be
+# installed on the developer's machine. Used by tools/boot_env.py.
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl xz-utils parted fdisk dosfstools e2fsprogs mtools rsync device-tree-compiler \
+      qemu-system-arm qemu-utils python3 skopeo \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /work

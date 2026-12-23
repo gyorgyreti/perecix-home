@@ -13,6 +13,7 @@ step.
 | [docs/dev/testing.md](docs/dev/testing.md) | the quick and the full test, the e2e tests |
 | [docs/dev/architecture.md](docs/dev/architecture.md) | the parts, the path of a command, where the code is |
 | [docs/dev/plugins.md](docs/dev/plugins.md) | plugins: the definition, the packages, how they reach the controllers |
+| [docs/dev/boot.md](docs/dev/boot.md) | the Raspberry Pi image and the boot drive: the development environment |
 | [docs/dev/releases.md](docs/dev/releases.md) | signed releases: the keys, signing, replacing a key |
 | [CLAUDE.md](CLAUDE.md) | the working rules agreed with the owner (written for AI assistants; they bind everyone) |
 

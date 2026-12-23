@@ -1,0 +1,8 @@
+- id: "minta_film"
+  name: Filmnézés
+  entities:
+    light.ceiling_lights:
+      state: "on"
+      brightness: 60
+    light.kitchen_lights:
+      state: "off"
