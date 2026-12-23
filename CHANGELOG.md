@@ -3,6 +3,24 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.119.2
+
+**A security review of the boot drive and the Wi-Fi setup.** Nobody has used either on a real machine yet.
+
+- A job that was cut short in one home could make the drive write over the next home's system without a backup. The drive now
+  marks the disk it is writing, and knows only that disk as unfinished.
+- A disk with a file system or an encrypted volume but no partition table was taken for an empty one. Only a disk with surely
+  nothing on it is empty now.
+- A restore cut in the middle could leave half a system that starts. The beginning of the disk is written last there too, and
+  what was put back is read back.
+- An image that is damaged or does not fit is found out before the machine is touched.
+- A machine whose own data is damaged can be backed up, and a backup put back on it; before, the page did not get that far.
+- A damaged backup can no longer fill the memory, one emptied of its data is not taken for a good one, and an earlier backup is
+  never written over.
+- The drive forgets the home's Wi-Fi when the machine is switched off on its page, clears what a power cut left on it, and
+  installs nothing by itself while it works. Its page does not answer to names from the internet.
+- The Wi-Fi setup does not offer an open network under the name of a protected one.
+
 ## 0.119.1
 
 - The boot drive backs up a machine that lost its power too: it finishes the file systems' journals first, as the machine's

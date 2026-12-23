@@ -36,6 +36,8 @@ in_image() { chroot /mnt /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_A
 in_image systemctl disable perecix-home.service
 in_image systemctl enable perecix-drive.service perecix-wifi.service
 rm -f /mnt/etc/systemd/system/perecix-home.service
+# Nothing is installed by itself while a disk is being written, or as the drive is pulled out. A new drive has the new versions.
+in_image systemctl mask apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
 name=perecix-boot
 echo "$name" > /mnt/etc/hostname
 sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$name/" /mnt/etc/hosts

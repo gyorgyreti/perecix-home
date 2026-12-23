@@ -25,6 +25,7 @@ python -m tools.boot_env check     # tries every part
 | `move` | moves an invented Perecix Home into a new Home Assistant with simulated devices; `--keep` leaves it running |
 | `take` | brings the home that `move` moved back, out of Home Assistant's own backup, into a home from the image |
 | `wifi` | the first connection without a cable: the emulated Raspberry Pi with a virtual router and a virtual phone |
+| `disks` | the boot drive's tests on small virtual disks, in about a minute (`tests/test_boot_disks.py`) |
 | `drive` | the boot drive's work on a virtual disk: PH, its backup, HA (which really starts from it), PH again, both backups put back |
 | `drive-image` | makes the boot drive's own image (`perecix-drive.img` in the volume) with the images of both systems |
 | `drive-starts` | starts that image in the emulator, with the virtual disk of `drive` as the machine's |
@@ -43,7 +44,7 @@ The test Home Assistant's sign-in is made at its first start and kept in `data/b
 | `boot/sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users); `home.py` the invented Perecix Home, `devices.py` its simulated devices |
 | `boot/image/` | the image's build: `customise.sh`, the service and its network name (`perecix.local`); `drive.sh`: the boot drive's (`perecix-boot.local`) |
 | `boot/wifi/` | the first connection without a cable: `radio.py` (NetworkManager), `setup.py`, its page and the page's server |
-| `boot/drive/` | the boot drive: `disk.py` (what is on a disk), `backup.py`, `switch.py` (the switch and its journal), `server.py` and its page |
+| `boot/drive/` | the boot drive: `disk.py` (what is on a disk), `backup.py`, `writing.py` (a system onto the disk), `switch.py` (the switch and its journal), `server.py` and its page |
 | `boot/migration/` | `to_ha.py` makes the plan of a move, `perecix_import/` carries it out inside Home Assistant |
 
 ## Moving into Home Assistant
@@ -85,20 +86,28 @@ The drive is a Raspberry Pi OS of its own that starts `boot.drive.server` in the
 `http://perecix-boot.local`. The order of a switch:
 
 1. It reads what is on the machine's disk (`disk.system_on`) and what can go over (`switch.carried`). A system it does not
-   know is left alone, and it never offers the disk it runs from.
+   know is left alone, and so is a disk without a partition table that has anything on it. It never offers the disk it runs
+   from, and the kernel refuses to open one that is in use.
 2. If the machine lost its power, its file systems' journals are finished first, as its own next start would do. Then
    the backup: the partition table and what the file systems use, in sealed pieces, then read back from the drive. The
    recovery code is made on the phone, shown once and kept nowhere. It holds 100 bits; scrypt makes the key from it.
-3. The other system's image is written and read back. The disk's first part is written last, so half a system never starts.
-4. What goes over is put beside the new system, which takes it in at its first start.
+3. The other system's image is read through: it has to be whole and to fit. Only then is it written (`writing.py`): first the
+   job's mark in the place of the partition table, then the system, which is read back, and its beginning last.
+4. What goes over is put beside the new system before its beginning is written; it takes it in at its first start. If that
+   does not work, the system is still there, and the page tells it.
 
-`journal.json` on the drive says how far it got. After a power cut the page tells that the job is unfinished; it can be done
-again, or the backup put back. A restore reads the whole backup through before it writes the first byte.
+So a disk that lost its power on the way has the mark, and nothing starts from it. The mark is the same as in the drive's
+`journal.json`, so the drive knows the disk it was working on from another home's. The page tells that the job is unfinished;
+it can be done again, or the backup put back. A restore goes the same way, after the whole backup was read through.
 
 The first browser that opens the page holds the drive until the machine is started again. Its commands are sealed and
 numbered, so they cannot be read or sent again. What it does not stop: somebody on the home network who opens the page
 first, while the machine runs from the drive. A backup's code and data stay unreadable to them, and the owner sees that the
-drive is taken.
+drive is taken. The page answers only to an address or a name of the home network, so a web page on the internet cannot reach
+it through the browser.
+
+The drive goes from home to home. When the machine is switched off on its page, it forgets the home's Wi-Fi. Of the devices'
+keys it holds a copy only while a system is being written; a job that is never finished leaves it there until the next one.
 
 The drive has a disk id of its own. The machine's Perecix Home is made from the same image, and with the same id the
 machine could run from the disk that is being written.

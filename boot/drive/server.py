@@ -12,6 +12,7 @@ import argparse
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import subprocess
@@ -21,20 +22,40 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from boot.drive import backup, disk, switch
+from boot.wifi import radio
 from boot.wifi.server import Sealing
 
 PAGE = Path(__file__).resolve().parent / "page" / "dist" / "index.html"
 MODEL = Path("/proc/device-tree/model")
 MAX_BODY = 8192
+HOME_NAMES = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain")  # endings nobody can have on the internet
+
+
+def at_home(host):
+    """Whether the browser asked by an address or a name of the home network. A web page of somebody else can lead its own
+    name to this address, and would then be let in as this page is (DNS rebinding)."""
+    host = (host or "").strip().lower()
+    name = host[1:].partition("]")[0] if host.startswith("[") else host.partition(":")[0].rstrip(".")
+    try:
+        return bool(ipaddress.ip_address(name))
+    except ValueError:
+        return bool(name) and ("." not in name or name.endswith(HOME_NAMES))
+
+
+def switch_off():
+    """The drive goes on to other homes, so it does not take this one's Wi-Fi password with it."""
+    subprocess.run(["nmcli", "connection", "delete", radio.HOME], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["systemctl", "poweroff"], check=False)
 
 
 def machine_disks(listing, root):
-    """`lsblk -J -b -o PATH,TYPE,SIZE,MODEL,RO` -> the disks a system can be on; never the one this drive runs from."""
+    """`lsblk -J -b -o PATH,TYPE,SIZE,MODEL,SERIAL,RO` -> the disks a system can be on; never the one this drive runs from."""
     found = []
     for item in json.loads(listing)["blockdevices"]:
         if item["type"] == "disk" and item["path"] != root and not item["ro"] and int(item["size"] or 0) >= 4 << 30 \
                 and not item["path"].startswith(("/dev/loop", "/dev/ram", "/dev/zram")) and "boot" not in item["path"]:
-            found.append({"path": item["path"], "size": int(item["size"]), "model": (item.get("model") or "").strip()[:60]})
+            found.append({"path": item["path"], "size": int(item["size"]), "model": (item.get("model") or "").strip()[:60],
+                          "serial": (item.get("serial") or "").strip()[:60]})
     return found
 
 
@@ -43,7 +64,7 @@ def find_disks():
     root = "/dev/" + (disk.run("lsblk", "-n", "-o", "PKNAME", source).split() or [""])[0]
     if root == "/dev/":
         raise OSError("this drive's own disk was not found")  # then no disk may be written
-    return machine_disks(disk.run("lsblk", "-J", "-b", "-o", "PATH,TYPE,SIZE,MODEL,RO"), root)
+    return machine_disks(disk.run("lsblk", "-J", "-b", "-o", "PATH,TYPE,SIZE,MODEL,SERIAL,RO"), root)
 
 
 def image_for(folder, system, model):
@@ -58,7 +79,7 @@ def image_for(folder, system, model):
 class Desk:
     """One phone's work with one drive. A job runs on its own thread; the page asks how it goes."""
 
-    def __init__(self, folder, disks=find_disks, model=None, power=lambda: subprocess.run(["systemctl", "poweroff"], check=False), log=print):
+    def __init__(self, folder, disks=find_disks, model=None, power=switch_off, log=print):
         self.folder, self.disks, self.power, self.log = Path(folder), disks, power, log
         self.model = model if model is not None else MODEL.read_text(errors="replace").strip("\0\n") if MODEL.exists() else ""
         self.sealing, self.lock = Sealing(), threading.Lock()
@@ -135,13 +156,16 @@ class Desk:
             return
         work = {"switch": self._switch, "save": self._save, "restore": self._restore}.get(action)
         code = message.get("code")
-        if work is None or (code is not None and (not isinstance(code, str) or len(backup.plain_code(code)) != backup.CODE_GROUPS * backup.CODE_GROUP)):
+        if work is None:
             raise ValueError("action")
-        _, drive = self.drive()
+        if code is not None and (not isinstance(code, str) or len(backup.plain_code(code)) != backup.CODE_GROUPS * backup.CODE_GROUP):
+            raise ValueError("wrong_code")
+        found, drive = self.drive()
         if drive is None:
             raise ValueError("disk")
         # What it will do was said on the page about this disk with this system: anything else there now is refused.
-        if disk.system_on(drive.disk)["system"] != message.get("found") and drive.state()["step"] not in ("writing", "restoring"):
+        seen = self.seen
+        if (seen and seen["disks"] != found) or disk.system_on(drive.disk)["system"] != message.get("found"):
             self.seen = None
             raise ValueError("changed")
         with self.lock:
@@ -160,10 +184,15 @@ class Desk:
             self.log("%s failed: %s: %s" % (message["action"], type(problem).__name__, problem))
             error = "failed"
         # Whether the machine still has a whole system on it: the page says something else for the two.
-        touched = drive.state()["step"] in ("writing", "restoring")
+        try:
+            touched = drive.cut() is not None
+        except OSError:
+            touched = True
+        if drive.not_given:
+            self.log("the devices did not get into the new system: %s" % drive.not_given)
         self.seen = None
         with self.lock:
-            self.job.update(running=False, error=error, touched=touched)
+            self.job.update(running=False, error=error, touched=touched, given=drive.not_given is None)
         self.log("%s: %s" % (message["action"], error or "done"))
 
     def _progress(self, step):
@@ -186,7 +215,7 @@ class Desk:
         here = disk.system_on(drive.disk)["system"]
         if here == system:
             raise switch.CannotSwitch("same_system")
-        if here in switch.NAMES and drive.state()["step"] != "writing":
+        if here in switch.NAMES:
             self._save(drive, message)
         drive.change(image, system, self._progress("writing"))
 
@@ -214,6 +243,8 @@ def serve(desk, bind=("0.0.0.0", 80), page=PAGE):
             self.close_connection = True
 
         def do_GET(self):
+            if not at_home(self.headers.get("Host")):
+                return self.answer(403, {"error": "host"})
             if self.path == "/":
                 return self.answer(200, html, "text/html; charset=utf-8")
             if self.path == "/api/key":
@@ -223,6 +254,8 @@ def serve(desk, bind=("0.0.0.0", 80), page=PAGE):
             return self.answer(404, {"error": "unknown"})
 
         def do_POST(self):
+            if not at_home(self.headers.get("Host")):
+                return self.answer(403, {"error": "host"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 if self.path != "/api/do" or not 0 < length <= MAX_BODY or not (self.headers.get("Content-Type") or "").startswith("application/json"):
@@ -231,7 +264,7 @@ def serve(desk, bind=("0.0.0.0", 80), page=PAGE):
             except PermissionError:
                 return self.answer(403, {"error": "taken"})
             except (ValueError, OSError) as problem:
-                return self.answer(400, {"error": str(problem) if str(problem) in ("busy", "changed", "disk") else "invalid"})
+                return self.answer(400, {"error": str(problem) if str(problem) in ("busy", "changed", "disk", "wrong_code") else "invalid"})
             return self.answer(202, {"ok": True})
 
     class Server(ThreadingHTTPServer):
@@ -250,6 +283,7 @@ def main():
     parser.add_argument("--port", type=int, default=80)
     args = parser.parse_args()
     only = (lambda: [{"path": args.disk, "size": os.path.getsize(args.disk), "model": ""}]) if args.disk else find_disks
+    switch.Drive(args.folder, "").tidy()
     server = serve(Desk(args.folder, only), ("0.0.0.0", args.port))
     print("The boot drive's page is on port %d" % args.port, flush=True)
     server.serve_forever()

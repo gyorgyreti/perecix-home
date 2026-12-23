@@ -22,9 +22,11 @@ def networks_in(listing, own_name=None):
         if len(parts) != 3 or not parts[0] or parts[0] == own_name:
             continue
         ssid, signal, security = parts[0], int(parts[1] or 0), parts[2].split()
-        if ssid not in found or found[ssid]["signal"] < signal:
+        secured = bool(security) and security != ["--"]
+        # An open network under the name of a protected one is somebody else's: never offered in its place, however strong.
+        if ssid not in found or (found[ssid]["secured"], found[ssid]["signal"]) < (secured, signal):
             # A company network asks for a user (802.1X), a WEP one is not safe: neither can be set here.
-            found[ssid] = {"ssid": ssid, "signal": signal, "secured": bool(security) and security != ["--"],
+            found[ssid] = {"ssid": ssid, "signal": signal, "secured": secured,
                            "supported": "802.1X" not in security and "WEP" not in security,
                            "sae": "WPA3" in security and "WPA2" not in security and "WPA1" not in security}
     return sorted(found.values(), key=lambda network: -network["signal"])

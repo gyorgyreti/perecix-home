@@ -145,6 +145,10 @@ class NetworkManagerTest(unittest.TestCase):
             ("Otthon", 82, True, True, False), ("Cég", 70, True, False, False), ("A:B \\ c", 40, True, True, True),
             ("Vendég", 30, False, True, False), ("Régi", 20, True, False, False)])
 
+    def test_an_open_network_never_takes_the_place_of_a_protected_one(self):
+        for listing in ("Otthon:40:WPA2\nOtthon:99:\n", "Otthon:99:\nOtthon:40:WPA2\n"):
+            self.assertEqual([(item["secured"], item["signal"]) for item in radio.networks_in(listing)], [(True, 40)])
+
     def test_why_it_was_not_joined(self):
         for said, reason in (("Error: Connection activation failed: (7) Secrets were required, but not provided.", "wrong_password"),
                              ("Error: Connection activation failed: (53) The Wi-Fi network could not be found", "not_found"),

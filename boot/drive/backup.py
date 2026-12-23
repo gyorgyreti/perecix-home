@@ -20,8 +20,11 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
+from boot.drive import disk, writing
+
 MAGIC = b"Perecix boot backup 1\n"
 PIECE = 4 << 20
+MAX_SEALED = PIECE + (PIECE >> 8) + 64  # one that cannot be made smaller grows a little
 WORKERS = 4
 MAX_HEADER = 16 << 20
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"  # no I, L, O or U: nothing to mistake
@@ -74,10 +77,10 @@ def make(disk_path, extents, target, code, about, progress=lambda done, whole: N
     whole, done, seen = sum(end - start for start, end in extents), 0, hashlib.sha256()
 
     def pieces():
-        with open(disk_path, "rb") as disk:
+        with open(disk_path, "rb") as source:
             for number, (at, size) in enumerate(_pieces(extents)):
-                disk.seek(at)
-                data = disk.read(size)
+                source.seek(at)
+                data = source.read(size)
                 if len(data) != size:
                     raise OSError("the disk ended early")
                 seen.update(data)
@@ -99,9 +102,7 @@ def make(disk_path, extents, target, code, about, progress=lambda done, whole: N
             out.flush()
             os.fsync(out.fileno())
         part.replace(target)
-        folder = os.open(target.parent, os.O_RDONLY)
-        os.fsync(folder)
-        os.close(folder)
+        disk.sync_folder(target.parent)
     finally:
         part.unlink(missing_ok=True)
     return seen.hexdigest()
@@ -120,7 +121,10 @@ def _header(file):
         size = struct.unpack(">I", file.read(4))[0]
         raw = file.read(size) if size <= MAX_HEADER else b""
         header = json.loads(raw)
-        header["extents"] = [(int(start), int(end)) for start, end in header["extents"]]
+        header["extents"] = extents = [(int(start), int(end)) for start, end in header["extents"]]
+        places = [place for extent in extents for place in extent]
+        if not places or places[0] < 0 or places != sorted(places) or any(start == end for start, end in extents):
+            raise ValueError("parts")  # none at all would be a backup in which there is nothing to check
         return header, raw
     except (struct.error, ValueError, KeyError, TypeError) as error:
         raise BadBackup("damaged") from error
@@ -145,7 +149,8 @@ def _opened(path, code, progress):
         def pieces():
             for number, (at, size) in enumerate(_pieces(header["extents"])):
                 length = file.read(4)
-                piece = file.read(struct.unpack(">I", length)[0]) if len(length) == 4 else b""
+                size_sealed = struct.unpack(">I", length)[0] if len(length) == 4 else 0
+                piece = file.read(size_sealed) if size_sealed <= MAX_SEALED else b""  # a damaged length must not fill the memory
                 yield number, at, size, piece
 
         def unsealed(item):
@@ -176,17 +181,13 @@ def check(path, code, expected=None, progress=lambda done, whole: None):
     return seen.hexdigest()
 
 
-def restore(path, code, disk_path, size, progress=lambda done, whole: None, ready=lambda: None):
+def restore(path, code, disk_path, size, job, progress=lambda done, whole: None, ready=lambda: None, give=lambda first: None):
     """The system back onto its disk. The backup is read through before the first byte is written; `ready` is called between."""
     header = about(path)
     if size < header["disk_size"]:
         raise ValueError("the disk is smaller than the one it was made of")
-    expected = check(path, code, progress=lambda done, whole: progress(done, whole * 2))
+    check(path, code, progress=lambda done, whole: progress(done, whole * 3))
     ready()
-    with open(disk_path, "r+b") as disk:
-        for at, data in _opened(path, code, lambda done, whole: progress(whole + done, whole * 2)):
-            disk.seek(at)
-            disk.write(data)
-        disk.flush()
-        os.fsync(disk.fileno())
-    return expected
+    whole = sum(end - start for start, end in header["extents"])
+    writing.write(disk_path, _opened(path, code, lambda done, whole: None), whole, job, give,
+                  lambda done, _: progress(whole + done, whole * 3))

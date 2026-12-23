@@ -6,10 +6,10 @@ import { seal } from '../../wifi/page/seal';
 type System = 'ph' | 'ha';
 interface Backup { file: string; system: System; version: string | null; made: number }
 interface Machine {
-  disk: string; disk_size: number; system: System | 'empty' | 'other'; version: string | null; unfinished: string | null; backups: Backup[];
+  disk: string; disk_size: number; system: System | 'empty' | 'other'; version: string | null; unfinished: { to?: System; backup?: string } | null; backups: Backup[];
   goes: { rooms: string[]; devices: { name: string; room: string | null }[]; left: { name: string; reason: string }[] };
 }
-interface Job { action: string; running: boolean; step: string; share: number | null; error: string | null; touched?: boolean }
+interface Job { action: string; running: boolean; step: string; share: number | null; error: string | null; touched?: boolean; given?: boolean }
 interface State { job: Job | null; disks?: { path: string; size: number; model: string }[]; machine?: Machine | null; images?: System[]; model?: string }
 
 const texts = {
@@ -24,14 +24,14 @@ const texts = {
     codeTitle: 'Írd le ezt a kódot', codeHint: 'Csak ezzel lehet visszaállítani a mentést. Sehol nem tárolom, és később nem tudom újra megmutatni.',
     codeAgain: 'Írd be a leírt kód utolsó négy jelét', codeWrong: 'Ez nem egyezik a kód végével.', start: 'Indulhat', cancel: 'Mégse',
     backups: 'Mentések', backupOf: '{system} {version}, {date}', restore: 'Visszaállítás', restoreTitle: 'Visszaállítás: {backup}',
-    restoreHint: 'A gépen lévő rendszer helyére ez kerül, pontosan úgy, ahogy a mentéskor volt.', restoreUnsaved: 'A gépen most lévő rendszerről előbb készíts mentést, különben elvész.',
+    restoreHint: 'A gépen lévő rendszer helyére ez kerül, pontosan úgy, ahogy a mentéskor volt.', restoreUnsaved: 'A gépen most lévő rendszerről előbb készíts mentést, különben elvész.', restoreOther: 'A gép lemezén olyasmi van, amit nem ismerek. A visszaállítás törli.',
     code: 'A mentés kódja', bring: 'Hozza át azokat az eszközöket is, amelyek a mostani rendszerben vannak', save: 'Mentés készítése', noBackups: 'Még nincs mentés a pendrive-on.',
     unfinished: 'Az előző munka félbemaradt, a gép most nem indul el magától. Folytasd, vagy állítsd vissza a mentést.', saving: 'Mentés és ellenőrzés…', writing: 'Az új rendszer írása és ellenőrzése…',
-    restoring: 'Visszaállítás…', starting: 'Előkészítem…', dontPull: 'Ne húzd ki a pendrive-ot, és ne kapcsold ki a gépet.', done_switch: 'Kész, a gépen már az új rendszer van.', done_save: 'Kész, a mentés jó.',
-    done_restore: 'Kész, a rendszer visszakerült.', after: 'Kapcsold ki a gépet, húzd ki a pendrive-ot, majd kapcsold be újra.', off: 'A gép kikapcsolása', offNow: 'A gép kikapcsol. Várj, amíg a zöld fény már nem villog, utána húzd ki a pendrive-ot.', back: 'Vissza',
-    safe: 'A gépen nem változott semmi.', broken: 'A gépen most nincs működő rendszer. A mentés megvan: próbáld újra, vagy állítsd vissza.',
+    restoring: 'Visszaállítás…', starting: 'Előkészítem…', dontPull: 'Ne húzd ki a pendrive-ot, és ne kapcsold ki a gépet.', done_switch: 'Kész, a gépen már az új rendszer van.', done_save: 'Kész, a mentés jó.', notGiven: 'Az eszközöket nem tudtam átvinni, azokat neked kell felvenni.',
+    done_restore: 'Kész, a rendszer visszakerült.', after: 'Kapcsold ki a gépet, húzd ki a pendrive-ot, majd kapcsold be újra.', off: 'A gép kikapcsolása', offNow: 'A gép kikapcsol. Várj, amíg a zöld fény már nem villog, utána húzd ki a pendrive-ot. Az otthoni wifi jelszavát a pendrive elfelejti.', back: 'Vissza',
+    safe: 'A gépen nem változott semmi.', broken: 'A gépen most nincs működő rendszer. Próbáld újra, vagy állítsd vissza a mentést.',
     wrong_code: 'Ez a kód nem jó ehhez a mentéshez.', damaged: 'A mentés sérült, nem használom.', no_space: 'Nincs elég hely a pendrive-on a mentéshez.', too_small: 'A gép lemeze ehhez túl kicsi.',
-    no_backup: 'Nincs hozzá mentés.', same_system: 'Már ez a rendszer van a gépen.', no_system: 'A gépen nincs olyan rendszer, amit ismerek.', no_image: 'Ehhez a géphez nincs ilyen rendszer a pendrive-on.', unfinished_: 'Előbb a félbemaradt munkát kell befejezni.',
+    no_backup: 'Nincs hozzá mentés.', same_system: 'Már ez a rendszer van a gépen.', no_system: 'A gépen nincs olyan rendszer, amit ismerek.', no_image: 'Ehhez a géphez nincs ilyen rendszer a pendrive-on.',
     failed: 'Nem sikerült.', busy: 'Már dolgozom valamin.', changed: 'Közben más lett a gépen. Nézd meg újra.', invalid: 'Nem sikerült elküldeni.',
     r_pair_again: 'párosítani kell', r_maker_account: 'a gyártó fiókjával kell belépni', r_set_on_device: 'a készülék oldalán kell beállítani', r_simulated: 'szimulált eszköz', r_add_by_address: 'a címével kell felvenni',
     r_found_by_ha: 'a HA magától megtalálja', r_not_in_ha: 'a HA alapból nem kezeli', r_radio: 'Zigbee, Z-Wave vagy Matter, ezt a PH még nem ismeri', r_not_in_ph: 'a PH még nem ismeri', r_other: 'a másik rendszer nem tudja átvenni',
@@ -47,14 +47,14 @@ const texts = {
     codeTitle: 'Write this code down', codeHint: 'Only this can restore the backup. I keep it nowhere and cannot show it again later.',
     codeAgain: 'Type the last four characters of the code you wrote down', codeWrong: 'This is not how the code ends.', start: 'Start', cancel: 'Cancel',
     backups: 'Backups', backupOf: '{system} {version}, {date}', restore: 'Restore', restoreTitle: 'Restore: {backup}',
-    restoreHint: 'This takes the place of the system on the machine, exactly as it was when the backup was made.', restoreUnsaved: 'Back up the system that is on the machine first, or it is lost.',
+    restoreHint: 'This takes the place of the system on the machine, exactly as it was when the backup was made.', restoreUnsaved: 'Back up the system that is on the machine first, or it is lost.', restoreOther: 'The machine’s disk holds something I do not know. Restoring erases it.',
     code: 'The backup’s code', bring: 'Also bring over the devices that are in the present system', save: 'Make a backup', noBackups: 'No backup on the drive yet.',
     unfinished: 'The last job was cut short, and the machine does not start by itself now. Go on with it, or restore the backup.', saving: 'Backing up and checking…', writing: 'Writing and checking the new system…',
-    restoring: 'Restoring…', starting: 'Getting ready…', dontPull: 'Do not pull the drive out or switch the machine off.', done_switch: 'Done, the new system is on the machine.', done_save: 'Done, the backup is good.',
-    done_restore: 'Done, the system is back.', after: 'Switch the machine off, pull the drive out, then switch it on again.', off: 'Switch the machine off', offNow: 'The machine is switching off. Wait until the green light stops blinking, then pull the drive out.', back: 'Back',
-    safe: 'Nothing has changed on the machine.', broken: 'The machine has no working system now. The backup is there: try again, or restore it.',
+    restoring: 'Restoring…', starting: 'Getting ready…', dontPull: 'Do not pull the drive out or switch the machine off.', done_switch: 'Done, the new system is on the machine.', done_save: 'Done, the backup is good.', notGiven: 'I could not bring the devices over, you add them yourself.',
+    done_restore: 'Done, the system is back.', after: 'Switch the machine off, pull the drive out, then switch it on again.', off: 'Switch the machine off', offNow: 'The machine is switching off. Wait until the green light stops blinking, then pull the drive out. The drive forgets the home Wi-Fi’s password.', back: 'Back',
+    safe: 'Nothing has changed on the machine.', broken: 'The machine has no working system now. Try again, or restore the backup.',
     wrong_code: 'This is not the code of this backup.', damaged: 'The backup is damaged, I do not use it.', no_space: 'The drive has no room for the backup.', too_small: 'The machine’s disk is too small for this.',
-    no_backup: 'There is no backup for it.', same_system: 'This system is on the machine already.', no_system: 'The machine has no system I know.', no_image: 'The drive has no such system for this machine.', unfinished_: 'The unfinished job comes first.',
+    no_backup: 'There is no backup for it.', same_system: 'This system is on the machine already.', no_system: 'The machine has no system I know.', no_image: 'The drive has no such system for this machine.',
     failed: 'It did not work.', busy: 'I am working on something already.', changed: 'The machine has changed meanwhile. Look again.', invalid: 'It could not be sent.',
     r_pair_again: 'has to be paired', r_maker_account: 'sign in with its maker’s account', r_set_on_device: 'set it on the device’s page', r_simulated: 'simulated device', r_add_by_address: 'add it by its address',
     r_found_by_ha: 'HA finds it by itself', r_not_in_ha: 'HA has no built-in support for it', r_radio: 'Zigbee, Z-Wave or Matter, PH does not know it yet', r_not_in_ph: 'PH does not know it yet', r_other: 'the other system cannot take it over',
@@ -84,7 +84,7 @@ localStorage.setItem('perecix-drive', token);
 const mark = hex(sha256(new TextEncoder().encode('perecix drive mark ' + token)));
 
 const t = (key: Key, values: Record<string, string> = {}) => texts[language][key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
-const known = (key: string | null | undefined, otherwise: Key): Key => key === 'unfinished' ? 'unfinished_' : key && key in texts.hu ? key as Key : otherwise;
+const known = (key: string | null | undefined, otherwise: Key): Key => key && key in texts.hu ? key as Key : otherwise;
 
 function newCode() {
   const picked = Array.from(crypto.getRandomValues(new Uint8Array(20)), byte => ALPHABET[byte % 32]).join('');
@@ -177,7 +177,7 @@ function working(job: Job) {
   const forget = () => void send('forget').then(() => { state = undefined; go({ kind: 'home' }); return ask(); });
   if (job.error) return card(alarm(t(known(job.error, 'failed'))), el('p', {}, t(job.touched ? 'broken' : 'safe')), button(t('back'), forget, 'main'));
   if (job.action === 'save') return card(el('p', { className: 'good' }, t('done_save')), button(t('back'), forget, 'main'));
-  return card(el('p', { className: 'good' }, t(job.action === 'restore' ? 'done_restore' : 'done_switch')), el('p', {}, t('after')),
+  return card(el('p', { className: 'good' }, t(job.action === 'restore' ? 'done_restore' : 'done_switch')), ...(job.given === false ? [el('p', { className: 'bad' }, t('notGiven'))] : []), el('p', {}, t('after')),
     button(t('off'), () => void send('off').then(sent => sent ? go({ kind: 'off' }) : draw()), 'main'), button(t('back'), forget));
 }
 
@@ -229,7 +229,7 @@ function restoreCard(backup: Backup, machine: Machine) {
   input.setAttribute('autocapitalize', 'characters');
   const crossing = (machine.system === 'ph' || machine.system === 'ha') && machine.system !== backup.system && !machine.unfinished;
   const newer = (machine.system === 'ph' || machine.system === 'ha') && !machine.unfinished;
-  return card(el('h1', {}, t('restoreTitle', { backup: nameOf(backup) })), quiet(t('restoreHint')), ...(newer ? [el('p', {}, t('restoreUnsaved'))] : []),
+  return card(el('h1', {}, t('restoreTitle', { backup: nameOf(backup) })), quiet(t('restoreHint')), ...(newer ? [el('p', {}, t('restoreUnsaved'))] : machine.system === 'other' ? [alarm(t('restoreOther'))] : []),
     el('form', { onsubmit: (event: Event) => { event.preventDefault(); void act('restore', { file: backup.file, code: typed.code, bring: crossing && typed.bring }); } },
       ...field('code', t('code'), input),
       ...(crossing ? [el('label', { className: 'show' }, el('input', { id: 'bring', type: 'checkbox', checked: typed.bring, onchange: () => { typed.bring = !typed.bring; } }), t('bring'))] : []),

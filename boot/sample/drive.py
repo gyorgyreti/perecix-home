@@ -139,7 +139,7 @@ def returns():
     child.kill()
     child.wait()
     seen = drive.look()
-    expect("a restore cut in the middle is told: %s, %s" % (seen["system"], seen["unfinished"]), seen["unfinished"] == ha)
+    expect("a restore cut in the middle is told: %s, %s" % (seen["system"], seen["unfinished"]), (seen["unfinished"] or {}).get("backup") == ha)
     drive.restore(ha, code, bring=False)
     expect("then HA is back bit by bit", parts_hash(backup.about(drive.backups / ha)["extents"]) == (DRIVE / "ha.hash").read_text())
     seen = drive.look()
