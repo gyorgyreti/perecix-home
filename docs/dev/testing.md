@@ -43,7 +43,7 @@ newer (`tests/ui_build.py`). A new Hungarian text, a new field or a fix in the U
 ## The full test (only when the owner says so)
 
 ```bash
-python -m unittest discover -s tests          # every unit test (a few minutes)
+python tests/full.py                          # every unit test (a few minutes)
 python tests/e2e_smoke.py --headless          # every device and feature in the UI (several minutes)
 python tests/e2e_devtool.py --headless        # every driver and model in the Dev Tool (several minutes)
 ```

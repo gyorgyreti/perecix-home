@@ -19,6 +19,7 @@ jobs:
   python:
     name: Unit tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +33,7 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m ruff check .
-      - run: python -m unittest discover -s tests
+      - run: python tests/full.py  # a test that stands still: every thread's stack in the log
         env:
           PYTHONIOENCODING: utf-8
 
@@ -41,6 +42,7 @@ jobs:
     # with Windows' paths.
     name: Windows controller (installer and updater)
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,6 +58,7 @@ jobs:
   web:
     name: Web apps and e2e smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

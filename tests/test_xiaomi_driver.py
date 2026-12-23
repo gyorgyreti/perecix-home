@@ -10,6 +10,7 @@ import threading
 import time
 import unittest
 import warnings
+from unittest import mock as mocking
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -17,6 +18,7 @@ from controller.real_common import pairing_hint  # noqa: E402
 from drivers._core import streams  # noqa: E402
 from drivers._core.address import Address  # noqa: E402
 from drivers._core.errors import DriverError  # noqa: E402
+from drivers.xiaomi import mock as xiaomi_mock  # noqa: E402
 from drivers.xiaomi import protocol, sound  # noqa: E402
 from drivers.xiaomi.driver import Talker, XiaomiDriver  # noqa: E402
 from drivers.xiaomi.mock import ACCOUNT, C026, C200, CAPTCHA, CODE, CW100, FIRMWARE, MockXiaomi, MockXiaomiConnection  # noqa: E402
@@ -733,6 +735,22 @@ class DriverTest(unittest.TestCase):
         self.assertEqual(len(reader.parameters), 3)
         self.assertGreater(len(frames), 1)
         self.assertEqual(driver.diagnostics(device)["video_sessions"], {"1": "udp"})
+
+    def test_video_goes_on_after_a_lost_datagram(self):
+        """A busy machine's UDP buffer runs over now and then: the camera sends again what was not acknowledged."""
+        mock, driver, device = self.make(CW100)
+        put, sent = xiaomi_mock.Peer._put, []
+
+        def losing(peer, frame):
+            if frame[1] == protocol.DRW and frame[5] == protocol.CH_MEDIA:
+                sent.append(frame)
+                if len(sent) == 40:  # in the middle of the first picture
+                    return
+            put(peer, frame)
+        with mocking.patch.object(xiaomi_mock.Peer, "_put", losing):
+            reader, frames = self.watch(driver, device)
+        self.assertGreater(len(sent), 40)
+        self.assertGreater(len(frames), 1)
 
     def test_video_tcp(self):
         mock, driver, device = self.make()  # the C200 answers over TCP, as the real one
