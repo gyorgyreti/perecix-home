@@ -6,7 +6,7 @@ linter (ruff).
     .venv/bin/python tests/quick.py --no-e2e          the unit part only (no dev stack running)
 
 The full test (every unit test, every device and feature in the e2e) runs only when the owner asks for it:
-    .venv/bin/python -m unittest discover -s tests   and   tests/e2e_smoke.py (without --quick)
+    .venv/bin/python tests/full.py   and   tests/e2e_smoke.py (without --quick)
 
 SLOW: the modules left out here (they start servers, wait for timeouts…); add one with --also when the change is in
 its area. A module that grows slow belongs there too (the quick test must stay under 30 s).

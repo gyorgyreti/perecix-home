@@ -44,7 +44,7 @@ fájljait is tartalmazza: ha a build régebbi ezek bármelyikénél vagy a TypeS
 ## A teljes teszt (csak a tulajdonos kérésére)
 
 ```bash
-python -m unittest discover -s tests          # minden egységteszt (néhány perc)
+python tests/full.py                          # minden egységteszt (néhány perc)
 python tests/e2e_smoke.py --headless          # minden eszköz és funkció a felületen (több perc)
 python tests/e2e_devtool.py --headless        # minden meghajtó és modell a Dev Toolban (több perc)
 ```

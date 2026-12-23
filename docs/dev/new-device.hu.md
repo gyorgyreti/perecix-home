@@ -375,7 +375,7 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
    valódi eszközön.
 3. Futtasd a gyorstesztet (30 s alatt): `python tests/quick.py --models "<minden modelled neve>"`. A ruff is:
    `python -m ruff check .`.
-4. Javasold a tulajdonosnak a teljes tesztet: `python -m unittest discover -s tests` és `python tests/e2e_smoke.py
+4. Javasold a tulajdonosnak a teljes tesztet: `python tests/full.py` és `python tests/e2e_smoke.py
    --headless`. Sokáig tart, ezért csak akkor fut, ha a tulajdonos kéri.
 5. Commitolni csak kérésre, a saját ágadon (a pull request listáját lásd a CONTRIBUTING-ben).
 

@@ -368,7 +368,7 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
    whether it ran on a real device.
 3. Run the quick test (under 30 s): `python tests/quick.py --models "<each of your model names>"`. Run ruff too:
    `python -m ruff check .`.
-4. Propose the full test to the owner: `python -m unittest discover -s tests` and `python tests/e2e_smoke.py
+4. Propose the full test to the owner: `python tests/full.py` and `python tests/e2e_smoke.py
    --headless`. It takes long, so it runs only when the owner says so.
 5. Commit only when asked, on your branch (see CONTRIBUTING for the pull request checklist).
 

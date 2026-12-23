@@ -37,6 +37,10 @@ def wait_until(check, seconds=10):
 
 
 class DevLauncherTest(unittest.TestCase):
+    def setUp(self):  # as the launcher starts, also when the tests themselves run in the background
+        self.addCleanup(signal.signal, signal.SIGINT, signal.getsignal(signal.SIGINT))
+        dev.accept_ctrl_c()
+
     def test_relays_then_the_central_then_the_others(self):
         config = {"edge_ids": ["edge-a", "edge-central", "edge-b"], "central_edge_id": "edge-central",
                   "dev_lan_address": "192.0.2.10", "remote": {"relays": [{"name": "relay-a"}, {"name": "relay-b"}]}}
@@ -60,11 +64,9 @@ class DevLauncherTest(unittest.TestCase):
     @unittest.skipIf(sys.platform == "win32", "Windows stops them with Ctrl+Break")
     def test_a_stop_is_clean_when_started_in_the_background(self):
         """A shell starts a background program with Ctrl+C ignored; the launcher's processes must not inherit that."""
-        before = signal.signal(signal.SIGINT, signal.SIG_IGN)
-        try:
-            self.test_a_stop_is_clean_and_logged()
-        finally:
-            signal.signal(signal.SIGINT, before)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        dev.accept_ctrl_c()
+        self.test_a_stop_is_clean_and_logged()
 
     def test_started_again_after_an_update(self):
         with tempfile.TemporaryDirectory() as temp:
