@@ -85,6 +85,34 @@ def password_reset(req, app):
     return req.send(200, {"ok": True})
 
 
+@get("/api/setup", access="public")
+def setup_state(req, app):
+    """Whether this is a new home still waiting for its first account (never said through the relay), and whether it is
+    an installed one (the Raspberry Pi image) or a development setup."""
+    return req.send(200, {"needed": req.remote_address is None and app.accounts.setup_needed(),
+                          "installed": app.installed_home})
+
+
+@post("/api/setup", access="public")
+def setup(req, app):
+    """The first account of a new home, its admin: from the home network only, and only while nobody has one."""
+    if req.remote_address is not None:
+        return req.send(403, {"error": "Only from the home network", "code": "forbidden"})
+    user = app.accounts.set_up(req.data)
+    req.event_user = user
+    app.use_timezone(req.data.get("timezone"))  # the browser's: automations run by the home's clock
+    app.use_clock(req.data.get("now"))  # before the session: it would end at once when the clock jumps ahead
+    return req.send(201, {"ok": True, "user": app.accounts.public(user)}, headers=app.start_session(user["id"]))
+
+
+@post("/api/clock", access="admin")
+def clock(req, app):
+    """An admin's browser tells the time, for an installed home that has no internet to ask (not through the relay)."""
+    if req.remote_address is None:
+        app.use_clock(req.data.get("now"))
+    return req.send(200, {"ok": True})
+
+
 @post("/api/register", access="public")
 def register(req, app):
     user = app.accounts.register(req.data)

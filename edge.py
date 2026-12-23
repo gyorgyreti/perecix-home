@@ -22,7 +22,7 @@ from controller.machine import Machine
 from controller.node import Follower
 from controller.real_common import DeviceError, registry_path
 from controller.real_devices import RealDevices
-from controller.shared import APP_VERSION, lan_address, load_config, system_info
+from controller.shared import APP_VERSION, follow_timezone, lan_address, load_config, system_info, timezone_path
 from controller.updater import Updater
 from drivers._core import clips
 from drivers._core.camera import split_key
@@ -312,6 +312,8 @@ if __name__ == "__main__":
                         help="DEV only: when this node is the central, also serve the web UI on this LAN address")
     args = parser.parse_args()
     config = load_config(args.config)
+    if config.get("home_machine"):
+        follow_timezone(timezone_path(args.config, config))
     if cluster.is_node(config, args.id):
         from controller import node
         # The first installed Pi (config central_edge_id) takes the role at start if nobody has it yet.

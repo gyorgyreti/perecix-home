@@ -1,0 +1,21 @@
+[Unit]
+Description=The Perecix boot drive's page
+After=network.target
+
+[Service]
+# Root: it reads and writes the machine's disk. Nothing else runs on the drive, and it opens no connection by itself.
+WorkingDirectory=/opt/perecix-home/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+StateDirectory=perecix-drive
+StateDirectoryMode=0700
+ExecStart=/opt/perecix-home/venv/bin/python -m boot.drive.server /var/lib/perecix-drive
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

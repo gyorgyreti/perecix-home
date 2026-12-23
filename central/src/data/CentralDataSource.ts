@@ -1,5 +1,5 @@
 import { ApiError, type AccessLevel, type AccountHint, type AccountPreferences, type AccountSummary, type AnalyticsData, type AnalyticsRange, type CameraLayout, type ControllerRun, type DashboardState, type DeviceCommand, type DeviceSettingsData, type LiveValue, type NightDimming, type Screen, type ScreenTile, type SettingValue, type WidgetSize } from '@george-home/shared-ui';
-import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, SatelliteInput, VoiceTurn } from './api';
+import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SetupState, ImportedHome, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, SatelliteInput, VoiceTurn } from './api';
 
 /** A change of the live state: replaced top-level parts, replaced controllers (by id), removed parts. */
 interface StatePatch {
@@ -121,6 +121,18 @@ export class CentralDataSource implements CentralApi {
 
   async register(data: RegistrationData) {
     await call('/api/register', data);
+  }
+
+  getSetup() {
+    return call<SetupState>('/api/setup');
+  }
+
+  async setUp(data: RegistrationData & { timezone?: string; now?: number }) {
+    await call('/api/setup', data);
+  }
+
+  async tellTime(now: number) {
+    await call('/api/clock', { now });
   }
 
   async setCameraLayout(target: string, deviceId: string, layout: CameraLayout | null, scope: 'mine' | 'home') {
@@ -759,6 +771,36 @@ export class CentralDataSource implements CentralApi {
       throw new ApiError(data.error ?? 'A kép feltöltése nem sikerült.', response.status, data.code ?? (response.status === 413 ? 'image_too_large' : undefined));
     }
     return data.background;
+  }
+
+  readHomeBackup(file: Blob, onProgress?: (share: number) => void) {
+    // XMLHttpRequest: a backup can be gigabytes, and fetch does not tell how much of it has been sent.
+    return new Promise<ImportedHome>((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open('POST', '/api/home-import');
+      request.setRequestHeader('Content-Type', 'application/x-tar');
+      request.upload.onprogress = event => { if (event.lengthComputable) onProgress?.(event.loaded / event.total); };
+      request.onerror = () => reject(new ApiError('The backup could not be sent.', 0, 'backup_not_sent'));
+      request.onload = () => {
+        let data: Partial<ImportedHome> & { error?: string; code?: string } = {};
+        try { data = JSON.parse(request.responseText) as typeof data; } catch { /* no body */ }
+        if (request.status === 200 && data.id) resolve(data as ImportedHome);
+        else reject(new ApiError(data.error ?? 'The backup could not be read.', request.status, data.code ?? 'not_a_backup'));
+      };
+      request.send(file);
+    });
+  }
+
+  async waitingHome() {
+    return (await call<{ home: ImportedHome | null }>('/api/home-import/waiting', {})).home;
+  }
+
+  async importHomeDevice(id: string, index: number, target: string) {
+    await call('/api/home-import/device', { id, index, target });
+  }
+
+  async endHomeImport(id: string) {
+    await call('/api/home-import/end', { id });
   }
 
   screenImageUrl(imageId: string) {

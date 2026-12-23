@@ -1,0 +1,10 @@
+{
+  "domain": "perecix_import",
+  "name": "Perecix Import",
+  "after_dependencies": ["zeroconf", "http"],
+  "codeowners": [],
+  "documentation": "https://perecix.hu/home",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "1.0.0"
+}

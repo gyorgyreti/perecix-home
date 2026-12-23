@@ -1,0 +1,113 @@
+# Boot-pendrive és Raspberry Pi-kép: a fejlesztői környezet
+
+[English version](boot.md)
+
+A Raspberry Pi-kép egy üres gépre telepíti a Perecix Home-ot. A boot-pendrive szintén telepíti, és átvált egy gépet a
+Perecix Home és a Home Assistant között. Itt mindez kipróbálható, virtuális lemezeken és
+emulátorban; valódi Raspberry Pi-n még egyik sem volt kipróbálva.
+
+Minden Dockerben fut. Semmi nem ír valódi lemezre, kártyára vagy pendrive-ra: a képek fájlok a `perecix-boot-work`
+Docker-kötetben.
+
+## Parancsok
+
+```
+python -m tools.boot_env setup     # egyszer: kb. 1,2 GB letöltés
+python -m tools.boot_env check     # minden részt kipróbál
+```
+
+| Parancs | Mit csinál |
+|---|---|
+| `setup` | elkészíti a műhely-konténert, letölti a Raspberry Pi-képet és a Home Assistantot (rögzített verzió, ellenőrizve) |
+| `image` | elkészíti a Perecix Home képét (`perecix-home.img` a kötetben) a Raspberry Pi képéből; előtte `npm run build` kell |
+| `offline` | a képből hálózat nélkül indítja el az otthont, és elkészíti az első fiókját: internet nem kellhet hozzá |
+| `emulate` | elindítja a Perecix Home képét az emulátorban, amíg a weboldala válaszol; `--base`: az érintetlen kép |
+| `move` | egy kitalált Perecix Home-ot új Home Assistantba költöztet, szimulált eszközökkel; a `--keep` futva hagyja |
+| `take` | a `move` által átköltöztetett otthont a Home Assistant saját mentéséből visszahozza egy, a képből indított otthonba |
+| `wifi` | az első csatlakozás kábel nélkül: az emulált Raspberry Pi egy virtuális routerrel és egy virtuális telefonnal |
+| `drive` | a boot-pendrive munkája virtuális lemezen: PH, a mentése, HA (amely tényleg elindul róla), újra PH, és mindkét mentés visszaállítása |
+| `drive-image` | elkészíti a boot-pendrive saját képét (`perecix-drive.img` a kötetben), benne mindkét rendszer képével |
+| `drive-starts` | ezt a képet indítja el az emulátorban, a gép lemeze a `drive` virtuális lemeze |
+| `ha` | elindítja a próba Home Assistantot a `http://127.0.0.1:18123/` címen; a `--fresh` újra elkészíti az otthonát |
+| `ha-stop` | leállítja; az adatai a `perecix-boot-ha` kötetben maradnak |
+| `check` | a műhely, a kép partíciói, a Home Assistant és az emulátor, egymás után |
+| `shell` | parancssor a műhelyben, a képek a `/work` mappában |
+
+A próba Home Assistant belépése az első indításkor készül, és a `data/boot/ha-login.json` fájlban van (nincs gitben).
+
+## Mappák
+
+| Mappa | Mi van benne |
+|---|---|
+| `boot/docker/` | a műhely: partíciókezelő eszközök, az emulátor |
+| `boot/sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók); `home.py` a kitalált Perecix Home, `devices.py` a szimulált eszközei |
+| `boot/image/` | a kép elkészítése: `customise.sh`, a szolgáltatás és a hálózati neve (`perecix.local`); `drive.sh`: a boot-pendrive képe (`perecix-boot.local`) |
+| `boot/wifi/` | az első csatlakozás kábel nélkül: `radio.py` (NetworkManager), `setup.py`, az oldala és az oldal kiszolgálója |
+| `boot/drive/` | a boot-pendrive: `disk.py` (mi van egy lemezen), `backup.py`, `switch.py` (a váltás és a naplója), `server.py` és az oldala |
+| `boot/migration/` | a `to_ha.py` elkészíti a költözés tervét, a `perecix_import/` a Home Assistantban végrehajtja |
+
+## Költözés a Home Assistantba
+
+A Home Assistant saját fájljaiba nem írunk: a formájuk a verzióival változik. A `perecix_import` egy egyszer használatos
+integráció, amely egy új Home Assistant beállításai mellé kerül. A Home Assistanttal hozatja létre a szobákat és
+állíttatja be az eszközöket, még az első fiók előtt, majd törli magát és az eszközök kulcsait.
+
+Átkerül: az otthon neve, időzónája és nyelve, a szobák, és azok az eszközök, amelyeket a Home Assistant a felhasználója
+nélkül is be tud állítani (`WAYS` és `TOGETHER` a `to_ha.py` fájlban). A többit az okával együtt felsorolja a
+felhasználónak. A fiókok jelszava, a jelenetek és az automatizmusok nem kerülnek át.
+
+## Átvétel a Home Assistantból
+
+Az admin odaadja az otthonnak a Home Assistant saját mentését (`POST /api/home-import`, csak az otthoni hálózatról). A
+`server/ha_import.py` érkezés közben olvassa ki belőle a nyilvántartásokat, és semmit nem tárol el. A böngésző a szobák
+és az eszközök listáját kapja meg, kulcsot soha. Ezután egyenként kéri az eszközöket (`/api/home-import/device`), és a
+vezérlő mindegyiket kipróbálja, mielőtt megtartja (`adopt` a `controller/real_adding.py` fájlban, `ADOPTED`: a
+meghajtók, amelyekhez tudja).
+
+A szobából címke lesz. A felhasználók, a jelenetek és az automatizmusok nem jönnek át. A titkosított mentést
+visszautasítja, és megmondja, hogyan tölthető le feloldva.
+
+Annak az otthonnak, amelyet a boot-pendrive tett egy Home Assistant helyére, nem kell fájl: a pendrive az adatai mellé
+teszi a nyilvántartásokat (`ha-home.json`, csak az otthon olvashatja), és a `/api/home-import/waiting` addig ajánlja fel
+őket, amíg át nem vette.
+
+## Az első csatlakozás wifin
+
+A `perecix-wifi.service` az otthon előtt fut. Amíg az otthonnak nincs fiókja, nincs bedugva kábel, és wifit sem kapott,
+legfeljebb 15 percre saját, nyílt wifit nyit. Azon egyetlen oldal van, és csak az otthoni wifi állítható be rajta.
+
+Az oldal a jelszót a gép egyszeri kulcsával zárja le (X25519, ChaCha20-Poly1305), így aki a közelben hallgatózik, nem tudja
+elolvasni. Amit nem véd ki: valaki a közelben nyithat egy hamis `Perecix-XXXX` wifit, és elkérheti a jelszót, vagy egy új,
+üres gépnek előbb adhatja meg a saját wifijét. A második azonnal kiderül (az otthon nem jelenik meg az otthoni hálózaton),
+és a gépen akkor még nincs semmi.
+
+## A boot-pendrive
+
+A pendrive egy külön Raspberry Pi OS, amely otthon helyett a `boot.drive.server` programot indítja. Az oldala a
+`http://perecix-boot.local` címen van. Egy váltás sorrendje:
+
+1. Megnézi, mi van a gép lemezén (`disk.system_on`), és mi vihető át (`switch.carried`). Az ismeretlen rendszerhez nem
+   nyúl, és azt a lemezt, amelyről maga fut, sosem ajánlja fel.
+2. Ha a gép áramszünettel állt le, előbb befejezi a fájlrendszerek naplóját, ahogy a gép következő indulása is tenné.
+   Utána a mentés: a partíciós tábla és amit a fájlrendszerek használnak, lezárt darabokban, majd visszaolvassa a pendrive-ról. A
+   helyreállító kód a telefonon készül, egyszer látszik, és sehol nem marad meg. 100 bites; a kulcsot scrypt készíti belőle.
+3. A másik rendszer képét felírja, és visszaolvassa. A lemez elejét írja utoljára, így fél rendszer sosem indul el.
+4. Ami átmegy, azt az új rendszer mellé teszi, és az az első indulásakor veszi át.
+
+A pendrive-on a `journal.json` mutatja, meddig jutott. Áramszünet után az oldal szól, hogy a munka félbemaradt; újra
+elvégezhető, vagy visszaállítható a mentés. A visszaállítás az egész mentést végigolvassa, mielőtt az első bájtot kiírja.
+
+Az oldalt elsőként megnyitó böngésző kezeli a pendrive-ot a gép következő indításáig. A parancsai lezárva és sorszámozva
+mennek, így nem olvashatók el, és nem küldhetők el újra. Amit nem véd ki: ha az otthoni hálózaton valaki más nyitja meg
+előbb az oldalt, amíg a gép a pendrive-ról fut. A mentés kódja és adatai neki is olvashatatlanok, és a tulajdonos látja,
+hogy a pendrive foglalt.
+
+A pendrive-nak saját lemezazonosítója van. A gépen lévő Perecix Home ugyanabból a képből készül, és azonos azonosítóval a gép
+arról a lemezről is futhatna, amelyet éppen írunk.
+
+## Mit mutat meg az emulátor
+
+A QEMU Raspberry Pi 3-a közvetlenül a kernelt indítja. Ezért azt mutatja meg, hogy a képben lévő rendszer elindul. Nem
+mutatja meg a valódi indulást SD-kártyáról, SSD-ről vagy pendrive-ról, a Raspberry Pi 4-et és 5-öt, a valódi wifi-rádiót és a
+Bluetooth-t: ezekhez valódi gép kell. Az emulált hálózat a weboldalt sem
+engedte kívülről megnyitni: az otthon saját naplója mutatja a konzolon, hogy kiszolgálja. Minden indítás új rétegre ír, így a letöltött kép sosem változik.

@@ -34,10 +34,14 @@ from controller.shared import (
     APP_VERSION,
     Handler,
     clean_system_info,
+    correct_clock,
+    follow_timezone,
     lan_address,
     load_config,
     local_or_private_client,
     serve,
+    set_timezone,
+    timezone_path,
 )
 from controller.storage import open_db, rollback_image
 from drivers._core import legacy
@@ -49,6 +53,7 @@ from server import ai_oauth as ai_oauth_module
 from server import ai_policy as ai_policy_module
 from server import api_tokens as api_tokens_module
 from server import api_v1, event_log, remote, routes
+from server import ha_import as ha_import_module
 from server import plugins as plugins_module
 from server import screens as screens_module
 from server.accounts import Accounts, ApiFailure
@@ -89,6 +94,13 @@ config = load_config(config_path)
 cluster_settings = cluster.cluster_config(config)
 # Addresses the browser UI (HTTP + WebSocket) listens on; the LAN one only when explicitly given.
 listen_addresses = ("127.0.0.1",) + ((args.lan_address,) if args.lan_address else ())
+# An installed home (tools/home_machine.py, the Raspberry Pi image): the machine is there for this, so it serves the
+# home network on whatever address the router gives it. {"hostname": "perecix"} is its name on the network.
+home_machine = config.get("home_machine")
+installed_home = bool(home_machine)
+if home_machine:
+    listen_addresses = ("0.0.0.0",)
+    follow_timezone(timezone_path(config_path, config))
 browser_hosts = frozenset({"localhost", "127.0.0.1"} | ({args.lan_address} if args.lan_address else set()))
 edge_ids = set(config["edge_ids"])
 fixed_edge_ids = frozenset(edge_ids)
@@ -104,6 +116,8 @@ fixed_display_names = {
     "edge-otthon-2": "Otthon 2",
     "edge-dev": "Fejlesztői gép",  # the developer's own machine ("Dev machine" in the English UI)
 }
+if home_machine and config.get("central_edge_id"):
+    fixed_display_names[config["central_edge_id"]] = "Perecix Home"  # until its admin gives it another name
 if not edge_ids or len(edge_ids) != len(config["edge_ids"]):
     raise ValueError("edge_ids must be nonempty and unique")
 # The central is a controller like the others (its own devices), plus the one reachable from outside.
@@ -183,6 +197,7 @@ accounts = None
 api_tokens = None  # personal API tokens for /api/v1 (api_tokens.py)
 mailer = None
 automations = None
+ha_imports = ha_import_module.Imports()  # the homes read from a Home Assistant's backup (ha_import.py)
 screens = None  # each user's own Screens (screens.py)
 events = None  # the event log: who did what and when (event_log.py)
 two_factor = None  # two-step sign-in (two_factor.py)
@@ -195,6 +210,36 @@ satellites = None  # the voice satellites in the other rooms (satellites.py)
 announce_wav = None  # text -> WAV bytes in the central's voice (Piper, or the machine's own), for announcements
 ai_oauth = None  # the user's own AI signing in from the internet (ai_oauth.py)
 ai_guard = None  # an AI token's approvals, limits and emergency stop (ai_guard.py)
+
+
+def browser_host_allowed(host, reached):
+    """Whether the browser UI answers to this host name; `reached`: the address of this machine the request came in on.
+    An installed home answers to its own name and to that very address, so a foreign name pointed at it (DNS
+    rebinding) is still refused."""
+    if host in browser_hosts:
+        return True
+    if not home_machine:
+        return False
+    name = re.escape(home_machine["hostname"].lower())
+    # avahi numbers the second machine of the same name on a network: perecix-2.local
+    return host == reached or re.fullmatch(name + r"(-[0-9]{1,3})?(\.local)?", host) is not None
+
+
+def use_timezone(name):
+    """The home's time zone, from the browser of its first admin; a development setup keeps the machine's."""
+    if home_machine and set_timezone(timezone_path(config_path, config), name):
+        print("Time zone: %s" % name, flush=True)
+
+
+def use_clock(now):
+    """The right time from an admin's browser, for an installed home that has no internet to ask."""
+    if home_machine and correct_clock(now):
+        print("Clock set from the browser", flush=True)
+
+
+def origin_of(host, port):
+    """The browser's Origin for this central's page: the port is left out when it is HTTP's own."""
+    return "http://%s" % host if int(port) == 80 else "http://%s:%s" % (host, port)
 
 
 def changed():
@@ -340,7 +385,8 @@ def initialize_database():
         for edge_id in edge_ids:
             db.execute("INSERT OR IGNORE INTO edges (id, seen, devices) VALUES (?, 0, '[]')", (edge_id,))
     # The key that encrypts the email account's password; kept beside the secrets, never in the database.
-    mailer = Mailer(db, lock, data_paths["mail_key"], config["central_url"])
+    mailer = Mailer(db, lock, data_paths["mail_key"],
+                    origin_of(home_machine["hostname"] + ".local", config["central_port"]) if home_machine else config["central_url"])
     mailer.initialize()
     accounts = Accounts(db, lock, config, credentials, changed, catalog, mailer)
     accounts.labels = stored_labels
@@ -1157,8 +1203,8 @@ def websocket_authorize(ws, incoming):
     if incoming.headers.get("X-George-Tunnel"):
         return websocket_authorize_remote(ws, incoming)
     host = incoming.headers.get("Host", "").lower()
-    valid_hosts = {"%s:%s" % (name, config["websocket_port"]) for name in browser_hosts}
-    if host not in valid_hosts or not local_or_private_client(ws.remote_address[0]):
+    name, _, host_port = host.partition(":")
+    if host_port != str(config["websocket_port"]) or not browser_host_allowed(name, ws.local_address[0]) or not local_or_private_client(ws.remote_address[0]):
         return ws.respond(HTTPStatus.FORBIDDEN, "Invalid host\n")
     parsed = urlsplit(incoming.path)
     if parsed.path == "/edge" and not ipaddress.ip_address(ws.remote_address[0]).is_loopback:
@@ -1166,7 +1212,7 @@ def websocket_authorize(ws, incoming):
         return ws.respond(HTTPStatus.FORBIDDEN, "Edges must connect locally\n")
     if parsed.path == "/browser" and not parsed.query:
         origin = incoming.headers.get("Origin", "")
-        expected_origin = "http://%s:%s" % (host.split(":")[0], config["central_port"])
+        expected_origin = origin_of(name, config["central_port"])
         if origin.lower() != expected_origin or session_user(session_token(incoming.headers)) is None:
             return ws.respond(HTTPStatus.FORBIDDEN, "Invalid browser session or origin\n")
         ws.role = "browser"
@@ -2521,6 +2567,9 @@ class ApiContext:
 class CentralHandler(Handler):
     allowed_hosts = browser_hosts
 
+    def host_allowed(self, host):
+        return browser_host_allowed(host, self.connection.getsockname()[0])
+
     def current_user(self):
         """The session's user; on /api/v1 also a personal API token's (`self.token_scope` says which kind)."""
         self.token_scope, self.token = None, None
@@ -2599,6 +2648,8 @@ class CentralHandler(Handler):
             if not self.allowed():
                 return self.send(403, {"error": "Only same-origin local requests are allowed"})
             return self.oauth_post(path)
+        if path == "/api/home-import":
+            return self.read_home_backup()
         # A Screen's background picture comes as it is (not JSON: the JSON requests are limited to 64 KB).
         if path != "/api/screens/background":
             return super().do_POST()
@@ -2618,12 +2669,37 @@ class CentralHandler(Handler):
         except ValueError as error:
             self.send(400, {"error": str(error)})
 
+    def read_home_backup(self):
+        """A Home Assistant's backup, read while it arrives (tens of gigabytes may come, nothing is stored of it)."""
+        if not self.allowed():
+            return self.send(403, {"error": "Only same-origin local requests are allowed"})
+        body = None
+        try:
+            user = self.signed_in()
+            if user["role"] != "admin" or self.remote_address is not None:
+                raise ApiFailure(403, "forbidden", "Only an admin, from the home network")
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0:
+                raise ValueError("Invalid request length")
+            body = ha_import_module.Body(self.rfile, length)
+            answer = 200, ha_imports.read(user["id"], body)
+        except ApiFailure as failure:
+            answer = failure.status, failure.body()
+        except ha_import_module.BadBackup as error:
+            answer = 400, {"error": "This backup cannot be read", "code": str(error)}
+        except ValueError as error:
+            answer = 400, {"error": str(error)}
+        # What is left of the file is taken too: a browser that is still sending does not read the answer.
+        if body is None or not body.finish():
+            self.close_connection = True
+        self.send(*answer)
+
     def do_GET(self):
         # "Is the central here?" Browsers ask every node after losing the connection, from another origin.
         if urlsplit(self.path).path == "/api/ping":
             host = self.headers.get("Host", "").split(":")[0].lower()
             through_tunnel = self.headers.get("X-George-Tunnel") is not None and self.allowed()
-            if not through_tunnel and (host not in self.allowed_hosts or not local_or_private_client(self.client_address[0])):
+            if not through_tunnel and (not self.host_allowed(host) or not local_or_private_client(self.client_address[0])):
                 return self.send(403, {"error": "Only local requests are allowed"})
             return self.send(200, {"role": "leaving" if handing_over else "central", "epoch": epoch,
                                    "port": config["central_port"]}, headers={"Access-Control-Allow-Origin": "*"})

@@ -529,6 +529,9 @@ export type AutomationInput = {
   loop_limit?: number | null;
 };
 
+/** `needed`: nobody has an account yet; `installed`: a home of its own (the Raspberry Pi image), not a dev setup. */
+export interface SetupState { needed: boolean; installed: boolean }
+
 export interface RegistrationData {
   email: string;
   password: string;
@@ -640,6 +643,15 @@ export interface AssistSuggestions {
   examples: string[];
 }
 
+/** What a Home Assistant's backup holds: read by the central, its devices' keys stay there. */
+export interface ImportedHome {
+  id: string;
+  name: string | null;
+  rooms: string[];
+  /** With a `reason` its user has to add it; without one the central can (by its index here). */
+  devices: { name: string; room: string | null; integration: string; reason?: string }[];
+}
+
 export interface CentralApi extends GeorgeHomeDataSource {
   /** The assistant (no language model: the home's own sentences); the same rights as the web UI. */
   assist?(request: AssistRequest): Promise<AssistAnswer>;
@@ -658,6 +670,13 @@ export interface CentralApi extends GeorgeHomeDataSource {
    * gets ("image:<id>") is returned; it becomes the background when the Screen is saved with it. */
   uploadScreenBackground?(id: string, file: Blob): Promise<string>;
   screenImageUrl?(imageId: string): string;
+  /** Admins, from the home network: a Home Assistant's backup (.tar), read while it is sent and not stored. */
+  readHomeBackup?(file: Blob, onProgress?: (share: number) => void): Promise<ImportedHome>;
+  /** The home that the boot drive brought over when it changed this machine's Home Assistant for this one, if any. */
+  waitingHome?(): Promise<ImportedHome | null>;
+  /** One of its devices onto a controller, with its name and its room as a tag. */
+  importHomeDevice?(id: string, index: number, target: string): Promise<void>;
+  endHomeImport?(id: string): Promise<void>;
   /** Calls back on every change of the live connection; returns the unsubscribe function. */
   watchConnection?(onChange: (status: ConnectionStatus) => void): () => void;
   /** Admins: a controller on another machine (Mac, PC, Pi), paired with a one-time code. */
@@ -741,6 +760,12 @@ export interface CentralApi extends GeorgeHomeDataSource {
   /** Admins: the event log (who did what and when), newest first; `before` pages to the older ones. */
   getEvents?(filter: EventFilter): Promise<EventPage>;
   register(data: RegistrationData): Promise<void>;
+  /** Asked before sign-in: whether this is a new home without an account, and whether it is an installed home. */
+  getSetup?(): Promise<SetupState>;
+  /** The first account of a new home, its admin; signs in too. */
+  setUp?(data: RegistrationData & { timezone?: string; now?: number }): Promise<void>;
+  /** An admin's browser tells the time: an installed home without internet has no other way to know it. */
+  tellTime?(now: number): Promise<void>;
   /** Where a camera's lenses' pictures are: the user's own ("mine"), or an admin's for everyone ("home"); null removes it. */
   setCameraLayout?(target: string, deviceId: string, layout: CameraLayout | null, scope: 'mine' | 'home'): Promise<void>;
   /** Admins: a TV's own app list (package name or link -> name). */

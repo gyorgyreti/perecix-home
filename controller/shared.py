@@ -11,7 +11,9 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import available_timezones
 
 from controller.updater import read_version
 
@@ -189,6 +191,61 @@ def load_config(path):
         return json.load(file)
 
 
+CLOCK_FROM, CLOCK_TO = 1_766_000_000, 4_102_444_800  # the end of 2025 .. 2100
+
+
+def set_timezone(path, name):
+    """The installed home's time zone, chosen in its browser setup: kept in a file, as the service may not change the
+    machine's own. False when the system does not know this name."""
+    if not isinstance(name, str) or name not in available_timezones():
+        return False
+    temporary = Path(str(path) + ".new")
+    temporary.write_text(name, encoding="utf-8")
+    temporary.replace(path)
+    return apply_timezone(path)
+
+
+def apply_timezone(path):
+    try:
+        name = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return False
+    if name not in available_timezones() or not hasattr(time, "tzset"):
+        return False
+    if os.environ.get("TZ") != name:
+        os.environ["TZ"] = name
+        time.tzset()
+    return True
+
+
+def follow_timezone(path):
+    """This process runs by the home's time zone, also when it is chosen later (by the central, another process)."""
+    def watch():
+        while True:
+            time.sleep(10)
+            apply_timezone(path)
+    apply_timezone(path)
+    threading.Thread(target=watch, name="timezone", daemon=True).start()
+
+
+def correct_clock(now, synchronised=Path("/run/systemd/timesync/synchronized"), set_clock=None):
+    """An installed home without internet: a Raspberry Pi forgets the time without power, so it takes it from its admin's
+    browser. Never when the machine has the time from the internet, and only a time that is possible. True when changed."""
+    if isinstance(now, bool) or not isinstance(now, (int, float)) or not CLOCK_FROM < now < CLOCK_TO or synchronised.exists():
+        return False
+    if abs(time.time() - now) < 60:
+        return False
+    try:
+        (set_clock or (lambda value: time.clock_settime(time.CLOCK_REALTIME, value)))(now)
+    except (OSError, AttributeError):  # not allowed here (a development setup), or no such call (Windows)
+        return False
+    return True
+
+
+def timezone_path(config_path, config):
+    return Path(config_path).resolve().parent / config.get("data_dir", ".") / "timezone"
+
+
 def local_url(url):
     parsed = urlparse(url)
     if parsed.scheme != "http" or parsed.hostname not in ("127.0.0.1", "localhost") or parsed.username or parsed.password:
@@ -212,10 +269,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         print("%s - %s" % (self.address_string(), format % args), flush=True)
 
+    def host_allowed(self, host):
+        return host in self.allowed_hosts
+
     def allowed(self):
         host = self.headers.get("Host", "").split(":")[0].lower()
         origin = self.headers.get("Origin")
-        if host not in self.allowed_hosts or not local_or_private_client(self.client_address[0]):
+        if not self.host_allowed(host) or not local_or_private_client(self.client_address[0]):
             return False
         if origin:
             parsed = urlparse(origin)

@@ -15,10 +15,12 @@ interface AuthPageProps {
   onRegister: (data: RegistrationData) => Promise<void>;
   /** A forgotten password's link by email; absent: no "forgot" link. */
   onForgot?: (email: string, language: string) => Promise<void>;
+  /** An installed home: no word of a development environment. */
+  installed?: boolean;
 }
 
 /** Sign-in and registration: email and password are required, the name is optional. */
-export function AuthPage({ mode, onModeChange, onLogin, onRegister, onForgot }: AuthPageProps) {
+export function AuthPage({ mode, onModeChange, onLogin, onRegister, onForgot, installed }: AuthPageProps) {
   const app = useMessages(appMessages);
   const { t, error: describe, fieldError } = useAccountText();
   const { language } = useI18n();
@@ -103,7 +105,7 @@ export function AuthPage({ mode, onModeChange, onLogin, onRegister, onForgot }: 
         <Stack spacing={2}>
           <Box>
             <Typography variant="h5" component="h1">{registering ? t('registerTitle') : app('loginTitle')}</Typography>
-            <Typography variant="body2" color="text.secondary">{registering ? t('registerSubtitle') : app('loginSubtitle')}</Typography>
+            <Typography variant="body2" color="text.secondary">{registering ? t('registerSubtitle') : installed ? 'Perecix Home' : app('loginSubtitle')}</Typography>
           </Box>
           {generalError && <Alert severity="error">{generalError}</Alert>}
           {registering && (
@@ -140,7 +142,7 @@ export function AuthPage({ mode, onModeChange, onLogin, onRegister, onForgot }: 
             sx={{ alignSelf: 'center' }}>
             {registering ? t('toLogin') : t('toRegister')}
           </Link>
-          <Typography variant="caption" color="text.secondary">{app('devNotice')}</Typography>
+          {!installed && <Typography variant="caption" color="text.secondary">{app('devNotice')}</Typography>}
         </Stack>
       </Card>
     </Box>

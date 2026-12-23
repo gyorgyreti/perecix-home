@@ -914,7 +914,7 @@ class RealDevices(LiveControl, Adding, Handover, Cameras, Settings):
 
     def request(self, message):
         """Answers a `devices_request`; returns the reply ({"ok", "data"} or {"ok": False, "status", "error"})."""
-        operations = {"discover": self.discover, "import_keys": self.import_keys, "add": self.add,
+        operations = {"discover": self.discover, "import_keys": self.import_keys, "add": self.add, "adopt": self.adopt,
                       "remove": self.remove, "protect": self.protect, "take": self.take, "release": self.release,
                       "export_history": self.export_history, "import_history": self.import_history,
                       "export_record": self.export_record, "cloud_keys": self.cloud_keys, "export_keys": self.export_keys,

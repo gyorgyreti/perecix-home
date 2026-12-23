@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perecix Home</title>
+<style>
+  :root { color-scheme: light dark; --back: #f5f6f5; --card: #fff; --text: #1d2023; --quiet: #5d656b; --line: #d5dad7; --main: #436557; --on: #fff; --bad: #c03434; }
+  @media (prefers-color-scheme: dark) { :root { --back: #17191c; --card: #202327; --text: #f3f4f3; --quiet: #a4abaf; --line: #3a4045; --main: #7fae9b; --on: #17191c; --bad: #ff7b7b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--back); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 460px; margin: 0 auto; padding: 24px 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 700; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 8px; }
+  p { margin: 0 0 16px; } .quiet { color: var(--quiet); }
+  .bad { color: var(--bad); font-weight: 600; }
+  label { display: block; margin: 16px 0 4px; font-weight: 600; }
+  input, select, button { font: inherit; width: 100%; min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; padding: 8px 12px; }
+  select option { color: #1d2023; background: #fff; }
+  button { cursor: pointer; } button:disabled { opacity: .5; }
+  button.main { background: var(--main); color: var(--on); border: 0; font-weight: 700; margin-top: 24px; }
+  button.small { width: auto; min-height: 40px; }
+  .show { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 8px 0 0; min-height: 40px; } .show input { width: 20px; min-height: 20px; }
+  :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+  ol { padding-left: 20px; margin: 0 0 16px; } li { margin-bottom: 8px; }
+  .good { color: var(--main); font-weight: 600; } h2 { font-size: 1.1rem; margin: 24px 0 4px; } ul { padding-left: 20px; margin: 0 0 8px; } section + section { margin-top: 16px; }
+  button.plain { margin-top: 8px; } progress { width: 100%; height: 12px; accent-color: var(--main); }
+  .code { font: 700 1.25rem/1.6 ui-monospace, monospace; text-align: center; border: 1px dashed var(--line); border-radius: 10px; padding: 12px; overflow-wrap: anywhere; }
+  .last { margin: 16px 0 0; }
+</style>
+</head>
+<body><main id="page"></main><script></script></body>
+</html>

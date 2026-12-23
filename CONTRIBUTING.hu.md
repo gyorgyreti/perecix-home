@@ -13,6 +13,7 @@ lépésről lépésre végigviszi.
 | [docs/dev/testing.hu.md](docs/dev/testing.hu.md) | a gyors és a teljes teszt, az e2e tesztek |
 | [docs/dev/architecture.hu.md](docs/dev/architecture.hu.md) | a részek, egy parancs útja, hol van a kód |
 | [docs/dev/plugins.hu.md](docs/dev/plugins.hu.md) | bővítmények: a definíció, a csomagok, hogyan jutnak el a vezérlőkre |
+| [docs/dev/boot.hu.md](docs/dev/boot.hu.md) | a Raspberry Pi-kép és a boot-pendrive: a fejlesztői környezet |
 | [docs/dev/releases.hu.md](docs/dev/releases.hu.md) | aláírt kiadások: a kulcsok, az aláírás, a kulcscsere |
 | [CLAUDE.md](CLAUDE.md) | a tulajdonossal egyeztetett munkaszabályok (AI-asszisztenseknek írva; mindenkire vonatkoznak) |
 

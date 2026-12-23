@@ -3,6 +3,53 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.119.1
+
+- The boot drive backs up a machine that lost its power too: it finishes the file systems' journals first, as the machine's
+  own next start would.
+- The boot drive's whole way was tried on a virtual disk: Perecix Home to a really started Home Assistant and back, both
+  backups put back bit by bit, a restore cut in the middle as well. The Wi-Fi setup was tried in the emulator with a virtual
+  router and phone. The drive's own image starts in the emulator, and offers the machine's disk, not itself. None of it was
+  tried on a real Raspberry Pi yet.
+
+## 0.119.0
+
+**The first connection by Wi-Fi, and the boot drive.** The controllers' protocol does not change. None of it was tried on a
+real Raspberry Pi yet, and no image is published.
+
+- A new home's Raspberry Pi without a cable opens its own Wi-Fi (`Perecix-XXXX`) for 15 minutes at most: on its page a phone
+  gives it the home Wi-Fi, in English or Hungarian. The password goes to the machine sealed. A wrong one is told, and it can be
+  given again.
+- The boot drive changes a machine between Perecix Home and Home Assistant, both ways: it makes an encrypted backup of the
+  whole system first and reads it back, then writes the other system, which takes over the rooms and the devices it can. A
+  backup can be put back bit by bit, also after a power cut in the middle.
+- A home that came in the place of a Home Assistant offers its rooms and devices at the first start, and under "Connect a
+  device", without a file.
+- New in the web pages of the machine itself: `@noble/ciphers`, `@noble/curves`, `@noble/hashes` (MIT, pinned).
+
+## 0.118.0
+
+**Taking over from Home Assistant.** The controllers' protocol only grew (`adopt`); an older controller refuses it.
+
+- A new home's first start, and "Connect a device", take a Home Assistant's own backup: its rooms come over as tags, and
+  Shelly, Hue, Cast, Gree, ONVIF, Fronius and GoodWe devices are added with what the backup knows of them. The others are
+  listed with the reason. Tried with a real Home Assistant's backup and simulated Shelly, Hue and Cast devices only.
+- The backup is read while it is sent and is not stored. The devices' keys are kept in memory for at most an hour and
+  never go to the browser. An encrypted backup has to be downloaded from Home Assistant's own page, which decrypts it.
+- Moving into a Home Assistant takes the rooms from the devices' first tags (it looked for them in an unused table).
+
+## 0.117.0
+
+**A new home's first start** and the beginnings of the Raspberry Pi image. The controllers' protocol does not change.
+
+- An installed home has no factory password: its first account, the admin, is made in the browser, from the home network
+  only and only once. Then come the home's name and its devices. Its time zone is the browser's.
+- An installed home needs no internet to start. Without it, its clock is set from its admin's browser.
+- The Raspberry Pi image can be built and started in the emulator (`docs/dev/boot.md`). It is not published, and not tried
+  on a real Raspberry Pi yet.
+- A home can move into a new Home Assistant: its rooms, and the devices Home Assistant can set up by itself. Tried with
+  simulated devices only; the web UI does not offer it yet.
+
 ## 0.116.0
 
 **Voice satellites**: "Hé, Perec" in the other rooms. The controllers' protocol does not change. Tried with simulated satellites

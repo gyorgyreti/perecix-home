@@ -27,8 +27,10 @@ import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccountFields, accountKey, accountReady, ApiError, defineMessages, driverAccount, driverAccountHelp, driverAccountLogin, driverDifficulty, driverModelName, driverSetupText, useI18n, useMessages, type AccountHint, type AccountValue, type Translate } from '@george-home/shared-ui';
 import { DifficultyChip, DifficultyNotice } from './DifficultyChip';
-import type { CentralApi, DiscoveredDevice, Discovery } from '../data/api';
+import type { CentralApi, DiscoveredDevice, Discovery, ImportedHome } from '../data/api';
 import { AddByAddress } from './AddByAddress';
+import { useAccountText } from './accountUi';
+import { HomeImport } from './HomeImport';
 import { SimulateDevice } from './SimulateDevice';
 import { TvPairFlow } from './TvPairFlow';
 
@@ -561,6 +563,10 @@ export function AddDeviceDialog({ open, target, controllerName, api, onClose, on
     }
   }
 
+  const [importing, setImporting] = useState(false);
+  const [waiting, setWaiting] = useState<ImportedHome>();
+  const { t: account } = useAccountText();
+
   async function uploadFromList(file: File | undefined) {
     if (!file) return;
     setError('');
@@ -583,6 +589,11 @@ export function AddDeviceDialog({ open, target, controllerName, api, onClose, on
     { id: 'added', title: t('added'), items: devices.filter(item => item.device_id) },
   ];
   const canAdd = !!discovery?.driver_available;
+
+  async function openImport() {
+    setWaiting(await api.waitingHome?.().catch(() => null) ?? undefined);
+    setImporting(true);
+  }
 
   return (
     // Escape and the backdrop go back to the list from a device's steps; only the list closes the dialog.
@@ -689,6 +700,13 @@ export function AddDeviceDialog({ open, target, controllerName, api, onClose, on
                 </List>
               </Box>
             ))}
+            {discovery && api.readHomeBackup && (importing ? (
+              <Box component="section" mb={2}>
+                <Typography variant="subtitle1" component="h3" fontWeight={600}>{account('haTitle')}</Typography>
+                <Typography variant="body2" color="text.secondary" mb={2}>{account('haHint')}</Typography>
+                <HomeImport api={api} target={target} waiting={waiting} onBack={() => setImporting(false)} onDone={() => { setImporting(false); load(); }} />
+              </Box>
+            ) : <Button size="small" sx={{ mb: 2 }} onClick={() => void openImport()}>{account('setupFromHa')}</Button>)}
             {discovery && (
               <AddByAddress target={target} drivers={discovery.manual} api={api}
                 onAdded={name => { onNotice(t('addedNotice', { name })); load(); }} />
