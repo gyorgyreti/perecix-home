@@ -86,7 +86,8 @@ The drive is a Raspberry Pi OS of its own that starts `boot.drive.server` in the
 
 1. It reads what is on the machine's disk (`disk.system_on`) and what can go over (`switch.carried`). A system it does not
    know is left alone, and it never offers the disk it runs from.
-2. The backup: the partition table and what the file systems use, in sealed pieces, then read back from the drive. The
+2. If the machine lost its power, its file systems' journals are finished first, as its own next start would do. Then
+   the backup: the partition table and what the file systems use, in sealed pieces, then read back from the drive. The
    recovery code is made on the phone, shown once and kept nowhere. It holds 100 bits; scrypt makes the key from it.
 3. The other system's image is written and read back. The disk's first part is written last, so half a system never starts.
 4. What goes over is put beside the new system, which takes it in at its first start.

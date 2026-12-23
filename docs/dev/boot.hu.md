@@ -88,7 +88,8 @@ A pendrive egy külön Raspberry Pi OS, amely otthon helyett a `boot.drive.serve
 
 1. Megnézi, mi van a gép lemezén (`disk.system_on`), és mi vihető át (`switch.carried`). Az ismeretlen rendszerhez nem
    nyúl, és azt a lemezt, amelyről maga fut, sosem ajánlja fel.
-2. A mentés: a partíciós tábla és amit a fájlrendszerek használnak, lezárt darabokban, majd visszaolvassa a pendrive-ról. A
+2. Ha a gép áramszünettel állt le, előbb befejezi a fájlrendszerek naplóját, ahogy a gép következő indulása is tenné.
+   Utána a mentés: a partíciós tábla és amit a fájlrendszerek használnak, lezárt darabokban, majd visszaolvassa a pendrive-ról. A
    helyreállító kód a telefonon készül, egyszer látszik, és sehol nem marad meg. 100 bites; a kulcsot scrypt készíti belőle.
 3. A másik rendszer képét felírja, és visszaolvassa. A lemez elejét írja utoljára, így fél rendszer sosem indul el.
 4. Ami átmegy, azt az új rendszer mellé teszi, és az az első indulásakor veszi át.

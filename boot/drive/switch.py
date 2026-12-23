@@ -186,6 +186,7 @@ class Drive:
             raise CannotSwitch("no_system")
         if self.state()["step"] in ("writing", "restoring"):
             raise CannotSwitch("unfinished")
+        disk.settle(self.disk)
         parts = disk.extents(self.disk)
         whole = sum(end - start for start, end in parts)
         if shutil.disk_usage(self.backups).free < whole + SPARE:

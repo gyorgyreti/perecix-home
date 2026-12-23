@@ -94,6 +94,18 @@ def free_ranges(described):
     return int(size[1]), int(count[1]), sorted(free)
 
 
+def settle(path):
+    """Finishes what a machine that lost its power left in the file systems' journals, as its own next start would. Without
+    it their maps of the free space cannot be trusted, and the whole disk would have to be backed up."""
+    for part in partitions(path):
+        loop = run("losetup", "-f", "--show", "-o", str(part["start"]), "--sizelimit", str(part["size"]), str(path)).strip()
+        try:
+            if "needs_recovery" in run("dumpe2fs", "-h", loop, check=False):
+                run("e2fsck", "-p", loop, check=False)  # only what is safe; one it leaves as it is gets backed up whole
+        finally:
+            run("losetup", "-d", loop)
+
+
 def used_of(partition, free):
     """The parts of a partition that are not free: [(start, end)] in bytes on the disk."""
     block, count, ranges = free

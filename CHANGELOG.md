@@ -3,6 +3,14 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.119.1
+
+- The boot drive backs up a machine that lost its power too: it finishes the file systems' journals first, as the machine's
+  own next start would.
+- The boot drive's whole way was tried on a virtual disk: Perecix Home to a really started Home Assistant and back, both
+  backups put back bit by bit, a restore cut in the middle as well. The Wi-Fi setup was tried in the emulator with a virtual
+  router and phone. Neither was tried on a real Raspberry Pi yet.
+
 ## 0.119.0
 
 **The first connection by Wi-Fi, and the boot drive.** The controllers' protocol does not change. None of it was tried on a

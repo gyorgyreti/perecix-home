@@ -435,8 +435,33 @@ RUN_HAOS = r"""
 STOP_HAOS = "import socket,time; s=socket.socket(socket.AF_UNIX); s.connect('/tmp/monitor'); s.sendall(b'system_powerdown\\n'); time.sleep(2)"
 
 
+def drive_to_ha(args, stage):
+    """The invented home on the virtual disk, HA in its place, and HA started from it until it has taken the home over."""
+    with tempfile.TemporaryDirectory() as folder:
+        home = Path(folder) / "home"
+        python("boot/sample/home.py", str(home))
+        if stage("to-ha", "-v", "%s:/home-sample:ro" % home):
+            return False
+    docker("run", "-d", "--name", HAOS_RUNS, "--network", NETWORK, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", RUN_HAOS, quiet=True)
+    until = time.monotonic() + (getattr(args, "seconds", None) or 3600)
+    while stage("peek"):
+        if time.monotonic() > until or not docker("ps", "-q", "--filter", "name=" + HAOS_RUNS, quiet=True).stdout.strip():
+            print("HA took nothing over: haos.log in the volume " + WORK)
+            return False
+        time.sleep(30)
+    time.sleep(60)  # it writes its own lists a little later
+    docker("exec", HAOS_RUNS, "python3", "-c", STOP_HAOS, quiet=True)
+    try:
+        docker("wait", HAOS_RUNS, quiet=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        print("HA did not stop in 10 minutes: its power is cut, as it happens in a real home")
+    docker("rm", "-f", HAOS_RUNS, check=False, quiet=True)
+    return True
+
+
 def drive(args=None):
-    """PH -> HA -> PH and both ways back with the boot drive's own code, on a virtual disk; HA really starts from it."""
+    """PH -> HA -> PH and both ways back with the boot drive's own code, on a virtual disk; HA really starts from it, which
+    takes over half an hour in the emulator. `--resume` goes on from the disk that HA has left."""
     def stage(name, *more):
         return workshop("exec python3 /src/boot/sample/drive.py " + name, "--privileged", "-v", "%s:/src:ro" % ROOT, "-e", "PYTHONDONTWRITEBYTECODE=1",
                         *more, check=False).returncode
@@ -445,22 +470,7 @@ def drive(args=None):
     devices_start()
     docker("rm", "-f", HAOS_RUNS, check=False, quiet=True)
     try:
-        with tempfile.TemporaryDirectory() as folder:
-            home = Path(folder) / "home"
-            python("boot/sample/home.py", str(home))
-            if stage("to-ha", "-v", "%s:/home-sample:ro" % home):
-                return False
-        docker("run", "-d", "--name", HAOS_RUNS, "--network", NETWORK, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", RUN_HAOS, quiet=True)
-        until = time.monotonic() + (getattr(args, "seconds", None) or 3600)
-        while stage("peek"):
-            if time.monotonic() > until or not docker("ps", "-q", "--filter", "name=" + HAOS_RUNS, quiet=True).stdout.strip():
-                print("HA took nothing over: haos.log in the volume " + WORK)
-                return False
-            time.sleep(30)
-        time.sleep(60)  # it writes its own lists a little later
-        docker("exec", HAOS_RUNS, "python3", "-c", STOP_HAOS, quiet=True)
-        docker("wait", HAOS_RUNS, quiet=True, timeout=600)
-        if stage("to-ph"):
+        if not getattr(args, "resume", False) and not drive_to_ha(args, stage) or stage("to-ph"):
             return False
         return workshop((BOOT / "sample" / "take.sh").read_text(encoding="utf-8"), "--privileged", "--network", NETWORK,
                         "-e", "DISK=drive/disk.raw", "-e", "PLAY=arrives.py", "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0 and stage("returns") == 0
@@ -514,6 +524,8 @@ def main():
             command.add_argument("--base", action="store_true", help="the untouched Raspberry Pi image, not ours")
         if name in ("emulate", "move"):
             command.add_argument("--keep", action="store_true", help="leave it running afterwards")
+        if name == "drive":
+            command.add_argument("--resume", action="store_true", help="go on from the virtual disk that HA has left")
         if name in ("ha", "check"):
             command.add_argument("--fresh", action="store_true", help="forget the test home and make it again")
     args = parser.parse_args()
