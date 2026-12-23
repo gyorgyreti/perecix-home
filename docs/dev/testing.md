@@ -100,6 +100,9 @@ mock) and the driver on every model.
   wizard's phone ways (remote access off: why it is needed; on, answered for the page: the address and the steps),
   and an app signing in (OAuth) with a loopback return address: the consent page, the code, the tokens, an MCP
   request, the connection listed as the phone's.
+- **Voice satellites** (`--models "Hangszatellit"` in the quick smoke; always in the full run): two simulated ones are
+  added on the page, a sentence is said to one of them, and only that one answers, about its own room; muting, a broken
+  connection, removal.
 - **The assistant's voice** (`--models "Asszisztens hangja"` in the quick smoke; always in the full run): with the
   browser's speech simulated, the cloud recognition's consent, a spoken command carried out and marked, an uncertain
   one put in the box with tips, an answer read out, the voice picker.

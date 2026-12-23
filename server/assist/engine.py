@@ -8,6 +8,8 @@ the user's own home (vocabulary.py). What the engine adds around the matching:
 - asking back: a name that fits devices on more than one device, or "the light" with several lights, gives
   buttons to choose from; the choice finishes the same request;
 - the previous device: "and make it dimmer" goes to what the last command went to;
+- the room: a sentence said to a voice satellite (server/satellites.py) without naming a room is about the room the
+  satellite is in ("turn on the light" in the kitchen); "everywhere" makes it the whole home;
 - the same rights as the web UI: only what the user sees is known at all; a command needs control access, a
   protected device is never switched (its page is offered instead), a read-only token only asks.
 
@@ -29,6 +31,7 @@ from drivers._core import legacy
 from drivers._core.address import Address
 from drivers._core.catalog import default_catalog
 from drivers._core.errors import DriverError
+from server.assist import hungarian
 from server.assist import vocabulary as vocabulary_module
 
 LANGUAGES = ("hu", "en")
@@ -41,6 +44,12 @@ MAX_LISTED = 6
 SURE = 0.85  # a corrected word at least this close is used without asking
 OUTSIDE = {"kint", "kinn", "kert", "terasz", "udvar", "erkély", "kültér", "outside", "outdoors", "garden", "patio",
            "yard", "balcony"}
+# "Everywhere" in a sentence said in a room: the whole home, not only that room.
+EVERYWHERE = re.compile(r"\b(?:mindenhol|mindenütt|az egész (?:házban|lakásban|otthonban)|everywhere|in the whole (?:house|home|flat)|"
+                        r"in every room)\b", re.I)
+LIGHT_INTENTS = ("SetLevel", "SetColor", "Dim", "Brighten")  # with nothing named, in a room: its lights
+# The codes of a command held back by a rule of its sender (an AI's levels, a voice satellite's): said in words.
+HELD = ("ai_pending", "ai_denied", "ai_stopped", "ai_rate_limited", "ai_too_many_pending", "voice_denied")
 ON_OFF = ("light", "switch", "media", "climate", "swing")
 STEP = {"light": 25, "media": 10}
 
@@ -92,6 +101,8 @@ class Language:
             articles = ("a ", "az ") if language == "hu" else ("the ",)
             values += [{"in": article + value["in"], "out": value["out"]} for value in list(values) for article in articles
                        if language != "hu" or (article == "az ") == (value["in"][:1] in "aáeéiíoóöőuúüű")]
+        # What a kind of device is called ("lámpa", "lamp" -> light): a device may have the same word as its name.
+        self.kinds = {value["in"].casefold(): value["out"] for name in ("domain", "domain_t") for value in data["lists"][name]["values"]}
         self.responses = data.pop("responses")
         self.skip_words = list(data.get("skip_words") or [])
         self.intents = Intents.from_dict(data)
@@ -144,6 +155,13 @@ def forget_conversations(user_key=None):
     with _conversations_lock:
         for key in [key for key in _conversations if user_key is None or key[0] == user_key]:
             _conversations.pop(key)
+
+
+def waiting(user_key, conversation_id):
+    """Whether the conversation waits for an answer (it asked "which one?"): a voice satellite then listens on."""
+    with _conversations_lock:
+        item = _conversations.get((user_key, conversation_id))
+        return bool(item and item["pending"])
 
 
 # ---- understanding ------------------------------------------------------------------------------------------------
@@ -212,18 +230,23 @@ def suggestions(home, language_code="hu"):
             "examples": examples(vocabulary, lang.code)}
 
 
-def answer(home, text, language_code="hu", conversation_id=None, user_key="", choice=None):
+def answer(home, text, language_code="hu", conversation_id=None, user_key="", choice=None, room=None):
     """One turn: the user's text (or a pressed choice) -> {"conversation_id", "text", "intent", "targets",
-    "results", "choices", "links"}."""
+    "results", "choices", "links"}. `room`: where it was said (a voice satellite's room), or None."""
     lang = language(language_code if language_code in LANGUAGES else "hu")
     conversation = _conversation(user_key, conversation_id)
-    turn = Turn(home, lang, conversation)
-    return turn.run((text or "").strip()[:MAX_TEXT], choice)
+    text = (text or "").strip()[:MAX_TEXT]
+    everywhere = bool(EVERYWHERE.search(text))
+    if everywhere:
+        text = " ".join(EVERYWHERE.sub(" ", text).split())
+    turn = Turn(home, lang, conversation, room, everywhere)
+    return turn.run(text, choice)
 
 
 class Turn:
-    def __init__(self, home, lang, conversation):
+    def __init__(self, home, lang, conversation, room=None, everywhere=False):
         self.home, self.lang, self.conversation = home, lang, conversation
+        self.room, self.everywhere = None if everywhere else room, everywhere
         self.vocabulary = vocabulary_module.build(home.state(), home.scenes(), home.automations())
         self.lists = vocabulary_module.slot_lists(self.vocabulary, lang.code)
         self.slot_lists = Intents.from_dict({"language": lang.code, "intents": {}, "lists": self.lists}).slot_lists
@@ -321,6 +344,22 @@ class Turn:
         key = slots.get("name") or slots.get("name_t")
         return list(self.vocabulary.names.get(key, [])) if key else []
 
+    def here(self, targets):
+        """Those of the targets that are in the room it was said in; all of them where none is (or no room)."""
+        inside = {target.key for target in self.vocabulary.in_area(self.room)} if self.room else set()
+        return [target for target in targets if target.key in inside] or targets
+
+    def kind_named(self, slots, named):
+        """The kind of device meant where a device elsewhere is called just that: "the lamp" said in a room is the
+        room's lamp, not the holiday home's device named "Lamp". None: the name stands for itself."""
+        key = slots.get("name") or slots.get("name_t")
+        if not named or not (self.room or self.everywhere):
+            return None
+        if self.room and any(target in self.vocabulary.in_area(self.room) for target in named):
+            return None
+        forms = [key] + (hungarian.phrase_forms(key, "t") if self.lang.code == "hu" else [])
+        return next((self.lang.kinds[form.casefold()] for form in forms if form.casefold() in self.lang.kinds), None)
+
     def last(self):
         return [self.by_key[key] for key in self.conversation["last"] if key in self.by_key]
 
@@ -329,14 +368,21 @@ class Turn:
         if not self.vocabulary.targets:
             return None, self.reply(self.lang.say("no_devices"), intent=intent)
         named = self.named(slots)
+        kind = self.kind_named(slots, named)
+        if kind:
+            named, slots = [], {**slots, "domain": kind}
         if named:
-            fitting = [target for target in named if fits(target)] or named
+            fitting = self.here([target for target in named if fits(target)] or named)
             devices = {(target.edge, target.device_id) for target in fitting}
             if len(devices) > 1:
                 return None, self.ask_which(intent, slots, fitting)
             return fitting, None
         area = slots.get("area_ban") or slots.get("area") or slots.get("area_i")
         domain = slots.get("domain_t") or slots.get("domain")
+        if self.everywhere:
+            slots = {**slots, "all": True}
+        if not area and (domain or everything):
+            area = self.room  # said in a room, no other named: that room
         if area or domain or everything:
             pool = self.vocabulary.in_area(self.vocabulary.areas.get(area, area)) if area else self.vocabulary.targets
             if domain:
@@ -356,6 +402,10 @@ class Turn:
         last = [target for target in self.last() if fits(target)]
         if last:
             return last, None
+        if self.room and intent in LIGHT_INTENTS:
+            pool = [target for target in self.vocabulary.in_area(self.room) if target.domain == "light" and fits(target)]
+            if pool:
+                return pool, None
         if not self.vocabulary.targets:
             return None, self.reply(self.lang.say("no_devices"), intent=intent)
         self.conversation["pending"] = {"type": "target", "intent": intent, "slots": slots}
@@ -414,11 +464,11 @@ class Turn:
             texts.append(self.lang.say(done, names=self.names([target for target, _ in done_targets]),
                                        value=self.number(value) if isinstance(value, (int, float)) else value))
             self.conversation["last"] = [target.key for target, _ in done_targets]
-        for code in ("ai_pending", "ai_denied", "ai_stopped", "ai_rate_limited", "ai_too_many_pending"):
+        for code in HELD:
             held = [target for target, failure in failed if failure == code]
-            if held:  # an AI's command: the central's AI levels said so
+            if held:  # an AI's or a voice satellite's command: the central's rules said so
                 texts.append(self.lang.say(code, names=self.names(held)))
-        failed = [(target, code) for target, code in failed if not str(code or "").startswith("ai_")]
+        failed = [(target, code) for target, code in failed if code not in HELD]
         if failed:
             texts.append(self.lang.say("failed", names=self.names([target for target, _ in failed]),
                                        reason=", ".join(sorted({code or "error" for _, code in failed}))))
@@ -524,7 +574,7 @@ class Turn:
         def fits(target):
             return target.domain == "climate"
 
-        if not (targets or self.named(slots) or self.last()):
+        if not (targets or self.named(slots) or any(fits(target) for target in self.last())):
             slots = {**slots, "domain": "climate"}  # "22 degrees in the living room": its climate devices
         return self.act("SetTemperature", slots, targets, fits,
                         lambda target: self.command(target, "climate", {"target_temperature": degrees}),
@@ -537,7 +587,7 @@ class Turn:
             climate = target.item("climate")
             return bool(climate) and mode in (climate.options.get("modes") or [mode])
 
-        if not (targets or self.named(slots) or self.last()):
+        if not (targets or self.named(slots) or any(fits(target) for target in self.last())):
             slots = {**slots, "domain": "climate"}
         return self.act("SetMode", slots, targets, fits,
                         lambda target: self.command(target, "climate", {"mode": mode}), "done_mode",
@@ -547,7 +597,8 @@ class Turn:
         def fits(target):
             return target.domain == "cover"
 
-        if not (targets or self.named(slots) or slots.get("area_ban") or slots.get("domain_t") or self.last()):
+        if not (targets or self.named(slots) or slots.get("area_ban") or slots.get("domain_t")
+                or any(fits(target) for target in self.last())):
             slots = {**slots, "domain_t": "cover"}
         return self.act("Open" if opening else "Close", slots, targets, fits,
                         lambda target: self.command(target, "cover", action="open" if opening else "close", args={}),
@@ -570,7 +621,7 @@ class Turn:
         if not self.home.may_control:
             return self.reply(self.lang.say("view_only", names=item["name"]))
         ok, code = (self.home.run_scene if kind == "scene" else self.home.run_automation)(item["id"])
-        if not ok and str(code or "").startswith("ai_"):
+        if not ok and code in HELD:
             return self.reply(self.lang.say(code, names=item["name"]), intent="Run" + kind.title(),
                               results=[{"name": item["name"], "ok": False, "error": code}])
         if not ok:
@@ -589,7 +640,7 @@ class Turn:
 
     def do_GetState(self, slots, targets):
         if targets is None:
-            targets = self.named(slots) or self.last()
+            targets = self.here(self.named(slots)) or self.last()
         if not targets:
             return self.reply(self.lang.say("no_target"), intent="GetState")
         self.conversation["last"] = [target.key for target in targets]
@@ -651,7 +702,10 @@ class Turn:
             elif area:
                 pool = self.vocabulary.in_area(self.vocabulary.areas.get(area, area))
             else:
-                pool = self.named(slots) or self.vocabulary.targets
+                pool = self.here(self.named(slots))
+                if not pool and self.room and self.readings(self.vocabulary.in_area(self.room), sensor):
+                    area, pool = self.room, self.vocabulary.in_area(self.room)
+                pool = pool or self.vocabulary.targets
         else:
             pool = targets
         found = self.readings(pool, sensor)

@@ -142,6 +142,13 @@ class ListenerTest(unittest.TestCase):
 
 @NEEDS_NUMPY
 class LifecycleTest(unittest.TestCase):
+    def test_verbs_as_they_are_spelled(self):
+        for heard, meant in (("Hé, Perec, kapcsolt fel a lámpát.", "kapcsold fel a lámpát"),
+                             ("Hé, Perec! Húsz le a redőnyt!", "Húzd le a redőnyt"),
+                             ("Hé, Perec, mikor kapcsolt a fűtés?", "mikor kapcsolt a fűtés"),
+                             ("Hé, Perec, legyen húsz fok", "legyen húsz fok")):
+            self.assertEqual(voice.command_of(heard), meant)
+
     def test_it_listens_only_while_both_plugins_are_there_and_it_is_turned_on(self):
         installed, settings, stop = {"wakeword"}, {"listen": True}, threading.Event()
 

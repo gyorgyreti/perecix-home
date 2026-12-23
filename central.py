@@ -203,6 +203,7 @@ plugins = None  # the plugins: what is on, where each goes, their packages (plug
 ai_chat = None  # the user's own AI in the assistant's chat (ai_chat.py)
 voice = None  # "Hé, Perec" on the central's microphone (voice.py; the wakeword and whisper plugins)
 voice_sample = None  # a sample sentence in a chosen voice (the Piper plugin's "Try it")
+satellites = None  # the voice satellites in the other rooms (satellites.py)
 announce_wav = None  # text -> WAV bytes in the central's voice (Piper, or the machine's own), for announcements
 ai_oauth = None  # the user's own AI signing in from the internet (ai_oauth.py)
 ai_guard = None  # an AI token's approvals, limits and emergency stop (ai_guard.py)
@@ -287,7 +288,7 @@ def end_sessions(user_id, keep=None):
 
 
 def initialize_database():
-    global db, accounts, mailer, automations, directory, pairing, api_tokens, screens, events, two_factor, camera_mirror, ai_policy, ai_guard, ai_oauth, ai_chat, plugins, voice, voice_sample, announce_wav
+    global db, accounts, mailer, automations, directory, pairing, api_tokens, screens, events, two_factor, camera_mirror, ai_policy, ai_guard, ai_oauth, ai_chat, plugins, voice, voice_sample, announce_wav, satellites
     data_paths["db"].parent.mkdir(parents=True, exist_ok=True)
     db = open_db(data_paths["db"])
     db.row_factory = sqlite3.Row
@@ -441,9 +442,29 @@ def initialize_database():
             except Exception as error:  # the machine's own voice says it then
                 print("announce: Piper did not speak: %s" % error, flush=True)
         return voice_module.say_wav(text)
+    # One Whisper and one "who heard it the clearest" for the central's own microphone and the satellites'.
+    from server import satellites as satellites_module
+    whisper, arbiter = voice_module.SharedWhisper(), voice_module.Arbiter()
     voice = voice_module.Listener(voice_plugin, lambda: plugins.settings(voice_module.WAKE_PLUGIN), voice_answer,
                                   speak=voice_speak, activate=plugin_standard.activate_python, changed=lambda: changed(),
-                                  mute_file=data_paths["state"].parent / "voice-muted")
+                                  mute_file=data_paths["state"].parent / "voice-muted", whisper_factory=whisper, arbiter=arbiter)
+
+    def satellite_ears():
+        """What makes a satellite's ears (the wake word model, Whisper), or None without the two plugins."""
+        wake, whisper_folder = voice_plugin(voice_module.WAKE_PLUGIN), voice_plugin(voice_module.WHISPER_PLUGIN)
+        if wake is None or whisper_folder is None:
+            return None
+
+        def threshold():
+            wanted = plugins.settings(voice_module.WAKE_PLUGIN).get("sensitivity")
+            return voice_module.THRESHOLDS.get(wanted, voice_module.THRESHOLDS["medium"])
+        return lambda: satellites_module.PluginEars(wake, whisper_folder, whisper, plugin_standard.activate_python, threshold)
+
+    satellites = satellites_module.Satellites(
+        db, lock, lambda: mailer.fernet, answer=satellite_answer, plugin_ears=satellite_ears,
+        sound=lambda text: announce_wav(text), clip_url=satellite_clip, arbiter=arbiter, changed=lambda: changed(),
+        log=lambda text: print(text, flush=True), sim_speed=config.get("satellite_sim_speed", 1.0))  # faster in tests
+    satellites.initialize()
     ai_policy = ai_policy_module.AiPolicy(db, lock)
     ai_policy.initialize()
     ai_guard = ai_guard_module.AiGuard(db, lock)
@@ -952,6 +973,8 @@ def snapshot(user):
         speaker = voice_user()
         if not speaker or speaker["id"] != user["id"]:  # only the voice's own user's chat opens on "Hé, Perec"
             state["voice"].pop("woke_at", None)
+    if satellites is not None:  # where the home's other microphones are, and whether they listen (everyone sees it)
+        state["satellites"] = satellites.status(user.get("role") == "admin")
     return state
 
 
@@ -1601,6 +1624,7 @@ def initialize_services():
         threading.Thread(target=replication_loop, daemon=True, name="replication").start()
         threading.Thread(target=software_watch, daemon=True, name="software-update").start()
         threading.Thread(target=voice_watch, daemon=True, name="voice-watch").start()
+        satellites.start()
         load_remote()
         if remote_config:
             tunnel = remote.Tunnel(remote_config, remote_settings, epoch, config["central_port"], config["websocket_port"],
@@ -1823,6 +1847,12 @@ class _VoiceSender:
         return "voice"
 
 
+class _SatelliteSender(_VoiceSender):
+    """A voice satellite as a request's sender: anyone in the room may be speaking (AssistHome holds back more)."""
+
+    by_voice = True
+
+
 def voice_user():
     """Who a spoken command acts as: the admin who last turned the listening on or changed it."""
     row = plugins.rows().get("wakeword") or {}
@@ -1883,6 +1913,54 @@ def voice_answer(text):
     return reply or ""
 
 
+def satellite_user(row):
+    """Who a satellite's commands act as (the user chosen for it), or None when they are gone."""
+    return accounts.user(row["user_id"])
+
+
+satellite_chimes = None  # the small HTTP server satellites with a media player fetch their answer from (chime.py)
+
+
+def satellite_clip(wav, host):
+    """An answer's address for a satellite that fetches its sound itself (kept 10 minutes, an unguessable name)."""
+    global satellite_chimes
+    from drivers._core import clips
+    from drivers.cast.chime import ChimeServer
+    if satellite_chimes is None:
+        satellite_chimes = ChimeServer()
+    clip_id = secrets.token_hex(16)
+    clips.put(clip_id, wav)
+    return satellite_chimes.clip_url(clip_id, host)
+
+
+def satellite_answer(row, text, conversation):
+    """A command said to a voice satellite -> (the assistant's words, the conversation, whether it asked back). The
+    satellite's room is where it is about, its user's rights are what it may do, less what a voice never may
+    (ai_policy.kept_from_voice). The user's own AI is not asked: what is said in a room stays at home."""
+    user, now = satellite_user(row), time.time()
+    if user is None:
+        return "Ennek a hangszatellitnek nincs felhasználója.", None, False
+    turn = {"id": uuid.uuid4().hex[:12], "user_id": user["id"], "at": now, "updated": now, "heard": text, "pending": True,
+            "satellite": {"name": row["name"], "room": row["room"]}, "by": "assistant"}
+    voice_turns.append(turn)
+    changed()
+    go_on, reply = False, None
+    try:
+        answer = ApiContext(_SatelliteSender(), user).assist(text, "hu", conversation, None, room=row["room"])
+        conversation, reply = answer.get("conversation_id"), answer.get("text")
+        go_on = ApiContext._assistant().waiting(user["id"], conversation)
+        turn.update(answer_detail=answer, conversation=conversation)
+    except Exception as error:  # told aloud
+        print("satellite: no answer: %s: %s" % (type(error).__name__, error), flush=True)
+        reply = "Ezt most nem tudom megválaszolni."
+    turn.update(answer=reply or "", answered_at=time.time(), updated=time.time(), pending=False)
+    changed()
+    if events is not None:  # that there was one and where, never what was said
+        events.record("system", "voice_command", actor=user, source="voice",
+                      details={"answered": bool(reply), "satellite": row["name"]})
+    return reply or "", conversation, go_on
+
+
 def forget_assistant(user_id, one=False, turn_id=None):
     """A user's assistant conversations deleted everywhere the central keeps them: the spoken ones, the assistant's
     and their own AI's memory of them, the last heard on the microphone; their browsers delete theirs when they see
@@ -1892,6 +1970,7 @@ def forget_assistant(user_id, one=False, turn_id=None):
         voice_turns.remove(turn)
     if voice_talk["user"] == user_id:
         voice_talk.update(user=None, assist=None, ai=None, at=0.0)
+    satellites.forget(user_id)
     ai_chat.forget(user_id)
     try:
         ApiContext._assistant().forget_conversations(user_id)
@@ -2210,6 +2289,7 @@ class AssistHome:
 
     def __init__(self, handler, user, may_control, ai_token=None):
         self.handler, self.user, self.may_control, self.ai_token = handler, user, may_control, ai_token
+        self.by_voice = getattr(handler, "by_voice", False)  # said to a voice satellite: who speaks is not known
 
     def state(self):
         return snapshot(self.user)
@@ -2227,6 +2307,11 @@ class AssistHome:
             held = ai_command(self.user, self.ai_token, wanted, self.handler.client_ip())
             if held is not None:
                 return False, held[1].get("code")
+        if self.by_voice:
+            device = user_device(self.user, target, device_id)
+            if device is None or ai_policy_module.kept_from_voice(device, command):
+                self._log("device", "command", False, target, device_id, event_log.details_of(command))
+                return False, "voice_denied"
         try:
             status, body = routes.devices.device_command(_Answered(), central, self.user, wanted)
         except ApiFailure as failure:
@@ -2238,7 +2323,14 @@ class AssistHome:
         return ok, None if ok else (body or {}).get("code") or "error_%s" % status
 
     def _ai_steps(self, kind, item_id):
-        """None (go on), or the code an AI token gets for a scene or automation."""
+        """None (go on), or the code an AI token (or a voice satellite) gets for a scene or automation."""
+        if self.by_voice:
+            devices = {(edge["id"], device["id"]): device for edge in controllers_state()["edges"] for device in edge["devices"]}
+            scenes = {item["id"]: item for item in automations._scenes()}
+            item = next((item for item in (scenes.values() if kind == "scene" else automations._automations())
+                         if item["id"] == item_id), None)
+            if item and ai_guard_module.steps_kept_from_voice(item["actions"], devices, scenes):
+                return "voice_denied"
         if self.ai_token is None:
             return None
         found = next((item for item in (automations._scenes() if kind == "scene" else automations._automations())
@@ -2453,11 +2545,11 @@ class ApiContext:
         home = AssistHome(self.handler, self.user, self._may_control(), self.ai_token)
         return self._assistant().suggestions(home, language)
 
-    def assist(self, text, language, conversation_id, choice):
+    def assist(self, text, language, conversation_id, choice, room=None):
         assist_engine = self._assistant()
         home = AssistHome(self.handler, self.user, self._may_control(), self.ai_token)
         try:
-            return assist_engine.answer(home, text, language, conversation_id, self.user["id"], choice)
+            return assist_engine.answer(home, text, language, conversation_id, self.user["id"], choice, room)
         except Exception as error:  # a fault in understanding one sentence answers that request, nothing more
             print("assistant: a sentence could not be answered: %s: %s" % (type(error).__name__, error), flush=True)
             raise ApiFailure(500, "assistant_error", "The assistant could not answer this")

@@ -3603,8 +3603,77 @@ API_PAGE = "API"  # --quick --models API: the API page (Scalar) only
 PAIR_MACHINE = "Valódi vezérlő"  # --quick --models "Valódi vezérlő": a real machine's pairing (Windows and macOS/Linux)
 ASSISTANT = "Asszisztens és AI"  # --quick --models "Asszisztens és AI": the assistant, AI access and own-AI wizard
 VOICE = "Asszisztens hangja"  # --quick --models "Asszisztens hangja": speech in and out (the browser's speech simulated)
+SATELLITE = "Hangszatellit"  # --quick --models "Hangszatellit": the voice satellites (two simulated ones)
 AI_CHAT = "AI a chatben"  # --quick --models "AI a chatben": the user's own AI in the assistant's chat (a simulated model)
 AI_PHONE = "Saját AI telefonon"  # --quick --models "Saját AI telefonon": the wizard's phone ways and an app's sign-in
+
+
+def check_satellites(app):
+    """Admin → Hangszatellitek: two simulated satellites; a sentence beside one switches its own room's lamp and only
+    that one answers; muting, a broken connection, removal."""
+    page, base = app.page, app.url.rstrip("/")
+    rooms = {"E2E konyhai": "E2E Konyha", "E2E előszobai": "E2E Előszoba"}
+    lamps = [(edge["id"], device["id"], device.get("tags") or []) for edge in app.api_state()["edges"]
+             for device in edge["devices"] if device["name"] == "Lámpa"][:2]
+
+    def label(target, device_id, tags):
+        page.request.post(base + "/api/devices/labels", data={
+            "target": target, "device_id": device_id, "channels": [{"channel": 1, "name": None, "tags": tags}]})
+
+    def lamp_on(index):
+        return next(device["on"] for edge in app.api_state()["edges"] if edge["id"] == lamps[index][0]
+                    for device in edge["devices"] if device["id"] == lamps[index][1])
+
+    def card(name):
+        return page.get_by_test_id("satellite-card").filter(has_text=name)
+
+    before = [lamp_on(0), lamp_on(1)]
+    started = time.time()
+    for (target, device_id, _), room in zip(lamps, rooms.values()):
+        label(target, device_id, [room])
+    page.evaluate("location.hash = '#/admin/hangszatellitek'")
+    for name, room in rooms.items():
+        page.get_by_role("button", name="Szimulált szatellit", exact=True).click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_label("Név").fill(name)
+        dialog.get_by_label("Szoba").fill(room)
+        dialog.get_by_role("button", name="Mentés", exact=True).click()
+        expect(card(name).get_by_test_id("satellite-state")).to_have_text("Figyel", timeout=TIMEOUT_MS)
+    report(True, "hangszatellit: két szimulált szatellit hozzáadva, figyelnek")
+    word = "le" if before[0] else "fel"
+    card("E2E konyhai").get_by_label("Mit mondasz mellette?").fill(f"Hé, Perec, kapcsold {word} a lámpát")
+    card("E2E konyhai").get_by_role("button", name="Kimondom", exact=True).click()
+    report(wait_for(lambda: lamp_on(0) != before[0], 15), "hangszatellit: szoba nélküli parancs a saját szobájának lámpáját kapcsolta")
+
+    def turns():
+        found = page.request.get(base + f"/api/voice/turns?since={started}").json()["turns"]
+        return [turn for turn in found if not turn.get("pending")]
+    wait_for(turns, 10)
+    time.sleep(1)  # the other one would have answered by now
+    report([turn["satellite"]["name"] for turn in turns()] == ["E2E konyhai"] and lamp_on(1) == before[1],
+           "hangszatellit: a mondatot mindkettő hallotta, csak a közelebbi felelt")
+    card("E2E előszobai").get_by_role("button", name="Kapcsolat megszakítása", exact=True).click()
+    report(wait_for(lambda: card("E2E előszobai").get_by_test_id("satellite-state").inner_text() == "Nem elérhető", 8)
+           and wait_for(lambda: card("E2E előszobai").get_by_test_id("satellite-state").inner_text() == "Figyel", 15),
+           "hangszatellit: a megszakadt kapcsolat magától visszaállt")
+    page.get_by_test_id("satellite-indicator").click()
+    page.get_by_test_id("satellites-mute-all").click()
+    page.keyboard.press("Escape")
+    expect(card("E2E konyhai").get_by_test_id("satellite-state")).to_have_text("Némítva", timeout=TIMEOUT_MS)
+    expect(card("E2E konyhai").get_by_role("button", name="Kimondom", exact=True)).to_be_disabled(timeout=TIMEOUT_MS)
+    page.get_by_role("button", name="Mind visszakapcsolása", exact=True).click()
+    expect(card("E2E konyhai").get_by_test_id("satellite-state")).to_have_text("Figyel", timeout=TIMEOUT_MS)
+    report(True, "hangszatellit: mind némítva a fejlécben, majd visszakapcsolva")
+    for name in rooms:
+        card(name).get_by_role("button", name="Törlés", exact=True).click()
+        page.get_by_role("dialog").get_by_role("button", name="Törlés", exact=True).click()
+        expect(card(name)).to_have_count(0, timeout=TIMEOUT_MS)
+    report(not app.api_state()["satellites"]["items"], "hangszatellit: mindkettő törölve")
+    for index, (target, device_id, tags) in enumerate(lamps):
+        if lamp_on(index) != before[index]:
+            page.request.post(base + "/api/command", data={"target": target, "device_id": device_id, "on": before[index]})
+        label(target, device_id, tags)
+    page.evaluate("location.hash = '#/'")
 
 
 def check_pair_machine(app):
@@ -5334,6 +5403,7 @@ def run_full(app, args, browser, original_language, original_view):
     check_driver_mocks(app)
     check_simulated_network(app)
     check_pair_machine(app)
+    check_satellites(app)
     step("fiókok: regisztráció, jogkérés, jóváhagyás, értesítések, admin felület")
     step("jelenetek és automatizmusok")
     check_automations(app)
@@ -5367,7 +5437,7 @@ def main():
     global QUICK
     QUICK = args.quick and not args.wait
     if args.quick:
-        unknown = [model for model in args.models if model not in {spec[1] for spec in MOCK_DEVICES} | {SIMNET, API_PAGE, PAIR_MACHINE, ASSISTANT, AI_PHONE, AI_CHAT, VOICE}]
+        unknown = [model for model in args.models if model not in {spec[1] for spec in MOCK_DEVICES} | {SIMNET, API_PAGE, PAIR_MACHINE, ASSISTANT, AI_PHONE, AI_CHAT, VOICE, SATELLITE}]
         if unknown:
             print("ismeretlen modell: %s (ismertek: %s)" % (", ".join(unknown), "; ".join(spec[1] for spec in MOCK_DEVICES)))
             return 2
@@ -5475,6 +5545,8 @@ def run(args, user, password):
                     check_api(app)
                 if PAIR_MACHINE in wanted:
                     check_pair_machine(app)
+                if SATELLITE in wanted:
+                    check_satellites(app)
                 post_preferences(app, {"language": original_language, "overview_view": original_view})
             else:
                 run_full(app, args, browser, original_language, original_view)

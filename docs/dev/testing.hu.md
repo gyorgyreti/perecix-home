@@ -103,6 +103,9 @@ a meghajtót fedi le minden modellen.
   telefonos útjai (kikapcsolt távoli elérés: miért kell; bekapcsolt, az oldalnak válaszolva: a cím és a lépések), és
   egy app belépése (OAuth) helyi visszatérési címmel: az engedélyező oldal, a kód, a tokenek, egy MCP-kérés, a
   kapcsolat a listában a telefonosként.
+- **Hangszatellitek** (`--models "Hangszatellit"` a gyors smoke-ban; a teljes futásban mindig): két szimulált szatellit
+  kerül fel az oldalon, az egyik mellett elhangzik egy mondat, és csak az felel, a saját szobájáról; némítás, megszakadó
+  kapcsolat, törlés.
 - **Az asszisztens hangja** (`--models "Asszisztens hangja"` a gyors smoke-ban; a teljes futásban mindig): a böngésző
   beszédét szimulálva a felhős felismerés engedélye, egy kimondott parancs végrehajtva és jelölve, egy bizonytalan a
   szövegdobozba tippekkel, egy válasz felolvasva, a hangválasztó.

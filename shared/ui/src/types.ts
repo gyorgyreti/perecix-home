@@ -352,6 +352,32 @@ export interface DashboardState {
   plugin_notice?: PluginNotice[];
   /** "Hé, Perec" on the central's microphone: whether it listens (everyone sees it); admins also what it heard. */
   voice?: VoiceState;
+  /** The voice satellites in the other rooms (everyone sees where they are and whether they listen). */
+  satellites?: SatellitesState;
+}
+
+export interface SatelliteInfo {
+  id: string;
+  name: string;
+  /** The tag its commands are about when no other room is named. */
+  room: string;
+  muted: boolean;
+  simulated: boolean;
+  /** no_plugins: the central lacks the wake word or the speech recognition plugin; checking: a wake-up is confirmed;
+   * hearing: the command is being said. */
+  state: 'connecting' | 'starting' | 'offline' | 'wrong_key' | 'no_plugins' | 'listening' | 'checking' | 'hearing' | 'answering' | 'muted';
+  /** Admins only. */
+  host?: string | null;
+  port?: number | null;
+  user_id?: string;
+  model?: string | null;
+  error?: string | null;
+}
+
+export interface SatellitesState {
+  items: SatelliteInfo[];
+  /** All of them at once. */
+  muted: boolean;
 }
 
 export interface VoiceState {

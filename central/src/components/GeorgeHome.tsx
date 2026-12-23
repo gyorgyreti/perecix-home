@@ -23,6 +23,7 @@ import type { CentralApi, ConnectionStatus, RegistrationData, SetupState } from 
 import { CentralRoleCard, ConnectionBanner, ControllerAlerts } from './CentralRole';
 import { UpdateBanner } from './UpdateBanner';
 import { PluginBanner } from './PluginBanner';
+import { SatelliteIndicator } from './SatelliteIndicator';
 import { VoiceIndicator } from './VoiceIndicator';
 import { ControllerRunLog } from './ControllerRunLog';
 import { registry } from '../registry';
@@ -837,7 +838,8 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
   } else if (route?.page === 'admin') {
     content = isAdmin ? (
       <AdminPage api={dataSource} route={route.admin} account={account} refreshKey={refreshKey}
-        onNavigate={hash => { location.hash = hash; }} onBack={goBack} aiStopped={aiState?.stopped ?? null} />
+        onNavigate={hash => { location.hash = hash; }} onBack={goBack} aiStopped={aiState?.stopped ?? null}
+        satellites={state?.satellites} rooms={knownTags} />
     ) : (
       <Stack spacing={2} alignItems="flex-start">
         <Typography variant="h5" component="h1">{at('errorForbidden')}</Typography>
@@ -1076,6 +1078,8 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
             ))}
             {loggedIn && <VoiceIndicator voice={state?.voice} admin={state?.account?.role === 'admin'}
               onMute={dataSource.setVoiceMuted ? muted => void dataSource.setVoiceMuted!(muted).catch(reason => setError(describe(reason))) : undefined} />}
+            {loggedIn && <SatelliteIndicator satellites={state?.satellites}
+              onMute={dataSource.setSatelliteMuted ? (muted, id) => void dataSource.setSatelliteMuted!(muted, id).catch(reason => setError(describe(reason))) : undefined} />}
             {loggedIn && state?.notifications && (
               <NotificationBell notifications={state.notifications} onNavigate={hash => (hash ? navigate(hash) : goHome())}
                 onRead={ids => void dataSource.markNotificationsRead(ids).catch(reason => setError(describe(reason)))} />

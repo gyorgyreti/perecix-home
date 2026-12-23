@@ -774,6 +774,14 @@ export interface CentralApi extends GeorgeHomeDataSource {
   renewApiToken?(id: string, days?: number): Promise<void>;
   /** The central's microphone ("Hé, Perec"): anyone signed in mutes it and turns it back on. */
   setVoiceMuted?(muted: boolean): Promise<void>;
+  /** The voice satellites: anyone signed in mutes one (or, without an id, all of them); the rest is the admins'. */
+  setSatelliteMuted?(muted: boolean, id?: string): Promise<void>;
+  addSatellite?(input: SatelliteInput): Promise<void>;
+  updateSatellite?(id: string, changes: Partial<Pick<SatelliteInput, 'name' | 'room' | 'user_id'>>): Promise<void>;
+  removeSatellite?(id: string): Promise<void>;
+  /** A simulated one: a sentence said beside it (`others`: the other simulated ones hear it from afar); its link broken. */
+  sayToSatellite?(id: string, text: string, others: boolean): Promise<void>;
+  dropSatellite?(id: string): Promise<void>;
   /** Admins: a sample sentence in a Piper voice and speed on the central's speaker (before saving them). */
   tryVoice?(values: { voice: string; speed: string }): Promise<void>;
   /** Admins: the release's plugins, on or off, and per controller where each is and why not. */
@@ -1099,7 +1107,19 @@ export interface PluginInfo {
 }
 
 
-/** One spoken command on the central's microphone ("Hé, Perec") and its answer. */
+export interface SatelliteInput {
+  name: string;
+  room: string;
+  /** Whose rights it acts with. */
+  user_id?: string;
+  simulated?: boolean;
+  host?: string;
+  port?: number;
+  /** Empty: a new device, which gets its own. */
+  key?: string;
+}
+
+/** One spoken command ("Hé, Perec", on the central's microphone or a satellite) and its answer. */
 export interface VoiceTurn {
   id: string;
   /** Unix seconds when it was heard; when it last changed (heard, then answered). */
@@ -1110,6 +1130,8 @@ export interface VoiceTurn {
   pending?: boolean;
   answer?: string | null;
   by: 'assistant' | 'ai';
+  /** The voice satellite it was said to; none: the central's own microphone. */
+  satellite?: { name: string; room: string };
   provider?: string | null;
   actions?: AiChatAction[];
   answer_detail?: AssistAnswer;

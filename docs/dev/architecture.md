@@ -208,6 +208,24 @@ every page. `tests/test_voice.py` runs it with a fake microphone and models.
 The model is made and measured by `tools/wakeword.py` from CC0 speech only (what it needs is at its top); changing the
 wake word means its phrases there, `PROMPT` and `WORD` in `server/voice.py`, and the texts that name it.
 
+**Voice satellites (`server/satellites.py`).** Microphones in the other rooms, talking ESPHome's native API
+(`satellite_link.py`, on the Bluetooth proxies' Noise code). **The central connects to the satellite**, only on a private
+address and only with a key; nothing on the central listens for satellites, so an unpaired device can neither send
+sound nor hear any. A device without a key is given a random one (the key is kept encrypted, and taken back when the
+satellite is removed). The first handshake of such a device does not prove who answers, so pair it on a network you trust.
+Each satellite has a `Station` (one thread): wake word (the central's model on its sound, or the satellite's own), then
+`voice.Arbiter` (every microphone that heard it within 0.4 s claims it; the one where speech stands out most from its
+own noise wins, the others stay quiet for 2 s), Whisper, `satellite_answer`, and the answer as sound over the link
+(a plain speaker) or as an address (a media player). Before a command is carried out the station checks that it is
+still connected and not muted; else the command is dropped. A muted satellite is unsubscribed (it stops its
+microphone), and any sound that still comes is dropped. The assistant gets the satellite's `room`: with no place named
+it is that room, and when nothing fits there it says so instead of taking another room's device. It acts with the chosen
+user's rights, never through the user's own AI, and never opens a gate or starts a safety or baby function, in a
+scene or automation either (`ai_policy.kept_from_voice`): who speaks is not known. `satellite_mock.py` is a
+simulated satellite: the real protocol, with text in place of speech (`SimulatedEars`), so it needs no plugin. Tests:
+`tests/test_satellites.py`. For "Hé, Perec" on a real device its ESPHome configuration has to stream all the time
+(`use_wake_word: true` and `voice_assistant.start_continuous`); one with a wake word of its own works as it is, with that word.
+
 **Announcements on a speaker (CAST-13).** A media player's `play_media` with the address `say:<text>` (the full
 view's "Announcement" field, an automation's or scene's play, the AI's `control_device`) is turned into sound on the
 central before it is queued (`central.py` `announcement`): the `piper` plugin's voice (`voice.piper_wav`), else the

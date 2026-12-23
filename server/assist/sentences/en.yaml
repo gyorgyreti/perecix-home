@@ -309,6 +309,7 @@ responses:
   ai_stopped: "The AI connections are stopped right now (emergency stop)."
   ai_rate_limited: "Too many commands at once; wait a little."
   ai_too_many_pending: "Several requests already wait for approval; decide those first."
+  voice_denied: "{names}: not from a voice satellite, only in Perecix Home itself."
   partly: "Did not work: {names}."
   failed: "Did not work: {names} ({reason})."
   not_understood: "I did not understand that. Try saying it another way, or ask what I can do."

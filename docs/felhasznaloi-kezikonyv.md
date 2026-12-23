@@ -47,6 +47,22 @@ Amit erről érdemes tudni:
 - **Ha a cím illetéktelen kezekbe került,** nyomd meg az **Új cím** gombot. A régi cím azonnal és véglegesen megszűnik, senki nem kaphatja meg többé; a könyvjelzőket és a kezdőképernyő ikonját az újjá kell cserélni.
 - **Bármikor kikapcsolhatod.** Ilyenkor a Perecix Home csak otthonról érhető el; visszakapcsoláskor ugyanazt a címet kapod vissza.
 
+## Hang a többi szobában: hangszatellitek
+
+A hangszatellit egy mikrofon hangszóróval egy másik szobában. Az **Admin → Hangszatellitek** oldalon adható hozzá:
+
+- **Kipróbálás eszköz nélkül:** „Szimulált szatellit”. Megadod a szobáját, beírod, mit mondanál mellette, és a válasz a
+  chatben is megjelenik. Két szimulált szatellittel az is látszik, hogy egy mondatra csak a közelebbi felel.
+- **Valódi szatellit:** ESPHome-alapú, mikrofonos eszköz, a címével. Ha még nincs kulcsa, a központ ad neki; ha van, azt
+  add meg. Az első párosítást a saját, megbízható hálózatodon végezd. Kell hozzá a központon a „Hé, Perec” ébresztőszó
+  és a Whisper bővítmény (ma csak Macen futó központon érhetők el). Valódi eszközön még nem próbáltuk.
+- **Szoba:** olyan címke, amilyen az ott lévő eszközökön van. „Hé, Perec, kapcsold fel a lámpát”: a szatellit
+  szobájának lámpája. Másik szobához mondd a nevét, az egész lakáshoz azt, hogy „mindenhol”.
+- **Némítás:** a fejlécben bárki némíthatja egyenként vagy mindet; ilyenkor a szatellit nem küld hangot. Újraindítás
+  után is némítva marad.
+- **Biztonság:** a hang titkosítva a központig megy, és nem marad meg. Kaput, garázst hangszatellitről nem lehet nyitni,
+  biztonsági és babafunkciót nem lehet indítani, bármelyik felhasználó jogaival működik is.
+
 ## Ha a központ vagy egy vezérlő kiesik
 
 Ha egy Pi kiesik (áramszünet, kihúztak egy kábelt, elromlott), a kezdőoldal tetején nagy piros riasztás jelenik meg. Ez mutatja a Pi nevét és azt, hogy mikor jelentkezett utoljára. Amíg nem áll vissza, az eszközei nem vezérelhetők, és az ott futó szabályok sem működnek, ezért nézd meg minél hamarabb: van-e árama, és eléri-e a hálózatot.
