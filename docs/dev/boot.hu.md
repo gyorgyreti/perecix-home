@@ -25,6 +25,7 @@ python -m tools.boot_env check     # minden részt kipróbál
 | `move` | egy kitalált Perecix Home-ot új Home Assistantba költöztet, szimulált eszközökkel; a `--keep` futva hagyja |
 | `take` | a `move` által átköltöztetett otthont a Home Assistant saját mentéséből visszahozza egy, a képből indított otthonba |
 | `wifi` | az első csatlakozás kábel nélkül: az emulált Raspberry Pi egy virtuális routerrel és egy virtuális telefonnal |
+| `disks` | a boot-pendrive tesztjei kis virtuális lemezeken, kb. egy perc (`tests/test_boot_disks.py`) |
 | `drive` | a boot-pendrive munkája virtuális lemezen: PH, a mentése, HA (amely tényleg elindul róla), újra PH, és mindkét mentés visszaállítása |
 | `drive-image` | elkészíti a boot-pendrive saját képét (`perecix-drive.img` a kötetben), benne mindkét rendszer képével |
 | `drive-starts` | ezt a képet indítja el az emulátorban, a gép lemeze a `drive` virtuális lemeze |
@@ -43,7 +44,7 @@ A próba Home Assistant belépése az első indításkor készül, és a `data/b
 | `boot/sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók); `home.py` a kitalált Perecix Home, `devices.py` a szimulált eszközei |
 | `boot/image/` | a kép elkészítése: `customise.sh`, a szolgáltatás és a hálózati neve (`perecix.local`); `drive.sh`: a boot-pendrive képe (`perecix-boot.local`) |
 | `boot/wifi/` | az első csatlakozás kábel nélkül: `radio.py` (NetworkManager), `setup.py`, az oldala és az oldal kiszolgálója |
-| `boot/drive/` | a boot-pendrive: `disk.py` (mi van egy lemezen), `backup.py`, `switch.py` (a váltás és a naplója), `server.py` és az oldala |
+| `boot/drive/` | a boot-pendrive: `disk.py` (mi van egy lemezen), `backup.py`, `writing.py` (egy rendszer a lemezre), `switch.py` (a váltás és a naplója), `server.py` és az oldala |
 | `boot/migration/` | a `to_ha.py` elkészíti a költözés tervét, a `perecix_import/` a Home Assistantban végrehajtja |
 
 ## Költözés a Home Assistantba
@@ -87,20 +88,29 @@ A pendrive egy külön Raspberry Pi OS, amely otthon helyett a `boot.drive.serve
 `http://perecix-boot.local` címen van. Egy váltás sorrendje:
 
 1. Megnézi, mi van a gép lemezén (`disk.system_on`), és mi vihető át (`switch.carried`). Az ismeretlen rendszerhez nem
-   nyúl, és azt a lemezt, amelyről maga fut, sosem ajánlja fel.
+   nyúl, és ahhoz a lemezhez sem, amelyen nincs partíciós tábla, de van rajta valami. Azt a lemezt, amelyről maga fut, sosem
+   ajánlja fel, és a használatban lévő lemez megnyitását a kernel is megtagadja.
 2. Ha a gép áramszünettel állt le, előbb befejezi a fájlrendszerek naplóját, ahogy a gép következő indulása is tenné.
    Utána a mentés: a partíciós tábla és amit a fájlrendszerek használnak, lezárt darabokban, majd visszaolvassa a pendrive-ról. A
    helyreállító kód a telefonon készül, egyszer látszik, és sehol nem marad meg. 100 bites; a kulcsot scrypt készíti belőle.
-3. A másik rendszer képét felírja, és visszaolvassa. A lemez elejét írja utoljára, így fél rendszer sosem indul el.
-4. Ami átmegy, azt az új rendszer mellé teszi, és az az első indulásakor veszi át.
+3. A másik rendszer képét végigolvassa: épnek kell lennie, és el kell férnie. Csak ezután írja fel (`writing.py`): először a
+   munka jelét a partíciós tábla helyére, utána a rendszert, amelyet visszaolvas, a lemez elejét pedig utoljára.
+4. Ami átmegy, azt az új rendszer mellé teszi, mielőtt a lemez elejét kiírja; a rendszer az első indulásakor veszi át. Ha ez
+   nem sikerül, a rendszer akkor is ott van, és az oldal szól.
 
-A pendrive-on a `journal.json` mutatja, meddig jutott. Áramszünet után az oldal szól, hogy a munka félbemaradt; újra
-elvégezhető, vagy visszaállítható a mentés. A visszaállítás az egész mentést végigolvassa, mielőtt az első bájtot kiírja.
+Így azon a lemezen, amely közben áram nélkül maradt, ott van a jel, és semmi nem indul el róla. A jel ugyanaz, mint a
+pendrive `journal.json` fájljában, ezért a pendrive meg tudja különböztetni a félbehagyott lemezt egy másik otthonétól. Az
+oldal szól, hogy a munka félbemaradt; újra elvégezhető, vagy visszaállítható a mentés. A visszaállítás ugyanígy megy, miután
+az egész mentést végigolvasta.
 
 Az oldalt elsőként megnyitó böngésző kezeli a pendrive-ot a gép következő indításáig. A parancsai lezárva és sorszámozva
 mennek, így nem olvashatók el, és nem küldhetők el újra. Amit nem véd ki: ha az otthoni hálózaton valaki más nyitja meg
 előbb az oldalt, amíg a gép a pendrive-ról fut. A mentés kódja és adatai neki is olvashatatlanok, és a tulajdonos látja,
-hogy a pendrive foglalt.
+hogy a pendrive foglalt. Az oldal csak az otthoni hálózat címére vagy nevére válaszol, így egy internetes weboldal nem
+érheti el a böngészőn keresztül.
+
+A pendrive otthonról otthonra jár. Ha a gépet az oldalán kapcsolják ki, elfelejti az otthon wifijét. Az eszközök kulcsairól
+csak addig van rajta másolat, amíg egy rendszert ír; a soha be nem fejezett munka után a következőig ott marad.
 
 A pendrive-nak saját lemezazonosítója van. A gépen lévő Perecix Home ugyanabból a képből készül, és azonos azonosítóval a gép
 arról a lemezről is futhatna, amelyet éppen írunk.

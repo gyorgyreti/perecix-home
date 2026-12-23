@@ -2,13 +2,16 @@
 
 import base64
 import json
+import lzma
 import os
 import stat
+import struct
 import sys
 import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -21,7 +24,7 @@ from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305  # noqa
 from cryptography.hazmat.primitives.hashes import SHA256  # noqa: E402
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: E402
 
-from boot.drive import backup, disk, server, switch  # noqa: E402
+from boot.drive import backup, disk, server, switch, writing  # noqa: E402
 
 
 def sealed(message, theirs):
@@ -81,7 +84,10 @@ class BackupTest(unittest.TestCase):
     def test_it_comes_back_bit_by_bit_and_leaves_the_rest_alone(self):
         target = self.folder / "target"
         target.write_bytes(b"\xff" * len(self.data))
-        backup.restore(self.file, self.code, target, len(self.data))
+        given, told = [], []
+        backup.restore(self.file, self.code, target, len(self.data), "j" * 32, lambda done, whole: told.append(done / whole),
+                       give=lambda first: given.append((first == self.data[:len(first)], disk.mark_on(target))))
+        self.assertEqual((given, told[-1], told), ([(True, "j" * 32)], 1, sorted(told)))
         back = target.read_bytes()
         for start, end in self.extents:
             self.assertEqual(back[start:end], self.data[start:end])
@@ -104,15 +110,27 @@ class BackupTest(unittest.TestCase):
             backup.check(self.file, backup.new_code())
         self.assertEqual(str(failure.exception), "wrong_code")
 
+    def emptied(self, raw):
+        """With a header that says there is nothing in it, and nothing after."""
+        at = len(backup.MAGIC)
+        size = struct.unpack(">I", raw[at:at + 4])[0]
+        header = json.dumps({**json.loads(raw[at + 4:at + 4 + size]), "extents": []}).encode()
+        return raw[:at] + struct.pack(">I", len(header)) + header
+
+    def long_piece(self, raw):
+        at = len(backup.MAGIC)
+        at += 4 + struct.unpack(">I", raw[at:at + 4])[0]
+        return raw[:at] + b"\xff\xff\xff\xff" + raw[at + 4:]
+
     def test_a_damaged_backup_is_found_before_the_disk_is_touched(self):
         good, bad, target = self.file.read_bytes(), self.folder / "bad", self.folder / "untouched"
         middle = len(good) // 2
         for name, raw in (("changed", good[:middle] + bytes([good[middle] ^ 1]) + good[middle + 1:]), ("cut", good[:-10]),
-                          ("longer", good + b"x"), ("header", good.replace(b'"system":"ph"', b'"system":"ha"')), ("empty", b"")):
+                          ("longer", good + b"x"), ("without parts", self.emptied(good)), ("a length", self.long_piece(good)), ("header", good.replace(b'"system":"ph"', b'"system":"ha"')), ("empty", b"")):
             bad.write_bytes(raw)
             target.write_bytes(b"old" * 10)
             with self.subTest(name), self.assertRaises(backup.BadBackup):
-                backup.restore(bad, self.code, target, len(self.data))
+                backup.restore(bad, self.code, target, len(self.data), "j" * 32)
             self.assertEqual(target.read_bytes(), b"old" * 10)
 
     def test_no_half_backup_is_left_and_a_smaller_disk_is_refused(self):
@@ -120,7 +138,110 @@ class BackupTest(unittest.TestCase):
             backup.make(self.disk, [(0, len(self.data) + 10)], self.folder / "half", self.code, {"disk_size": 1})
         self.assertEqual(list(self.folder.glob("half*")), [])
         with self.assertRaises(ValueError):
-            backup.restore(self.file, self.code, self.disk, len(self.data) - 1)
+            backup.restore(self.file, self.code, self.disk, len(self.data) - 1, "j" * 32)
+
+
+class WritingTest(unittest.TestCase):
+    """A disk is a whole system or none, wherever the writing stops."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        self.disk = self.folder / "disk"
+        self.disk.write_bytes(b"old " * (4 << 20))
+        self.pieces = [(at, os.urandom(1 << 20)) for at in range(0, 12 << 20, 1 << 20)]
+
+    def write(self, pieces, give=lambda first: None):
+        writing.write(self.disk, pieces, 12 << 20, "a" * 32, give)
+
+    def test_cut_anywhere_it_has_the_mark_and_no_beginning(self):
+        def cut(after):
+            yield from self.pieces[:after]
+            raise KeyboardInterrupt
+
+        def no_power(first):
+            raise KeyboardInterrupt
+        for name, pieces, give in (("at once", cut(0), None), ("at the first", cut(1), None), ("later", cut(9), None), ("at the end", self.pieces, no_power)):
+            with self.subTest(name), self.assertRaises(KeyboardInterrupt):
+                self.write(pieces, give or (lambda first: None))
+            raw = self.disk.read_bytes()
+            self.assertEqual((disk.mark_on(self.disk), set(raw[4096:1 << 20])), ("a" * 32, {0}))
+            self.assertEqual(set(raw[-(1 << 20):]), {0})
+
+    def test_whole_it_has_no_mark(self):
+        self.write(self.pieces)
+        self.assertEqual(self.disk.read_bytes()[:12 << 20], b"".join(data for _, data in self.pieces))
+        self.assertIsNone(disk.mark_on(self.disk))
+
+    def test_a_disk_that_keeps_something_else_is_found_out(self):
+        for wrong in (0, 5 << 20):
+            def read_back(path, written, progress, kept=writing._read_back, wrong=wrong):
+                if any(at == wrong for at, _, _ in written):
+                    with open(path, "r+b") as file:
+                        file.seek(wrong)
+                        file.write(b"other")
+                kept(path, written, progress)
+            with self.subTest(wrong), unittest.mock.patch.object(writing, "_read_back", read_back), self.assertRaises(OSError):
+                self.write(self.pieces)
+            self.assertEqual(disk.mark_on(self.disk), "a" * 32)
+
+
+class JournalTest(unittest.TestCase):
+    """The drive goes from machine to machine; its journal must not speak of one when it is in another."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        self.disk = self.folder / "disk"
+        self.disk.write_bytes(bytes(5 << 20))
+        self.drive = switch.Drive(self.folder / "drive", self.disk)
+
+    def test_a_job_is_cut_only_on_the_disk_that_has_its_mark(self):
+        self.drive.note("writing", job="a" * 32, to="ha", backup="x.backup")
+        self.assertIsNone(self.drive.cut())
+        self.disk.write_bytes(disk.mark("b" * 32))
+        self.assertIsNone(self.drive.cut())
+        self.disk.write_bytes(disk.mark("a" * 32))
+        self.assertEqual(self.drive.cut()["to"], "ha")
+        self.drive.note("done")
+        self.assertIsNone(self.drive.cut())
+        self.assertNotIn("backup", self.drive.state())  # nothing of the job before
+
+    def test_what_a_power_cut_left_is_cleared(self):
+        half = self.drive.backups / "ph-1.backup.part"
+        for step, left in (("writing", True), ("done", False)):
+            half.touch()
+            self.drive._keep({"key": "secret"})
+            self.drive.note(step)
+            self.drive.tidy()
+            self.assertEqual((half.exists(), self.drive.kept.exists()), (False, left))
+
+    def test_an_earlier_backup_is_never_written_over(self):
+        names = []
+        for _ in range(3):
+            path = self.drive._free_name("ph-20260101-000000")
+            path.touch()
+            names.append(path.name)
+        self.assertEqual(names, ["ph-20260101-000000.backup", "ph-20260101-000000-2.backup", "ph-20260101-000000-3.backup"])
+
+    def test_an_image_is_read_through_before_anything_is_written(self):
+        image = self.folder / "ha.img.xz"
+        packed = lzma.compress(os.urandom(6 << 20))
+        for raw, wrong in ((packed, switch.CannotSwitch), (packed[:-100], EOFError), (packed[:1 << 20] + b"x" + packed[(1 << 20) + 1:], lzma.LZMAError)):
+            image.write_bytes(raw)
+            with self.subTest(wrong), unittest.mock.patch.object(disk, "system_on", lambda path: {"system": "empty"}), self.assertRaises(wrong):
+                self.drive.change(image, "ha")
+            self.assertEqual((set(self.disk.read_bytes()), self.drive.state()["step"]), ({0}, "none"))
+
+
+class HostTest(unittest.TestCase):
+    def test_only_an_address_or_a_name_of_the_home_network(self):
+        for host in ("192.168.1.20", "192.168.1.20:80", "[fe80::1]:80", "perecix-boot.local", "Perecix-Boot.local:80", "perecix-boot", "perecix-boot.lan"):
+            self.assertTrue(server.at_home(host), host)
+        for host in (None, "", "evil.example", "perecix-boot.local.evil.example", "192.168.1.20.evil.example:80", ".local.com"):
+            self.assertFalse(server.at_home(host), host)
 
 
 LISTED = json.dumps({"blockdevices": [
@@ -161,14 +282,14 @@ class PageTest(unittest.TestCase):
 
         class Drive:
             def __init__(self, folder, path):
-                self.disk, self.step = path, "none"
+                self.disk, self.not_given = path, None
 
             def look(self):
                 return {"system": outer.system, "version": "1", "disk_size": 1, "backups": [], "unfinished": None,
                         "goes": {"rooms": [], "devices": [], "left": []}}
 
-            def state(self):
-                return {"step": "none"}
+            def cut(self):
+                return None
 
             def save(self, code, progress):
                 progress(1, 2)
@@ -253,10 +374,20 @@ class PageTest(unittest.TestCase):
     def test_no_switch_without_a_code_an_image_or_when_the_machine_is_another(self):
         self.gate.set()
         self.assertEqual(self.tell("switch", system="ha", found="ha"), (400, {"error": "changed"}))
-        self.assertEqual(self.tell("switch", system="ha", code="short", found="ph"), (400, {"error": "invalid"}))
+        self.assertEqual(self.tell("switch", system="ha", code="short", found="ph"), (400, {"error": "wrong_code"}))
         for more, why in (({"system": "ha"}, "wrong_code"), ({"system": "ph"}, "no_image")):
             self.assertEqual(self.tell("switch", found="ph", **more)[0], 202)
             self.assertEqual((self.ended()["error"], self.did), (why, []))
+
+    def test_a_card_changed_for_another_of_the_same_kind_is_not_written(self):
+        self.tell("hello")
+        self.state()
+        self.found = [{"path": "/dev/x", "size": 1, "model": "", "serial": "another"}]
+        self.assertEqual(self.tell("switch", system="ha", code=backup.new_code(), found="ph"), (400, {"error": "changed"}))
+
+    def test_a_page_of_the_internet_is_not_let_in_by_its_name(self):
+        for path, data in (("/", None), ("/api/key", None), ("/api/do", b"{}")):
+            self.assertEqual(self.ask(path, data, Host="evil.example"), (403, {"error": "host"}))
 
     def test_why_a_restore_did_not_work(self):
         self.tell("restore", file="x", code=backup.new_code(), found="ph")

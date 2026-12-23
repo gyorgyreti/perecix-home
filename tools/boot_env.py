@@ -8,6 +8,7 @@
     python -m tools.boot_env ha [--fresh]   starts the test Home Assistant with an invented home
     python -m tools.boot_env ha-stop        stops it (its data stays)
     python -m tools.boot_env move           moves an invented Perecix Home into a new Home Assistant (simulated devices)
+    python -m tools.boot_env disks          the boot drive's tests on small virtual disks (a minute)
     python -m tools.boot_env take           the same home back, from Home Assistant's own backup
     python -m tools.boot_env check          tries every part and says what works
     python -m tools.boot_env shell          a shell in the workshop
@@ -93,7 +94,7 @@ def setup(_args=None):
 # What a home runs, from git's own list (so nothing of a developer's folder gets in), and the built web UI.
 APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py", "relay.py",
        "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image", "boot/wifi/__init__.py", "boot/wifi/radio.py", "boot/wifi/server.py", "boot/wifi/setup.py")
-DRIVE_APP = ("boot/drive/__init__.py", "boot/drive/disk.py", "boot/drive/backup.py", "boot/drive/switch.py", "boot/drive/server.py", "boot/migration")
+DRIVE_APP = ("boot/drive/__init__.py", "boot/drive/disk.py", "boot/drive/backup.py", "boot/drive/switch.py", "boot/drive/writing.py", "boot/drive/server.py", "boot/migration")
 
 
 def app_files(more=()):
@@ -459,6 +460,12 @@ def drive_to_ha(args, stage):
     return True
 
 
+def disks(_args=None):
+    """tests/test_boot_disks.py, which needs Linux and root."""
+    return workshop("cd /src && exec python3 -B -m unittest tests.test_boot_disks", "--privileged", "--network", "none", "-v", "%s:/src:ro" % ROOT,
+                    check=False).returncode == 0
+
+
 def drive(args=None):
     """PH -> HA -> PH and both ways back with the boot drive's own code, on a virtual disk; HA really starts from it, which
     takes over half an hour in the emulator. `--resume` goes on from the disk that HA has left."""
@@ -515,7 +522,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("image", image), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("drive", drive), ("check", check),
+    for name, run in (("setup", setup), ("image", image), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)

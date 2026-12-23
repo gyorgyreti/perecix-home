@@ -1,20 +1,24 @@
-"""What is on the machine's disk: its partitions, which system it is, and the parts of it that hold data. Only reads."""
+"""What is on the machine's disk: its partitions, which system it is, and the parts of it that hold data. Only `settle` writes."""
 
 import json
 import os
 import re
 import subprocess
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
 MIB = 1 << 20
+HEAD = 4 * MIB  # where the partition table is, and what no system starts without
+TABLE = 64 << 10  # a partition table without partitions is within this
+MARK = b"Perecix boot drive job "
 PH_FOLDER, HA_FOLDER = "var/lib/perecix-home", "supervisor/homeassistant"
 
 
-def run(*command, check=True):
+def run(*command, check=True, fine=(0,)):
     done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
                           env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"})
-    if check and done.returncode:
+    if check and done.returncode not in fine:
         raise OSError("%s: %s" % (command[0], done.stderr.strip()[-300:]))
     return done.stdout
 
@@ -24,11 +28,53 @@ def size_of(path):
         return disk.seek(0, os.SEEK_END)
 
 
+def writable(path):
+    """The disk, for writing the whole of it. The kernel refuses one that is in use, so never the drive's own."""
+    return os.fdopen(os.open(path, os.O_RDWR | os.O_EXCL | getattr(os, "O_BINARY", 0)), "r+b")
+
+
+def sync_folder(path):
+    """A file's new name or its removal is on the disk only after this."""
+    if os.name == "posix":
+        folder = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(folder)
+        finally:
+            os.close(folder)
+
+
+def mark(job):
+    """The first sector of a disk that is being written (boot/drive/writing.py)."""
+    return (MARK + job.encode("ascii")).ljust(4096, b"\0")
+
+
+def mark_on(path):
+    """The job whose mark is on this disk, or None: it holds a whole system, or none of ours."""
+    with open(path, "rb") as disk:
+        head = disk.read(4096)
+    return head[len(MARK):].rstrip(b"\0").decode("ascii", "replace") if head.startswith(MARK) else None
+
+
+def _table(path):
+    try:
+        return json.loads(run("sfdisk", "-J", str(path)))["partitiontable"]
+    except (OSError, ValueError):
+        return None
+
+
+def partitions_in(first, size):
+    """The partitions of a disk of this size that will begin with this."""
+    with tempfile.NamedTemporaryFile() as file:
+        file.write(first)
+        file.truncate(size)
+        file.flush()
+        return partitions(file.name)
+
+
 def partitions(path):
     """[{"number", "start", "size", "label"}] in bytes; [] for a disk without a partition table."""
-    try:
-        table = json.loads(run("sfdisk", "-J", str(path)))["partitiontable"]
-    except (OSError, ValueError):
+    table = _table(path)
+    if table is None:
         return []
     unit = table.get("sectorsize", 512)
     found = [{"number": int(re.search(r"(\d+)$", item["node"])[1]), "start": item["start"] * unit, "size": item["size"] * unit,
@@ -44,7 +90,7 @@ def opened(path, partition, write=False):
                str(partition["size"]), str(path)).strip()
     try:
         kind = run("blkid", "-p", "-s", "TYPE", "-o", "value", loop, check=False).strip()
-        run("mount", "-o", "rw" if write else "ro,noload" if kind == "ext4" else "ro", loop, str(folder))
+        run("mount", "-o", "rw" if write else "ro,noload" if kind == "ext4" else "ro", "-o", "nodev,nosuid,noexec", loop, str(folder))
         try:
             yield folder
         finally:
@@ -60,17 +106,37 @@ def data_partition(parts, system):
     return parts[1]
 
 
+def blank(path):
+    """Whether there is surely nothing on a disk that could be lost. No partition table is not enough: a file system, an
+    encrypted volume or a part of a RAID may take the whole disk without one."""
+    if mark_on(path) is not None:
+        return True
+    table = _table(path)
+    if table and table.get("partitions"):
+        return False
+    known = run("blkid", "-p", "-o", "export", str(path), fine=(0, 2))  # 2: it found nothing
+    if re.search(r"^(TYPE|USAGE)=", known, re.M) or ("PTTYPE=" in known and table is None):
+        return False
+    with open(path, "rb") as disk:
+        head = disk.read(HEAD)
+    rest = head[TABLE:] if table else head
+    return rest in (bytes(len(rest)), b"\xff" * len(rest))
+
+
 def system_on(path):
     """{"system": "ph", "ha", "other" or "empty", "version"}: told by what is there, never by a name alone."""
     parts = partitions(path)
     if not parts:
-        return {"system": "empty", "version": None}
+        try:
+            return {"system": "empty" if blank(path) else "other", "version": None}
+        except OSError:
+            return {"system": "other", "version": None}
     if any(part["label"] == "hassos-data" for part in parts):
-        with opened(path, data_partition(parts, "ha")) as folder:
-            try:
+        try:
+            with opened(path, data_partition(parts, "ha")) as folder:
                 version = (folder / HA_FOLDER / ".HA_VERSION").read_text().strip()[:40]
-            except OSError:
-                version = None  # it was written, but has not started yet
+        except OSError:
+            version = None  # it has not started yet, or its data is damaged: it can be backed up, and a backup put back
         return {"system": "ha", "version": version}
     if len(parts) == 2 and not parts[1]["label"]:
         try:
