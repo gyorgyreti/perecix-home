@@ -45,7 +45,8 @@ def plain_code(typed):
     return typed.translate(str.maketrans("OIL", "011"))
 
 
-def _wrapping_key(code, salt):
+def stretched(code, salt):
+    """A key out of a code: slow, so that guessing is."""
     return Scrypt(salt=salt, length=32, n=1 << 15, r=8, p=1).derive(plain_code(code).encode())
 
 
@@ -69,7 +70,7 @@ def make(disk_path, extents, target, code, about, progress=lambda done, whole: N
     """The backup of these parts of the disk; the hash of what was read, for `check`. The file is there whole or not at all."""
     key, salt = ChaCha20Poly1305.generate_key(), os.urandom(16)
     header = {**about, "made": int(time.time()), "piece": PIECE, "extents": extents, "salt": base64.b64encode(salt).decode(),
-              "key": base64.b64encode(ChaCha20Poly1305(_wrapping_key(code, salt)).encrypt(bytes(12), key, MAGIC)).decode()}
+              "key": base64.b64encode(ChaCha20Poly1305(stretched(code, salt)).encrypt(bytes(12), key, MAGIC)).decode()}
     raw = json.dumps(header, separators=(",", ":")).encode()
     if len(raw) > MAX_HEADER:
         raise ValueError("too many parts")
@@ -138,7 +139,7 @@ def _opened(path, code, progress):
             os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
         header, raw = _header(file)
         try:
-            key = ChaCha20Poly1305(_wrapping_key(code, base64.b64decode(header["salt"]))).decrypt(bytes(12), base64.b64decode(header["key"]), MAGIC)
+            key = ChaCha20Poly1305(stretched(code, base64.b64decode(header["salt"]))).decrypt(bytes(12), base64.b64decode(header["key"]), MAGIC)
         except InvalidTag as error:
             raise BadBackup("wrong_code") from error
         except (KeyError, TypeError, ValueError) as error:

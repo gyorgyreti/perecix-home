@@ -3,6 +3,13 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.120.0
+
+**The boot drive has a code of its own.** The first phone that opens a new drive's page shows it, and it is written on the
+drive; after that the page asks for it at every start, so nobody else on the home network can touch the machine. A lost code
+can be asked for again with a computer (a folder named `perecix-new-code` on the drive); the backups stay. The controllers'
+protocol does not change.
+
 ## 0.119.2
 
 **A security review of the boot drive and the Wi-Fi setup.** Nobody has used either on a real machine yet.

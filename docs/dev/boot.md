@@ -100,10 +100,13 @@ So a disk that lost its power on the way has the mark, and nothing starts from i
 `journal.json`, so the drive knows the disk it was working on from another home's. The page tells that the job is unfinished;
 it can be done again, or the backup put back. A restore goes the same way, after the whole backup was read through.
 
-The first browser that opens the page holds the drive until the machine is started again. Its commands are sealed and
-numbered, so they cannot be read or sent again. What it does not stop: somebody on the home network who opens the page
-first, while the machine runs from the drive. A backup's code and data stay unreadable to them, and the owner sees that the
-drive is taken. The page answers only to an address or a name of the home network, so a web page on the internet cannot reach
+The drive has a code of its own (8 characters). The first browser that ever opens the page makes it, and its user writes it
+on the drive; after that the page asks for it at every start. The browser that gave it last holds the drive. After a wrong
+one nothing is tried for two seconds. Whoever has lost the code makes a folder named `perecix-new-code` on the drive's
+`bootfs` partition with a computer: at the next start the drive gets a new one, and the backups stay. So a new drive should
+be started for the first time where its owner trusts the network.
+
+The commands are sealed and numbered, so they cannot be read or sent again. The page answers only to an address or a name of the home network, so a web page on the internet cannot reach
 it through the browser.
 
 The drive goes from home to home. When the machine is switched off on its page, it forgets the home's Wi-Fi. Of the devices'

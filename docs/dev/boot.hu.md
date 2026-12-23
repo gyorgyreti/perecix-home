@@ -103,10 +103,13 @@ pendrive `journal.json` fájljában, ezért a pendrive meg tudja különböztetn
 oldal szól, hogy a munka félbemaradt; újra elvégezhető, vagy visszaállítható a mentés. A visszaállítás ugyanígy megy, miután
 az egész mentést végigolvasta.
 
-Az oldalt elsőként megnyitó böngésző kezeli a pendrive-ot a gép következő indításáig. A parancsai lezárva és sorszámozva
-mennek, így nem olvashatók el, és nem küldhetők el újra. Amit nem véd ki: ha az otthoni hálózaton valaki más nyitja meg
-előbb az oldalt, amíg a gép a pendrive-ról fut. A mentés kódja és adatai neki is olvashatatlanok, és a tulajdonos látja,
-hogy a pendrive foglalt. Az oldal csak az otthoni hálózat címére vagy nevére válaszol, így egy internetes weboldal nem
+A pendrive-nak saját, 8 karakteres kódja van. Az a böngésző készíti, amelyik legelőször nyitja meg az oldalt, a felhasználó
+pedig ráírja a pendrive-ra; utána az oldal minden indításkor ezt kéri. Az a böngésző kezeli a pendrive-ot, amelyik utoljára
+megadta. Rossz kód után két másodpercig semmit nem próbál ki. Aki elvesztette a kódot, számítógépen készít egy
+`perecix-new-code` nevű mappát a pendrive `bootfs` partícióján: a következő indításkor a pendrive újat kap, a mentések
+megmaradnak. Ezért egy új pendrive-ot olyan helyen érdemes először elindítani, ahol a tulajdonos megbízik a hálózatban.
+
+A parancsok lezárva és sorszámozva mennek, így nem olvashatók el, és nem küldhetők el újra. Az oldal csak az otthoni hálózat címére vagy nevére válaszol, így egy internetes weboldal nem
 érheti el a böngészőn keresztül.
 
 A pendrive otthonról otthonra jár. Ha a gépet az oldalán kapcsolják ki, elfelejti az otthon wifijét. Az eszközök kulcsairól

@@ -1,9 +1,10 @@
 """The boot drive's page (boot/drive/page): what is on the machine, the switch, the backups. It runs on the machine that was
 started from the drive, on the home network, and has no accounts.
 
-The first phone that opens it holds it, until the machine is started again; the others are told it is taken. Its commands
-come sealed (boot/wifi/server.py), numbered, so what is heard on the network cannot be read or sent again; the recovery
-code is made on the phone and never goes over the network open.
+The drive has a code of its own: made on the first phone that ever opens the page, written on the drive by its user, and
+asked for at every start. The phone that gave it last holds the drive. Whoever has lost it puts a folder named
+perecix-new-code on the drive's small partition with a computer. The commands come sealed (boot/wifi/server.py), numbered, so
+what is heard on the network cannot be read or sent again; the backups' recovery codes too are made on the phone.
 
     python -m boot.drive.server <the drive's folder> [--disk /dev/...]
 """
@@ -15,6 +16,7 @@ import hmac
 import ipaddress
 import json
 import os
+import shutil
 import subprocess
 import threading
 import time
@@ -28,6 +30,8 @@ from boot.wifi.server import Sealing
 PAGE = Path(__file__).resolve().parent / "page" / "dist" / "index.html"
 MODEL = Path("/proc/device-tree/model")
 MAX_BODY = 8192
+FIRMWARE, NEW_CODE = Path("/boot/firmware"), "perecix-new-code"  # the partition that every computer can open
+CODE_LENGTH, WRONG_CODE_SECONDS = 8, 2  # 40 bits, and a guess every two seconds
 HOME_NAMES = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain")  # endings nobody can have on the internet
 
 
@@ -46,6 +50,14 @@ def switch_off():
     """The drive goes on to other homes, so it does not take this one's Wi-Fi password with it."""
     subprocess.run(["nmcli", "connection", "delete", radio.HOME], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run(["systemctl", "poweroff"], check=False)
+
+
+def forget_code(folder, firmware=FIRMWARE):
+    """A new code when the drive's owner asked for it on a computer. Who holds the drive in the hand may do anything with it."""
+    for asked in [path for path in firmware.glob("*") if path.name.lower().startswith(NEW_CODE)]:
+        shutil.rmtree(asked) if asked.is_dir() else asked.unlink()  # first, or every start would forget the code
+        (Path(folder) / "page-code.json").unlink(missing_ok=True)
+        disk.sync_folder(folder)
 
 
 def machine_disks(listing, root):
@@ -83,24 +95,51 @@ class Desk:
         self.folder, self.disks, self.power, self.log = Path(folder), disks, power, log
         self.model = model if model is not None else MODEL.read_text(errors="replace").strip("\0\n") if MODEL.exists() else ""
         self.sealing, self.lock = Sealing(), threading.Lock()
-        self.holder, self.last, self.chosen, self.job, self.seen = None, 0, None, None, None
+        self.holder, self.last, self.chosen, self.job, self.seen = None, {}, None, None, None
+        self.code_file, self.wait_until = self.folder / "page-code.json", 0
 
     # ---- the phone that holds it
     def command(self, sealed):
-        """A sealed command -> (its action, its message); PermissionError when another phone holds the drive."""
+        """A sealed command -> its message; PermissionError when this phone does not hold the drive."""
         message = self.sealing.open(sealed)
         token, number = message.get("token"), message.get("number")
         if not isinstance(token, str) or not 20 <= len(token) <= 100 or type(number) is not int:
             raise ValueError("token")
         with self.lock:
-            if self.holder is None:
-                self.holder, self.last = token, 0
-            if not hmac.compare_digest(self.holder.encode(), token.encode()):
-                raise PermissionError
-            if number <= self.last:
+            if number <= self.last.get(token, 0):
                 raise ValueError("sent again")
-            self.last = number
+            if self.holder is None or not hmac.compare_digest(self.holder.encode(), token.encode()):
+                if message.get("action") != "hello":
+                    raise PermissionError
+                self._check_code(message)
+                self.holder = token
+            self.last[token] = number
         return message
+
+    def _check_code(self, message):
+        """The drive's own code, or its first one ever; ValueError when it is not that."""
+        code = message.get("drive_code")
+        if not isinstance(code, str) or len(backup.plain_code(code)) != CODE_LENGTH:
+            raise ValueError("drive_code")
+        if not self.code_file.exists():
+            if message.get("new") is not True:
+                raise ValueError("drive_code")
+            salt = os.urandom(16)
+            temporary = self.code_file.with_name("page-code.new")
+            with open(temporary, "w", encoding="utf-8") as file:
+                os.chmod(temporary, 0o600)
+                json.dump({"salt": salt.hex(), "key": backup.stretched(code, salt).hex()}, file)
+                file.flush()
+                os.fsync(file.fileno())
+            temporary.replace(self.code_file)
+            disk.sync_folder(self.folder)
+            return
+        if time.monotonic() < self.wait_until:
+            raise ValueError("slow")
+        kept = json.loads(self.code_file.read_text(encoding="utf-8"))
+        if not hmac.compare_digest(backup.stretched(code, bytes.fromhex(kept["salt"])), bytes.fromhex(kept["key"])):
+            self.wait_until = time.monotonic() + WRONG_CODE_SECONDS
+            raise ValueError("drive_code")
 
     def may_see(self, mark):
         """The mark that the page sends with its questions: made from the token, so hearing it allows no command."""
@@ -248,9 +287,9 @@ def serve(desk, bind=("0.0.0.0", 80), page=PAGE):
             if self.path == "/":
                 return self.answer(200, html, "text/html; charset=utf-8")
             if self.path == "/api/key":
-                return self.answer(200, {"key": base64.b64encode(desk.sealing.public).decode(), "taken": desk.holder is not None})
+                return self.answer(200, {"key": base64.b64encode(desk.sealing.public).decode(), "new": not desk.code_file.exists()})
             if self.path == "/api/state":
-                return self.answer(200, desk.state()) if desk.may_see(self.headers.get("X-Perecix-Mark")) else self.answer(403, {"error": "taken"})
+                return self.answer(200, desk.state()) if desk.may_see(self.headers.get("X-Perecix-Mark")) else self.answer(403, {"error": "code"})
             return self.answer(404, {"error": "unknown"})
 
         def do_POST(self):
@@ -262,9 +301,9 @@ def serve(desk, bind=("0.0.0.0", 80), page=PAGE):
                     raise ValueError("request")
                 desk.do(desk.command(json.loads(self.rfile.read(length))))
             except PermissionError:
-                return self.answer(403, {"error": "taken"})
+                return self.answer(403, {"error": "code"})
             except (ValueError, OSError) as problem:
-                return self.answer(400, {"error": str(problem) if str(problem) in ("busy", "changed", "disk", "wrong_code") else "invalid"})
+                return self.answer(400, {"error": str(problem) if str(problem) in ("busy", "changed", "disk", "wrong_code", "drive_code", "slow") else "invalid"})
             return self.answer(202, {"ok": True})
 
     class Server(ThreadingHTTPServer):
@@ -284,6 +323,7 @@ def main():
     args = parser.parse_args()
     only = (lambda: [{"path": args.disk, "size": os.path.getsize(args.disk), "model": ""}]) if args.disk else find_disks
     switch.Drive(args.folder, "").tidy()
+    forget_code(args.folder)
     server = serve(Desk(args.folder, only), ("0.0.0.0", args.port))
     print("The boot drive's page is on port %d" % args.port, flush=True)
     server.serve_forever()

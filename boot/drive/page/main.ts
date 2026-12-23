@@ -15,7 +15,9 @@ interface State { job: Job | null; disks?: { path: string; size: number; model: 
 const texts = {
   hu: {
     title: 'Perecix boot-pendrive', language: 'English', looking: 'Megnézem, mi van a gépen…', lost: 'Nem érem el a gépet. Be van kapcsolva, és ugyanazon a hálózaton van a telefon?',
-    taken: 'Ezt a pendrive-ot most egy másik telefon vagy böngésző kezeli. Ha nem te vagy az, húzd ki a gépet az áramból.',
+    driveCodeNew: 'A pendrive kódja', driveCodeNewHint: 'Írd rá a pendrive-ra. Minden indításkor ezt kéri ez az oldal, hogy más ne nyúlhasson a géphez.',
+    driveCode: 'A pendrive-ra írt kód', driveCodeAsk: 'Add meg a pendrive kódját', next: 'Tovább', drive_code: 'Ez nem a pendrive kódja.', slow: 'Várj pár másodpercet, és próbáld újra.',
+    driveCodeLost: 'Elveszett? Dugd a pendrive-ot egy számítógépbe, készíts a bootfs meghajtón egy perecix-new-code nevű mappát, és indítsd újra róla a gépet. A mentések megmaradnak.',
     noDisk: 'Nem találok lemezt vagy kártyát a gépben a pendrive-on kívül.', whichDisk: 'Melyik lemezzel dolgozzak?', disk: 'Lemez',
     onMachine: 'A gépen most ez van: {system}', empty: 'A gép lemeze üres.', other: 'A gépen olyan rendszer van, amit nem ismerek. Ehhez nem nyúlok.',
     version: 'Verzió: {version}', toHa: 'Váltás erre: HA', toPh: 'Váltás erre: PH', putHa: 'HA telepítése', putPh: 'PH telepítése', noImage: 'Ehhez a géphez nincs {system} a pendrive-on.',
@@ -38,7 +40,9 @@ const texts = {
   },
   en: {
     title: 'Perecix boot drive', language: 'Magyar', looking: 'Looking at the machine…', lost: 'I cannot reach the machine. Is it on, and is the phone on the same network?',
-    taken: 'Another phone or browser is using this drive now. If that is not you, unplug the machine.',
+    driveCodeNew: 'The drive’s code', driveCodeNewHint: 'Write it on the drive. This page asks for it at every start, so nobody else can touch the machine.',
+    driveCode: 'The code written on the drive', driveCodeAsk: 'Enter the drive’s code', next: 'Next', drive_code: 'This is not the drive’s code.', slow: 'Wait a few seconds and try again.',
+    driveCodeLost: 'Lost it? Plug the drive into a computer, make a folder named perecix-new-code on its bootfs disk, and start the machine from it again. The backups stay.',
     noDisk: 'I find no disk or card in the machine besides this drive.', whichDisk: 'Which disk should I work with?', disk: 'Disk',
     onMachine: 'On the machine now: {system}', empty: 'The machine’s disk is empty.', other: 'The machine has a system I do not know. I leave it alone.',
     version: 'Version: {version}', toHa: 'Switch to HA', toPh: 'Switch to PH', putHa: 'Install HA', putPh: 'Install PH', noImage: 'The drive has no {system} for this machine.',
@@ -73,9 +77,10 @@ let state: State | undefined;
 let serverKey = '';
 let view: View = { kind: 'home' };
 let trouble: Key | undefined;
-let refused: 'taken' | 'lost' | undefined;
+let refused: 'code' | 'lost' | undefined;
+let driveCode: string | undefined;  // the drive's first code, made here; undefined when it has one
 let code = '';
-const typed = { end: '', code: '', bring: true };
+const typed = { drive: '', end: '', code: '', bring: true };
 let timer = 0;
 
 // This browser's own word for the drive: kept, so that the page can be loaded again in the middle of a job.
@@ -86,8 +91,10 @@ const mark = hex(sha256(new TextEncoder().encode('perecix drive mark ' + token))
 const t = (key: Key, values: Record<string, string> = {}) => texts[language][key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
 const known = (key: string | null | undefined, otherwise: Key): Key => key && key in texts.hu ? key as Key : otherwise;
 
-function newCode() {
-  const picked = Array.from(crypto.getRandomValues(new Uint8Array(20)), byte => ALPHABET[byte % 32]).join('');
+const plain = (code: string) => code.trim().toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+
+function newCode(length = 20) {
+  const picked = Array.from(crypto.getRandomValues(new Uint8Array(length)), byte => ALPHABET[byte % 32]).join('');
   return picked.match(/.{4}/g)!.join('-');
 }
 
@@ -96,28 +103,44 @@ async function send(action: string, more: Record<string, unknown> = {}) {
   try {
     const answer = await fetch('/api/do', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(seal({ ...more, action, token, number: Date.now() }, serverKey)) });
-    if (answer.status === 403) { refused = 'taken'; draw(); return false; }
+    if (answer.status === 403) { await askCode(); draw(); return false; }
     if (!answer.ok) trouble = known((await answer.json() as { error?: string }).error, 'invalid');
   } catch { trouble = 'lost'; }
   return !trouble;
+}
+
+async function key() {
+  const answer = await (await fetch('/api/key')).json() as { key: string; new: boolean };
+  serverKey = answer.key;
+  return answer.new;
+}
+
+async function askCode() {
+  const first = await key();
+  driveCode = first ? driveCode ?? newCode(8) : undefined;
+  refused = 'code';
+}
+
+async function giveCode(given: string) {
+  try {
+    await askCode();  // it may have been started again, or got its code from another phone
+    if (await send('hello', { drive_code: given, new: driveCode !== undefined })) { refused = undefined; state = undefined; typed.drive = ''; void ask(); }
+    else if (trouble === 'drive_code') await askCode();
+  } catch { trouble = 'lost'; }
+  draw();
 }
 
 async function ask() {
   window.clearTimeout(timer);
   const before = JSON.stringify([state, refused]);
   try {
-    if (!serverKey) {
-      serverKey = (await (await fetch('/api/key')).json() as { key: string }).key;
-      await send('hello');
-    }
-    if (refused !== 'taken') {
-      const answer = await fetch('/api/state', { headers: { 'X-Perecix-Mark': mark } });
-      if (answer.status === 403) serverKey = '';  // it was started again: a new key, and it is free
-      else { state = await answer.json() as State; refused = undefined; }
-    }
+    if (!serverKey) await key();
+    const answer = await fetch('/api/state', { headers: { 'X-Perecix-Mark': mark } });
+    if (answer.status === 403) await askCode();  // it was started again, or another phone gave the code
+    else { state = await answer.json() as State; refused = undefined; }
   } catch { refused = view.kind === 'off' ? undefined : 'lost'; serverKey = ''; }
   if (JSON.stringify([state, refused]) !== before) draw();
-  if (refused !== 'taken') timer = window.setTimeout(() => void ask(), state?.job?.running || refused || !state ? 1500 : 5000);
+  if (refused !== 'code') timer = window.setTimeout(() => void ask(), state?.job?.running || refused || !state ? 1500 : 5000);
 }
 
 function go(next: View) {
@@ -156,7 +179,8 @@ function draw() {
 }
 
 function content(): HTMLElement[] {
-  if (refused) return [card(alarm(t(refused)))];
+  if (refused === 'lost') return [card(alarm(t(refused)))];
+  if (refused) return [driveCodeCard()];
   if (view.kind === 'off') return [card(el('p', {}, t('offNow')))];
   if (!state) return [card(quiet(t('looking')))];
   if (state.job) return [working(state.job)];
@@ -179,6 +203,20 @@ function working(job: Job) {
   if (job.action === 'save') return card(el('p', { className: 'good' }, t('done_save')), button(t('back'), forget, 'main'));
   return card(el('p', { className: 'good' }, t(job.action === 'restore' ? 'done_restore' : 'done_switch')), ...(job.given === false ? [el('p', { className: 'bad' }, t('notGiven'))] : []), el('p', {}, t('after')),
     button(t('off'), () => void send('off').then(sent => sent ? go({ kind: 'off' }) : draw()), 'main'), button(t('back'), forget));
+}
+
+function driveCodeCard() {
+  const input = el('input', { value: typed.drive, required: true, autocomplete: 'off', maxLength: 12, oninput: (event: Event) => { typed.drive = (event.target as HTMLInputElement).value; } });
+  input.setAttribute('autocapitalize', 'characters');
+  const first = driveCode;
+  return card(el('h1', {}, t(first ? 'driveCodeNew' : 'driveCodeAsk')),
+    ...(first ? [el('p', { className: 'code' }, first), quiet(t('driveCodeNewHint'))] : []),
+    el('form', { onsubmit: (event: Event) => {
+      event.preventDefault();
+      if (first && plain(typed.drive) !== first.slice(-4)) { trouble = 'codeWrong'; draw(); return; }
+      void giveCode(first ?? typed.drive);
+    } }, ...field('drive', t(first ? 'codeAgain' : 'driveCode'), input), ...(trouble ? [alarm(t(trouble))] : []),
+      el('button', { type: 'submit', className: 'main' }, t('next'))), ...(first ? [] : [quiet(t('driveCodeLost'))]));
 }
 
 function choose(disks: NonNullable<State['disks']>) {
@@ -218,7 +256,7 @@ function codeCard(next: { action: 'switch' | 'save'; system?: System }, machine:
   return card(el('h1', {}, t('codeTitle')), el('p', { className: 'code' }, code), quiet(t('codeHint')),
     el('form', { onsubmit: (event: Event) => {
       event.preventDefault();
-      if (typed.end.trim().toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1') !== code.slice(-4)) { trouble = 'codeWrong'; draw(); return; }
+      if (plain(typed.end) !== code.slice(-4)) { trouble = 'codeWrong'; draw(); return; }
       void act(next.action, { code, system: next.system });
     } }, ...field('end', t('codeAgain'), input), ...(trouble ? [alarm(t(trouble))] : []), ...(next.action === 'switch' && machine.system !== 'empty' ? [el('p', { className: 'quiet last' }, t('before'))] : []),
       el('button', { type: 'submit', className: 'main' }, t('start')), button(t('cancel'), () => go({ kind: 'home' }))));
