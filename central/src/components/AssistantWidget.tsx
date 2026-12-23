@@ -38,7 +38,7 @@ const messages = defineMessages({
     you: 'Te',
     readOut: 'Felolvasás', readVoice: 'A felolvasás hangja…', forgetCloud: 'Felhős beszédfelismerés engedélyének visszavonása',
     spokenLocal: 'kimondva {time} · ezen a gépen felismerve', spokenCloud: 'kimondva {time} · a felhőben felismerve',
-    spokenCentral: 'kimondva {time} · a központ mikrofonján („Hé, Perec”)',
+    spokenCentral: 'kimondva {time} · a központ mikrofonján („Hé, Perec”)', spokenSatellite: 'kimondva {time} · hangszatellit: {name}',
     uncertain: 'Jól értettem? Javítsd, vagy küldd el.', listeningNow: 'Hallgatlak…',
     ai: 'AI', aiMenu: 'Saját AI a chatben', aiOff: 'Ki', aiFallback: 'Csak ha az asszisztens nem érti', aiAll: 'Minden üzenetet az AI kap',
     aiSetup: 'AI beállításai…', aiConnect: 'Saját AI csatlakoztatása', aiOutgoing: 'Amit az AI kap, a szolgáltatójához megy.',
@@ -74,7 +74,7 @@ const messages = defineMessages({
     you: 'You',
     readOut: 'Read answers out', readVoice: 'The reading voice…', forgetCloud: 'Withdraw the yes to cloud speech recognition',
     spokenLocal: 'spoken {time} · recognized on this device', spokenCloud: 'spoken {time} · recognized in the cloud',
-    spokenCentral: 'spoken {time} · on the central’s microphone (“Hé, Perec”)',
+    spokenCentral: 'spoken {time} · on the central’s microphone (“Hé, Perec”)', spokenSatellite: 'spoken {time} · voice satellite: {name}',
     uncertain: 'Did I get it right? Correct it, or send it.', listeningNow: 'Listening…',
     ai: 'AI', aiMenu: 'Your own AI in the chat', aiOff: 'Off', aiFallback: 'Only when the assistant does not understand', aiAll: 'Every message goes to the AI',
     aiSetup: 'AI settings…', aiConnect: 'Connect your own AI', aiOutgoing: 'What the AI gets goes to its provider.',
@@ -99,7 +99,7 @@ const AI_ERRORS = ['ai_not_configured', 'ai_disconnected', 'ai_stopped', 'ai_key
 const ACTIVITY_EVERY = 8000;
 
 type Message =
-  | { id: string; from: 'me'; text: string; spoken?: { where: SpokenWhere; at: number }; turn?: string }
+  | { id: string; from: 'me'; text: string; spoken?: { where: SpokenWhere; at: number; satellite?: string }; turn?: string }
   | { id: string; from: 'assistant'; text: string; answer?: AssistAnswer; local?: boolean }
   | { id: string; from: 'ai'; text: string; provider: string; actions: AiChatAction[]; failed?: boolean }
   | { id: string; from: 'event'; text: string; ok: boolean }
@@ -218,7 +218,7 @@ export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt 
           : turn.by === 'ai'
             ? { id: nextId(), from: 'ai', text: turn.answer ?? '', provider: turn.provider ?? 'AI', actions: turn.actions ?? [] }
             : { id: nextId(), from: 'assistant', text: turn.answer ?? '', ...(turn.answer_detail ? { answer: turn.answer_detail } : {}) };
-        const answered = [...found].reverse().find(turn => !turn.pending);
+        const answered = [...found].reverse().find(turn => !turn.pending && !turn.satellite);  // a satellite's conversation is its room's own
         setHistory(current => {
           let messages = [...current.messages];
           for (const turn of found) {
@@ -226,7 +226,7 @@ export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt 
             if (waiting >= 0) {  // asked before, answered now: its answer in place of "answering…"
               if (!turn.pending) messages[waiting] = replyOf(turn);
             } else if (!messages.some(item => item.from === 'me' && item.turn === turn.id)) {
-              messages = [...messages, { id: nextId(), from: 'me', text: turn.heard, spoken: { where: 'central', at: turn.at * 1000 }, turn: turn.id },
+              messages = [...messages, { id: nextId(), from: 'me', text: turn.heard, spoken: { where: 'central', at: turn.at * 1000, satellite: turn.satellite?.name }, turn: turn.id },
                 replyOf(turn)];
             }
           }
@@ -478,8 +478,8 @@ export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt 
               <Stack direction="row" alignItems="center" gap={0.25} data-testid="assistant-spoken">
                 <MicNone sx={{ fontSize: 13 }} color="action" />
                 <Typography variant="caption" color="text.secondary">
-                  {t(message.spoken.where === 'central' ? 'spokenCentral' : message.spoken.where === 'local' ? 'spokenLocal' : 'spokenCloud', {
-                    time: new Intl.DateTimeFormat(language === 'hu' ? 'hu-HU' : 'en-GB', { timeStyle: 'short' }).format(new Date(message.spoken.at)) })}
+                  {t(message.spoken.satellite ? 'spokenSatellite' : message.spoken.where === 'central' ? 'spokenCentral' : message.spoken.where === 'local' ? 'spokenLocal' : 'spokenCloud', {
+                    time: new Intl.DateTimeFormat(language === 'hu' ? 'hu-HU' : 'en-GB', { timeStyle: 'short' }).format(new Date(message.spoken.at)), name: message.spoken.satellite ?? '' })}
                 </Typography>
               </Stack>
             )}

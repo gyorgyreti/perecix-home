@@ -3,7 +3,7 @@ import ArrowBack from '@mui/icons-material/ArrowBack';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import Search from '@mui/icons-material/Search';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { AccessLevel, AccountSummary } from '@george-home/shared-ui';
+import type { AccessLevel, AccountSummary, SatellitesState } from '@george-home/shared-ui';
 import type { AccessRequest, AdminUser, CatalogController, CentralApi, Grant } from '../data/api';
 import { useAccountText } from './accountUi';
 import { MailSettingsPanel } from './MailSettingsPanel';
@@ -11,12 +11,14 @@ import { RemoteAccessPanel } from './RemoteAccessPanel';
 import { EventLogPanel } from './EventLogPanel';
 import { AiPolicyPanel } from './AiPolicyPanel';
 import { PluginsPanel } from './PluginsPanel';
+import { SatellitesPanel } from './SatellitesPanel';
+import { satelliteMessages } from '../satelliteMessages';
 import { pluginMessages } from '../pluginMessages';
 import { aiMessages } from '../aiMessages';
 import { useMessages } from '@george-home/shared-ui';
 import type { AiStopped } from '../data/api';
 
-export type AdminRoute = { view: 'requests' } | { view: 'users' } | { view: 'mail' } | { view: 'remote' } | { view: 'events' } | { view: 'ai' } | { view: 'plugins' } | { view: 'user'; userId: string };
+export type AdminRoute = { view: 'requests' } | { view: 'users' } | { view: 'mail' } | { view: 'remote' } | { view: 'events' } | { view: 'ai' } | { view: 'plugins' } | { view: 'satellites' } | { view: 'user'; userId: string };
 type AdminTab = Exclude<AdminRoute['view'], 'user'>;
 
 export const ADMIN_ROUTE = '#/admin';
@@ -26,7 +28,8 @@ export const ADMIN_REMOTE_ROUTE = '#/admin/tavoli-eleres';
 export const ADMIN_EVENTS_ROUTE = '#/admin/esemenynaplo';
 export const ADMIN_AI_ROUTE = '#/admin/ai';
 export const ADMIN_PLUGINS_ROUTE = '#/admin/bovitmenyek';
-const TAB_ROUTES: Record<AdminTab, string> = { requests: ADMIN_ROUTE, users: ADMIN_USERS_ROUTE, mail: ADMIN_MAIL_ROUTE, remote: ADMIN_REMOTE_ROUTE, events: ADMIN_EVENTS_ROUTE, ai: ADMIN_AI_ROUTE, plugins: ADMIN_PLUGINS_ROUTE };
+export const ADMIN_SATELLITES_ROUTE = '#/admin/hangszatellitek';
+const TAB_ROUTES: Record<AdminTab, string> = { requests: ADMIN_ROUTE, users: ADMIN_USERS_ROUTE, mail: ADMIN_MAIL_ROUTE, remote: ADMIN_REMOTE_ROUTE, events: ADMIN_EVENTS_ROUTE, ai: ADMIN_AI_ROUTE, plugins: ADMIN_PLUGINS_ROUTE, satellites: ADMIN_SATELLITES_ROUTE };
 
 export function adminUserHash(userId: string) {
   return `${ADMIN_USERS_ROUTE}/${encodeURIComponent(userId)}`;
@@ -41,6 +44,7 @@ export function readAdminRoute(hash: string): AdminRoute | undefined {
   if (hash === ADMIN_EVENTS_ROUTE) return { view: 'events' };
   if (hash === ADMIN_AI_ROUTE) return { view: 'ai' };
   if (hash === ADMIN_PLUGINS_ROUTE) return { view: 'plugins' };
+  if (hash === ADMIN_SATELLITES_ROUTE) return { view: 'satellites' };
   if (hash.startsWith(`${ADMIN_USERS_ROUTE}/`)) return { view: 'user', userId: decodeURIComponent(hash.slice(ADMIN_USERS_ROUTE.length + 1)) };
   return undefined;
 }
@@ -71,13 +75,17 @@ interface AdminPageProps {
   onBack: () => void;
   /** The emergency stop's state (the AI access tab). */
   aiStopped?: AiStopped;
+  /** The voice satellites' live state, and the rooms (tags) the devices are in. */
+  satellites?: SatellitesState;
+  rooms?: string[];
 }
 
 /** Admin page: open access requests, users, and each user's role and access. */
-export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack, aiStopped = null }: AdminPageProps) {
+export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack, aiStopped = null, satellites, rooms = [] }: AdminPageProps) {
   const { t, error: describe } = useAccountText();
   const at = useMessages(aiMessages);
   const pt = useMessages(pluginMessages);
+  const st = useMessages(satelliteMessages);
   const [users, setUsers] = useState<AdminUser[]>();
   const [requests, setRequests] = useState<AccessRequest[]>();
   const [catalog, setCatalog] = useState<CatalogController[]>();
@@ -133,6 +141,8 @@ export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack,
     content = <EventLogPanel api={api} />;
   } else if (route.view === 'plugins') {
     content = <PluginsPanel api={api} refreshKey={refreshKey} />;
+  } else if (route.view === 'satellites') {
+    content = <SatellitesPanel api={api} satellites={satellites} users={users} rooms={rooms} self={account.id} />;
   } else if (route.view === 'ai') {
     content = <AiPolicyPanel api={api} stopped={aiStopped} />;
   } else if (route.view === 'users') {
@@ -162,6 +172,7 @@ export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack,
           {api.getEvents && <Tab value="events" label={t('tabEvents')} />}
           {api.getAiPolicy && <Tab value="ai" label={at('tab')} />}
           {api.getPlugins && <Tab value="plugins" label={pt('tab')} />}
+          {api.addSatellite && <Tab value="satellites" label={st('tab')} />}
         </Tabs>
       )}
       {failure && <Alert severity="error" onClose={() => setFailure('')} sx={{ mb: 2 }}>{failure}</Alert>}

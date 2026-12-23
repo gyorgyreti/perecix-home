@@ -396,6 +396,7 @@ responses:
   ai_stopped: "Az AI-kapcsolatok most le vannak állítva (vészleállító)."
   ai_rate_limited: "Túl sok parancs egyszerre; várj egy kicsit."
   ai_too_many_pending: "Már több kérés vár jóváhagyásra; előbb azokat kell eldönteni."
+  voice_denied: "{names}: ezt hangszatellitről nem lehet, csak a Perecix Home felületén."
   partly: "Nem sikerült: {names}."
   failed: "Nem sikerült: {names} ({reason})."
   not_understood: "Ezt nem értettem. Írd le másképp, vagy kérdezd meg, mit tudok."
