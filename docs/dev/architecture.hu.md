@@ -198,16 +198,18 @@ munkamenet a felhasználó saját fine-grained tokenjével (a „Copilot Request
 csak az MCP eszközeivel (`available_tools`), amelyek a chat AI-kapcsolatán át az AI-kapun mennek. Tesztek:
 `tests/test_copilot.py` (GitHub nélkül).
 
-**„Hé, George” (`server/voice.py`).** Két bővítmény a központ saját vezérlőjén: `wakeword` (a mi modellünk az
+**„Hé, Perec” (`server/voice.py`).** Két bővítmény a központ saját vezérlőjén: `wakeword` (a mi modellünk az
 openWakeWord jellemzőmodelljein; a `Features` maga számolja a jellemzőket, 80 ms-os lépésekben, csak onnxruntime-mal)
 és `whisper` (faster-whisper, kis modell). A figyelő (`Listener`, amelyet a `central.py` `voice_watch` indít és
 állít le a bővítmények és az ébresztőszó-bővítmény beállításai szerint) a mikrofont olvassa (macOS AVFoundation,
-PyAV-vel), minden lépést pontoz, az ébredést a Whisperrel ellenőrzi („George-ot hallott?”, az ébresztőszóval mint
+PyAV-vel), minden lépést pontoz, az ébredést a Whisperrel ellenőrzi („Hé, Perec-et hallott?”, az ébresztőszóval mint
 súgással), leírja a parancsot, és átadja a `voice_answer`-nek (a választ a `piper` bővítmény hangja mondja ki, ha be van kapcsolva, `piper_say`,
 különben a gép saját hangja): az asszisztensnek mint begépelt mondatot, a felhasználó
 saját AI-jának a chat-módja szerint, annak az adminnak a nevében, aki utoljára módosította az ébresztőszó-bővítményt.
 A választ a `say` mondja ki, és naplózza. A `state["voice"]` minden oldalon mutatja, hogy figyel-e. A
-`tests/test_voice.py` hamis mikrofonnal és modellekkel futtatja.
+`tests/test_voice.py` hamis mikrofonnal és modellekkel futtatja. A modellt a `tools/wakeword.py` készíti és méri, csak
+CC0-s beszédből (az elején áll, mi kell hozzá); az ébresztőszó cseréje az ottani mondatok, a `server/voice.py` `PROMPT`-ja
+és `WORD`-je, meg a nevét említő szövegek cseréje.
 
 **Bemondás hangszórón (CAST-13).** Egy médialejátszó `play_media` parancsa `say:<szöveg>` címmel (a teljes nézet
 „Bemondás” mezője, egy automatizmus vagy jelenet lejátszása, az AI `control_device`-a) a központon hanggá válik, mielőtt

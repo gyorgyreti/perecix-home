@@ -5,14 +5,14 @@ import { defineMessages, useMessages, type VoiceState } from '@george-home/share
 
 const messages = defineMessages({
   hu: {
-    listening: 'Figyel', listeningHint: 'A központ mikrofonja figyel a „Hé, George”-ra. Felvétel nem marad meg.',
+    listening: 'Figyel', listeningHint: 'A központ mikrofonja figyel a „Hé, Perec”-re. Felvétel nem marad meg.',
     checking: 'Hallom…', answering: 'Válaszol',
     unavailable: 'Mikrofon: nem elérhető', failed: 'Mikrofon: hiba',
     last: 'Utoljára: „{heard}” → {answer}',
     muted: 'Némítva', toMute: 'Kattints a némításhoz.', toUnmute: 'Némítva: a mikrofon nem figyel. Kattints a visszakapcsoláshoz.',
   },
   en: {
-    listening: 'Listening', listeningHint: 'The central’s microphone listens for “Hé, George”. Nothing is recorded.',
+    listening: 'Listening', listeningHint: 'The central’s microphone listens for “Hé, Perec”. Nothing is recorded.',
     checking: 'Hearing…', answering: 'Answering',
     unavailable: 'Microphone: not available', failed: 'Microphone: error',
     last: 'Last: “{heard}” → {answer}',
@@ -45,7 +45,7 @@ export function VoiceIndicator({ voice, admin, onMute }: {
       </Tooltip>
     ) : null;
   }
-  // From the wake word on: "Hearing…" while Whisper checks it (back to "Listening" when it was not "Hé, George").
+  // From the wake word on: "Hearing…" while Whisper checks it (back to "Listening" when it was not "Hé, Perec").
   const busy = voice.state === 'checking' || voice.state === 'answering';
   const label = voice.state === 'checking' ? t('checking') : voice.state === 'answering' ? t('answering') : t('listening');
   const hint = [t('listeningHint'), admin && voice.heard ? t('last', { heard: voice.heard, answer: voice.answer ?? '…' }) : '',

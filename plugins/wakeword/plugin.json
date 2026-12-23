@@ -1,8 +1,8 @@
 {
   "id": "wakeword",
-  "name": "\"Hé, George\" wake word",
-  "description": "Listens on the central's microphone for \"Hé, George\" and passes what is said after it to the assistant (it needs the Whisper plugin, which checks every wake-up). Nothing is recorded.",
-  "version": 1,
+  "name": "\"Hé, Perec\" wake word",
+  "description": "Listens on the central's microphone for \"Hé, Perec\" and passes what is said after it to the assistant (it needs the Whisper plugin, which checks every wake-up). Nothing is recorded.",
+  "version": 2,
   "kind": [
     "python",
     "data"
@@ -22,7 +22,7 @@
     "accept": false
   },
   "requires": {
-    "app": ">=0.109.0",
+    "app": ">=0.115.0",
     "os": {
       "darwin": ">=13"
     },
@@ -39,7 +39,7 @@
     "listen": {
       "type": "boolean",
       "default": true,
-      "label": "Listen for \"Hé, George\""
+      "label": "Listen for \"Hé, Perec\""
     },
     "sensitivity": {
       "type": "enum",
@@ -64,13 +64,13 @@
     "chime": {
       "type": "boolean",
       "default": true,
-      "label": "A sound when it hears \"Hé, George\""
+      "label": "A sound when it hears \"Hé, Perec\""
     }
   },
   "sources": {
     "any": [
       {
-        "file": "he_george.onnx"
+        "file": "he_perec.onnx"
       },
       {
         "url": "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/melspectrogram.onnx",

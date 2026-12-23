@@ -765,7 +765,7 @@ export interface CentralApi extends GeorgeHomeDataSource {
   /** An AI token ("ai") lasts `days` (default 90), narrowed by its `options`. */
   createApiToken?(name: string, scope: ApiToken['scope'], extra?: AiTokenExtra): Promise<{ token: string; record: ApiToken }>;
   renewApiToken?(id: string, days?: number): Promise<void>;
-  /** The central's microphone ("Hé, George"): anyone signed in mutes it and turns it back on. */
+  /** The central's microphone ("Hé, Perec"): anyone signed in mutes it and turns it back on. */
   setVoiceMuted?(muted: boolean): Promise<void>;
   /** Admins: a sample sentence in a Piper voice and speed on the central's speaker (before saving them). */
   tryVoice?(values: { voice: string; speed: string }): Promise<void>;
@@ -1092,7 +1092,7 @@ export interface PluginInfo {
 }
 
 
-/** One spoken command on the central's microphone ("Hé, George") and its answer. */
+/** One spoken command on the central's microphone ("Hé, Perec") and its answer. */
 export interface VoiceTurn {
   id: string;
   /** Unix seconds when it was heard; when it last changed (heard, then answered). */

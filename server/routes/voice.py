@@ -1,4 +1,4 @@
-"""The central's microphone ("Hé, George", server/voice.py): anyone signed in may mute it and turn it back on."""
+"""The central's microphone ("Hé, Perec", server/voice.py): anyone signed in may mute it and turn it back on."""
 
 from server.routes import first, get, post
 

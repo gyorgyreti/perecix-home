@@ -22,8 +22,9 @@ expansion_rules:
   power_q: "(how much power does|how much is|what is the power of|how much energy does)"
 
 skip_words:
-  - "hey george"
-  - "george"
+  - "hey perec"
+  - "hé perec"
+  - "perec"
   - "please"
   - "now"
   - "can you"
