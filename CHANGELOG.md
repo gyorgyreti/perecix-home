@@ -12,6 +12,8 @@ Fixes only.
   video and sound failed after the doorbell's talk check. Nothing changes in the product.
 - The dev launcher (`python -m tools.dev`) could stand still on Linux when it started a process again after an update:
   since 0.111.3 it ran code of its own in the new process before that started, which is not safe beside other threads.
+- The simulated Xiaomi camera sends a lost UDP datagram again, as a real one does; until now its picture stood still for
+  good after a single one.
 - `tests/full.py` runs every unit test, and a test that stands still for two minutes ends the run with every thread's
   stack in the log. The CI uses it, and each of its jobs has a time limit.
 
