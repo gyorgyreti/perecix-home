@@ -1,7 +1,7 @@
 [Unit]
 Description=Perecix Home
-Wants=network-online.target
-After=network-online.target time-sync.target
+# No network is waited for: a home without internet, or not on a network yet, starts too.
+After=network.target
 
 [Service]
 User=perecix
@@ -14,9 +14,9 @@ ExecStartPre=/opt/perecix-home/venv/bin/python -m tools.home_machine /var/lib/pe
 ExecStart=/opt/perecix-home/app/boot/image/run.sh
 Restart=always
 RestartSec=3
-# The web page is on port 80; nothing else of root's rights.
-AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_RAW
-CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_NET_RAW
+# The web page is on port 80, and without internet the clock is set from the browser; nothing else of root's rights.
+AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_RAW CAP_SYS_TIME
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_NET_RAW CAP_SYS_TIME
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

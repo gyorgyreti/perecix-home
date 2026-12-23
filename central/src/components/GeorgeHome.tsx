@@ -382,8 +382,14 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
     return () => { active = false; };
   }, [dataSource]);
 
+  // After a power cut without internet the home's clock is behind: the admin's browser knows better.
+  const tellsTime = !!setup?.installed && state?.account?.role === 'admin';
+  useEffect(() => {
+    if (tellsTime) dataSource.tellTime?.(Date.now() / 1000).catch(() => { /* the home keeps its own time */ });
+  }, [tellsTime, dataSource]);
+
   async function setUp(data: RegistrationData) {
-    await dataSource.setUp!({ ...data, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    await dataSource.setUp!({ ...data, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, now: Date.now() / 1000 });
     await signedIn();
   }
 

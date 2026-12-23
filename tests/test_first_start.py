@@ -3,6 +3,7 @@ browser, by the real central."""
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,9 +17,9 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from controller.shared import set_timezone  # noqa: E402
+from controller.shared import correct_clock, set_timezone  # noqa: E402
 from tests.test_integration import central_up, port, wait_for  # noqa: E402
-from tools import home_machine  # noqa: E402
+from tools import boot_env, home_machine  # noqa: E402
 
 ACCOUNT = {"email": "elso@example.com", "password": "egy-hosszu-jelszo", "language": "hu", "timezone": "Europe/Budapest"}
 
@@ -57,6 +58,32 @@ class ConfigurationTest(unittest.TestCase):
             self.assertTrue(set_timezone(path, "Asia/Tokyo"))
             self.assertEqual((time.timezone, path.read_text(encoding="utf-8")), (-9 * 3600, "Asia/Tokyo"))
         time.tzset()
+
+
+class ClockTest(unittest.TestCase):
+    def test_the_browser_sets_the_clock_only_of_a_home_that_does_not_know_the_time(self):
+        with tempfile.TemporaryDirectory() as folder:
+            mark, given = Path(folder) / "synchronized", []
+            later = time.time() + 86400
+            for wrong in (None, True, "2026", 0, 1e12, float("nan"), time.time() + 5):
+                self.assertFalse(correct_clock(wrong, mark, given.append))
+            self.assertTrue(correct_clock(later, mark, given.append))
+            mark.touch()  # the internet has told it
+            self.assertFalse(correct_clock(later, mark, given.append))
+            self.assertEqual(given, [later])
+
+
+class ImageTest(unittest.TestCase):
+    @unittest.skipUnless((ROOT / "central" / "dist" / "index.html").exists() and (ROOT / ".git").exists(), "needs the built web UI")
+    def test_the_image_holds_everything_the_home_imports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in boot_env.app_files():
+                target = Path(folder) / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            for program in ("central.py", "edge.py"):
+                done = subprocess.run([sys.executable, program, "--help"], cwd=folder, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, done.stderr[-500:])
 
 
 class FirstAccountTest(unittest.TestCase):

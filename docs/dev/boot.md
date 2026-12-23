@@ -20,6 +20,7 @@ python -m tools.boot_env check     # tries every part
 |---|---|
 | `setup` | makes the workshop container, downloads the Raspberry Pi image and Home Assistant (pinned versions, checked) |
 | `image` | makes the Perecix Home image (`perecix-home.img` in the volume) from the Raspberry Pi one; needs `npm run build` first |
+| `offline` | starts the home from its image without any network and makes its first account: no internet may be needed |
 | `emulate` | starts the Perecix Home image in the emulator until its web page answers; `--base`: the untouched image |
 | `move` | moves an invented Perecix Home into a new Home Assistant with simulated devices; `--keep` leaves it running |
 | `ha` | starts the test Home Assistant on `http://127.0.0.1:18123/`; `--fresh` makes its home again |

@@ -127,8 +127,12 @@ export class CentralDataSource implements CentralApi {
     return call<SetupState>('/api/setup');
   }
 
-  async setUp(data: RegistrationData & { timezone?: string }) {
+  async setUp(data: RegistrationData & { timezone?: string; now?: number }) {
     await call('/api/setup', data);
+  }
+
+  async tellTime(now: number) {
+    await call('/api/clock', { now });
   }
 
   async setCameraLayout(target: string, deviceId: string, layout: CameraLayout | null, scope: 'mine' | 'home') {

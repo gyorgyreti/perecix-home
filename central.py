@@ -34,6 +34,7 @@ from controller.shared import (
     APP_VERSION,
     Handler,
     clean_system_info,
+    correct_clock,
     follow_timezone,
     lan_address,
     load_config,
@@ -226,6 +227,12 @@ def use_timezone(name):
     """The home's time zone, from the browser of its first admin; a development setup keeps the machine's."""
     if home_machine and set_timezone(timezone_path(config_path, config), name):
         print("Time zone: %s" % name, flush=True)
+
+
+def use_clock(now):
+    """The right time from an admin's browser, for an installed home that has no internet to ask."""
+    if home_machine and correct_clock(now):
+        print("Clock set from the browser", flush=True)
 
 
 def origin_of(host, port):

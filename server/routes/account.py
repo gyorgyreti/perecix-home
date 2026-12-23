@@ -101,7 +101,16 @@ def setup(req, app):
     user = app.accounts.set_up(req.data)
     req.event_user = user
     app.use_timezone(req.data.get("timezone"))  # the browser's: automations run by the home's clock
+    app.use_clock(req.data.get("now"))  # before the session: it would end at once when the clock jumps ahead
     return req.send(201, {"ok": True, "user": app.accounts.public(user)}, headers=app.start_session(user["id"]))
+
+
+@post("/api/clock", access="admin")
+def clock(req, app):
+    """An admin's browser tells the time, for an installed home that has no internet to ask (not through the relay)."""
+    if req.remote_address is None:
+        app.use_clock(req.data.get("now"))
+    return req.send(200, {"ok": True})
 
 
 @post("/api/register", access="public")

@@ -747,7 +747,9 @@ export interface CentralApi extends GeorgeHomeDataSource {
   /** Asked before sign-in: whether this is a new home without an account, and whether it is an installed home. */
   getSetup?(): Promise<SetupState>;
   /** The first account of a new home, its admin; signs in too. */
-  setUp?(data: RegistrationData & { timezone?: string }): Promise<void>;
+  setUp?(data: RegistrationData & { timezone?: string; now?: number }): Promise<void>;
+  /** An admin's browser tells the time: an installed home without internet has no other way to know it. */
+  tellTime?(now: number): Promise<void>;
   /** Where a camera's lenses' pictures are: the user's own ("mine"), or an admin's for everyone ("home"); null removes it. */
   setCameraLayout?(target: string, deviceId: string, layout: CameraLayout | null, scope: 'mine' | 'home'): Promise<void>;
   /** Admins: a TV's own app list (package name or link -> name). */

@@ -9,6 +9,7 @@ entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) 
 
 - An installed home has no factory password: its first account, the admin, is made in the browser, from the home network
   only and only once. Then come the home's name and its devices. Its time zone is the browser's.
+- An installed home needs no internet to start. Without it, its clock is set from its admin's browser.
 - The Raspberry Pi image can be built and started in the emulator (`docs/dev/boot.md`). It is not published, and not tried
   on a real Raspberry Pi yet.
 - A home can move into a new Home Assistant: its rooms, and the devices Home Assistant can set up by itself. Tried with

@@ -191,6 +191,9 @@ def load_config(path):
         return json.load(file)
 
 
+CLOCK_FROM, CLOCK_TO = 1_766_000_000, 4_102_444_800  # the end of 2025 .. 2100
+
+
 def set_timezone(path, name):
     """The installed home's time zone, chosen in its browser setup: kept in a file, as the service may not change the
     machine's own. False when the system does not know this name."""
@@ -223,6 +226,20 @@ def follow_timezone(path):
             apply_timezone(path)
     apply_timezone(path)
     threading.Thread(target=watch, name="timezone", daemon=True).start()
+
+
+def correct_clock(now, synchronised=Path("/run/systemd/timesync/synchronized"), set_clock=None):
+    """An installed home without internet: a Raspberry Pi forgets the time without power, so it takes it from its admin's
+    browser. Never when the machine has the time from the internet, and only a time that is possible. True when changed."""
+    if isinstance(now, bool) or not isinstance(now, (int, float)) or not CLOCK_FROM < now < CLOCK_TO or synchronised.exists():
+        return False
+    if abs(time.time() - now) < 60:
+        return False
+    try:
+        (set_clock or (lambda value: time.clock_settime(time.CLOCK_REALTIME, value)))(now)
+    except (OSError, AttributeError):  # not allowed here (a development setup), or no such call (Windows)
+        return False
+    return True
 
 
 def timezone_path(config_path, config):

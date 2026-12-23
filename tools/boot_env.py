@@ -2,6 +2,7 @@
 
     python -m tools.boot_env setup          the workshop container, the Raspberry Pi image and Home Assistant (downloads)
     python -m tools.boot_env image          makes the Perecix Home image (perecix-home.img in the volume)
+    python -m tools.boot_env offline        starts the home from its image without any network, first account included
     python -m tools.boot_env emulate        starts the Perecix Home image in the emulator until its web page answers
                              --base         the untouched Raspberry Pi image instead, until its login prompt
     python -m tools.boot_env ha [--fresh]   starts the test Home Assistant with an invented home
@@ -88,7 +89,7 @@ def setup(_args=None):
 # --- the Perecix Home image ---------------------------------------------------------------------------------------
 
 # What a home runs, from git's own list (so nothing of a developer's folder gets in), and the built web UI.
-APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py",
+APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py", "relay.py",
        "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image")
 
 
@@ -109,6 +110,10 @@ def image(args=None):
     workshop((BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix")),
              "--privileged", "-v", "%s:/tmp/app.tar:ro" % package)
     return True
+
+
+def offline(_args=None):
+    return workshop((BOOT / "image" / "offline.sh").read_text(encoding="utf-8"), "--privileged", "--network", "none", check=False).returncode == 0
 
 
 # --- the emulator -------------------------------------------------------------------------------------------------
@@ -334,7 +339,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("image", image), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("move", move), ("check", check),
+    for name, run in (("setup", setup), ("image", image), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("move", move), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)
