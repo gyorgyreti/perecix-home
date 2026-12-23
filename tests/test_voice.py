@@ -1,4 +1,4 @@
-""""Hé, George" (server/voice.py) without a microphone or models: a wake-up confirmed by Whisper sends the command
+""""Hé, Perec" (server/voice.py) without a microphone or models: a wake-up confirmed by Whisper sends the command
 to the assistant and says the answer; one Whisper does not confirm is dropped; the name alone is asked back; the
 listening starts and stops with the plugins and the setting; no microphone is told. The feature computation is the
 same as openWakeWord's (where it and the feature models are at hand, on a developer's machine)."""
@@ -75,7 +75,7 @@ def run(chunks, wake_at, texts, settings=None):
 class ListenerTest(unittest.TestCase):
     def test_a_confirmed_wake_up_sends_the_command_and_says_the_answer(self):
         chunks = [QUIET] * 30 + [LOUD] * 20 + [QUIET] * 15
-        heard, said, whisper, listener = run(chunks, {31}, ["Hé, George!", "Hé, George, kapcsold fel a lámpát."])
+        heard, said, whisper, listener = run(chunks, {31}, ["Hé, Perec!", "Hé, Perec, kapcsold fel a lámpát."])
         self.assertEqual((heard, said), (["kapcsold fel a lámpát"], ["♪", "Kész."]))  # a sound once it is confirmed
         self.assertEqual(whisper.asked, [voice.PROMPT, voice.PROMPT])
         self.assertEqual((listener.status()["heard"], listener.status()["answer"]), ("kapcsold fel a lámpát", "Kész."))
@@ -88,12 +88,12 @@ class ListenerTest(unittest.TestCase):
         self.assertIsNone(listener.status()["woke_at"])  # a dropped wake-up opens nothing
 
     def test_the_name_alone_is_dropped_after_five_seconds(self):
-        # "Hé, George", the sound, then 5.6 s of silence: nothing is asked back; the words after it are not a command.
+        # "Hé, Perec", the sound, then 5.6 s of silence: nothing is asked back; the words after it are not a command.
         chunks = [QUIET] * 30 + [LOUD] * 3 + [QUIET] * 70 + [LOUD] * 15 + [QUIET] * 15
-        heard, said, _, listener = run(chunks, {31}, ["Hé, George!", "Hé, George!"])
+        heard, said, _, listener = run(chunks, {31}, ["Hé, Perec!", "Hé, Perec!"])
         self.assertEqual((heard, said), ([], ["♪"]))
 
-    def test_a_new_hey_george_stops_the_answer_being_said(self):
+    def test_a_new_wake_word_stops_the_answer_being_said(self):
         class Speech:
             def __init__(self, text):
                 self.text, self.stopped = text, False
@@ -111,28 +111,33 @@ class ListenerTest(unittest.TestCase):
             return spoken[-1]
         heard, clock = [], Clock()
         chunks = [QUIET] * 30 + [LOUD] * 10 + [QUIET] * 40 + [LOUD] * 10 + [QUIET] * 15
-        whisper = FakeWhisper(["Hé, George!", "Hé, George, mesélj a napról.", "Hé, George!", "Hé, George, elég."])
+        whisper = FakeWhisper(["Hé, Perec!", "Hé, Perec, mesélj a napról.", "Hé, Perec!", "Hé, Perec, elég."])
         listener = voice.Listener(lambda pid: Path("/p") / pid, lambda: {}, lambda text: heard.append(text) or "Hosszú válasz…",
                                   log=lambda *_: None, source=lambda: clock.stream(chunks), speak=speak, ding=lambda: None,
                                   wake_factory=lambda path: FakeWake({31, 81}), whisper_factory=lambda path: whisper, clock=clock)
         listener._run((Path("/p/wakeword"), Path("/p/whisper")), threading.Event())
         self.assertEqual(heard, ["mesélj a napról", "elég"])
-        self.assertTrue(spoken[0].stopped)  # the first answer was cut off by the second "Hé, George"
+        self.assertTrue(spoken[0].stopped)  # the first answer was cut off by the second "Hé, Perec"
         self.assertFalse(spoken[1].stopped)
 
     def test_a_pause_after_the_sound_still_takes_the_command(self):
-        # "Hé, George", the sound, 2.4 s of silence, then the command: within the 5 s it is the command.
+        # "Hé, Perec", the sound, 2.4 s of silence, then the command: within the 5 s it is the command.
         chunks = [QUIET] * 30 + [LOUD] * 3 + [QUIET] * 30 + [LOUD] * 15 + [QUIET] * 15
-        heard, said, _, _ = run(chunks, {31}, ["Hé, George!", "Hé, George, kapcsold fel a lámpát."])
+        heard, said, _, _ = run(chunks, {31}, ["Hé, Perec!", "Hé, Perec, kapcsold fel a lámpát."])
         self.assertEqual((heard, said), (["kapcsold fel a lámpát"], ["♪", "Kész."]))
 
     def test_the_command_is_what_follows_the_name(self):
-        self.assertEqual(voice.command_of("Hé, Dzsordzs! Kapcsold le a tévét."), "Kapcsold le a tévét")
-        self.assertEqual(voice.command_of("Hé George."), "")
-        self.assertTrue(voice.CONFIRM.search("hé dzsordzs") and not voice.CONFIRM.search("hé gyuri"))
-        self.assertTrue(voice.CONFIRM.search("Hé, George!") and voice.CONFIRM.search("He George"))
-        self.assertIsNone(voice.CONFIRM.search("George, legyen inkább sárga"))  # the name alone does not wake it
-        self.assertIsNone(voice.CONFIRM.search("Szia George"))
+        self.assertEqual(voice.command_of("Hé, Peretz! Kapcsold le a tévét."), "Kapcsold le a tévét")
+        self.assertEqual(voice.command_of("Hé Perec."), "")
+        self.assertEqual(voice.command_of("Hé, Béret! Kapcsold le a tévét."), "Kapcsold le a tévét")  # confirmed before
+        self.assertEqual(voice.command_of("Kapcsold le a tévét."), "Kapcsold le a tévét")
+        for text in ("hé peretz", "Hé, Péret!", "Héj, Perec, mennyi az idő?"):
+            self.assertTrue(voice.CONFIRM.search(text), text)
+        for text in ("hé gyuri", "Hé, persze!", "Hé, két perc és kész.", "Hé, perc!", "Hé, perecet kérek!", "Kikér még, Perec!"):
+            self.assertIsNone(voice.CONFIRM.search(text), text)
+        self.assertTrue(voice.CONFIRM.search("Hé, Perec!") and voice.CONFIRM.search("He Perec"))
+        self.assertIsNone(voice.CONFIRM.search("Perec, legyen inkább sárga"))  # the name alone does not wake it
+        self.assertIsNone(voice.CONFIRM.search("Szia Perec"))
 
 
 @NEEDS_NUMPY
@@ -288,7 +293,7 @@ class FeaturesTest(unittest.TestCase):
         if melspec is None or embedding is None:
             self.skipTest("the feature models are not in dist/.cache (build the wakeword plugin first)")
         import onnxruntime
-        model = str(ROOT / "plugins" / "wakeword" / "he_george.onnx")
+        model = str(ROOT / "plugins" / "wakeword" / "he_perec.onnx")
         ours = voice.Features(melspec, embedding)
         classifier = onnxruntime.InferenceSession(model)
         reference = Model(wakeword_models=[model], inference_framework="onnx", melspec_model_path=str(melspec),

@@ -1,7 +1,7 @@
 {
   "id": "whisper",
   "name": "Whisper speech recognition",
-  "description": "Writes down Hungarian and English speech on the central itself (OpenAI's Whisper, small model): it checks the \"Hé, George\" wake-ups and writes down the commands. Nothing leaves the house.",
+  "description": "Writes down Hungarian and English speech on the central itself (OpenAI's Whisper, small model): it checks the \"Hé, Perec\" wake-ups and writes down the commands. Nothing leaves the house.",
   "version": 1,
   "kind": [
     "python",

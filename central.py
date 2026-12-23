@@ -189,7 +189,7 @@ two_factor = None  # two-step sign-in (two_factor.py)
 ai_policy = None  # what an AI may do with each function (ai_policy.py)
 plugins = None  # the plugins: what is on, where each goes, their packages (plugins.py)
 ai_chat = None  # the user's own AI in the assistant's chat (ai_chat.py)
-voice = None  # "Hé, George" on the central's microphone (voice.py; the wakeword and whisper plugins)
+voice = None  # "Hé, Perec" on the central's microphone (voice.py; the wakeword and whisper plugins)
 voice_sample = None  # a sample sentence in a chosen voice (the Piper plugin's "Try it")
 announce_wav = None  # text -> WAV bytes in the central's voice (Piper, or the machine's own), for announcements
 ai_oauth = None  # the user's own AI signing in from the internet (ai_oauth.py)
@@ -367,7 +367,7 @@ def initialize_database():
         data_paths["state"].parent / "copilot", plugin=lambda: own_plugins.path(copilot_module.PLUGIN),
         enabled=lambda: copilot_module.PLUGIN in plugins.enabled()))
     ai_chat = ai_chat_module.AiChat(db, lock, lambda: mailer.fernet, api_tokens, copilot=copilot_bridge)
-    # "Hé, George": both voice plugins on the central's own controller, turned on; the listening's own settings.
+    # "Hé, Perec": both voice plugins on the central's own controller, turned on; the listening's own settings.
     from server import voice as voice_module
 
     def voice_plugin(pid):
@@ -913,7 +913,7 @@ def snapshot(user):
         found = voice.status()
         state["voice"] = found if user.get("role") == "admin" else {"state": found["state"]}
         speaker = voice_user()
-        if not speaker or speaker["id"] != user["id"]:  # only the voice's own user's chat opens on "Hé, George"
+        if not speaker or speaker["id"] != user["id"]:  # only the voice's own user's chat opens on "Hé, Perec"
             state["voice"].pop("woke_at", None)
     return state
 

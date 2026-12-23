@@ -350,7 +350,7 @@ export interface DashboardState {
   software?: { version: string; update: SoftwareUpdate | null };
   /** Turned-on plugins the central should run but does not (yet): shown to everyone at the top. */
   plugin_notice?: PluginNotice[];
-  /** "Hé, George" on the central's microphone: whether it listens (everyone sees it); admins also what it heard. */
+  /** "Hé, Perec" on the central's microphone: whether it listens (everyone sees it); admins also what it heard. */
   voice?: VoiceState;
 }
 
@@ -362,7 +362,7 @@ export interface VoiceState {
   answer?: string | null;
   at?: number | null;
   error?: string | null;
-  /** When "Hé, George" was last confirmed (to the user the voice acts as only): their chat opens. */
+  /** When "Hé, Perec" was last confirmed (to the user the voice acts as only): their chat opens. */
   woke_at?: number | null;
 }
 

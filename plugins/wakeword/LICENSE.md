@@ -1,6 +1,6 @@
-# "Hé, George" wake word: licences
+# "Hé, Perec" wake word: licences
 
-- **The wake word model** (`he_george.onnx`): George Home's own, MIT (see the repository's LICENSE). Trained on
+- **The wake word model** (`he_perec.onnx`): Perecix Home's own, MIT (see the repository's LICENSE). Trained on
   synthetic speech made with Piper's Hungarian voices (anna, berta, imre; their data CC0) and on the OHF-Voice
   voice-datasets Hungarian recordings (CC0) as negatives.
 - **The feature models** (`melspectrogram.onnx`, `embedding_model.onnx`): from the openWakeWord project's release

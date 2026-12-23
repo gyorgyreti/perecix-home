@@ -1,11 +1,11 @@
 {
- "name": "„Hé, George” ébresztőszó",
- "description": "A központ mikrofonján figyel a „Hé, George”-ra, és ami utána elhangzik, az asszisztenshez küldi (a Whisper bővítmény kell hozzá: az ellenőriz minden ébredést). Felvétel nem marad meg.",
+ "name": "„Hé, Perec” ébresztőszó",
+ "description": "A központ mikrofonján figyel a „Hé, Perec”-re, és ami utána elhangzik, az asszisztenshez küldi (a Whisper bővítmény kell hozzá: az ellenőriz minden ébredést). Felvétel nem marad meg.",
  "settings": {
-  "listen": "Figyeljen a „Hé, George”-ra",
+  "listen": "Figyeljen a „Hé, Perec”-re",
   "sensitivity": "Érzékenység",
   "speak": "Mondja ki a választ",
-  "chime": "Hangjelzés, amikor meghallja a „Hé, George”-ot"
+  "chime": "Hangjelzés, amikor meghallja a „Hé, Perec”-et"
  },
  "titles": {
   "sensitivity": {

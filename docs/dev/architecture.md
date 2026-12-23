@@ -196,15 +196,17 @@ fine-grained token (the "Copilot Requests" permission; `ghp_` tokens are refused
 (`available_tools`), which run through the AI gate on the chat's AI connection. Tests: `tests/test_copilot.py` (no
 GitHub needed).
 
-**"Hé, George" (`server/voice.py`).** Two plugins on the central's own controller: `wakeword` (our model on
+**"Hé, Perec" (`server/voice.py`).** Two plugins on the central's own controller: `wakeword` (our model on
 openWakeWord's feature models; `Features` computes the features itself, 80 ms steps, onnxruntime only) and `whisper`
 (faster-whisper, small model). The listener (`Listener`, started and stopped by `central.py` `voice_watch` as the
 plugins and the wake word plugin's settings say) reads the microphone (macOS AVFoundation through PyAV), scores every
-step, checks a wake-up with Whisper ("did it hear George?", with the wake word as a hint), writes the command down and
+step, checks a wake-up with Whisper ("did it hear Hé, Perec?", with the wake word as a hint), writes the command down and
 hands it to `voice_answer` (the answer is said by the `piper` plugin's voice when it is on, `piper_say`, else the
 machine's own): the assistant as a typed sentence, the user's own AI by their chat mode, as the admin who
 last changed the wake word plugin. The answer is said with `say` and logged. `state["voice"]` shows the listening on
 every page. `tests/test_voice.py` runs it with a fake microphone and models.
+The model is made and measured by `tools/wakeword.py` from CC0 speech only (what it needs is at its top); changing the
+wake word means its phrases there, `PROMPT` and `WORD` in `server/voice.py`, and the texts that name it.
 
 **Announcements on a speaker (CAST-13).** A media player's `play_media` with the address `say:<text>` (the full
 view's "Announcement" field, an automation's or scene's play, the AI's `control_device`) is turned into sound on the

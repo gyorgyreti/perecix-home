@@ -38,7 +38,7 @@ const messages = defineMessages({
     you: 'Te',
     readOut: 'Felolvasás', readVoice: 'A felolvasás hangja…', forgetCloud: 'Felhős beszédfelismerés engedélyének visszavonása',
     spokenLocal: 'kimondva {time} · ezen a gépen felismerve', spokenCloud: 'kimondva {time} · a felhőben felismerve',
-    spokenCentral: 'kimondva {time} · a központ mikrofonján („Hé, George”)',
+    spokenCentral: 'kimondva {time} · a központ mikrofonján („Hé, Perec”)',
     uncertain: 'Jól értettem? Javítsd, vagy küldd el.', listeningNow: 'Hallgatlak…',
     ai: 'AI', aiMenu: 'Saját AI a chatben', aiOff: 'Ki', aiFallback: 'Csak ha az asszisztens nem érti', aiAll: 'Minden üzenetet az AI kap',
     aiSetup: 'AI beállításai…', aiConnect: 'Saját AI csatlakoztatása', aiOutgoing: 'Amit az AI kap, a szolgáltatójához megy.',
@@ -74,7 +74,7 @@ const messages = defineMessages({
     you: 'You',
     readOut: 'Read answers out', readVoice: 'The reading voice…', forgetCloud: 'Withdraw the yes to cloud speech recognition',
     spokenLocal: 'spoken {time} · recognized on this device', spokenCloud: 'spoken {time} · recognized in the cloud',
-    spokenCentral: 'spoken {time} · on the central’s microphone (“Hé, George”)',
+    spokenCentral: 'spoken {time} · on the central’s microphone (“Hé, Perec”)',
     uncertain: 'Did I get it right? Correct it, or send it.', listeningNow: 'Listening…',
     ai: 'AI', aiMenu: 'Your own AI in the chat', aiOff: 'Off', aiFallback: 'Only when the assistant does not understand', aiAll: 'Every message goes to the AI',
     aiSetup: 'AI settings…', aiConnect: 'Connect your own AI', aiOutgoing: 'What the AI gets goes to its provider.',
@@ -144,7 +144,7 @@ const nextId = () => `${Date.now()}-${++counter}`;
 /** The assistant in the bottom-right corner: a round button, behind it a chat window (full screen on a phone). */
 export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt }: {
   api: CentralApi; userId: string; onNavigate: (hash: string) => void;
-  /** When "Hé, George" was last confirmed on the central's microphone for this user: the window opens. */
+  /** When "Hé, Perec" was last confirmed on the central's microphone for this user: the window opens. */
   wokeAt?: number | null;
   /** Told when the window opens or closes (the approval cards make room for it). */
   onOpenChange?: (open: boolean) => void;
@@ -154,7 +154,7 @@ export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt 
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const [open, setOpen] = useState(false);
-  // "Hé, George" (confirmed) opens the window, where the spoken command and its answer come.
+  // "Hé, Perec" (confirmed) opens the window, where the spoken command and its answer come.
   const seenWake = useRef(wokeAt ?? 0);
   useEffect(() => {
     if (wokeAt && wokeAt > seenWake.current) {
@@ -199,7 +199,7 @@ export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt 
     if (!open || !api.getAiChat) return;
     api.getAiChat().then(setChat, () => undefined);
   }, [open, api]);
-  // What was said on the central's microphone ("Hé, George") and its answers: the same conversation, here too.
+  // What was said on the central's microphone ("Hé, Perec") and its answers: the same conversation, here too.
   useEffect(() => {
     if (!open || !api.getVoiceTurns) return;
     let active = true;

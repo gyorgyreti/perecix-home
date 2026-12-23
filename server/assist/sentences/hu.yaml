@@ -28,9 +28,9 @@ expansion_rules:
   power_q: "(mennyit fogyaszt|mennyi a fogyasztása|mennyit termel|mekkora a teljesítménye|mennyi a teljesítménye|mennyi áramot fogyaszt|hány wattot fogyaszt)"
 
 skip_words:
-  - "hé george"
-  - "szia george"
-  - "george"
+  - "hé perec"
+  - "szia perec"
+  - "perec"
   - "kérlek szépen"
   - "kérlek"
   - "kérem"
