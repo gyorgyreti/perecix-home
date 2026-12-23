@@ -1,0 +1,87 @@
+{
+  "id": "whisper",
+  "name": "Whisper speech recognition",
+  "description": "Writes down Hungarian and English speech on the central itself (OpenAI's Whisper, small model): it checks the \"Hé, George\" wake-ups and writes down the commands. Nothing leaves the house.",
+  "version": 1,
+  "kind": [
+    "python",
+    "data"
+  ],
+  "provides": {
+    "speech": "whisper"
+  },
+  "criticality": "optional",
+  "runs_on": "central",
+  "stage": "experimental",
+  "access": [],
+  "licence": {
+    "name": "MIT",
+    "file": "LICENSE.md",
+    "accept": false
+  },
+  "requires": {
+    "app": ">=0.109.0",
+    "resources": {
+      "memory_gb": 2,
+      "disk_gb": 1
+    }
+  },
+  "conflicts": [],
+  "settings": {},
+  "sources": {
+    "any": [
+      {
+        "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin",
+        "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+        "into": "model",
+        "as": "model.bin"
+      },
+      {
+        "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+        "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+        "into": "model",
+        "as": "config.json"
+      },
+      {
+        "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json",
+        "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+        "into": "model",
+        "as": "tokenizer.json"
+      },
+      {
+        "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt",
+        "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+        "into": "model",
+        "as": "vocabulary.txt"
+      }
+    ]
+  },
+  "python": [
+    "faster-whisper==1.2.1",
+    "ctranslate2==4.9.2",
+    "tokenizers==0.23.3",
+    "huggingface_hub==2.7.0",
+    "onnxruntime==1.32.0",
+    "numpy==2.4.6",
+    "tqdm==4.70.1",
+    "PyYAML==6.0.4",
+    "filelock==4.5.1",
+    "fsspec==2026.9.0",
+    "hf-xet==1.8.2",
+    "httpx2==2.18.1",
+    "httpcore2==2.18.1",
+    "h11==0.16.0",
+    "anyio==4.16.0",
+    "idna==3.22",
+    "click==8.5.1",
+    "truststore==0.10.5",
+    "typing_extensions==4.16.0",
+    "packaging==26.4",
+    "flatbuffers==26.12.11",
+    "protobuf==7.37.0"
+  ],
+  "size": {
+    "download_mb": 500,
+    "installed_mb": 560
+  }
+}

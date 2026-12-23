@@ -1,0 +1,37 @@
+{
+  "id": "esphome_proxy",
+  "name": "ESPHome Bluetooth proxy",
+  "version": 1,
+  "transport": "lan",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "mdns": "_esphomelib._tcp"
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "API encryption key",
+  "account_login": "key",
+  "address_hint": "The proxy's address on the network, with its port when it is not 6053 (e.g. 192.168.1.60 or bt-proxy.local:6053).",
+  "description": "An ESP32 with ESPHome's bluetooth_proxy (active connections) near Bluetooth devices the controller cannot reach itself: the LED strips (Triones and the like) are then found and controlled through it, as Home Assistant does. Its API is spoken directly (encrypted with its API key, or plaintext); nothing is installed. It shows its free Bluetooth connections and what it hears.",
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "An ESP32 flashed with ESPHome's Bluetooth proxy (the ready-made web installer does it); its API key from its configuration."
+  },
+  "errors": {
+    "unreachable": "The proxy does not answer on the network. Is it powered, and on the same network as the controller? (Its API port is 6053.)",
+    "auth_failed": "The proxy did not take the API key: give the key from its ESPHome configuration (api: encryption: key). A proxy without encryption needs none: leave it empty.",
+    "unsupported": "This ESPHome device is no Bluetooth proxy with active connections (bluetooth_proxy: active: true).",
+    "timeout": "The proxy did not answer in time.",
+    "protocol_error": "The proxy gave an unexpected answer. Update its ESPHome, then try again."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "cast",
+  "name": "Google Cast (speaker, Chromecast, group)",
+  "version": 1,
+  "description": "Google Cast devices (Nest and Cast speakers, Chromecast, Nest Hub, speaker groups) on the home network: what plays, the volume, playback. No cloud, no pairing.",
+  "transport": "lan",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "mdns": "_googlecast._tcp"
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "errors": {
+    "unreachable": "The Cast device cannot be reached. Is it plugged in and on the same network?",
+    "timeout": "The Cast device did not answer in time. Try again.",
+    "unsupported": "It cannot do this now: the app playing does not allow it.",
+    "invalid_value": "This address cannot be played (only http or https).",
+    "protocol_error": "The Cast device could not play it."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found on the network by itself; nothing to set up."
+  }
+}

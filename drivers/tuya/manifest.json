@@ -1,0 +1,44 @@
+{
+  "id": "tuya",
+  "name": "Tuya Wi-Fi devices (local)",
+  "version": 1,
+  "description": "Tuya-based Wi-Fi devices (Smart Life / Tuya Smart app) on the home network, without the cloud; the local key is fetched once from the Tuya cloud.",
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [
+    "tinytuya==1.21.1"
+  ],
+  "discovery": [
+    {
+      "udp": {
+        "port": 6666
+      }
+    },
+    {
+      "udp": {
+        "port": 6667
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device",
+    "credentials"
+  ],
+  "errors": {
+    "unreachable": "The device does not answer. Is it plugged in and on the same Wi-Fi network?",
+    "auth_failed": "The device answered, but the key or the protocol version does not fit. Fetch the key again.",
+    "wrong_key": "The key does not fit any more: the device was probably paired again (from the maker's app, maybe from another phone), and got a new key. Fetch the keys again (Connect a device → the Tuya cloud): the device takes its new key by itself, it need not be removed. If it was paired from another account, link that account to the Tuya project too.",
+    "unsupported": "Tuya support is missing on this controller (tinytuya).",
+    "timeout": "The device did not answer in time."
+  },
+  "quality": "bronze",
+  "difficulty": {
+    "level": "medium",
+    "note": "Needs the device's local key: a free Tuya developer account, linked once with the Smart Life app, gives it."
+  }
+}

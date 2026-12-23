@@ -1,0 +1,38 @@
+{
+  "id": "goodwe",
+  "name": "GoodWe inverter",
+  "version": 1,
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 48899,
+        "message": "WIFIKIT-214028-READ"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "address_hint": "The inverter's (its Wi-Fi or LAN dongle's) IP address, e.g. 192.168.1.30. A LAN dongle with Modbus TCP: 192.168.1.30:502.",
+  "description": "GoodWe inverters on the home network through their Wi-Fi or LAN dongle: the ET, EH, BT and BH hybrids, the older ES, EM and BP hybrids, the DT, SDT, MS, D-NS and XS grid inverters. PV strings, production, the grid's import and export, the house's consumption, the battery (charge, power, health, cells), the smart meter per phase, the back-up output, temperatures, work mode and errors. Settable: the operation mode (general, off-grid, back-up, eco, peak shaving, self-use, eco charge and discharge), the export limit, the battery's depth of discharge and charge current, the inverter's clock.",
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Found on the home network, or added by its IP address. The dongle must first be on the home network (SolarGo app)."
+  },
+  "errors": {
+    "unreachable": "The inverter does not answer at this address. Is the address right, and is its dongle on the network?",
+    "timeout": "The inverter did not answer in time. A grid inverter switches off at night: try again in daylight.",
+    "protocol_error": "The inverter gave an answer we do not understand. Its dongle may need a firmware update.",
+    "unsupported": "The inverter does not allow this setting (its model or firmware does not have it).",
+    "invalid_value": "This value is out of the inverter's range."
+  }
+}

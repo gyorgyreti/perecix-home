@@ -1,0 +1,17 @@
+{
+  "id": "test-hello",
+  "name": "Test hello",
+  "description": "A tiny plugin for the tests: one file, no outside source.",
+  "version": 1,
+  "kind": ["data"],
+  "provides": {"test": "hello"},
+  "criticality": "optional",
+  "runs_on": "every_controller",
+  "stage": "experimental",
+  "access": [],
+  "licence": {"name": "MIT", "file": "LICENSE.txt", "accept": false},
+  "requires": {"app": ">=0.1.0"},
+  "settings": {"greeting": {"type": "string", "default": "hello", "label": "Greeting"}, "loud": {"type": "boolean", "default": false, "label": "Loud"}},
+  "sources": {"any": [{"file": "hello.txt"}]},
+  "size": {"download_mb": 0.01, "installed_mb": 0.01}
+}

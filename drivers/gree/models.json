@@ -1,0 +1,88 @@
+{
+  "description": "A Gree-protocol unit is one climate channel: the mode (off is a mode: the unit switched off), the target temperature in whole degrees between 16 and 30 °C, the fan (auto and five speeds), the vertical louvres (12 positions) and the horizontal ones (7), one preset at a time (eco, the 8 °C frost guard, turbo, sleep), the switches (panel light, quiet, fresh air, X-Fan, ioniser) and the room temperature the unit measures.",
+  "models": [
+    {
+      "name": "Gree air conditioner",
+      "match": {
+        "model": "*"
+      },
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "climate",
+              "modes": [
+                "off",
+                "auto",
+                "cool",
+                "dry",
+                "fan_only",
+                "heat"
+              ],
+              "fan_modes": [
+                "auto",
+                "low",
+                "medium_low",
+                "medium",
+                "medium_high",
+                "high"
+              ],
+              "min": 16,
+              "max": 30,
+              "step": 1,
+              "swing_modes": [
+                "default",
+                "full_swing",
+                "fixed_upper",
+                "fixed_upper_middle",
+                "fixed_middle",
+                "fixed_lower_middle",
+                "fixed_lower",
+                "swing_upper",
+                "swing_upper_middle",
+                "swing_middle",
+                "swing_lower_middle",
+                "swing_lower"
+              ],
+              "swing_horizontal_modes": [
+                "default",
+                "full_swing",
+                "left",
+                "left_center",
+                "center",
+                "right_center",
+                "right"
+              ],
+              "preset_modes": [
+                "none",
+                "eco",
+                "away",
+                "boost",
+                "sleep"
+              ]
+            },
+            {
+              "type": "enum",
+              "instance": 1,
+              "category": "config",
+              "label": "Temperature unit on the unit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "celsius",
+                "fahrenheit"
+              ],
+              "titles": {
+                "celsius": "°C",
+                "fahrenheit": "°F"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

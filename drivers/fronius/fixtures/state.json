@@ -1,0 +1,48 @@
+{
+  "comment": "A made-up household at noon: 5.6 kWp on the roof, a three-phase Smart Meter at the grid connection. Ids and serials are invented.",
+  "sun": 5200,
+  "load": 1300,
+  "wmax": 8000,
+  "energy_day": 18450,
+  "energy_year": 6123400,
+  "energy_total": 21876500,
+  "pv_energy_total": 23011200,
+  "meter": {
+    "voltage": [231.2, 229.8, 232.4],
+    "frequency": 50.01,
+    "energy_consumed": 9876543,
+    "energy_produced": 12345678,
+    "reactive_consumed": 412345,
+    "reactive_produced": 98765,
+    "serial": "00000001",
+    "model": "Smart Meter TS 65A-3"
+  },
+  "battery": {
+    "soc": 62,
+    "capacity": 10240,
+    "wchamax": 5120,
+    "voltage": 409.6,
+    "temperature": 24.5,
+    "charged_total": 3456700,
+    "discharged_total": 3012300,
+    "model": "BYD Battery-Box Premium HV",
+    "serial": "00000002"
+  },
+  "ohmpilot": {
+    "temperature": 48.5,
+    "energy": 1234500,
+    "serial": "00000003"
+  },
+  "logger": {
+    "UniqueID": "240.000001",
+    "ProductID": "fronius-datamanager-card",
+    "PlatformID": "wilma",
+    "HWVersion": "2.4D",
+    "SWVersion": "3.28.1-3",
+    "CO2Factor": 0.53,
+    "CO2Unit": "kg",
+    "CashFactor": 0.12,
+    "CashCurrency": "EUR",
+    "DeliveryFactor": 0.08
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "sun": 6200,
+  "load": 1500,
+  "soc": 62,
+  "battery_capacity_wh": 10000,
+  "energy": {
+    "accumulated_yield": 18234.56,
+    "daily_yield": 21.4,
+    "monthly_yield": 412.9,
+    "yearly_yield": 6120.3,
+    "grid_exported": 8123.45,
+    "grid_imported": 2345.67,
+    "battery_total_charge": 2876.5,
+    "battery_total_discharge": 2650.25,
+    "battery_day_charge": 4.2,
+    "battery_day_discharge": 3.1
+  }
+}

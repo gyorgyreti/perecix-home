@@ -1,0 +1,3003 @@
+{
+  "description": "One model per P1 variant (Home Assistant's DSMR version codes in \"match\"): the driver recognises the variant from the meter's first telegram. Channel 1 is the meter (power drawn minus returned, the totals, the tariffs, the diagnostics); 2-4 the phases L1-L3 where the variant tells them; 5-8 the sub-meters on its M-Bus (gas, water, heat; channel 4 + the M-Bus channel). A variant's channels and capabilities are what its telegram holds (made from the mock's telegrams); what a meter does not send is left out at run time.",
+  "models": [
+    {
+      "match": {
+        "version": "2.2"
+      },
+      "name": "DSMR 2.2 / 3 smart meter",
+      "setup": "Older Dutch meters (DSMR 2.2 and 3): 9600 baud, no CRC, gas on a second line.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_1"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Active tariff",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "low",
+                "normal"
+              ],
+              "titles": {
+                "low": "Low (night)",
+                "normal": "Normal (day)"
+              },
+              "driver": {
+                "reading": "active_tariff"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power limit",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "threshold"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Breaker position",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "switch_position"
+              },
+              "instance": 8
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Gas meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Gas",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus1_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Valve position",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "mbus1_valve"
+              },
+              "instance": 2
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus1_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus1_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "4"
+      },
+      "name": "DSMR 4 smart meter",
+      "setup": "Dutch DSMR 4 meters: 115200 baud, per-phase power and current, hourly gas.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_1"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Active tariff",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "low",
+                "normal"
+              ],
+              "titles": {
+                "low": "Low (night)",
+                "normal": "Normal (day)"
+              },
+              "driver": {
+                "reading": "active_tariff"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "short_failures"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Long power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "long_failures"
+              },
+              "instance": 8
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power",
+                "current": "l1_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power",
+                "current": "l2_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power",
+                "current": "l3_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Gas meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Gas",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus1_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus1_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus1_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "5"
+      },
+      "name": "DSMR 5 smart meter",
+      "setup": "DSMR 5 meters (the Netherlands and many others): a telegram every second, voltages, gas, water and heat on the M-Bus.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_1"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Active tariff",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "low",
+                "normal"
+              ],
+              "titles": {
+                "low": "Low (night)",
+                "normal": "Normal (day)"
+              },
+              "driver": {
+                "reading": "active_tariff"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "short_failures"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Long power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "long_failures"
+              },
+              "instance": 8
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power",
+                "voltage": "l1_voltage",
+                "current": "l1_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power",
+                "voltage": "l2_voltage",
+                "current": "l2_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power",
+                "voltage": "l3_voltage",
+                "current": "l3_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Gas meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Gas",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus1_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus1_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus1_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 6,
+          "label": "Water meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Water",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus2_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus2_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus2_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 7,
+          "label": "Heat meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Heat",
+              "access": [
+                "read"
+              ],
+              "unit": "GJ",
+              "driver": {
+                "reading": "mbus3_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus3_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus3_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "5B"
+      },
+      "name": "Belgian smart meter (Fluvius, DSMR 5B)",
+      "setup": "Fluvius meters (e-MUCS P1): the capacity tariff's average and peak demand, the gas meter's valve.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_1"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Active tariff",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "low",
+                "normal"
+              ],
+              "titles": {
+                "low": "Low (night)",
+                "normal": "Normal (day)"
+              },
+              "driver": {
+                "reading": "active_tariff"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Average demand (15 min)",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "average_demand"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Peak demand this month",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "month_peak"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Peak demand last month",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "last_month_peak"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power limit",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "threshold"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Breaker position",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "switch_position"
+              },
+              "instance": 11
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter version",
+              "driver": {
+                "reading": "version_info"
+              },
+              "instance": 2
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 3
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power",
+                "voltage": "l1_voltage",
+                "current": "l1_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Fuse limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "l1_fuse"
+              },
+              "instance": 3
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power",
+                "voltage": "l2_voltage",
+                "current": "l2_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_returned"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power",
+                "voltage": "l3_voltage",
+                "current": "l3_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_returned"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Gas meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Gas",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus1_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Valve position",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "mbus1_valve"
+              },
+              "instance": 2
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus1_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus1_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "5L"
+      },
+      "name": "Luxembourg Smarty meter (DSMR 5L)",
+      "setup": "Luxembourg's Smarty meters with an unencrypted P1 port.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "imported_total"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "exported_total"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "short_failures"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Long power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "long_failures"
+              },
+              "instance": 6
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power",
+                "voltage": "l1_voltage",
+                "current": "l1_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power",
+                "voltage": "l2_voltage",
+                "current": "l2_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power",
+                "voltage": "l3_voltage",
+                "current": "l3_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Gas meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Gas",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus1_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus1_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus1_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "5S"
+      },
+      "name": "Swedish smart meter (DSMR 5S)",
+      "setup": "Swedish meters (Ellevio, Vattenfall…): totals and per-phase values, no tariffs.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "imported_total"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "exported_total"
+              },
+              "instance": 4
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 1
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power",
+                "voltage": "l1_voltage",
+                "current": "l1_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_returned"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power",
+                "voltage": "l2_voltage",
+                "current": "l2_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_returned"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power",
+                "voltage": "l3_voltage",
+                "current": "l3_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_returned"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "Q3D"
+      },
+      "name": "EasyMeter Q3D",
+      "setup": "EasyMeter Q3D (Germany): totals and per-phase power, no CRC.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "imported_total"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "exported_total"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "5EONHU"
+      },
+      "name": "E.ON Hungary smart meter",
+      "setup": "E.ON Hungary and most other Hungarian smart meters (P1 port, 2023 description): four tariffs, power factors, frequency, fuse limits.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out",
+                "power_factor": "power_factor",
+                "frequency": "frequency"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 3",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_3"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 4",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_4"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_1"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_2"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 3",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_3"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 4",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_4"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "imported_total"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "exported_total"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn and returned, combined",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "combined_total"
+              },
+              "instance": 13
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Active tariff",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "low",
+                "normal"
+              ],
+              "titles": {
+                "low": "Low (night)",
+                "normal": "Normal (day)"
+              },
+              "driver": {
+                "reading": "active_tariff"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power limit",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "threshold"
+              },
+              "instance": 14
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Breaker position",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "switch_position"
+              },
+              "instance": 15
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "voltage": "l1_voltage",
+                "current": "l1_current",
+                "power_factor": "l1_power_factor"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Fuse limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "l1_fuse"
+              },
+              "instance": 1
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "voltage": "l2_voltage",
+                "current": "l2_current",
+                "power_factor": "l2_power_factor"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Fuse limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "l2_fuse"
+              },
+              "instance": 1
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "voltage": "l3_voltage",
+                "current": "l3_current",
+                "power_factor": "l3_power_factor"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Fuse limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "l3_fuse"
+              },
+              "instance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "MSn"
+      },
+      "name": "Luxembourg Smarty meter (encrypted)",
+      "setup": "Luxembourg's Smarty meters with an encrypted P1 port: the decryption key comes from the network operator (Creos).",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "imported_total"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "exported_total"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power limit",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "threshold"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Breaker position",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "switch_position"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "short_failures"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Long power failures",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "long_failures"
+              },
+              "instance": 8
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Message",
+              "driver": {
+                "reading": "text"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "L1",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l1_net_power",
+                "voltage": "l1_voltage",
+                "current": "l1_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l1_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l1_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "L2",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l2_net_power",
+                "voltage": "l2_voltage",
+                "current": "l2_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l2_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l2_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "L3",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "l3_net_power",
+                "voltage": "l3_voltage",
+                "current": "l3_current"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "l3_power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage sags",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_sags"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Voltage swells",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "l3_swells"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Gas meter",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Gas",
+              "access": [
+                "read"
+              ],
+              "unit": "m³",
+              "driver": {
+                "reading": "mbus1_reading"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Meter id",
+              "driver": {
+                "reading": "mbus1_equipment"
+              },
+              "instance": 1
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Read at",
+              "driver": {
+                "reading": "mbus1_read_at"
+              },
+              "instance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "version": "SAGEMCOM_T210_D_R"
+      },
+      "name": "Sagemcom T210-D-R (encrypted)",
+      "setup": "Sagemcom T210-D-R (Austria, Energienetze Steiermark): encrypted, the key comes from the network operator.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Electricity meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "net_power",
+                "energy": "energy_in",
+                "returned_energy": "energy_out"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power drawn",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_drawn"
+              },
+              "instance": 1
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power returned",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "power_returned"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "used_2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_1"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, tariff 2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "delivered_2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy drawn, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "imported_total"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy returned, total",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "exported_total"
+              },
+              "instance": 8
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Last telegram",
+              "driver": {
+                "reading": "timestamp"
+              },
+              "instance": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

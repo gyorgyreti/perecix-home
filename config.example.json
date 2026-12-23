@@ -1,0 +1,71 @@
+{
+  "central_port": 8765,
+  "central_url": "http://127.0.0.1:8765",
+  "websocket_port": 8767,
+  "edge_ids": [
+    "edge-otthon",
+    "edge-nyaralo",
+    "edge-otthon-2",
+    "edge-dev"
+  ],
+  "central_edge_id": "edge-dev",
+  "username": "dev",
+  "data_dir": "data",
+  "secrets_file": "data/dev-secrets.json",
+  "database_file": "data/george-home.sqlite3",
+  "mock_state_dir": "data/mock-state",
+  "mail_key_file": "data/mail-secret.key",
+  "cluster": {
+    "nodes": [
+      {
+        "id": "edge-otthon-2",
+        "central_port": 8765,
+        "websocket_port": 8767,
+        "node_port": 8790
+      },
+      {
+        "id": "edge-otthon",
+        "central_port": 8775,
+        "websocket_port": 8777,
+        "node_port": 8791
+      },
+      {
+        "id": "edge-nyaralo",
+        "central_port": 8785,
+        "websocket_port": 8787,
+        "node_port": 8792
+      },
+      {
+        "id": "edge-dev",
+        "central_port": 8795,
+        "websocket_port": 8797,
+        "node_port": 8793
+      }
+    ],
+    "failover_seconds": 6,
+    "automatic": true
+  },
+  "remote": {
+    "domain": "georgehome.test",
+    "public_port": 8443,
+    "ca_file": "data/relay-data/dev-ca.pem",
+    "relay_data_dir": "data/relay-data",
+    "relays": [
+      {
+        "name": "relay-a",
+        "host": "127.0.0.1",
+        "tunnel_port": 8444,
+        "api_port": 8445
+      },
+      {
+        "name": "relay-b",
+        "host": "127.0.0.2",
+        "tunnel_port": 8444,
+        "api_port": 8445
+      }
+    ]
+  },
+  "real_edge_ids": [
+    "edge-dev"
+  ]
+}

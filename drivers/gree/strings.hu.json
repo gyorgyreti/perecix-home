@@ -1,0 +1,59 @@
+{
+  "name": "Gree klíma",
+  "pairing": {
+    "address": "A vezérlő magától megtalálja a klímákat a hálózaton; ha mégsem látszik, add meg az IP-címét (a routerben vagy a Gree+ appban látod). A vezérlő megkérdezi, ki ő, és saját kulcsot kér tőle; gombot nyomni nem kell."
+  },
+  "values": {
+    "off": "Kikapcsolva",
+    "auto": "Automata",
+    "cool": "Hűtés",
+    "dry": "Párátlanítás",
+    "fan_only": "Ventilátor",
+    "heat": "Fűtés",
+    "low": "1 – alacsony",
+    "medium_low": "2",
+    "medium": "3 – közepes",
+    "medium_high": "4",
+    "high": "5 – magas",
+    "default": "Alapállás",
+    "full_swing": "Teljes lengés",
+    "fixed_upper": "Fent",
+    "fixed_upper_middle": "Középen fent",
+    "fixed_middle": "Középen",
+    "fixed_lower_middle": "Középen lent",
+    "fixed_lower": "Lent",
+    "swing_upper": "Lengés fent",
+    "swing_upper_middle": "Lengés középen fent",
+    "swing_middle": "Lengés középen",
+    "swing_lower_middle": "Lengés középen lent",
+    "swing_lower": "Lengés lent",
+    "left": "Balra",
+    "left_center": "Balra középen",
+    "center": "Középen",
+    "right_center": "Jobbra középen",
+    "right": "Jobbra",
+    "none": "Nincs",
+    "eco": "Eco (takarékos)",
+    "away": "Fagyvédelem (8 °C)",
+    "boost": "Turbó",
+    "sleep": "Alvás"
+  },
+  "errors": {
+    "unreachable": "A klíma nem válaszol a helyi hálózaton. Be van dugva, és ugyanazon a Wi-Fin van, mint a vezérlő?",
+    "protocol_error": "A klíma válaszolt, de nem értjük: lehet, hogy újrapárosítás kell (a Gree+ appban visszaállították).",
+    "unsupported": "Ezen a címen nem Gree-protokollú klíma válaszol."
+  },
+  "labels": {
+    "Gree air conditioner": "Gree klíma",
+    "Gree air conditioner ({m})": "Gree klíma ({m})",
+    "Found on the network; the controller pairs with it by itself.": "Magától megtalálja a hálózaton, és a vezérlő maga párosítja.",
+    "Temperature unit on the unit": "Hőmérséklet-egység a készüléken",
+    "°C": "°C",
+    "°F": "°F"
+  },
+  "title": "Gree klíma (helyi)",
+  "description": "Gree és Cooper&Hunter Wi-Fi-s klímák a helyi hálózaton, UDP-n, felhő és fiók nélkül: felderítéssel (a MAC-címe szerint, új IP-n is): be/ki, üzemmód, céltemperatúra, ventilátor, lamellák, szobahőmérséklet.",
+  "models": {
+    "Gree air conditioner": "Gree klíma"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Perecix Home driver: strings.hu.json",
+  "description": "A bekötés szövegei a felületen, a felhasználó nyelvén.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Az eszköz fajtája a felületen (pl. „Okosaljzat”)."
+    },
+    "pairing": {
+      "type": "object",
+      "description": "A párosítási lépések szövege (a manifest pairing listájából).",
+      "propertyNames": {
+        "enum": [
+          "confirm_device",
+          "code",
+          "credentials",
+          "press_button",
+          "choose_channels",
+          "address"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "errors": {
+      "type": "object",
+      "description": "Mit mondjon a felület egy hibakódra. Az unreachable kötelező.",
+      "required": [
+        "unreachable"
+      ],
+      "propertyNames": {
+        "enum": [
+          "unreachable",
+          "auth_failed",
+          "not_paired",
+          "busy",
+          "unsupported",
+          "invalid_value",
+          "timeout",
+          "protocol_error",
+          "wrong_key",
+          "verify_code",
+          "captcha_needed",
+          "not_in_account"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Az animációk magyar neve (a light effects listájának azonosítóiból)."
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Az alkalmazások magyar neve (a media apps listájának azonosítóiból)."
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A választások (enum) értékeinek magyar neve: azonosító → név (pl. \"low_pressure\": \"Alacsony nyomás\")."
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A csatornák neve a gyártó jelölése szerint (pl. \"th:2\" → „2. hő- és páramérő”)."
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Az eszközfajták (device_class) magyar neve."
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A models.json „setup” szövegének magyarja, modellnév szerint (mit kell tenni a felvételhez)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A manifest „name” magyarja (a meghajtó neve a felületen)."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A manifest „description” magyarja."
+    },
+    "account": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A manifest „account” magyarja (a gyártói fiók neve, pl. „TP-Link-fiók”)."
+    },
+    "address_hint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A manifest „address_hint” magyarja (mit kell beírni címnek)."
+    },
+    "account_help": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A manifest „account_help” szövegének magyarja (akinek még nincs fiókja); a linkek felirata a labels-ben."
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A models.json modellneveinek magyarja: angol név → magyar név."
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A meghajtó saját angol feliratainak és csatornaneveinek magyarja; {n} helyőrzővel is (\"Input {n}\" → \"Bemenet {n}\")."
+    }
+  }
+}

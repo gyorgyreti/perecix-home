@@ -1,0 +1,35 @@
+{
+  "id": "gree",
+  "name": "Gree air conditioner (local)",
+  "version": 1,
+  "description": "Gree and Cooper&Hunter Wi-Fi air conditioners on the home network, over UDP, without a cloud or an account: found by discovery (by their MAC address, on a new IP too): on/off, mode, target temperature, fan, louvres, room temperature.",
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 7000,
+        "message": "{\"t\":\"scan\"}"
+      }
+    }
+  ],
+  "pairing": [
+    "address"
+  ],
+  "errors": {
+    "unreachable": "The air conditioner does not answer on the home network. Is it plugged in and on the same Wi-Fi as the controller?",
+    "protocol_error": "The air conditioner answered, but we do not understand it: it may need pairing again (it was reset in the Gree+ app).",
+    "unsupported": "No Gree protocol air conditioner answers at this address."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found on the network; the controller pairs with it by itself."
+  }
+}

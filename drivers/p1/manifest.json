@@ -1,0 +1,34 @@
+{
+  "id": "p1",
+  "name": "P1 smart meter (DSMR)",
+  "version": 1,
+  "transport": "serial",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "Decryption key",
+  "account_login": "key",
+  "address_hint": "The P1 cable's port on the controller (e.g. ttyUSB0, cu.usbserial-A10K, COM3), or a network P1 reader's address and port (e.g. 192.168.1.50:8088).",
+  "description": "Electricity meters with a P1 port (DSMR 2.2-5 and its national variants: the Netherlands, Belgium (Fluvius), Luxembourg (Smarty), Sweden, Austria, Germany's EasyMeter Q3D, and E.ON Hungary and most other Hungarian meters), read locally: through a P1 cable on the controller, or a P1 reader on the network (ser2net, a Wi-Fi P1 dongle). The variant is recognised from the meter's first telegram. Power drawn and returned (in total and per phase), voltages, currents, the energy counters per tariff, the active tariff, power failures, voltage sags and swells, messages, the Belgian capacity tariff's demand, and the gas, water and heat meters on its M-Bus. Encrypted meters with the key from the network operator.",
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "A P1 cable (or a network P1 reader) is needed; at some network operators the P1 port has to be switched on first."
+  },
+  "errors": {
+    "unreachable": "The meter's port does not answer: is the P1 cable plugged in (and the right port given), or is the network P1 reader on?",
+    "timeout": "No telegram came from the meter. Is its P1 port switched on? (At some network operators it has to be asked for.)",
+    "auth_failed": "The meter sends encrypted telegrams: give its decryption key (from the network operator). If you gave one, it is not this meter's.",
+    "protocol_error": "What came is not a P1 telegram (or its checksum is wrong). Check the cable and the reader's settings.",
+    "unsupported": "A P1 meter only reports: nothing on it can be set.",
+    "invalid_value": "Give the P1 cable's port or the network reader's address."
+  }
+}

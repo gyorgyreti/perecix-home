@@ -1,0 +1,28 @@
+{
+  "id": "ecowitt",
+  "name": "Ecowitt weather station (local)",
+  "version": 1,
+  "description": "The readings of Ecowitt gateways (GW1100, GW1200, GW2000, GW3000) on the home network, over HTTP, without the cloud.",
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [],
+  "pairing": [
+    "address"
+  ],
+  "errors": {
+    "unreachable": "The gateway does not answer at this address. Is it on and on the same network?",
+    "unsupported": "This is not an Ecowitt gateway, or its firmware does not know the local HTTP API yet (GW1000: not supported).",
+    "protocol_error": "The gateway gave an unexpected answer."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Its IP address is to be typed (shown in the gateway's app or the router)."
+  }
+}

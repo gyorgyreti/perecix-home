@@ -1,0 +1,13 @@
+{
+  "1/camera/1": {
+    "on": true,
+    "state": null,
+    "privacy": false,
+    "motion_detection": false,
+    "recording": null,
+    "last_event_at": 60.0,
+    "rotation": "0",
+    "mirror": false,
+    "preload": false
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "description": "The capability catalogue: every driver picks its capabilities from here. \"ai\": what an AI may do with it by default (allow / confirm / deny; read, write, off = switching off, stopping, closing, picture = a camera's picture; per device class under classes; a driver may override it with its capability option \"ai\", an admin per device: server/ai_policy.py). It may only grow (new capability, new optional property); renaming or removing means deprecating first and dropping at a MAJOR version.",
+  "capabilities": {
+    "switch": {
+      "ai": {"read": "allow", "write": "allow", "reason": "switch", "classes": {"outlet": {"write": "confirm", "reason": "general_output"}, "generic": {"write": "confirm", "reason": "general_output"}, "heater": {"write": "confirm", "off": "allow", "reason": "heat"}}},
+      "device_classes": ["outlet", "light", "fan", "heater", "generic"],
+      "properties": {
+        "on": {"type": "bool", "access": ["read", "write"]}
+      }
+    },
+    "light": {
+      "ai": {"read": "allow", "write": "allow", "reason": "light"},
+      "options": {"color_modes": "list", "effects": "list", "background": "flag"},
+      "properties": {
+        "on": {"type": "bool", "access": ["read", "write"]},
+        "brightness": {"type": "number", "min": 1, "max": 100, "step": 1, "unit": "%", "access": ["read", "write"], "live": true},
+        "color_mode": {"type": "enum", "values": ["onoff", "brightness", "rgb", "color_temp", "rgbw", "rgbww", "white"], "access": ["read"]}, "white": {"type": "number", "min": 0, "max": 100, "step": 1, "unit": "%", "access": ["read", "write"], "live": true},
+        "color": {"type": "color", "access": ["read", "write"], "live": true},
+        "color_temp": {"type": "number", "min": 1500, "max": 9000, "step": 50, "unit": "K", "access": ["read", "write"], "live": true},
+        "effect": {"type": "enum", "values_from": "effects", "nullable": true, "access": ["read", "write"], "live": true},
+        "effect_speed": {"type": "number", "min": 1, "max": 100, "step": 1, "unit": "%", "access": ["read", "write"], "live": true},
+        "background_color": {"type": "color", "access": ["read", "write"]}
+      }
+    },
+    "media": {
+      "ai": {"read": "allow", "write": "allow", "reason": "media"},
+      "device_classes": ["tv", "speaker", "receiver", "display", "group", "generic"],
+      "options": {"apps": "list", "keys": "list", "supported": "list"},
+      "properties": {
+        "on": {"type": "bool", "access": ["read", "write"]},
+        "volume": {"type": "number", "min": 0, "max": 100, "step": 1, "unit": "%", "access": ["read", "write"], "live": true},
+        "muted": {"type": "bool", "access": ["read", "write"]},
+        "app": {"type": "text", "nullable": true, "access": ["read"]},
+        "source": {"type": "text", "nullable": true, "access": ["read"]},
+        "playback": {"type": "enum", "values": ["playing", "paused", "buffering", "idle"], "nullable": true, "access": ["read"]},
+        "title": {"type": "text", "nullable": true, "access": ["read"]},
+        "artist": {"type": "text", "nullable": true, "access": ["read"]},
+        "album": {"type": "text", "nullable": true, "access": ["read"]},
+        "image": {"type": "text", "nullable": true, "access": ["read"]},
+        "position": {"type": "number", "min": 0, "max": 1000000, "unit": "s", "nullable": true, "access": ["read"]},
+        "duration": {"type": "number", "min": 0, "max": 1000000, "unit": "s", "nullable": true, "access": ["read"]}
+      },
+      "actions": {
+        "key": {"args": {"key": {"type": "enum", "values_from": "keys"}}},
+        "launch": {"args": {"app": {"type": "enum", "values_from": "apps"}}},
+        "play": {"args": {}},
+        "pause": {"args": {}},
+        "stop": {"args": {}},
+        "next": {"args": {}},
+        "previous": {"args": {}},
+        "seek": {"args": {"position": {"type": "number"}}},
+        "play_media": {"args": {"url": {"type": "text"}, "title": {"type": "text"}, "image": {"type": "text", "optional": true}}}, "press": {"args": {"key": {"type": "text"}, "direction": {"type": "enum", "values": ["short", "start_long", "end_long"]}}}, "text": {"args": {"text": {"type": "text"}}}, "open": {"args": {"app": {"type": "text"}}}, "channel": {"args": {"number": {"type": "number", "min": 1, "max": 9999, "step": 1}}}, "repeat": {"args": {"key": {"type": "text"}, "times": {"type": "number", "min": 1, "max": 50, "step": 1}, "delay": {"type": "number", "min": 0, "max": 10, "step": 0.1}}}
+      }
+    },
+    "power_meter": {
+      "ai": {"read": "allow", "write": "deny", "reason": "reading"},
+      "properties": {
+        "power": {"type": "number", "unit": "W", "access": ["read"], "nullable": true},
+        "energy": {"type": "number", "unit": "kWh", "access": ["read"], "nullable": true},
+        "voltage": {"type": "number", "unit": "V", "access": ["read"], "nullable": true},
+        "current": {"type": "number", "unit": "A", "access": ["read"], "nullable": true},
+        "power_factor": {"type": "number", "min": -1, "max": 1, "access": ["read"], "nullable": true},
+        "frequency": {"type": "number", "unit": "Hz", "access": ["read"], "nullable": true},
+        "returned_energy": {"type": "number", "unit": "kWh", "access": ["read"], "nullable": true},
+        "apparent_power": {"type": "number", "unit": "VA", "access": ["read"], "nullable": true}
+      }
+    },
+    "climate": {
+      "ai": {"read": "allow", "write": "allow", "reason": "climate"},
+      "options": {"modes": "list", "fan_modes": "list", "min": "number", "max": "number", "step": "number",
+                  "swing_modes": "list", "swing_horizontal_modes": "list", "preset_modes": "list"},
+      "properties": {
+        "on": {"type": "bool", "access": ["read", "write"]},
+        "mode": {"type": "enum", "values_from": "modes", "access": ["read", "write"]},
+        "target_temperature": {"type": "number", "min": 5, "max": 35, "step": 0.5, "unit": "°C", "access": ["read", "write"], "live": true, "range_from_options": true},
+        "current_temperature": {"type": "number", "unit": "°C", "access": ["read"], "nullable": true},
+        "fan_mode": {"type": "enum", "values_from": "fan_modes", "access": ["read", "write"]},
+        "swing_mode": {"type": "enum", "values_from": "swing_modes", "access": ["read", "write"], "nullable": true},
+        "swing_horizontal_mode": {"type": "enum", "values_from": "swing_horizontal_modes", "access": ["read", "write"], "nullable": true},
+        "preset_mode": {"type": "enum", "values_from": "preset_modes", "access": ["read", "write"], "nullable": true},
+        "display_light": {"type": "bool", "access": ["read", "write"], "nullable": true},
+        "quiet": {"type": "bool", "access": ["read", "write"], "nullable": true},
+        "fresh_air": {"type": "bool", "access": ["read", "write"], "nullable": true},
+        "xfan": {"type": "bool", "access": ["read", "write"], "nullable": true},
+        "ionizer": {"type": "bool", "access": ["read", "write"], "nullable": true}
+      }
+    },
+    "swing": {
+      "ai": {"read": "allow", "write": "deny", "off": "allow", "reason": "baby"},
+      "options": {"patterns": "list", "tracks": "list"},
+      "properties": {
+        "on": {"type": "bool", "access": ["read", "write"]},
+        "moving": {"type": "bool", "access": ["read", "write"]},
+        "pattern": {"type": "enum", "values_from": "patterns", "access": ["read", "write"]},
+        "speed": {"type": "number", "min": 1, "max": 5, "step": 1, "access": ["read", "write"]},
+        "sound": {"type": "bool", "access": ["read", "write"]},
+        "track": {"type": "enum", "values_from": "tracks", "access": ["read", "write"], "nullable": true},
+        "volume": {"type": "number", "min": 1, "max": 5, "step": 1, "access": ["read", "write"]},
+        "timer": {"type": "number", "min": 0, "max": 240, "step": 1, "unit": "min", "access": ["read", "write"], "nullable": true},
+        "stopping": {"type": "bool", "access": ["read"]},
+        "auto_off": {"type": "number", "min": 0, "max": 240, "unit": "min", "access": ["read"], "nullable": true}
+      }
+    },
+    "event": {
+      "ai": {"read": "allow", "write": "deny", "reason": "reading"},
+      "options": {"events": "list", "label": "label"},
+      "properties": {
+        "event": {"type": "enum", "values_from": "events", "access": ["read"], "nullable": true},
+        "count": {"type": "number", "min": 0, "access": ["read"]},
+        "at": {"type": "number", "min": 0, "unit": "s", "access": ["read"], "nullable": true}
+      }
+    },
+    "cover": {
+      "ai": {"read": "allow", "write": "allow", "reason": "cover", "classes": {"garage": {"write": "confirm", "off": "allow", "reason": "entrance"}, "gate": {"write": "confirm", "off": "allow", "reason": "entrance"}}},
+      "device_classes": ["shutter", "blind", "curtain", "garage", "gate"],
+      "properties": {
+        "position": {"type": "number", "min": 0, "max": 100, "step": 1, "unit": "%", "access": ["read", "write"], "live": true, "nullable": true},
+        "state": {"type": "enum", "values": ["open", "closed", "opening", "closing", "stopped", "calibrating"], "access": ["read"]},
+        "tilt": {"type": "number", "min": 0, "max": 100, "step": 1, "unit": "%", "access": ["read", "write"], "live": true, "nullable": true}
+      },
+      "actions": {"open": {"args": {}}, "close": {"args": {}}, "stop": {"args": {}}}
+    },
+    "sensor": {
+      "ai": {"read": "allow", "write": "deny", "reason": "reading"},
+      "classes": {
+        "temperature": {"type": "number", "unit": "°C"},
+        "humidity": {"type": "number", "unit": "%"},
+        "pressure": {"type": "number", "unit": "hPa"},
+        "illuminance": {"type": "number", "unit": "lx"},
+        "co2": {"type": "number", "unit": "ppm"},
+        "wind_speed": {"type": "number", "unit": "km/h"},
+        "wind_direction": {"type": "number", "unit": "°"},
+        "rainfall": {"type": "number", "unit": "mm/h"},
+        "wind_gust": {"type": "number", "unit": "km/h"},
+        "precipitation": {"type": "number", "unit": "mm"},
+        "irradiance": {"type": "number", "unit": "W/m²"},
+        "uv_index": {"type": "number"},
+        "soil_moisture": {"type": "number", "unit": "%"},
+        "leaf_wetness": {"type": "number", "unit": "%"},
+        "pm25": {"type": "number", "unit": "µg/m³"},
+        "pm10": {"type": "number", "unit": "µg/m³"},
+        "lightning_distance": {"type": "number", "unit": "km"},
+        "lightning_count": {"type": "number"},
+        "leak": {"type": "bool"},
+        "battery_low": {"type": "bool"},
+        "battery": {"type": "number", "unit": "%"},
+        "signal": {"type": "number", "unit": "dBm"},
+        "motion": {"type": "bool"},
+        "occupancy": {"type": "bool"},
+        "contact": {"type": "bool"},
+        "smoke": {"type": "bool"},
+        "voltage": {"type": "number", "unit": "V"},
+        "uptime": {"type": "number", "unit": "s"},
+        "percent": {"type": "number", "unit": "%"},
+        "gas": {"type": "bool"},
+        "gas_concentration": {"type": "number", "unit": "ppm"},
+        "valve_position": {"type": "number", "unit": "%"}
+      },
+      "properties": {
+        "value": {"type": "from_class", "access": ["read"], "nullable": true}
+      }
+    },
+    "appliance": {
+      "ai": {"read": "allow", "write": "confirm", "off": "allow", "reason": "appliance"},
+      "device_classes": ["washer", "dryer", "dishwasher", "oven", "generic"],
+      "properties": {
+        "state": {"type": "enum", "values": ["idle", "running", "paused", "finished", "error"], "access": ["read"]},
+        "program": {"type": "text", "nullable": true, "access": ["read"]},
+        "remaining": {"type": "number", "unit": "min", "nullable": true, "access": ["read"]}
+      },
+      "actions": {"start": {"args": {}}, "pause": {"args": {}}}
+    },
+    "vacuum": {
+      "ai": {"read": "allow", "write": "allow", "reason": "vacuum"},
+      "options": {"fan_speeds": "list", "modes": "list", "supported": "list", "note": "text"},
+      "properties": {
+        "activity": {"type": "enum", "values": ["cleaning", "docked", "idle", "paused", "returning", "error"], "nullable": true, "access": ["read"]},
+        "fan_speed": {"type": "enum", "values_from": "fan_speeds", "nullable": true, "access": ["read", "write"]},
+        "mode": {"type": "enum", "values_from": "modes", "nullable": true, "access": ["read", "write"]},
+        "error": {"type": "text", "nullable": true, "access": ["read"]}
+      },
+      "actions": {"start": {"args": {}}, "pause": {"args": {}}, "stop": {"args": {}}, "return_home": {"args": {}},
+                  "clean_spot": {"args": {}}, "locate": {"args": {}}}
+    },
+    "camera": {
+      "ai": {"read": "allow", "write": "confirm", "picture": "deny", "reason": "camera"},
+      "device_classes": ["camera", "doorbell", "generic"],
+      "options": {"supported": "list", "streams": "titles", "mode": "label", "events": "list", "note": "text"},
+      "properties": {
+        "on": {"type": "bool", "access": ["read", "write"]},
+        "state": {"type": "enum", "values": ["idle", "streaming", "recording", "sleeping", "busy"], "nullable": true, "access": ["read"]},
+        "privacy": {"type": "bool", "nullable": true, "access": ["read", "write"]},
+        "motion_detection": {"type": "bool", "nullable": true, "access": ["read", "write"]},
+        "recording": {"type": "enum", "values": ["off", "events", "continuous"], "nullable": true, "access": ["read", "write"]},
+        "recording_trigger": {"type": "enum", "values": ["any", "person"], "nullable": true, "access": ["read", "write"]},
+        "record_after": {"type": "number", "min": 5, "max": 300, "step": 5, "unit": "s", "nullable": true, "access": ["read", "write"]},
+        "last_event_at": {"type": "number", "min": 0, "unit": "s", "nullable": true, "access": ["read"]},
+        "rotation": {"type": "enum", "values": ["0", "90", "180", "270"], "access": ["read", "write"]},
+        "mirror": {"type": "bool", "nullable": true, "access": ["read", "write"]},
+        "preload": {"type": "bool", "nullable": true, "access": ["read", "write"]}
+      },
+      "actions": {"snapshot": {"args": {}}, "snapshot_at": {"args": {"at": {"type": "number", "min": 0}}},
+                  "record": {"args": {"duration": {"type": "number", "min": 1, "max": 3600}, "lookback": {"type": "number", "min": 0, "max": 60}}},
+                  "refresh": {"args": {}}, "wake": {"args": {}}, "sleep": {"args": {}}, "save_clips": {"args": {}}}
+    },
+    "ptz": {
+      "ai": {"read": "allow", "write": "confirm", "reason": "camera"},
+      "options": {"supported": "list", "presets": "list", "preset_titles": "titles", "steps": "pan_tilt"},
+      "properties": {
+        "preset": {"type": "enum", "values_from": "presets", "nullable": true, "access": ["read"]},
+        "pan": {"type": "number", "min": -1, "max": 1, "nullable": true, "access": ["read"]},
+        "tilt": {"type": "number", "min": -1, "max": 1, "nullable": true, "access": ["read"]},
+        "zoom": {"type": "number", "min": 0, "max": 1, "nullable": true, "access": ["read"]},
+        "patrol": {"type": "bool", "nullable": true, "access": ["read", "write"]},
+        "tracking": {"type": "bool", "nullable": true, "access": ["read", "write"]}
+      },
+      "actions": {"move": {"args": {"mode": {"type": "enum", "values": ["continuous", "relative", "absolute"]},
+                                    "pan": {"type": "number", "min": -1, "max": 1}, "tilt": {"type": "number", "min": -1, "max": 1},
+                                    "zoom": {"type": "number", "min": -1, "max": 1}, "speed": {"type": "number", "min": 0, "max": 1}}},
+                  "stop": {"args": {}}, "home": {"args": {}},
+                  "goto_preset": {"args": {"preset": {"type": "enum", "values_from": "presets"}}},
+                  "save_preset": {"args": {"name": {"type": "text"}}},
+                  "delete_preset": {"args": {"preset": {"type": "enum", "values_from": "presets"}}},
+                  "calibrate": {"args": {}}}
+    },
+    "binary": {
+      "ai": {"read": "allow", "write": "confirm", "reason": "setting"},
+      "generic": true,
+      "options": {"installer": "flag"},
+      "properties": {"value": {"type": "bool", "access": "from_options"}}
+    },
+    "number": {
+      "ai": {"read": "allow", "write": "confirm", "reason": "setting"},
+      "generic": true,
+      "options": {"installer": "flag"},
+      "properties": {"value": {"type": "number", "range_from_options": true, "access": "from_options"}}
+    },
+    "enum": {
+      "ai": {"read": "allow", "write": "confirm", "reason": "setting"},
+      "generic": true,
+      "options": {"values": "list", "titles": "titles", "installer": "flag"},
+      "properties": {"value": {"type": "enum", "values_from": "values", "access": "from_options"}}
+    },
+    "text": {
+      "ai": {"read": "allow", "write": "confirm", "reason": "setting"},
+      "generic": true,
+      "options": {"installer": "flag", "time": "flag"},
+      "properties": {"value": {"type": "text", "nullable": true, "access": "from_options"}}
+    },
+    "button": {
+      "ai": {"read": "allow", "write": "confirm", "reason": "setting"},
+      "generic": true,
+      "options": {"confirm": "flag", "installer": "flag"},
+      "properties": {"available": {"type": "bool", "nullable": true, "access": ["read"]}},
+      "actions": {"press": {"args": {}}}
+    }
+  }
+}

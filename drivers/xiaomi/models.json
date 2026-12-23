@@ -1,0 +1,1618 @@
+{
+  "models": [
+    {
+      "match": {
+        "miot_model": "chuangmi.camera.046c04"
+      },
+      "name": "Xiaomi Smart Camera C200",
+      "setup": "The camera must be in the Mi Home app and on the same network as the controller. When adding it we ask for your Xiaomi account (the one of the Mi Home app); at the first login Xiaomi may send a code by e-mail or SMS.",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "camera",
+              "device_class": "camera",
+              "driver": {
+                "lens": 1,
+                "on": [
+                  2,
+                  1
+                ],
+                "motion_detection": [
+                  5,
+                  1
+                ]
+              }
+            },
+            {
+              "type": "event",
+              "events": [
+                "motion",
+                "person"
+              ],
+              "driver": {
+                "lens": 1
+              }
+            },
+            {
+              "type": "ptz",
+              "driver": {
+                "lens": 1
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 1,
+              "category": "config",
+              "label": "Night vision",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "auto",
+                "on",
+                "off"
+              ],
+              "titles": {
+                "auto": "Automatic",
+                "on": "On",
+                "off": "Off"
+              },
+              "driver": {
+                "prop": [
+                  2,
+                  3
+                ],
+                "map": {
+                  "auto": 2,
+                  "on": 0,
+                  "off": 1
+                }
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 2,
+              "category": "config",
+              "label": "Upside down (in the camera)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  2
+                ],
+                "true": 180,
+                "false": 0
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 3,
+              "category": "config",
+              "label": "Wide dynamic range (WDR)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  5
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 4,
+              "category": "config",
+              "label": "Motion tracking",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  8
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 5,
+              "category": "config",
+              "label": "Colour picture in low light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  6
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "number",
+              "instance": 4,
+              "category": "config",
+              "label": "Time between motion alerts",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 1,
+              "max": 30,
+              "step": 1,
+              "unit": "min",
+              "driver": {
+                "prop": [
+                  5,
+                  2
+                ]
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "enum",
+              "instance": 4,
+              "category": "config",
+              "label": "Motion sensitivity",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "low",
+                "high"
+              ],
+              "titles": {
+                "low": "Low",
+                "high": "High"
+              },
+              "driver": {
+                "prop": [
+                  5,
+                  3
+                ],
+                "map": {
+                  "low": 0,
+                  "high": 1
+                }
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "text",
+              "instance": 1,
+              "category": "config",
+              "label": "Motion detection from",
+              "access": [
+                "read",
+                "write"
+              ],
+              "time": true,
+              "driver": {
+                "prop": [
+                  5,
+                  4
+                ],
+                "time": true
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "text",
+              "instance": 2,
+              "category": "config",
+              "label": "Motion detection until",
+              "access": [
+                "read",
+                "write"
+              ],
+              "time": true,
+              "driver": {
+                "prop": [
+                  5,
+                  5
+                ],
+                "time": true
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "enum",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Memory card",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "normal",
+                "missing",
+                "full",
+                "broken",
+                "formatting",
+                "ejected",
+                "fixing",
+                "ejecting"
+              ],
+              "titles": {
+                "normal": "Normal",
+                "missing": "No card",
+                "full": "Full",
+                "broken": "Broken",
+                "formatting": "Formatting",
+                "ejected": "Ejected",
+                "fixing": "Repairing",
+                "ejecting": "Ejecting"
+              },
+              "driver": {
+                "prop": [
+                  4,
+                  1
+                ],
+                "map": {
+                  "normal": 0,
+                  "missing": 1,
+                  "full": 2,
+                  "broken": 3,
+                  "formatting": 4,
+                  "ejected": 5,
+                  "fixing": 6,
+                  "ejecting": 7
+                }
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 1,
+              "category": "diagnostic",
+              "label": "Memory card size",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  4,
+                  2
+                ],
+                "scale": 1048576,
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Free space on the memory card",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  4,
+                  3
+                ],
+                "scale": 1048576,
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 3,
+              "category": "diagnostic",
+              "label": "Used space on the memory card",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  4,
+                  4
+                ],
+                "scale": 1048576,
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "enum",
+              "instance": 3,
+              "category": "config",
+              "label": "Recording to the memory card",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "always",
+                "motion",
+                "never"
+              ],
+              "titles": {
+                "always": "Always",
+                "motion": "On motion",
+                "never": "Never"
+              },
+              "driver": {
+                "prop": [
+                  2,
+                  7
+                ],
+                "map": {
+                  "always": 0,
+                  "motion": 1,
+                  "never": 2
+                }
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "binary",
+              "instance": 6,
+              "category": "config",
+              "label": "Local storage",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  9
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "button",
+              "instance": 1,
+              "category": "config",
+              "label": "Format the memory card",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  4,
+                  1
+                ],
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "button",
+              "instance": 2,
+              "category": "config",
+              "label": "Eject the memory card",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  4,
+                  2
+                ],
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "binary",
+              "instance": 1,
+              "category": "config",
+              "label": "Status light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Device"
+            }
+          ]
+        }
+      ],
+      "difficulty": {
+        "level": "medium",
+        "note": "Needs your Xiaomi account (the one of the Mi Home app)."
+      }
+    },
+    {
+      "match": {
+        "miot_model": "chuangmi.camera.026c02"
+      },
+      "name": "Xiaomi Mi 360° Camera (1080p)",
+      "setup": "The camera must be in the Mi Home app and on the same network as the controller. When adding it we ask for your Xiaomi account (the one of the Mi Home app); at the first login Xiaomi may send a code by e-mail or SMS. Sold as Mi 360° Camera (1080p), MJSXJ10CM, and in China as Smart Camera PTZ Version SE+.",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "camera",
+              "device_class": "camera",
+              "driver": {
+                "lens": 1,
+                "on": [
+                  2,
+                  1
+                ],
+                "motion_detection": [
+                  5,
+                  1
+                ]
+              }
+            },
+            {
+              "type": "event",
+              "events": [
+                "motion",
+                "person"
+              ],
+              "driver": {
+                "lens": 1
+              }
+            },
+            {
+              "type": "ptz",
+              "driver": {
+                "lens": 1
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 1,
+              "category": "config",
+              "label": "Night vision",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "auto",
+                "on",
+                "off"
+              ],
+              "titles": {
+                "auto": "Automatic",
+                "on": "On",
+                "off": "Off"
+              },
+              "driver": {
+                "prop": [
+                  2,
+                  3
+                ],
+                "map": {
+                  "auto": 2,
+                  "on": 0,
+                  "off": 1
+                }
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 2,
+              "category": "config",
+              "label": "Upside down (in the camera)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  2
+                ],
+                "true": 180,
+                "false": 0
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 3,
+              "category": "config",
+              "label": "Wide dynamic range (WDR)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  5
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 4,
+              "category": "config",
+              "label": "Motion tracking",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  8
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 5,
+              "category": "config",
+              "label": "Colour picture in low light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  6
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 6,
+              "category": "config",
+              "label": "Time on the picture",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  9
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "number",
+              "instance": 4,
+              "category": "config",
+              "label": "Time between motion alerts",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 0,
+              "max": 30,
+              "step": 1,
+              "unit": "min",
+              "driver": {
+                "prop": [
+                  5,
+                  2
+                ]
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "enum",
+              "instance": 4,
+              "category": "config",
+              "label": "Motion sensitivity",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "low",
+                "high"
+              ],
+              "titles": {
+                "low": "Low",
+                "high": "High"
+              },
+              "driver": {
+                "prop": [
+                  5,
+                  3
+                ],
+                "map": {
+                  "low": 0,
+                  "high": 1
+                }
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "text",
+              "instance": 1,
+              "category": "config",
+              "label": "Motion detection from",
+              "access": [
+                "read",
+                "write"
+              ],
+              "time": true,
+              "driver": {
+                "prop": [
+                  5,
+                  4
+                ],
+                "time": true
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "text",
+              "instance": 2,
+              "category": "config",
+              "label": "Motion detection until",
+              "access": [
+                "read",
+                "write"
+              ],
+              "time": true,
+              "driver": {
+                "prop": [
+                  5,
+                  5
+                ],
+                "time": true
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "enum",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Memory card",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "normal",
+                "missing",
+                "full",
+                "broken",
+                "formatting",
+                "ejected",
+                "fixing",
+                "ejecting"
+              ],
+              "titles": {
+                "normal": "Normal",
+                "missing": "No card",
+                "full": "Full",
+                "broken": "Broken",
+                "formatting": "Formatting",
+                "ejected": "Ejected",
+                "fixing": "Repairing",
+                "ejecting": "Ejecting"
+              },
+              "driver": {
+                "prop": [
+                  4,
+                  1
+                ],
+                "map": {
+                  "normal": 0,
+                  "missing": 1,
+                  "full": 2,
+                  "broken": 3,
+                  "formatting": 4,
+                  "ejected": 5,
+                  "fixing": 6,
+                  "ejecting": 7
+                }
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 1,
+              "category": "diagnostic",
+              "label": "Memory card size",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  4,
+                  2
+                ],
+                "scale": 1048576,
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Free space on the memory card",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  4,
+                  3
+                ],
+                "scale": 1048576,
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 3,
+              "category": "diagnostic",
+              "label": "Used space on the memory card",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  4,
+                  4
+                ],
+                "scale": 1048576,
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "enum",
+              "instance": 3,
+              "category": "config",
+              "label": "Recording to the memory card",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "always",
+                "motion",
+                "never"
+              ],
+              "titles": {
+                "always": "Always",
+                "motion": "On motion",
+                "never": "Never"
+              },
+              "driver": {
+                "prop": [
+                  2,
+                  7
+                ],
+                "map": {
+                  "always": 0,
+                  "motion": 1,
+                  "never": 2
+                }
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "button",
+              "instance": 1,
+              "category": "config",
+              "label": "Format the memory card",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  4,
+                  1
+                ],
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "button",
+              "instance": 2,
+              "category": "config",
+              "label": "Eject the memory card",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  4,
+                  2
+                ],
+                "card": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "binary",
+              "instance": 1,
+              "category": "config",
+              "label": "Status light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Device"
+            }
+          ]
+        }
+      ],
+      "difficulty": {
+        "level": "medium",
+        "note": "Needs your Xiaomi account (the one of the Mi Home app)."
+      }
+    },
+    {
+      "match": {
+        "miot_model": "chuangmi.camera.075ae1"
+      },
+      "name": "Xiaomi Outdoor Camera CW100 Dual",
+      "setup": "The camera must be in the Mi Home app and on the same network as the controller. When adding it we ask for your Xiaomi account (the one of the Mi Home app); at the first login Xiaomi may send a code by e-mail or SMS. The two lenses are two separate pictures.",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Lens 1",
+          "capabilities": [
+            {
+              "type": "camera",
+              "device_class": "camera",
+              "driver": {
+                "lens": 1,
+                "on": [
+                  2,
+                  1
+                ],
+                "motion_detection": [
+                  5,
+                  1
+                ]
+              }
+            },
+            {
+              "type": "event",
+              "events": [
+                "motion",
+                "person",
+                "vehicle"
+              ],
+              "driver": {
+                "lens": 1
+              }
+            },
+            {
+              "type": "light",
+              "color_modes": [
+                "brightness"
+              ],
+              "driver": {
+                "on": [
+                  16,
+                  1
+                ],
+                "brightness": [
+                  16,
+                  2
+                ]
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 1,
+              "category": "config",
+              "label": "Night vision",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "off",
+                "black_white",
+                "smart_full_color"
+              ],
+              "titles": {
+                "off": "Off",
+                "black_white": "Black and white",
+                "smart_full_color": "Smart full colour"
+              },
+              "driver": {
+                "prop": [
+                  2,
+                  3
+                ],
+                "map": {
+                  "off": 0,
+                  "black_white": 1,
+                  "smart_full_color": 2
+                }
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 2,
+              "category": "config",
+              "label": "Upside down (in the camera)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  4
+                ],
+                "true": 180,
+                "false": 0
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 3,
+              "category": "config",
+              "label": "Wide dynamic range (WDR)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  6
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 4,
+              "category": "config",
+              "label": "Time on the picture",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  5
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 6,
+              "category": "config",
+              "label": "Colour picture in low light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  7
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 7,
+              "category": "config",
+              "label": "Distortion correction",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  14
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "binary",
+              "instance": 8,
+              "category": "config",
+              "label": "AI frame on the picture",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  17
+                ]
+              },
+              "group": "Picture"
+            },
+            {
+              "type": "number",
+              "instance": 5,
+              "category": "config",
+              "label": "Time between motion alerts",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 1,
+              "max": 30,
+              "step": 1,
+              "unit": "min",
+              "driver": {
+                "prop": [
+                  5,
+                  2
+                ]
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "enum",
+              "instance": 4,
+              "category": "config",
+              "label": "Motion sensitivity",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "titles": {
+                "low": "Low",
+                "medium": "Medium",
+                "high": "High"
+              },
+              "driver": {
+                "prop": [
+                  5,
+                  3
+                ],
+                "map": {
+                  "low": 0,
+                  "medium": 1,
+                  "high": 2
+                }
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "text",
+              "instance": 1,
+              "category": "config",
+              "label": "Motion detection from",
+              "access": [
+                "read",
+                "write"
+              ],
+              "time": true,
+              "driver": {
+                "prop": [
+                  5,
+                  4
+                ],
+                "time": true
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "text",
+              "instance": 2,
+              "category": "config",
+              "label": "Motion detection until",
+              "access": [
+                "read",
+                "write"
+              ],
+              "time": true,
+              "driver": {
+                "prop": [
+                  5,
+                  5
+                ],
+                "time": true
+              },
+              "group": "Motion detection"
+            },
+            {
+              "type": "enum",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Memory card",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "normal",
+                "missing",
+                "full",
+                "broken",
+                "formatting",
+                "ejected",
+                "fixing",
+                "ejecting",
+                "uninitialized",
+                "no_space",
+                "file_error",
+                "incompatible"
+              ],
+              "titles": {
+                "normal": "Normal",
+                "missing": "No card",
+                "full": "Full",
+                "broken": "Broken",
+                "formatting": "Formatting",
+                "ejected": "Ejected",
+                "fixing": "Repairing",
+                "ejecting": "Ejecting",
+                "uninitialized": "Not set up",
+                "no_space": "Not enough space",
+                "file_error": "File error",
+                "incompatible": "Not supported"
+              },
+              "driver": {
+                "prop": [
+                  3,
+                  1
+                ],
+                "map": {
+                  "normal": 0,
+                  "missing": 1,
+                  "full": 2,
+                  "broken": 3,
+                  "formatting": 4,
+                  "ejected": 5,
+                  "fixing": 6,
+                  "ejecting": 7,
+                  "uninitialized": 8,
+                  "no_space": 9,
+                  "file_error": 10,
+                  "incompatible": 11
+                }
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Memory card size",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  3,
+                  2
+                ],
+                "scale": 1048576,
+                "card": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 3,
+              "category": "diagnostic",
+              "label": "Free space on the memory card",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  3,
+                  3
+                ],
+                "scale": 1048576,
+                "card": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 4,
+              "category": "diagnostic",
+              "label": "Used space on the memory card",
+              "access": [
+                "read"
+              ],
+              "unit": "GB",
+              "driver": {
+                "prop": [
+                  3,
+                  4
+                ],
+                "scale": 1048576,
+                "card": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "enum",
+              "instance": 3,
+              "category": "config",
+              "label": "Recording to the memory card",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "always",
+                "motion",
+                "never"
+              ],
+              "titles": {
+                "always": "Always",
+                "motion": "On motion",
+                "never": "Never"
+              },
+              "driver": {
+                "prop": [
+                  2,
+                  11
+                ],
+                "map": {
+                  "always": 2,
+                  "motion": 1,
+                  "never": 0
+                }
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "button",
+              "instance": 1,
+              "category": "config",
+              "label": "Format the memory card",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  3,
+                  1
+                ],
+                "card": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "button",
+              "instance": 2,
+              "category": "config",
+              "label": "Eject the memory card",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  3,
+                  2
+                ],
+                "card": [
+                  3,
+                  1
+                ]
+              },
+              "group": "Memory card"
+            },
+            {
+              "type": "number",
+              "instance": 1,
+              "category": "config",
+              "label": "Speaker volume",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%",
+              "driver": {
+                "prop": [
+                  6,
+                  1
+                ]
+              },
+              "group": "Sound"
+            },
+            {
+              "type": "binary",
+              "instance": 5,
+              "category": "config",
+              "label": "Speaker muted",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  6,
+                  2
+                ]
+              },
+              "group": "Sound"
+            },
+            {
+              "type": "binary",
+              "instance": 9,
+              "category": "config",
+              "label": "Alarm on motion (light and/or sound)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  15
+                ]
+              },
+              "group": "Alarm"
+            },
+            {
+              "type": "binary",
+              "instance": 10,
+              "category": "config",
+              "label": "Sound and light alarm now",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  2,
+                  16
+                ]
+              },
+              "group": "Alarm"
+            },
+            {
+              "type": "binary",
+              "instance": 11,
+              "category": "config",
+              "label": "Light in the alarm",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  20,
+                  3
+                ]
+              },
+              "group": "Alarm"
+            },
+            {
+              "type": "enum",
+              "instance": 5,
+              "category": "config",
+              "label": "The alarm's light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "steady",
+                "fast_flash",
+                "slow_flash"
+              ],
+              "titles": {
+                "steady": "Steady",
+                "fast_flash": "Fast flashing",
+                "slow_flash": "Slow flashing"
+              },
+              "driver": {
+                "prop": [
+                  20,
+                  6
+                ],
+                "map": {
+                  "steady": 1,
+                  "fast_flash": 2,
+                  "slow_flash": 3
+                }
+              },
+              "group": "Alarm"
+            },
+            {
+              "type": "binary",
+              "instance": 12,
+              "category": "config",
+              "label": "Sound in the alarm",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  20,
+                  4
+                ]
+              },
+              "group": "Alarm"
+            },
+            {
+              "type": "binary",
+              "instance": 1,
+              "category": "config",
+              "label": "Status light",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "prop": [
+                  4,
+                  1
+                ]
+              },
+              "group": "Device"
+            },
+            {
+              "type": "button",
+              "instance": 3,
+              "category": "config",
+              "label": "Restart",
+              "confirm": true,
+              "driver": {
+                "action": [
+                  2,
+                  2
+                ]
+              },
+              "group": "Device"
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "Lens 2",
+          "capabilities": [
+            {
+              "type": "camera",
+              "device_class": "camera",
+              "driver": {
+                "lens": 2
+              }
+            },
+            {
+              "type": "event",
+              "events": [
+                "motion",
+                "person",
+                "vehicle"
+              ],
+              "driver": {
+                "lens": 2
+              }
+            }
+          ]
+        }
+      ],
+      "difficulty": {
+        "level": "medium",
+        "note": "Needs your Xiaomi account (the one of the Mi Home app)."
+      }
+    },
+    {
+      "match": {
+        "generic": true
+      },
+      "name": "Xiaomi camera (other model)",
+      "setup": "Most Xiaomi cameras made after 2020 work this way too (picture, talking back); their settings not yet.",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "camera",
+              "device_class": "camera",
+              "driver": {
+                "lens": 1
+              }
+            },
+            {
+              "type": "event",
+              "events": [
+                "motion",
+                "person"
+              ],
+              "driver": {
+                "lens": 1
+              }
+            }
+          ]
+        }
+      ],
+      "difficulty": {
+        "level": "medium",
+        "note": "Needs your Xiaomi account; only the picture and talking back."
+      }
+    }
+  ]
+}

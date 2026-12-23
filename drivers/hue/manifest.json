@@ -1,0 +1,34 @@
+{
+  "id": "hue",
+  "name": "Philips Hue (Hue Bridge, local)",
+  "version": 2,
+  "description": "Philips Hue through the Hue Bridge on the home network (CLIP v2, HTTPS), without the cloud: lights (colour, colour temperature, effects, transition, identify), rooms and zones with their scenes, motion, temperature, light level and contact sensors, switch and dial events, battery, Zigbee connectivity, Hue automations, the bridge's firmware. Paired with the bridge's button; the bridge tells every change itself.",
+  "transport": "bridge",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "mdns": "_hue._tcp"
+    }
+  ],
+  "pairing": [
+    "press_button"
+  ],
+  "errors": {
+    "unreachable": "The Hue Bridge cannot be reached. Is it plugged in and on the same network as the controller?",
+    "not_paired": "The Hue Bridge did not let us in: press its button and try again within 30 seconds.",
+    "unsupported": "This lamp or room cannot do this (e.g. a colour on a white-only lamp, an effect on a room).",
+    "protocol_error": "The Hue Bridge gave an unexpected answer. Try again.",
+    "invalid_value": "The Hue Bridge did not accept the value."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found on the network; pairing is one press of the bridge's button."
+  }
+}

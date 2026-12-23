@@ -1,0 +1,28 @@
+# The dev setup's data (database, secrets, keys, logs, the controllers' copies, the relays' registry): config data_dir.
+/data/
+# Each developer's own configuration, made from config.example.json at the first run (tools/dev.py, tools/setup_dev.py).
+/config.json
+/dev-secrets.json
+/george-home.sqlite3*
+/mock-state/
+__pycache__/
+/node_modules/
+**/node_modules/
+**/dist/
+central/storybook-static/
+/migration-backup-*/
+/logs/
+/mail-secret.key
+# Each controller's copy of the central's data (holds secrets), and downloaded backups.
+/cluster-data/
+george-home-backup-*.json
+# The DEV relays' registry (home tokens) and test CA.
+/relay-data/
+/dist/
+# The central's TLS certificate and key for the controllers' link, written at start (holds a private key).
+/edge-tls.pem
+# The local Python environment (run_mac.sh: python3 -m venv .venv).
+/.venv/
+
+# Material that is not for the public repository, kept only locally.
+/private/

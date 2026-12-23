@@ -1,0 +1,96 @@
+{
+  "id": "wakeword",
+  "name": "\"Hé, George\" wake word",
+  "description": "Listens on the central's microphone for \"Hé, George\" and passes what is said after it to the assistant (it needs the Whisper plugin, which checks every wake-up). Nothing is recorded.",
+  "version": 1,
+  "kind": [
+    "python",
+    "data"
+  ],
+  "provides": {
+    "voice": "wakeword"
+  },
+  "criticality": "optional",
+  "runs_on": "central",
+  "stage": "experimental",
+  "access": [
+    "microphone"
+  ],
+  "licence": {
+    "name": "MIT + Apache-2.0",
+    "file": "LICENSE.md",
+    "accept": false
+  },
+  "requires": {
+    "app": ">=0.109.0",
+    "os": {
+      "darwin": ">=13"
+    },
+    "plugins": {
+      "whisper": "*"
+    },
+    "resources": {
+      "memory_gb": 1,
+      "disk_gb": 0.2
+    }
+  },
+  "conflicts": [],
+  "settings": {
+    "listen": {
+      "type": "boolean",
+      "default": true,
+      "label": "Listen for \"Hé, George\""
+    },
+    "sensitivity": {
+      "type": "enum",
+      "values": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium",
+      "label": "Sensitivity",
+      "titles": {
+        "low": "Low (fewer wake-ups)",
+        "medium": "Medium",
+        "high": "High (hears quieter speech too)"
+      }
+    },
+    "speak": {
+      "type": "boolean",
+      "default": true,
+      "label": "Say the answer aloud"
+    },
+    "chime": {
+      "type": "boolean",
+      "default": true,
+      "label": "A sound when it hears \"Hé, George\""
+    }
+  },
+  "sources": {
+    "any": [
+      {
+        "file": "he_george.onnx"
+      },
+      {
+        "url": "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/melspectrogram.onnx",
+        "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"
+      },
+      {
+        "url": "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/embedding_model.onnx",
+        "sha256": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f"
+      }
+    ]
+  },
+  "python": [
+    "onnxruntime==1.32.0",
+    "numpy==2.4.6",
+    "flatbuffers==26.12.11",
+    "protobuf==7.37.0",
+    "packaging==26.4"
+  ],
+  "size": {
+    "download_mb": 25,
+    "installed_mb": 70
+  }
+}

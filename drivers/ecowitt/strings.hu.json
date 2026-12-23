@@ -1,0 +1,56 @@
+{
+  "name": "Ecowitt időjárás-állomás",
+  "channels": {
+    "outdoor": "Kültér",
+    "indoor": "Beltér",
+    "th": "{n}. hő- és páramérő",
+    "temp": "{n}. hőmérő",
+    "soil": "{n}. talajnedvesség-mérő",
+    "pm25": "{n}. PM2.5-mérő",
+    "leak": "{n}. szivárgásérzékelő",
+    "co2": "Levegőminőség (CO₂)",
+    "lightning": "Villámérzékelő",
+    "leaf": "{n}. levélnedvesség-mérő",
+    "piezo": "Piezo esőmérő"
+  },
+  "pairing": {
+    "address": "Add meg az Ecowitt átjáró IP-címét (a WS View Plus vagy az Ecowitt alkalmazásban, illetve a routeren látszik)."
+  },
+  "errors": {
+    "unreachable": "Az átjáró nem válaszol ezen a címen. Be van kapcsolva, és ugyanazon a hálózaton van?",
+    "unsupported": "Ez nem Ecowitt átjáró, vagy a firmware-e még nem ismeri a helyi HTTP API-t (GW1000: nem támogatott).",
+    "protocol_error": "Az átjáró váratlan választ adott."
+  },
+  "title": "Ecowitt időjárás-állomás (helyi)",
+  "description": "Ecowitt átjárók (GW1100, GW1200, GW2000, GW3000) mérései a helyi hálózaton, HTTP-n, felhő nélkül.",
+  "models": {
+    "Ecowitt gateway (GW1100/GW1200/GW2000/GW3000)": "Ecowitt átjáró (GW1100/GW1200/GW2000/GW3000)"
+  },
+  "labels": {
+    "Its IP address is to be typed (shown in the gateway's app or the router).": "Az IP-címét be kell írni (az átjáró appjában vagy a routerben látszik).",
+    "Absolute pressure": "Abszolút légnyomás",
+    "Apparent temperature": "Látszólagos hőmérséklet",
+    "Black globe temperature": "Feketegömb-hőmérséklet",
+    "Dew point": "Harmatpont",
+    "Feels like": "Hőérzet",
+    "Rain in 24 hours": "Eső 24 óra alatt",
+    "Rain in total": "Összes eső",
+    "Rain this event": "Eső ebben az esőben",
+    "Rain this month": "Eső ebben a hónapban",
+    "Rain this week": "Eső ezen a héten",
+    "Rain this year": "Eső ebben az évben",
+    "Raining now": "Most esik",
+    "Strongest gust today": "Mai legerősebb széllökés",
+    "Vapour pressure deficit": "Gőznyomáshiány (VPD)",
+    "Wet-bulb globe temperature (WBGT)": "Nedves-gömb hőmérséklet (WBGT)",
+    "PM1": "PM1",
+    "PM4": "PM4",
+    "CO2 24-hour average": "CO₂ 24 órás átlag",
+    "PM2.5 24-hour average": "PM2.5 24 órás átlag",
+    "PM10 24-hour average": "PM10 24 órás átlag",
+    "Air quality index (PM2.5)": "Levegőminőségi index (PM2.5)",
+    "Last lightning": "Utolsó villám",
+    "Raining": "Esik",
+    "Not raining": "Nem esik"
+  }
+}

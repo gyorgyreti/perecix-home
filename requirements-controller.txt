@@ -1,0 +1,9 @@
+websockets==15.0.1
+cryptography==50.0.2
+tinytuya==1.21.1
+# Bluetooth LE (LED controllers, sensors): macOS and Windows (its WinRT backend); Linux would need dbus-fast in its
+# runtime. (Runtime 2: the first Bluetooth runtime was built without its packages on some Macs; a new id rebuilds it.)
+bleak==3.1.0; sys_platform == "darwin" or sys_platform == "win32"
+# Camera pictures cut from RTSP video (Tapo cameras give no picture address): FFmpeg's libraries in a wheel.
+# 18.1.x: the last line with wheels for the controllers' Python 3.11 (19 needs 3.12) on every machine type.
+av==18.1.1

@@ -1,0 +1,27 @@
+{
+  "name": "george-home",
+  "private": true,
+  "workspaces": [
+    "shared/ui",
+    "packages/mock-switch",
+    "packages/android-tv",
+    "packages/led-strip",
+    "packages/shelly",
+    "packages/weather-station",
+    "packages/media-player",
+    "packages/lights",
+    "packages/climate",
+    "packages/baby-swing",
+    "central",
+    "devtool",
+    "edge/frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @george-home/central",
+    "dev:edge": "npm run dev --workspace @george-home/edge-frontend",
+    "dev:devtool": "npm run dev --workspace @george-home/devtool",
+    "storybook": "npm run storybook --workspace @george-home/central",
+    "test": "node scripts/no-tests.cjs",
+    "build": "node scripts/build.mjs"
+  }
+}

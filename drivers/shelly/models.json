@@ -1,0 +1,1164 @@
+{
+  "description": "Shelly Gen2/Gen3/Gen4 devices by the app name they report (Shelly.GetDeviceInfo \"app\", also in their mDNS TXT record): the product name and its known faults. The channels themselves come from the device's own components (protocol.channels_from): the templates here are only the typical layout, for the editor and the checks. The last model (\"*\") fits any other Gen2+ device.",
+  "templates": {
+    "relay": [
+      {
+        "channel": 1,
+        "label": "switch:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "relay_pm": [
+      {
+        "channel": 1,
+        "label": "switch:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "relay_pm_2": [
+      {
+        "channel": 1,
+        "label": "switch:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "switch:1",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 1
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 1
+            }
+          }
+        ]
+      }
+    ],
+    "cover": [
+      {
+        "channel": 1,
+        "label": "cover:0",
+        "capabilities": [
+          {
+            "type": "cover",
+            "device_class": "shutter",
+            "driver": {
+              "component": "cover",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "cover",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "dimmer": [
+      {
+        "channel": 1,
+        "label": "light:0",
+        "capabilities": [
+          {
+            "type": "light",
+            "color_modes": [
+              "brightness"
+            ],
+            "driver": {
+              "component": "light",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "rgbw": [
+      {
+        "channel": 1,
+        "label": "rgbw:0",
+        "capabilities": [
+          {
+            "type": "light",
+            "color_modes": [
+              "rgbw"
+            ],
+            "driver": {
+              "component": "rgbw",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "rgbw",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "em3": [
+      {
+        "channel": 1,
+        "label": "em:0 a",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "em",
+              "id": 0,
+              "phase": "a"
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "em:0 b",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "em",
+              "id": 0,
+              "phase": "b"
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "em:0 c",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "em",
+              "id": 0,
+              "phase": "c"
+            }
+          }
+        ]
+      },
+      {
+        "channel": 4,
+        "label": "em:0 total",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "em",
+              "id": 0,
+              "phase": "total"
+            }
+          }
+        ]
+      }
+    ],
+    "ht": [
+      {
+        "channel": 1,
+        "label": "temperature:0",
+        "capabilities": [
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "component": "temperature",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "humidity:0",
+        "capabilities": [
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "component": "humidity",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "devicepower:0",
+        "capabilities": [
+          {
+            "type": "sensor:battery",
+            "driver": {
+              "component": "devicepower",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "inputs4": [
+      {
+        "channel": 1,
+        "label": "input:0",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Input 1",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "component": "input",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "input:1",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Input 2",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "component": "input",
+              "id": 1
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "input:2",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Input 3",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "component": "input",
+              "id": 2
+            }
+          }
+        ]
+      },
+      {
+        "channel": 4,
+        "label": "input:3",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Input 4",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "component": "input",
+              "id": 3
+            }
+          }
+        ]
+      }
+    ],
+    "smoke": [
+      {
+        "channel": 1,
+        "label": "smoke:0",
+        "capabilities": [
+          {
+            "type": "sensor:smoke",
+            "driver": {
+              "component": "smoke",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "thermostat": [
+      {
+        "channel": 1,
+        "label": "thermostat:0",
+        "capabilities": [
+          {
+            "type": "climate",
+            "modes": [
+              "off",
+              "heat"
+            ],
+            "min": 5,
+            "max": 35,
+            "step": 0.5,
+            "driver": {
+              "component": "thermostat",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "blu_gateway": [
+      {
+        "channel": 1,
+        "label": "bthomedevice:200",
+        "capabilities": [
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "component": "bthomesensor",
+              "id": 200
+            }
+          }
+        ]
+      }
+    ],
+    "gas": [
+      {
+        "channel": 1,
+        "label": "sensors",
+        "capabilities": [
+          {
+            "type": "sensor:gas",
+            "driver": {
+              "gen1": "gas"
+            }
+          },
+          {
+            "type": "sensor:gas_concentration",
+            "driver": {
+              "gen1": "gas"
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "valve:0",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Valve open",
+            "access": [
+              "read",
+              "write"
+            ],
+            "ai": {
+              "write": "deny",
+              "off": "allow",
+              "reason": "safety"
+            },
+            "driver": {
+              "gen1": "valve",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "door": [
+      {
+        "channel": 1,
+        "label": "sensors",
+        "capabilities": [
+          {
+            "type": "sensor:contact",
+            "driver": {
+              "gen1": "sensor"
+            }
+          }
+        ]
+      }
+    ],
+    "strip4": [
+      {
+        "channel": 1,
+        "label": "switch:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "switch:1",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 1
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 1
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "switch:2",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 2
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 2
+            }
+          }
+        ]
+      },
+      {
+        "channel": 4,
+        "label": "switch:3",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 3
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "switch",
+              "id": 3
+            }
+          }
+        ]
+      }
+    ],
+    "ledstrip": [
+      {
+        "channel": 1,
+        "label": "ledstrip:0",
+        "capabilities": [
+          {
+            "type": "light",
+            "color_modes": [
+              "rgb"
+            ],
+            "driver": {
+              "component": "ledstrip",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "rgbcct": [
+      {
+        "channel": 1,
+        "label": "rgbcct:0",
+        "capabilities": [
+          {
+            "type": "light",
+            "color_modes": [
+              "color_temp",
+              "rgb"
+            ],
+            "driver": {
+              "component": "rgbcct",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "rgbcct",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "uni": [
+      {
+        "channel": 1,
+        "label": "switch:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "switch:1",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 1
+            }
+          }
+        ]
+      }
+    ],
+    "em1": [
+      {
+        "channel": 1,
+        "label": "switch:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "component": "switch",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "em1:0",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "em1",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "em1:1",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "em1",
+              "id": 1
+            }
+          }
+        ]
+      }
+    ],
+    "flood": [
+      {
+        "channel": 1,
+        "label": "flood:0",
+        "capabilities": [
+          {
+            "type": "sensor:leak",
+            "driver": {
+              "component": "flood",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "presence": [
+      {
+        "channel": 1,
+        "label": "presencezone:200",
+        "capabilities": [
+          {
+            "type": "sensor:occupancy",
+            "driver": {
+              "component": "presencezone",
+              "id": 200
+            }
+          }
+        ]
+      }
+    ],
+    "role_thermostat": [
+      {
+        "channel": 1,
+        "label": "thermostat",
+        "capabilities": [
+          {
+            "type": "climate",
+            "modes": [
+              "off",
+              "heat"
+            ],
+            "driver": {
+              "component": "role_thermostat",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "charger": [
+      {
+        "channel": 1,
+        "label": "charger",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Charging",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "component": "boolean",
+              "id": 200
+            }
+          }
+        ]
+      }
+    ],
+    "water_valve": [
+      {
+        "channel": 2,
+        "label": "virtual",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Valve open",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "component": "boolean",
+              "id": 200
+            }
+          }
+        ]
+      }
+    ],
+    "irrigation": [
+      {
+        "channel": 1,
+        "label": "virtual",
+        "capabilities": [
+          {
+            "type": "binary",
+            "label": "Irrigation zone 1",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "component": "boolean",
+              "id": 200
+            }
+          }
+        ]
+      }
+    ],
+    "fan": [
+      {
+        "channel": 1,
+        "label": "fan:0",
+        "capabilities": [
+          {
+            "type": "switch",
+            "driver": {
+              "component": "fan",
+              "id": 0
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "component": "fan",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "cury": [
+      {
+        "channel": 1,
+        "label": "cury:0 left",
+        "capabilities": [
+          {
+            "type": "switch",
+            "driver": {
+              "component": "cury",
+              "id": 0
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "cury:0 right",
+        "capabilities": [
+          {
+            "type": "switch",
+            "driver": {
+              "component": "cury",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ir": [
+      {
+        "channel": 1,
+        "label": "ir",
+        "capabilities": [
+          {
+            "type": "event",
+            "events": [
+              "raw_receive"
+            ],
+            "driver": {
+              "component": "ir",
+              "id": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "match": {
+        "app": "Plus1"
+      },
+      "name": "Shelly Plus 1",
+      "uses": "relay"
+    },
+    {
+      "match": {
+        "app": "S1G3"
+      },
+      "name": "Shelly 1 Gen3",
+      "uses": "relay"
+    },
+    {
+      "match": {
+        "app": "Plus1PM"
+      },
+      "name": "Shelly Plus 1PM",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "S1PMG3"
+      },
+      "name": "Shelly 1PM Gen3",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "Plus1PMMini"
+      },
+      "name": "Shelly Plus 1PM Mini",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "Mini1PMG3"
+      },
+      "name": "Shelly 1PM Mini Gen3",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "PlusPlugS"
+      },
+      "name": "Shelly Plus Plug S",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "Plus2PM"
+      },
+      "name": "Shelly Plus 2PM",
+      "uses": "relay_pm_2",
+      "quirks": [
+        {
+          "id": "cover_profile",
+          "description": "In the cover profile the two relays are one cover (cover:0): the channels follow the device's components."
+        }
+      ]
+    },
+    {
+      "match": {
+        "app": "S2PMG3"
+      },
+      "name": "Shelly 2PM Gen3",
+      "uses": "relay_pm_2",
+      "quirks": [
+        {
+          "id": "cover_profile",
+          "description": "In the cover profile the two relays are one cover (cover:0): the channels follow the device's components."
+        }
+      ]
+    },
+    {
+      "match": {
+        "app": "PlusDimmer"
+      },
+      "name": "Shelly Plus Wall Dimmer",
+      "uses": "dimmer"
+    },
+    {
+      "match": {
+        "app": "Dimmer0110VPMG3"
+      },
+      "name": "Shelly Dimmer 0/1-10V PM Gen3",
+      "uses": "dimmer"
+    },
+    {
+      "match": {
+        "app": "PlusRGBWPM"
+      },
+      "name": "Shelly Plus RGBW PM",
+      "uses": "rgbw"
+    },
+    {
+      "match": {
+        "app": "Pro3EM"
+      },
+      "name": "Shelly Pro 3EM",
+      "uses": "em3"
+    },
+    {
+      "match": {
+        "app": "PlusHT"
+      },
+      "name": "Shelly Plus H&T",
+      "report_interval": 7200,
+      "uses": "ht"
+    },
+    {
+      "match": {
+        "app": "HTG3"
+      },
+      "name": "Shelly H&T Gen3",
+      "uses": "ht"
+    },
+    {
+      "match": {
+        "app": "PlusI4"
+      },
+      "name": "Shelly Plus i4",
+      "uses": "inputs4"
+    },
+    {
+      "match": {
+        "app": "Pro2PM"
+      },
+      "name": "Shelly Pro 2PM",
+      "uses": "relay_pm_2"
+    },
+    {
+      "match": {
+        "app": "Pro4PM"
+      },
+      "name": "Shelly Pro 4PM",
+      "uses": "relay_pm_2"
+    },
+    {
+      "match": {
+        "app": "PlugSG3"
+      },
+      "name": "Shelly Plug S Gen3",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "Pro1PM"
+      },
+      "name": "Shelly Pro 1PM",
+      "uses": "relay_pm"
+    },
+    {
+      "match": {
+        "app": "Plus2PM-cover"
+      },
+      "name": "Shelly Plus 2PM (cover)",
+      "uses": "cover"
+    },
+    {
+      "match": {
+        "app": "S2PMG3-cover"
+      },
+      "name": "Shelly 2PM Gen3 (cover, with slats)",
+      "uses": "cover"
+    },
+    {
+      "match": {
+        "app": "ProCB"
+      },
+      "name": "Shelly Pro CB (circuit breaker)",
+      "uses": "relay"
+    },
+    {
+      "match": {
+        "app": "PlusSmoke"
+      },
+      "name": "Shelly Plus Smoke",
+      "report_interval": 86400,
+      "uses": "smoke"
+    },
+    {
+      "match": {
+        "app": "WallDisplay"
+      },
+      "name": "Shelly Wall Display",
+      "uses": "thermostat"
+    },
+    {
+      "match": {
+        "app": "BluGwG3"
+      },
+      "name": "Shelly BLU Gateway Gen3 (with BLU devices)",
+      "uses": "blu_gateway"
+    },
+    {
+      "name": "Shelly Power Strip 4 Gen4",
+      "match": {
+        "app": "PowerStrip"
+      },
+      "uses": "strip4"
+    },
+    {
+      "name": "Shelly LED strip controller",
+      "match": {
+        "app": "LedStrip"
+      },
+      "uses": "ledstrip"
+    },
+    {
+      "name": "Shelly RGBCCT Bulb Gen3",
+      "match": {
+        "app": "RGBCCTBulbG3"
+      },
+      "uses": "rgbcct"
+    },
+    {
+      "name": "Shelly Plus Uni",
+      "match": {
+        "app": "PlusUni"
+      },
+      "uses": "uni"
+    },
+    {
+      "name": "Shelly Pro EM",
+      "match": {
+        "app": "ProEM"
+      },
+      "uses": "em1"
+    },
+    {
+      "name": "Shelly Flood Gen4",
+      "match": {
+        "app": "FloodG4"
+      },
+      "uses": "flood"
+    },
+    {
+      "name": "Shelly Presence Gen4",
+      "match": {
+        "app": "PresenceG4"
+      },
+      "uses": "presence"
+    },
+    {
+      "match": {
+        "app": "ST802"
+      },
+      "name": "LinkedGo ST802 thermostat (Shelly)",
+      "uses": "role_thermostat"
+    },
+    {
+      "match": {
+        "app": "ST1820"
+      },
+      "name": "LinkedGo ST1820 floor thermostat (Shelly)",
+      "uses": "role_thermostat"
+    },
+    {
+      "match": {
+        "app": "EVCharger"
+      },
+      "name": "EV charger (Powered by Shelly)",
+      "uses": "charger"
+    },
+    {
+      "match": {
+        "app": "WaterValve"
+      },
+      "name": "Water valve with meter (Powered by Shelly)",
+      "uses": "water_valve"
+    },
+    {
+      "match": {
+        "app": "FK06X"
+      },
+      "name": "Irrigation controller (Powered by Shelly)",
+      "uses": "irrigation"
+    },
+    {
+      "match": {
+        "app": "Fan"
+      },
+      "name": "Shelly fan",
+      "uses": "fan"
+    },
+    {
+      "match": {
+        "app": "Cury"
+      },
+      "name": "Shelly Cury scent diffuser",
+      "uses": "cury"
+    },
+    {
+      "match": {
+        "app": "IR"
+      },
+      "name": "Shelly IR remote",
+      "uses": "ir"
+    },
+    {
+      "match": {
+        "app": "SHSW-25"
+      },
+      "name": "Shelly 2.5 (Gen1)",
+      "uses": "relay_pm_2"
+    },
+    {
+      "match": {
+        "app": "SHSW-25-roller"
+      },
+      "name": "Shelly 2.5 (Gen1, cover)",
+      "uses": "cover"
+    },
+    {
+      "match": {
+        "app": "SHRGBW2"
+      },
+      "name": "Shelly RGBW2 (Gen1)",
+      "uses": "rgbw"
+    },
+    {
+      "match": {
+        "app": "SHGS-1"
+      },
+      "name": "Shelly Gas (Gen1, with valve)",
+      "uses": "gas"
+    },
+    {
+      "match": {
+        "app": "SHDW-2"
+      },
+      "name": "Shelly Door/Window 2 (Gen1)",
+      "report_interval": 86400,
+      "uses": "door"
+    },
+    {
+      "match": {
+        "app": "SHIX3-1"
+      },
+      "name": "Shelly i3 (Gen1)",
+      "uses": "inputs4"
+    },
+    {
+      "match": {
+        "app": "*"
+      },
+      "name": "Shelly (Gen2+)",
+      "uses": "relay"
+    }
+  ]
+}

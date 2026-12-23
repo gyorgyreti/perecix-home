@@ -1,0 +1,35 @@
+{
+  "name": "Google Cast",
+  "pairing": {
+    "confirm_device": "Ezt a Cast eszközt találtuk a hálózaton. Párosítás nem kell: a felvétel után látszik, mi szól rajta, és vezérelhető."
+  },
+  "errors": {
+    "unreachable": "A Cast eszköz nem érhető el. Be van dugva, és ugyanazon a hálózaton van?",
+    "timeout": "A Cast eszköz nem válaszolt időben. Próbáld újra.",
+    "unsupported": "Ezt most nem tudja: az éppen játszó app nem engedi.",
+    "invalid_value": "Ez a cím nem játszható le (csak http vagy https).",
+    "protocol_error": "A Cast eszköz nem tudta lejátszani."
+  },
+  "classes": {
+    "speaker": "Hangszóró",
+    "tv": "Chromecast",
+    "display": "Kijelző",
+    "group": "Hangszórócsoport"
+  },
+  "labels": {
+    "Alarm": "Riasztás",
+    "Announcement": "Bemondás",
+    "Doorbell": "Csengő",
+    "Media player": "Médialejátszó",
+    "Notification": "Értesítés",
+    "Found on the network by itself; nothing to set up.": "Magától megtalálja a hálózaton; nincs mit beállítani.",
+    "Ignore the TV's input (HDMI-CEC)": "A TV bemenetjelzésének figyelmen kívül hagyása (HDMI-CEC)"
+  },
+  "title": "Google Cast (hangszóró, Chromecast, csoport)",
+  "description": "Google Cast eszközök (Nest és Cast hangszórók, Chromecast, Nest Hub, hangszórócsoportok) a helyi hálózaton: mi szól, hangerő, lejátszás. Felhő és párosítás nélkül.",
+  "models": {
+    "Google Cast speaker": "Google Cast hangszóró",
+    "Nest Hub (display)": "Nest Hub (kijelző)",
+    "Speaker group": "Hangszórócsoport"
+  }
+}

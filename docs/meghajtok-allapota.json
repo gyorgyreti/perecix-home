@@ -1,0 +1,32 @@
+{
+  "description": "The hand-kept part of docs/meghajtok-allapota.md (the rest comes from the repository): what was tried on a real device, by \"driver\" or \"driver/model\" (the model wins), its footnotes, and the app e2e checks written but not yet run. Edit this, then: python devtool/python/status_table.py --write",
+  "real": {
+    "androidtv": "igen (alapfunkciók; az ATV-06…14 még nem)",
+    "cast": "nem",
+    "cast/Google Cast speaker": "részben (felderítés)",
+    "ecowitt": "nem",
+    "gree": "igen (alapfunkciók, felderítés; programok, lamellák még nem)",
+    "hue": "részben (felderítés, párosítás)",
+    "itag": "részben (Blow KL01: kapcsolat, csipogás; a gomb még nem)",
+    "mamaroo": "részben (felvétel, élő állapot; parancsok parancssorból)",
+    "shelly": "nem",
+    "triones": "? ¹",
+    "tuya": "nem",
+    "tuya/Tuya Wi-Fi smart plug (generic)": "igen (be/ki, mérés)",
+    "tuya/Tuya Wi-Fi smart plug (type A)": "? ²",
+    "tuya/AENO RC2S robot vacuum": "nem (a helyi kulcs még nincs meg)",
+    "tuya/Tuya water leak sensor": "igen (ZL-W-SJ-GW: víz és felszáradás helyben, ébredéskor; a Mac vezérlőn, felhő nélkül)",
+    "tuya/Tuya smoke detector": "részben (DY-YG400A: csak a felhőn át – helyben nem hirdeti magát –; füst, szabotázs, elem; némítás és önteszt nincs rajta)",
+    "midea": "nem",
+    "xiaomi": "folyamatban",
+    "xiaomi/Xiaomi Mi 360° Camera (1080p)": "folyamatban (élőkép és hangja, felhős események, felvétel, forgatás, beállítások a felületről)",
+    "xiaomi/Xiaomi Outdoor Camera CW100 Dual": "igen (2026-12-10, a felületről: két lencse, fény, éjjellátás, képbeállítások, mozgásérzékelés, SD-mód, hangszóró, sziréna, kézi felvétel, események; a Beszéd és az újraindítás nem)",
+    "xiaomi/Xiaomi Smart Camera C200": "nem",
+    "xiaomi/Xiaomi camera (other model)": "nem"
+  },
+  "footnotes": [
+    "¹ A tulajdonos szalagja (0x15-ös modell, 6. firmware, Mac vezérlő) a teljes funkciókészlettel jelentkezett, a felületről végigpróbálása folyamatban; nincs feljegyezve, melyik névvel hirdeti magát.",
+    "² Valószínűleg a tulajdonos aljzatainak terméktípusa, nincs feljegyezve."
+  ],
+  "app_e2e_not_run": []
+}

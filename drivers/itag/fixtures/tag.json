@@ -1,0 +1,9 @@
+{
+  "note": "What an iTag-style tag offers, from its standard services (the Bluetooth SIG's) and the community's notes; to be replaced with the owner's Blow KL01 once it is read (python -m drivers.itag find / status).",
+  "services": ["00001802-0000-1000-8000-00805f9b34fb", "00001803-0000-1000-8000-00805f9b34fb",
+               "0000180f-0000-1000-8000-00805f9b34fb", "0000ffe0-0000-1000-8000-00805f9b34fb"],
+  "button_notification_hex": "01",
+  "battery_level_hex": "57",
+  "alert_levels_hex": {"off": "00", "mild": "01", "high": "02"},
+  "names": ["iTAG            ", "iTag", "KL01"]
+}

@@ -1,0 +1,3 @@
+MIT License
+
+A test plugin of George Home.

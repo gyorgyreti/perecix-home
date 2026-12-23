@@ -1,0 +1,3 @@
+Test Licence
+
+Accept me to install this test plugin.

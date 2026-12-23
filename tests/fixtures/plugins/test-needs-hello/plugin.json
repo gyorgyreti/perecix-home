@@ -1,0 +1,16 @@
+{
+  "id": "test-needs-hello",
+  "name": "Test needs hello",
+  "description": "A test plugin that needs another (test-hello), with its own licence to accept, on the central only.",
+  "version": 1,
+  "kind": ["data"],
+  "provides": {"test": "needs"},
+  "criticality": "optional",
+  "runs_on": "central",
+  "stage": "experimental",
+  "access": ["internet"],
+  "licence": {"name": "Test Licence", "file": "LICENSE.txt", "accept": true},
+  "requires": {"plugins": {"test-hello": "*"}, "network": "internet"},
+  "sources": {"any": [{"file": "needs.txt"}]},
+  "size": {"download_mb": 0.01, "installed_mb": 0.01}
+}

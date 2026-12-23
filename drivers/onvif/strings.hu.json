@@ -1,0 +1,58 @@
+{
+  "name": "Kamera",
+  "title": "ONVIF-kamera (helyi)",
+  "description": "ONVIF-et beszélő IP-kamerák és videós kapucsengők (Reolink, Hikvision, Dahua, TP-Link Tapo és VIGI, Amcrest, Axis és a legtöbb másik) a helyi hálózaton, felhő nélkül: a kép, a kamera eseményei (mozgás, ember, jármű, hang, szabotázs, a bemenete), a forgatás, a döntés és a nagyítás presetekkel, az infravörös fény és az ablaktörlő, az újraindítás és az óra beállítása. A kikapcsolást, a magánszféra módot és a mozgásérzékelést a vezérlő tartja.",
+  "account": "Kamerafiók",
+  "pairing": {
+    "confirm_device": "A kamera felhasználónevét és jelszavát kéri (egyes kameráknál külön ONVIF-felhasználó kell, az appjukban vagy a weboldalukon hozható létre)."
+  },
+  "errors": {
+    "unreachable": "A kamera nem válaszol. Be van kapcsolva, és ugyanazon a hálózaton van, mint a vezérlő? Be van kapcsolva az ONVIF a saját appjában?",
+    "auth_failed": "A kamera nem fogadta el a felhasználónevet és a jelszót. A kamera saját fiókját add meg (egyes kameráknál külön ONVIF-felhasználó kell, az appjukban vagy a weboldalukon hozható létre).",
+    "unsupported": "A kamera ezt nem kínálja ONVIF-en.",
+    "protocol_error": "A kamera váratlan választ adott. Próbáld újra; ha megmarad, indítsd újra a kamerát."
+  },
+  "models": {
+    "ONVIF PTZ camera": "ONVIF PTZ-kamera (forgatható)",
+    "ONVIF camera": "ONVIF-kamera",
+    "ONVIF video doorbell": "ONVIF videós kapucsengő"
+  },
+  "labels": {
+    "Found on the network; the camera's user name and password are asked for (ONVIF may have to be switched on in its app first).": "Megtalálja a hálózaton; a kamera felhasználónevét és jelszavát kéri (az ONVIF-et előbb be kell kapcsolni az appjában).",
+    "Infrared light": "Infravörös fény",
+    "Restart": "Újraindítás",
+    "Set the clock": "Óra beállítása",
+    "Wiper": "Ablaktörlő",
+    "The camera sends H.265: its live video plays where the browser decodes H.265 (Safari; Chrome and Edge on most computers), elsewhere a picture each second. An H.264 stream set in its own app plays everywhere.": "A kamera H.265-öt küld: az élővideója ott játszik, ahol a böngésző dekódolja a H.265-öt (Safari; a legtöbb gépen Chrome és Edge), máshol másodpercenként frissülő kép látszik. A kamera saját appjában beállított H.264-es folyam mindenhol megy.",
+    "ONVIF PTZ camera ({name})": "ONVIF PTZ-kamera ({name})",
+    "ONVIF camera ({name})": "ONVIF-kamera ({name})",
+    "ONVIF video doorbell ({name})": "ONVIF videós kapucsengő ({name})",
+    "Camera events": "Kameraesemények",
+    "Autofocus": "Autofókusz",
+    "Relay output": "Relékimenet",
+    "Relay output 2": "Relékimenet 2",
+    "Relay output 3": "Relékimenet 3",
+    "Relay output 4": "Relékimenet 4",
+    "Recording job running": "A kamera saját felvétele fut",
+    "Processor load": "Processzorterhelés",
+    "Last restart": "Utolsó újraindítás",
+    "Last factory reset": "Utolsó gyári visszaállítás",
+    "Last clock synchronisation": "Utolsó óraszinkronizálás",
+    "Last backup": "Utolsó mentés"
+  },
+  "values": {
+    "motion": "Mozgás",
+    "person": "Ember",
+    "vehicle": "Jármű",
+    "animal": "Állat",
+    "package": "Csomag",
+    "face": "Arc",
+    "line_cross": "Vonalátlépés",
+    "intrusion": "Behatolás",
+    "sound": "Hang",
+    "doorbell": "Csengetés",
+    "tamper": "Szabotázs",
+    "io_input": "Bemenet jelez",
+    "storage_failure": "Tárolóhiba"
+  }
+}

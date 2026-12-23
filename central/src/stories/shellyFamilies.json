@@ -1,0 +1,912 @@
+[
+ {
+  "note": "Shelly S2PMG3 (redőny)",
+  "size": "medium",
+  "device": {
+   "id": "d-s2pmg3-cover",
+   "name": "Nappali reluxa",
+   "kind": "switch",
+   "driver": "shelly",
+   "real": true,
+   "online": true,
+   "on": false,
+   "channels": [
+    {
+     "index": 1,
+     "capabilities": [
+      {
+       "type": "cover",
+       "category": "main",
+       "state": {
+        "position": 100,
+        "state": "open",
+        "tilt": 50
+       },
+       "device_class": "shutter"
+      },
+      {
+       "type": "power_meter",
+       "category": "main",
+       "state": {
+        "power": 0.0,
+        "voltage": 230.0,
+        "current": 0.0,
+        "power_factor": null,
+        "frequency": null,
+        "apparent_power": null,
+        "energy": 0.01,
+        "returned_energy": null
+       }
+      },
+      {
+       "type": "sensor:temperature",
+       "category": "diagnostic",
+       "state": {
+        "value": 36.0
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": null
+       },
+       "options": {
+        "label": "Hibajelzés",
+        "access": [
+         "read"
+        ]
+       }
+      }
+     ],
+     "name": "Reluxa",
+     "label": "cover:0"
+    },
+    {
+     "index": 99,
+     "capabilities": [
+      {
+       "type": "sensor:signal",
+       "category": "diagnostic",
+       "state": {
+        "value": -61
+       }
+      },
+      {
+       "type": "sensor:uptime",
+       "category": "diagnostic",
+       "state": {
+        "value": 3600
+       }
+      },
+      {
+       "type": "binary",
+       "category": "diagnostic",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Újraindításra vár",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": "1.6.0"
+       },
+       "options": {
+        "label": "Elérhető firmware",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "options": {
+        "label": "Újraindítás"
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "instance": 2,
+       "options": {
+        "label": "Firmware frissítése"
+       }
+      }
+     ],
+     "name": "Eszköz",
+     "label": "device"
+    }
+   ]
+  }
+ },
+ {
+  "note": "Shelly PlusDimmer",
+  "size": "medium",
+  "device": {
+   "id": "d-plusdimmer",
+   "name": "Mennyezeti lámpa",
+   "kind": "switch",
+   "driver": "shelly",
+   "real": true,
+   "online": true,
+   "on": true,
+   "channels": [
+    {
+     "index": 1,
+     "capabilities": [
+      {
+       "type": "light",
+       "category": "main",
+       "state": {
+        "on": true,
+        "brightness": 60,
+        "color_mode": "brightness"
+       },
+       "options": {
+        "color_modes": [
+         "brightness"
+        ]
+       }
+      },
+      {
+       "type": "sensor:temperature",
+       "category": "diagnostic",
+       "state": {
+        "value": 44.0
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": null
+       },
+       "options": {
+        "label": "Hibajelzés",
+        "access": [
+         "read"
+        ]
+       }
+      }
+     ],
+     "name": "Nappali mennyezet",
+     "label": "light:0"
+    },
+    {
+     "index": 2,
+     "capabilities": [
+      {
+       "type": "event",
+       "category": "main",
+       "state": {
+        "event": null,
+        "count": 0,
+        "at": null
+       },
+       "options": {
+        "events": [
+         "single_push",
+         "double_push",
+         "triple_push",
+         "long_push",
+         "btn_down",
+         "btn_up"
+        ]
+       }
+      }
+     ],
+     "name": "Bemenet 1",
+     "label": "input:0"
+    },
+    {
+     "index": 3,
+     "capabilities": [
+      {
+       "type": "event",
+       "category": "main",
+       "state": {
+        "event": null,
+        "count": 0,
+        "at": null
+       },
+       "options": {
+        "events": [
+         "single_push",
+         "double_push",
+         "triple_push",
+         "long_push",
+         "btn_down",
+         "btn_up"
+        ]
+       }
+      }
+     ],
+     "name": "Bemenet 2",
+     "label": "input:1"
+    },
+    {
+     "index": 99,
+     "capabilities": [
+      {
+       "type": "sensor:signal",
+       "category": "diagnostic",
+       "state": {
+        "value": -61
+       }
+      },
+      {
+       "type": "sensor:uptime",
+       "category": "diagnostic",
+       "state": {
+        "value": 3600
+       }
+      },
+      {
+       "type": "binary",
+       "category": "diagnostic",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Újraindításra vár",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": "1.6.0"
+       },
+       "options": {
+        "label": "Elérhető firmware",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "options": {
+        "label": "Újraindítás"
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "instance": 2,
+       "options": {
+        "label": "Firmware frissítése"
+       }
+      }
+     ],
+     "name": "Eszköz",
+     "label": "device"
+    }
+   ]
+  }
+ },
+ {
+  "note": "Shelly PlusRGBWPM",
+  "size": "large",
+  "device": {
+   "id": "d-plusrgbwpm",
+   "name": "LED-szalag",
+   "kind": "switch",
+   "driver": "shelly",
+   "real": true,
+   "online": true,
+   "on": true,
+   "channels": [
+    {
+     "index": 1,
+     "capabilities": [
+      {
+       "type": "light",
+       "category": "main",
+       "state": {
+        "on": true,
+        "brightness": 80,
+        "color_mode": "rgbw",
+        "color": "#ff7800",
+        "white": 25
+       },
+       "options": {
+        "color_modes": [
+         "rgbw"
+        ]
+       }
+      },
+      {
+       "type": "power_meter",
+       "category": "main",
+       "state": {
+        "power": 12.5,
+        "voltage": 12.1,
+        "current": 1.03,
+        "power_factor": null,
+        "frequency": null,
+        "apparent_power": null,
+        "energy": 3.2,
+        "returned_energy": null
+       }
+      },
+      {
+       "type": "sensor:temperature",
+       "category": "diagnostic",
+       "state": {
+        "value": 40.0
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": null
+       },
+       "options": {
+        "label": "Hibajelzés",
+        "access": [
+         "read"
+        ]
+       }
+      }
+     ],
+     "name": "LED-szalag",
+     "label": "rgbw:0"
+    },
+    {
+     "index": 99,
+     "capabilities": [
+      {
+       "type": "sensor:signal",
+       "category": "diagnostic",
+       "state": {
+        "value": -61
+       }
+      },
+      {
+       "type": "sensor:uptime",
+       "category": "diagnostic",
+       "state": {
+        "value": 3600
+       }
+      },
+      {
+       "type": "binary",
+       "category": "diagnostic",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Újraindításra vár",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": "1.6.0"
+       },
+       "options": {
+        "label": "Elérhető firmware",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "options": {
+        "label": "Újraindítás"
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "instance": 2,
+       "options": {
+        "label": "Firmware frissítése"
+       }
+      }
+     ],
+     "name": "Eszköz",
+     "label": "device"
+    }
+   ]
+  }
+ },
+ {
+  "note": "Shelly Pro3EM",
+  "size": "large",
+  "device": {
+   "id": "d-pro3em",
+   "name": "Főmérő",
+   "kind": "switch",
+   "driver": "shelly",
+   "real": true,
+   "online": true,
+   "on": false,
+   "channels": [
+    {
+     "index": 1,
+     "capabilities": [
+      {
+       "type": "power_meter",
+       "category": "main",
+       "state": {
+        "power": 410.5,
+        "voltage": 231.2,
+        "current": 2.1,
+        "power_factor": 0.86,
+        "frequency": 50.0,
+        "apparent_power": 480.0,
+        "energy": 120.345,
+        "returned_energy": 0.0
+       }
+      }
+     ],
+     "name": "A. fázis",
+     "label": "em:0 a"
+    },
+    {
+     "index": 2,
+     "capabilities": [
+      {
+       "type": "power_meter",
+       "category": "main",
+       "state": {
+        "power": 150.2,
+        "voltage": 230.1,
+        "current": 0.8,
+        "power_factor": 0.88,
+        "frequency": 50.0,
+        "apparent_power": 170.0,
+        "energy": 40.012,
+        "returned_energy": 0.0
+       }
+      }
+     ],
+     "name": "B. fázis",
+     "label": "em:0 b"
+    },
+    {
+     "index": 3,
+     "capabilities": [
+      {
+       "type": "power_meter",
+       "category": "main",
+       "state": {
+        "power": 1210.0,
+        "voltage": 229.8,
+        "current": 5.4,
+        "power_factor": 0.97,
+        "frequency": 50.0,
+        "apparent_power": 1240.0,
+        "energy": 300.5,
+        "returned_energy": 1.52
+       }
+      }
+     ],
+     "name": "C. fázis",
+     "label": "em:0 c"
+    },
+    {
+     "index": 4,
+     "capabilities": [
+      {
+       "type": "power_meter",
+       "category": "main",
+       "state": {
+        "power": 1770.7,
+        "current": 8.3,
+        "apparent_power": 1890.0,
+        "voltage": null,
+        "power_factor": null,
+        "frequency": null,
+        "energy": 460.857,
+        "returned_energy": 1.52
+       }
+      }
+     ],
+     "name": "Összesen",
+     "label": "em:0"
+    },
+    {
+     "index": 5,
+     "capabilities": [
+      {
+       "type": "sensor:temperature",
+       "category": "main",
+       "state": {
+        "value": 45.2
+       }
+      }
+     ],
+     "label": "temperature:0"
+    },
+    {
+     "index": 99,
+     "capabilities": [
+      {
+       "type": "sensor:signal",
+       "category": "diagnostic",
+       "state": {
+        "value": -61
+       }
+      },
+      {
+       "type": "sensor:uptime",
+       "category": "diagnostic",
+       "state": {
+        "value": 3600
+       }
+      },
+      {
+       "type": "binary",
+       "category": "diagnostic",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Újraindításra vár",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": "1.6.0"
+       },
+       "options": {
+        "label": "Elérhető firmware",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "options": {
+        "label": "Újraindítás"
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "instance": 2,
+       "options": {
+        "label": "Firmware frissítése"
+       }
+      }
+     ],
+     "name": "Eszköz",
+     "label": "device"
+    }
+   ]
+  }
+ },
+ {
+  "note": "Shelly PlusI4",
+  "size": "medium",
+  "device": {
+   "id": "d-plusi4",
+   "name": "Bejárati gombok",
+   "kind": "switch",
+   "driver": "shelly",
+   "real": true,
+   "online": true,
+   "on": false,
+   "channels": [
+    {
+     "index": 1,
+     "capabilities": [
+      {
+       "type": "binary",
+       "category": "main",
+       "state": {
+        "value": true
+       },
+       "options": {
+        "label": "Ajtó",
+        "access": [
+         "read"
+        ]
+       }
+      }
+     ],
+     "name": "Ajtó",
+     "label": "input:0"
+    },
+    {
+     "index": 2,
+     "capabilities": [
+      {
+       "type": "binary",
+       "category": "main",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Bemenet 2",
+        "access": [
+         "read"
+        ]
+       }
+      }
+     ],
+     "name": "Bemenet 2",
+     "label": "input:1"
+    },
+    {
+     "index": 3,
+     "capabilities": [
+      {
+       "type": "event",
+       "category": "main",
+       "state": {
+        "event": "double_push",
+        "count": 1,
+        "at": 1764000123.5
+       },
+       "options": {
+        "events": [
+         "single_push",
+         "double_push",
+         "triple_push",
+         "long_push",
+         "btn_down",
+         "btn_up"
+        ]
+       }
+      }
+     ],
+     "name": "Bemenet 3",
+     "label": "input:2"
+    },
+    {
+     "index": 4,
+     "capabilities": [
+      {
+       "type": "event",
+       "category": "main",
+       "state": {
+        "event": null,
+        "count": 0,
+        "at": null
+       },
+       "options": {
+        "events": [
+         "single_push",
+         "double_push",
+         "triple_push",
+         "long_push",
+         "btn_down",
+         "btn_up"
+        ]
+       }
+      }
+     ],
+     "name": "Bemenet 4",
+     "label": "input:3"
+    },
+    {
+     "index": 99,
+     "capabilities": [
+      {
+       "type": "sensor:signal",
+       "category": "diagnostic",
+       "state": {
+        "value": -61
+       }
+      },
+      {
+       "type": "sensor:uptime",
+       "category": "diagnostic",
+       "state": {
+        "value": 3600
+       }
+      },
+      {
+       "type": "binary",
+       "category": "diagnostic",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Újraindításra vár",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": "1.6.0"
+       },
+       "options": {
+        "label": "Elérhető firmware",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "options": {
+        "label": "Újraindítás"
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "instance": 2,
+       "options": {
+        "label": "Firmware frissítése"
+       }
+      }
+     ],
+     "name": "Eszköz",
+     "label": "device"
+    }
+   ]
+  }
+ },
+ {
+  "note": "Shelly PlusHT",
+  "size": "medium",
+  "device": {
+   "id": "d-plusht",
+   "name": "Gyerekszoba H&T",
+   "kind": "switch",
+   "driver": "shelly",
+   "real": true,
+   "online": true,
+   "on": false,
+   "channels": [
+    {
+     "index": 1,
+     "capabilities": [
+      {
+       "type": "sensor:temperature",
+       "category": "main",
+       "state": {
+        "value": 22.4
+       }
+      }
+     ],
+     "label": "temperature:0"
+    },
+    {
+     "index": 2,
+     "capabilities": [
+      {
+       "type": "sensor:humidity",
+       "category": "main",
+       "state": {
+        "value": 48.1
+       }
+      }
+     ],
+     "label": "humidity:0"
+    },
+    {
+     "index": 3,
+     "capabilities": [
+      {
+       "type": "sensor:battery",
+       "category": "main",
+       "state": {
+        "value": 83
+       }
+      },
+      {
+       "type": "sensor:voltage",
+       "category": "diagnostic",
+       "state": {
+        "value": 5.9
+       }
+      }
+     ],
+     "label": "devicepower:0"
+    },
+    {
+     "index": 99,
+     "capabilities": [
+      {
+       "type": "sensor:signal",
+       "category": "diagnostic",
+       "state": {
+        "value": -61
+       }
+      },
+      {
+       "type": "sensor:uptime",
+       "category": "diagnostic",
+       "state": {
+        "value": 3600
+       }
+      },
+      {
+       "type": "binary",
+       "category": "diagnostic",
+       "state": {
+        "value": false
+       },
+       "options": {
+        "label": "Újraindításra vár",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "text",
+       "category": "diagnostic",
+       "state": {
+        "value": "1.6.0"
+       },
+       "options": {
+        "label": "Elérhető firmware",
+        "access": [
+         "read"
+        ]
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "options": {
+        "label": "Újraindítás"
+       }
+      },
+      {
+       "type": "button",
+       "category": "config",
+       "state": {},
+       "instance": 2,
+       "options": {
+        "label": "Firmware frissítése"
+       }
+      }
+     ],
+     "name": "Eszköz",
+     "label": "device"
+    }
+   ]
+  }
+ }
+]

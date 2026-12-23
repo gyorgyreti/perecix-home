@@ -1,0 +1,97 @@
+{
+  "description": "One model: an ESPHome Bluetooth proxy. What it shows comes from the proxy (its free connection slots, what it hears, its ESPHome version and board); the Bluetooth devices it reaches are added as their own devices (found through it).",
+  "models": [
+    {
+      "match": {
+        "kind": "proxy"
+      },
+      "name": "ESPHome Bluetooth proxy",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "number",
+              "instance": 1,
+              "label": "Free Bluetooth connections",
+              "access": [
+                "read"
+              ],
+              "min": 0,
+              "max": 9,
+              "step": 1,
+              "driver": {
+                "read": "free"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 2,
+              "label": "Bluetooth devices heard",
+              "access": [
+                "read"
+              ],
+              "min": 0,
+              "max": 1000,
+              "step": 1,
+              "driver": {
+                "read": "heard"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 3,
+              "category": "diagnostic",
+              "label": "Bluetooth connections in all",
+              "access": [
+                "read"
+              ],
+              "min": 0,
+              "max": 9,
+              "step": 1,
+              "driver": {
+                "read": "limit"
+              }
+            },
+            {
+              "type": "text",
+              "instance": 1,
+              "category": "diagnostic",
+              "label": "ESPHome version",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "read": "esphome_version"
+              }
+            },
+            {
+              "type": "text",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Board",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "read": "model"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 1,
+              "category": "diagnostic",
+              "label": "Encrypted connection",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "read": "encrypted"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

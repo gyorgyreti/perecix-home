@@ -1,0 +1,5 @@
+{
+  "description": "Remote link messages (protobuf, hex) in the form the TV sends them; values made up.",
+  "start_on": "c202020801",
+  "volume_20_of_100": "920306306438144000"
+}

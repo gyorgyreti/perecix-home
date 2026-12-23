@@ -1,0 +1,22 @@
+{
+  "clock": "12:00",
+  "sun": 5200,
+  "load": 1400,
+  "soc": 58,
+  "battery_voltage": 52.4,
+  "battery_capacity_ah": 200,
+  "energy": {
+    "total_yield": 15234.5,
+    "daily_yield": 18.7,
+    "grid_total_import": 3456.7,
+    "grid_total_export": 6789.1,
+    "grid_day_import": 2.3,
+    "grid_day_export": 7.9,
+    "load_total": 10234.2,
+    "load_day": 11.2,
+    "battery_total_charge": 2876.5,
+    "battery_total_discharge": 2650.2,
+    "battery_day_charge": 4.2,
+    "battery_day_discharge": 3.1
+  }
+}

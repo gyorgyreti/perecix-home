@@ -1,0 +1,8 @@
+{
+  "description": "A unit's decrypted answers as the protocol describes them (the mock answers so; to be checked on a real unit).",
+  "scan": {"t": "dev", "cid": "c8f7426a1b2c", "mac": "c8f7426a1b2c", "name": "Nappali klíma", "model": "Pular", "ver": "V1.2.1", "brand": "gree"},
+  "bindok": {"t": "bindok", "mac": "c8f7426a1b2c", "key": "Q7xLm2Pa9Rt4Vw6Z"},
+  "scan_real": {"t": "dev", "mac": "502c00000001", "name": "a1b2c3d4", "model": "gree", "ver": "V1.2.1", "note": "two real units answered so (2026-11-29; MAC and id changed): ECB firmware"},
+  "dat": {"t": "dat", "mac": "c8f7426a1b2c", "r": 200, "cols": ["Pow", "Mod", "SetTem", "WdSpd", "TemSen", "TemUn", "Tur", "Quiet"], "dat": [1, 1, 24, 0, 67, 0, 0, 0]},
+  "res": {"t": "res", "mac": "c8f7426a1b2c", "r": 200, "opt": ["Pow", "SetTem"], "p": [1, 23]}
+}

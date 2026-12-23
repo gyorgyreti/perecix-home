@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perecix Home API</title>
+  <!--
+    The API's description, read and tried out in Scalar (vendor/scalar, served by the central: no CDN). Shown by the
+    app's #/api page in a frame. Query: ?device=<API device id> (that device's own description, else the whole API),
+    ?theme=dark|light (the app's scheme). Requests go to this central with the signed-in session (or a token typed in
+    Scalar's Authentication); Scalar's telemetry, AI agent, developer tools and request proxy are off.
+  -->
+  <style>
+    html, body { margin: 0; }
+    /* The app's colours (shared/ui/src/theme.ts) on Scalar's default theme. */
+    .dark-mode {
+      --scalar-background-1: #090d0c;
+      --scalar-background-2: #111816;
+      --scalar-background-3: #18211e;
+      --scalar-background-accent: rgba(79, 209, 176, 0.12);
+      --scalar-color-1: rgba(236, 246, 242, 0.95);
+      --scalar-color-2: rgba(196, 214, 208, 0.72);
+      --scalar-color-3: rgba(196, 214, 208, 0.5);
+      --scalar-color-accent: #4fd1b0;
+      --scalar-border-color: rgba(255, 255, 255, 0.08);
+      --scalar-sidebar-background-1: #0c1211;
+      --scalar-sidebar-item-active-background: rgba(79, 209, 176, 0.14);
+      --scalar-sidebar-color-active: #7fe3c9;
+      --scalar-button-1: #4fd1b0;
+      --scalar-button-1-color: #06231c;
+      --scalar-button-1-hover: #7fe3c9;
+    }
+    .light-mode {
+      --scalar-background-1: #ffffff;
+      --scalar-background-2: #f2f5f4;
+      --scalar-background-3: #e8eeec;
+      --scalar-background-accent: rgba(15, 122, 100, 0.1);
+      --scalar-color-1: #0f1f1b;
+      --scalar-color-2: rgba(15, 31, 27, 0.7);
+      --scalar-color-3: rgba(15, 31, 27, 0.5);
+      --scalar-color-accent: #0f7a64;
+      --scalar-border-color: rgba(16, 40, 34, 0.1);
+      --scalar-sidebar-background-1: #f7f9f8;
+      --scalar-sidebar-item-active-background: rgba(15, 122, 100, 0.12);
+      --scalar-sidebar-color-active: #0a5a49;
+      --scalar-button-1: #0f7a64;
+      --scalar-button-1-color: #ffffff;
+      --scalar-button-1-hover: #0a5a49;
+    }
+    :root {
+      --scalar-font: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --scalar-radius: 10px;
+      --scalar-radius-lg: 14px;
+      --scalar-radius-xl: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/vendor/scalar/standalone.js"></script>
+  <script>
+    (function () {
+      var query = new URLSearchParams(location.search);
+      var device = query.get('device');
+      var dark = query.get('theme') !== 'light';
+      // Only this central's own descriptions: the whole API, or one device's (an API id: d-…, or <controller>--<id>).
+      var url = device && /^[A-Za-z0-9._~-]{1,160}$/.test(device)
+        ? '/api/v1/devices/' + encodeURIComponent(device) + '/openapi.json'
+        : '/api/v1/openapi.json';
+      Scalar.createApiReference('#app', {
+        url: url,
+        servers: [{ url: location.origin, description: 'This Perecix Home' }],
+        layout: 'modern',
+        theme: 'default',
+        darkMode: dark,
+        forceDarkModeState: dark ? 'dark' : 'light',
+        hideDarkModeToggle: true,
+        withDefaultFonts: false,
+        telemetry: false,
+        agent: { disabled: true },
+        showDeveloperTools: 'never',
+        documentDownloadType: 'json',
+        hideClientButton: true,
+        hideModels: !!device,
+        defaultHttpClient: { targetKey: 'shell', clientKey: 'curl' },
+        authentication: { preferredSecurityScheme: 'token' },
+      });
+    })();
+  </script>
+</body>
+</html>

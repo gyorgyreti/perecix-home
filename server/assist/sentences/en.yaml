@@ -1,0 +1,366 @@
+# The assistant's English sentences (hassil templates). Ideas from the Home Assistant "intents" project
+# (https://github.com/OHF-Voice/intents, CC-BY-4.0); written anew for Perecix Home's own lists.
+# Write every word whole: the typo correction compares whole words.
+language: en
+
+expansion_rules:
+  turn_on: "(turn on|switch on|power on|start)"
+  turn_off: "(turn off|turn of|switch off|power off|shut off|shut down|stop)"
+  all: "(all|all the|every|each)"
+  set: "(set|put|change|turn|make)"
+  percent: "to {level} (percent|%)"
+  percent_is: "{level} (percent|%)"
+  degrees: "to {temperature} [(degrees|°|°C)] [celsius]"
+  degrees_is: "{temperature} [(degrees|°|°C)] [celsius]"
+  open: "(open|raise|lift|open up)"
+  close: "(close|lower|shut)"
+  start: "(start|run|activate|turn on|play)"
+  in: "(in|at|on) [the]"
+  outside: "(outside|outdoors|out there)"
+  temperature_q: "(what is the temperature|what's the temperature|how warm is it|how cold is it|how hot is it|what temperature is it)"
+  humidity_q: "(what is the humidity|what's the humidity|how humid is it)"
+  power_q: "(how much power does|how much is|what is the power of|how much energy does)"
+
+skip_words:
+  - "hey george"
+  - "george"
+  - "please"
+  - "now"
+  - "can you"
+  - "could you"
+  - "would you"
+  - "and"
+  - "also"
+
+lists:
+  domain_t:
+    values:
+      - {in: "light", out: light}
+      - {in: "lights", out: light}
+      - {in: "lamp", out: light}
+      - {in: "lamps", out: light}
+      - {in: "plug", out: switch}
+      - {in: "plugs", out: switch}
+      - {in: "outlet", out: switch}
+      - {in: "outlets", out: switch}
+      - {in: "switch", out: switch}
+      - {in: "switches", out: switch}
+      - {in: "air conditioner", out: climate}
+      - {in: "air conditioners", out: climate}
+      - {in: "ac", out: climate}
+      - {in: "heating", out: climate}
+      - {in: "thermostat", out: climate}
+      - {in: "blind", out: cover}
+      - {in: "blinds", out: cover}
+      - {in: "shutter", out: cover}
+      - {in: "shutters", out: cover}
+      - {in: "cover", out: cover}
+      - {in: "covers", out: cover}
+      - {in: "curtain", out: cover}
+      - {in: "curtains", out: cover}
+      - {in: "tv", out: media}
+      - {in: "television", out: media}
+      - {in: "speaker", out: media}
+      - {in: "speakers", out: media}
+      - {in: "vacuum", out: vacuum}
+  domain:
+    values:
+      - {in: "light", out: light}
+      - {in: "lights", out: light}
+      - {in: "plug", out: switch}
+      - {in: "air conditioner", out: climate}
+      - {in: "heating", out: climate}
+      - {in: "blinds", out: cover}
+      - {in: "tv", out: media}
+  color:
+    values:
+      - {in: "red", out: "#ff0000"}
+      - {in: "green", out: "#00ff00"}
+      - {in: "blue", out: "#0000ff"}
+      - {in: "yellow", out: "#ffd000"}
+      - {in: "orange", out: "#ff8000"}
+      - {in: "purple", out: "#8000ff"}
+      - {in: "violet", out: "#8000ff"}
+      - {in: "pink", out: "#ff4080"}
+      - {in: "white", out: "#ffffff"}
+      - {in: "cyan", out: "#00ffff"}
+      - {in: "turquoise", out: "#00ffff"}
+  color_ra:
+    values:
+      - {in: "red", out: "#ff0000"}
+      - {in: "green", out: "#00ff00"}
+      - {in: "blue", out: "#0000ff"}
+      - {in: "yellow", out: "#ffd000"}
+      - {in: "orange", out: "#ff8000"}
+      - {in: "purple", out: "#8000ff"}
+      - {in: "pink", out: "#ff4080"}
+      - {in: "white", out: "#ffffff"}
+      - {in: "cyan", out: "#00ffff"}
+  mode_ra:
+    values:
+      - {in: "cooling", out: cool}
+      - {in: "cool", out: cool}
+      - {in: "heating", out: heat}
+      - {in: "heat", out: heat}
+      - {in: "auto", out: auto}
+      - {in: "automatic", out: auto}
+      - {in: "dry", out: dry}
+      - {in: "drying", out: dry}
+      - {in: "dehumidify", out: dry}
+      - {in: "fan", out: fan_only}
+      - {in: "fan only", out: fan_only}
+  mode_verb:
+    values:
+      - {in: "cool", out: cool}
+      - {in: "heat", out: heat}
+      - {in: "dry", out: dry}
+  level:
+    range: {from: 0, to: 100}
+  temperature:
+    range: {from: 5, to: 35, fractions: halves}
+
+intents:
+  TurnOn:
+    data:
+      - sentences:
+          - "<turn_on> {name_t}"
+          - "{name_t} on"
+          - "turn {name_t} on"
+          - "switch {name_t} on"
+          - "<turn_on> [the] {domain_t} <in> {area_ban}"
+          - "<turn_on> [the] {area_i} {domain_t}"
+          - "<turn_on> [the] {domain_t}"
+          - "turn it on"
+          - "<turn_on>"
+      - sentences:
+          - "<turn_on> <all> [the] {domain_t}"
+          - "<turn_on> <all> [the] {domain_t} <in> {area_ban}"
+        slots:
+          all: true
+      - sentences:
+          - "<turn_on> everything <in> {area_ban}"
+        slots:
+          everything: true
+  TurnOff:
+    data:
+      - sentences:
+          - "<turn_off> {name_t}"
+          - "{name_t} off"
+          - "turn {name_t} off"
+          - "switch {name_t} off"
+          - "<turn_off> [the] {domain_t} <in> {area_ban}"
+          - "<turn_off> [the] {area_i} {domain_t}"
+          - "<turn_off> [the] {domain_t}"
+          - "turn it off"
+          - "<turn_off>"
+      - sentences:
+          - "<turn_off> <all> [the] {domain_t}"
+          - "<turn_off> <all> [the] {domain_t} <in> {area_ban}"
+        slots:
+          all: true
+      - sentences:
+          - "<turn_off> everything <in> {area_ban}"
+          - "<turn_off> everything"
+        slots:
+          everything: true
+  SetLevel:
+    data:
+      - sentences:
+          - "<set> {name_t} <percent>"
+          - "<set> [the] (brightness|volume|position) of {name_t} <percent>"
+          - "<set> {name_t} (brightness|volume|position) <percent>"
+          - "<set> [<all>] [the] {domain_t} <in> {area_ban} <percent>"
+          - "<set> [the] {area_i} {domain_t} <percent>"
+          - "<set> [it] <percent>"
+          - "make it <percent_is>"
+  Dim:
+    data:
+      - sentences:
+          - "(dim|lower) {name_t}"
+          - "make {name_t} (dimmer|darker|quieter)"
+          - "(dim it|dimmer|darker|quieter|turn it down|lower it|make it dimmer|make it darker|make it quieter)"
+  Brighten:
+    data:
+      - sentences:
+          - "(brighten|raise) {name_t}"
+          - "make {name_t} (brighter|louder)"
+          - "(brighten it|brighter|louder|turn it up|raise it|make it brighter|make it louder)"
+  SetColor:
+    data:
+      - sentences:
+          - "<set> {name_t} [to] {color}"
+          - "make {name_t} {color}"
+          - "<set> [<all>] [the] {domain_t} <in> {area_ban} [to] {color}"
+          - "make it {color}"
+          - "<set> it [to] {color}"
+  SetTemperature:
+    data:
+      - sentences:
+          - "<set> {name_t} <degrees>"
+          - "<set> [the] temperature <in> {area_ban} <degrees>"
+          - "<set> [the] temperature of {name_t} <degrees>"
+          - "make it <degrees_is> <in> {area_ban}"
+          - "make it <degrees_is>"
+          - "<set> it <degrees>"
+  SetMode:
+    data:
+      - sentences:
+          - "<set> {name_t} to {mode_ra} [mode]"
+          - "<set> {name_t} {mode_ra} [mode]"
+          - "<set> it to {mode_ra} [mode]"
+          - "{mode_verb} <in> {area_ban}"
+  Open:
+    data:
+      - sentences:
+          - "<open> {name_t}"
+          - "<open> [<all>] [the] {domain_t} <in> {area_ban}"
+          - "<open> <all> [the] {domain_t}"
+          - "<open> {domain_t}"
+          - "<open> it"
+  Close:
+    data:
+      - sentences:
+          - "<close> {name_t}"
+          - "<close> [<all>] [the] {domain_t} <in> {area_ban}"
+          - "<close> <all> [the] {domain_t}"
+          - "<close> {domain_t}"
+          - "<close> it"
+  RunScene:
+    data:
+      - sentences:
+          - "[<start>] [the] {scene} scene"
+          - "scene {scene}"
+          - "<start> {scene_t}"
+  RunAutomation:
+    data:
+      - sentences:
+          - "[<start>] [the] {automation} automation"
+          - "<start> {automation_t}"
+  GetState:
+    data:
+      - sentences:
+          - "is {name} (on|off|open|closed|running|playing)"
+          - "(what is|what's) the (state|status) of {name}"
+          - "(what is|what's) {name} (doing|showing|reading)"
+          - "how is {name}"
+          - "{name}"
+  GetTemperature:
+    data:
+      - sentences:
+          - "<temperature_q> <in> {area_ban}"
+          - "<temperature_q> [according to] {name}"
+          - "what does {name} (say|show|read)"
+          - "<temperature_q>"
+      - sentences:
+          - "<temperature_q> <outside>"
+          - "what's the weather <outside>"
+        slots:
+          outside: true
+  GetHumidity:
+    data:
+      - sentences:
+          - "<humidity_q> <in> {area_ban}"
+          - "<humidity_q> [according to] {name}"
+          - "<humidity_q>"
+      - sentences:
+          - "<humidity_q> <outside>"
+        slots:
+          outside: true
+  GetPower:
+    data:
+      - sentences:
+          - "<power_q> {name} (use|draw|produce|make)"
+          - "how much (power|energy) is {name} (using|drawing|producing|making)"
+          - "what is the power of {name}"
+          - "<power_q> everything use"
+  Help:
+    data:
+      - sentences:
+          - "(what can you do|help|what can I say|what can I ask|how do you work|what do you do)"
+  Cancel:
+    data:
+      - sentences:
+          - "(cancel|never mind|nevermind|forget it|nothing|stop it)"
+  "Yes":
+    data:
+      - sentences:
+          - "(yes|yeah|yep|sure|ok|okay|right|exactly|go ahead|do it)"
+  "No":
+    data:
+      - sentences:
+          - "(no|nope|not that|wrong)"
+
+responses:
+  done_on: "Turned on: {names}."
+  done_off: "Turned off: {names}."
+  done_level: "Set: {names} → {value} %."
+  done_dim: "Dimmer now: {names}."
+  done_brighten: "Brighter now: {names}."
+  done_color: "Colour set: {names}."
+  done_temperature: "Set: {names} → {value} °C."
+  done_mode: "Set: {names} → {value}."
+  done_open: "Opening: {names}."
+  done_close: "Closing: {names}."
+  done_scene: "Started the scene: {name}."
+  done_automation: "Started the automation: {name}."
+  ai_pending: "Waiting for approval: {names}. You can approve it in Perecix Home."
+  ai_denied: "{names}: an AI may not do this (as the admin set it)."
+  ai_stopped: "The AI connections are stopped right now (emergency stop)."
+  ai_rate_limited: "Too many commands at once; wait a little."
+  ai_too_many_pending: "Several requests already wait for approval; decide those first."
+  partly: "Did not work: {names}."
+  failed: "Did not work: {names} ({reason})."
+  not_understood: "I did not understand that. Try saying it another way, or ask what I can do."
+  no_target: "Which device do you mean?"
+  not_found_area: "I find no {domain} device in {area}."
+  not_found_domain: "I find no such device: {domain}."
+  no_devices: "There is no device I could control yet. Add one on the Controllers page."
+  which: "I found more than one. Which one do you mean?"
+  did_you_mean: "Did you mean “{text}”?"
+  cancelled: "All right, I'll leave it."
+  nothing_pending: "All right."
+  protected: "{names} is protected: I cannot switch it. You can use it on its page."
+  view_only: "{names}: you may only look at this one."
+  offline: "{names} cannot be reached right now."
+  unsupported: "{names} cannot do that."
+  state_on: "{name}: on."
+  state_off: "{name}: off."
+  state_unknown: "{name}: its state is not known right now."
+  state_position: "{name}: at {value} %."
+  state_open: "{name}: open."
+  state_closed: "{name}: closed."
+  state_value: "{name}: {value}."
+  state_media: "{name}: {playing}."
+  temperature: "{place}: {value} °C."
+  temperatures: "The thermometers: {values}."
+  no_thermometer: "There is no thermometer I can see{where}."
+  no_outside: "I do not know which thermometer is outside. Give it an “Outside” or “Garden” tag."
+  humidity: "{place}: {value} %."
+  humidities: "The humidity sensors: {values}."
+  no_hygrometer: "There is no humidity sensor I can see{where}."
+  power: "{name}: {value} W."
+  powers: "The meters: {values}."
+  no_meter: "There is no power meter I can see{where}."
+  help: "You can say things like “turn off the living room lamp”, “set the kitchen lights to 40 percent”, “set the temperature in the living room to 22 degrees”, “close the blinds”, “start the Movie scene”, “what's the temperature outside?”, “how much power does the washing machine use?”. I know devices by their names and rooms by their tags."
+  help_examples: "Try for example:"
+  help_short: "I switch things, set brightness, colour, temperature and blinds, start scenes and automations, and tell you what is on, the temperature and how much power something uses. I know devices by their names (and nicknames) and rooms by their tags."
+  domain_light: "light"
+  domain_switch: "switch"
+  domain_climate: "climate"
+  domain_cover: "cover"
+  domain_media: "media"
+  domain_vacuum: "vacuum"
+  domain_all: "switchable"
+  mode_cool: "cooling"
+  mode_heat: "heating"
+  mode_auto: "automatic"
+  mode_dry: "drying"
+  mode_fan_only: "fan"
+  playing: "playing"
+  paused: "paused"
+  idle: "not playing"
+  "yes": "Yes"
+  "no": "No"
+  and: "and"
+  outside_where: " outside"
+  in_where: " in {area}"

@@ -1,0 +1,38 @@
+{
+  "description": "Answers of a simulated Kasa KP115 (legacy iot JSON; made from the mock, not from a real device yet).",
+  "get_sysinfo": {
+    "system": {
+      "get_sysinfo": {
+        "sw_ver": "1.0.12 Build 210208 Rel.093904",
+        "hw_ver": "1.0",
+        "model": "KP115(EU)",
+        "deviceId": "8006abababababababababababababababababab",
+        "oemId": "ABABABABABABABABABABABABABABABAB",
+        "hwId": "CDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCD",
+        "rssi": -55,
+        "alias": "Kasa KP115",
+        "mac": "5C:62:8B:00:2F:AE",
+        "led_off": 0,
+        "updating": 0,
+        "latitude_i": 0,
+        "longitude_i": 0,
+        "type": "IOT.SMARTPLUGSWITCH",
+        "feature": "TIM:ENE",
+        "relay_state": 1,
+        "on_time": 0,
+        "err_code": 0
+      }
+    }
+  },
+  "emeter": {
+    "emeter": {
+      "get_realtime": {
+        "power_mw": 61300,
+        "voltage_mv": 229800,
+        "current_ma": 266,
+        "total_wh": 98765,
+        "err_code": 0
+      }
+    }
+  }
+}

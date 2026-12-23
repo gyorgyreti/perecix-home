@@ -1,0 +1,118 @@
+{
+  "id": "piper",
+  "name": "Piper voices",
+  "description": "Says the assistant's spoken answers with a natural Hungarian voice on the central (Piper, with three voices: Anna, Berta, Imre). Without it, the machine's own voice speaks.",
+  "version": 1,
+  "kind": [
+    "python",
+    "data"
+  ],
+  "provides": {
+    "tts": "piper"
+  },
+  "criticality": "optional",
+  "runs_on": "central",
+  "stage": "experimental",
+  "access": [],
+  "licence": {
+    "name": "GPL-3.0 (Piper) + CC0 voices",
+    "file": "LICENSE.md",
+    "accept": false
+  },
+  "requires": {
+    "app": ">=0.109.0",
+    "os": {
+      "darwin": ">=13"
+    },
+    "resources": {
+      "memory_gb": 1,
+      "disk_gb": 0.5
+    }
+  },
+  "conflicts": [],
+  "settings": {
+    "voice": {
+      "type": "enum",
+      "values": [
+        "anna",
+        "berta",
+        "imre"
+      ],
+      "default": "anna",
+      "label": "Voice",
+      "titles": {
+        "anna": "Anna",
+        "berta": "Berta",
+        "imre": "Imre"
+      }
+    },
+    "speed": {
+      "type": "enum",
+      "values": [
+        "slow",
+        "normal",
+        "fast"
+      ],
+      "default": "normal",
+      "label": "Speed",
+      "titles": {
+        "slow": "Slower",
+        "normal": "Normal",
+        "fast": "Faster"
+      }
+    }
+  },
+  "sources": {
+    "any": [
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/hu/hu_HU/anna/medium/hu_HU-anna-medium.onnx",
+        "sha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+        "into": "voices",
+        "as": "hu_HU-anna-medium.onnx"
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/hu/hu_HU/anna/medium/hu_HU-anna-medium.onnx.json",
+        "sha256": "29471452aad97f5d6143c2fe346bf205cb0e42acdb7b6595413695d792efe5e5",
+        "into": "voices",
+        "as": "hu_HU-anna-medium.onnx.json"
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx",
+        "sha256": "dfab34c778ca19b3c8aa9a87dc1f542def96810419920f51330567093068478b",
+        "into": "voices",
+        "as": "hu_HU-berta-medium.onnx"
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx.json",
+        "sha256": "82683edde9a71a9779660bfa5b06e277236d8c196dc75141d363a00c8aac8efa",
+        "into": "voices",
+        "as": "hu_HU-berta-medium.onnx.json"
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx",
+        "sha256": "bcec8e6e5404baca0fcaf2895da4d02d414d3340b9f80bd94a2112b5c67061ae",
+        "into": "voices",
+        "as": "hu_HU-imre-medium.onnx"
+      },
+      {
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/787e2bde51f316fdd6727dbe37b765f37c766413/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx.json",
+        "sha256": "76255f7f3e37ef4f8c10a3685ba1b6727647a002e902fcafa2a0e2ee233a05f1",
+        "into": "voices",
+        "as": "hu_HU-imre-medium.onnx.json"
+      }
+    ]
+  },
+  "python": [
+    "piper-tts==1.9.1",
+    "pathvalidate==3.3.1",
+    "onnxruntime==1.32.0",
+    "numpy==2.4.6",
+    "flatbuffers==26.12.11",
+    "protobuf==7.37.0",
+    "packaging==26.4"
+  ],
+  "size": {
+    "download_mb": 190,
+    "installed_mb": 230
+  }
+}

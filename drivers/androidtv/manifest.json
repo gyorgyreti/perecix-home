@@ -1,0 +1,42 @@
+{
+  "id": "androidtv",
+  "name": "Android TV / Google TV",
+  "version": 1,
+  "description": "Android TV and Google TV on the home network, as the phone remote apps do: no cloud, no app installed on the TV.",
+  "transport": "lan",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "mdns": "_androidtvremote2._tcp"
+    },
+    {
+      "mdns": "_googlecast._tcp"
+    }
+  ],
+  "pairing": [
+    "confirm_device",
+    "code"
+  ],
+  "errors": {
+    "unreachable": "The TV cannot be reached. Is it on or in standby, and on the same network?",
+    "not_paired": "The TV no longer knows this controller. Pair it again.",
+    "invalid_value": "The code is wrong. Type the code the TV shows again.",
+    "protocol_error": "Pairing failed. Try again."
+  },
+  "quality": "silver",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found on the network; pairing needs only the code the TV shows."
+  },
+  "ui": {
+    "extras": [
+      "android-tv-remote"
+    ]
+  }
+}

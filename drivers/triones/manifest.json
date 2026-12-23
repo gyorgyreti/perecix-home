@@ -1,0 +1,81 @@
+{
+  "id": "triones",
+  "name": "LED BLE strip (Triones, HappyLighting and the like)",
+  "version": 1,
+  "description": "Bluetooth LED strip controllers of the LEDnet family (Triones, HappyLighting, LEDBlue, LEDBLE, BLE-LED, Dream, QHM, AP...): no pairing, no key, no cloud.",
+  "transport": "ble",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [
+    "bleak==3.1.0"
+  ],
+  "discovery": [
+    {
+      "ble": {
+        "local_name": "Triones*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "LEDBlue*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "LEDBLE*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "BLE-LED*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "LEDnet*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "Dream~*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "QHM-*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "AP-*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "LD-0003"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "Trick-*"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "errors": {
+    "unreachable": "The LED strip cannot be reached over Bluetooth. Is it nearer to the controller? Is the phone app holding it?",
+    "unsupported": "This machine has no Bluetooth support for the LED strip, or this is an unknown variant.",
+    "timeout": "The LED strip did not answer in time."
+  },
+  "quality": "silver",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found over Bluetooth; one click (the controller has to be near it)."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "description": "TP-Link Tapo and Kasa devices by the model they report (get_device_info \"model\", get_sysinfo \"model\", e.g. \"P110(EU)\"; a match may list patterns with |): the product name. The channels themselves come from what the device has (its component list, or a legacy device's sysinfo: protocol.channels): the templates here are the typical layout, for the editor and the checks. The last model (\"*\") fits any other Tapo or Kasa device.",
+  "templates": {
+    "pan_tilt_camera": [
+      {"channel": 1, "capabilities": [{"type": "camera", "supported": ["on_off", "privacy", "motion_detection", "snapshot", "stream"]},
+        {"type": "event", "events": ["motion", "person", "animal", "cry", "tamper"]}, {"type": "ptz", "supported": ["relative", "pan", "tilt", "presets"]}]}
+    ],
+    "battery_camera": [
+      {"channel": 1, "capabilities": [{"type": "camera", "supported": ["on_off", "privacy", "motion_detection", "snapshot", "stream"]},
+        {"type": "event", "events": ["motion", "person", "animal", "vehicle"]}, {"type": "sensor:battery"}]}
+    ],
+    "robot_vacuum": [
+      {"channel": 1, "capabilities": [{"type": "vacuum", "fan_speeds": ["quiet", "standard", "turbo", "max", "ultra"],
+        "modes": ["standard"], "supported": ["start", "pause", "return_home", "locate"]}, {"type": "sensor:battery"}]}
+    ],
+    "plug": [
+      {"channel": 1, "capabilities": [{"type": "switch", "device_class": "outlet"}]}
+    ],
+    "plug_meter": [
+      {"channel": 1, "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]}
+    ],
+    "strip3": [
+      {"channel": 1, "label": "Socket 1", "capabilities": [{"type": "switch", "device_class": "outlet"}]},
+      {"channel": 2, "label": "Socket 2", "capabilities": [{"type": "switch", "device_class": "outlet"}]},
+      {"channel": 3, "label": "Socket 3", "capabilities": [{"type": "switch", "device_class": "outlet"}]}
+    ],
+    "strip2_meter": [
+      {"channel": 1, "label": "Socket 1", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 2, "label": "Socket 2", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]}
+    ],
+    "strip4_meter": [
+      {"channel": 1, "label": "Socket 1", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 2, "label": "Socket 2", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 3, "label": "Socket 3", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 4, "label": "Socket 4", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]}
+    ],
+    "strip6_meter": [
+      {"channel": 1, "label": "Socket 1", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 2, "label": "Socket 2", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 3, "label": "Socket 3", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 4, "label": "Socket 4", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 5, "label": "Socket 5", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]},
+      {"channel": 6, "label": "Socket 6", "capabilities": [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]}
+    ],
+    "wall_switch": [
+      {"channel": 1, "capabilities": [{"type": "switch", "device_class": "light"}]}
+    ],
+    "dimmer": [
+      {"channel": 1, "capabilities": [{"type": "light", "color_modes": ["brightness"]}]}
+    ],
+    "color_bulb": [
+      {"channel": 1, "capabilities": [{"type": "light", "color_modes": ["rgb", "color_temp"]}]}
+    ],
+    "hub": [
+      {"channel": 1, "label": "Siren", "capabilities": [{"type": "binary", "label": "Siren", "access": ["read", "write"]}]},
+      {"channel": 100, "label": "contact", "capabilities": [{"type": "sensor:contact"}, {"type": "sensor:battery_low", "category": "diagnostic"}]},
+      {"channel": 101, "label": "motion", "capabilities": [{"type": "sensor:motion"}, {"type": "sensor:battery_low", "category": "diagnostic"}]},
+      {"channel": 102, "label": "leak", "capabilities": [{"type": "sensor:leak"}, {"type": "sensor:battery_low", "category": "diagnostic"}]},
+      {"channel": 103, "label": "climate", "capabilities": [{"type": "sensor:temperature"}, {"type": "sensor:humidity"}]},
+      {"channel": 104, "label": "button", "capabilities": [{"type": "event", "events": ["single_push", "double_push", "rotate_left", "rotate_right"]}]}
+    ],
+    "light_strip": [
+      {"channel": 1, "capabilities": [{"type": "light", "color_modes": ["rgb"],
+        "effects": ["rainbow", "ocean", "sunset", "forest", "christmas", "candle", "party", "aurora"]}]}
+    ]
+  },
+  "models": [
+    {"match": {"model": "P100*|P105*"}, "name": "Tapo P100/P105 smart plug", "uses": "plug"},
+    {"match": {"model": "P110(*|P115(*|P110 *|P115 *"}, "name": "Tapo P110/P115 smart plug (energy monitoring)", "uses": "plug_meter"},
+    {"match": {"model": "P110M*|P115M*|KP125M*"}, "name": "Tapo P110M/KP125M smart plug (overload protection)", "uses": "plug_meter"},
+    {"match": {"model": "P410M*"}, "name": "Tapo P410M outdoor plug (energy monitoring)", "uses": "plug_meter"},
+    {"match": {"model": "P400M*"}, "name": "Tapo P400M outdoor plug, two sockets (energy monitoring)", "uses": "strip2_meter"},
+    {"match": {"model": "H100*|KH100*"}, "name": "Tapo H100 hub with its sensors (T110, T100, T300, T310/T315, S200B, KE100)", "uses": "hub",
+     "setup": "The sensors are paired to the hub in the Tapo app; they come with the hub here, a channel each (a sensor paired later shows up by itself)."},
+    {"match": {"model": "H200*"}, "name": "Tapo H200 hub with its sensors (T110, T100, T300, T310/T315, S200B, KE100)", "uses": "hub",
+     "setup": "The sensors are paired to the hub in the Tapo app; they come with the hub here, a channel each (a sensor paired later shows up by itself). The H200 is reached over HTTPS with the TP-Link ID's password."},
+    {"match": {"model": "RV30*|RV10*"}, "name": "Tapo RV30 Max robot vacuum (mop)", "uses": "robot_vacuum",
+     "setup": "Reached on the home network over HTTPS (port 4433) with the TP-Link ID. The map, rooms and no-go zones stay in the Tapo app."},
+    {"match": {"model": "C2*|C1*|C5*|TC*"}, "name": "Tapo C210 pan/tilt camera", "uses": "pan_tilt_camera",
+     "setup": "Reached on the home network over HTTPS with the TP-Link ID. Its picture and video need the camera account too: Tapo app, the camera's Advanced settings, Camera account."},
+    {"match": {"model": "C4*|C3*|C6*"}, "name": "Tapo C425 battery camera (siren)", "uses": "battery_camera",
+     "setup": "Reached on the home network over HTTPS with the TP-Link ID (it needs its hub or base station awake). Its picture and video need the camera account too: Tapo app, the camera's Advanced settings, Camera account."},
+    {"match": {"model": "RV20*"}, "name": "Tapo RV20 Max Plus robot vacuum (self-emptying, mop)", "uses": "robot_vacuum",
+     "setup": "Reached on the home network over HTTPS (port 4433) with the TP-Link ID. Firmware 1.3 and newer speaks a protocol (TPAP) no local control knows yet: those cannot be added."},
+    {"match": {"model": "P300*"}, "name": "Tapo P300 power strip", "uses": "strip3"},
+    {"match": {"model": "P304M*|P316M*"}, "name": "Tapo P304M power strip (energy monitoring)", "uses": "strip4_meter"},
+    {"match": {"model": "S500(*|S505(*|S500 *|S505 *"}, "name": "Tapo S500/S505 light switch", "uses": "wall_switch"},
+    {"match": {"model": "S500D*|S505D*|KS205*"}, "name": "Tapo S500D/S505D dimmer switch", "uses": "dimmer"},
+    {"match": {"model": "L510*|L520*|L610*"}, "name": "Tapo L510/L520 dimmable bulb", "uses": "dimmer"},
+    {"match": {"model": "L530*|L535*|L630*"}, "name": "Tapo L530/L535 colour bulb", "uses": "color_bulb"},
+    {"match": {"model": "L900*|L920*|L930*"}, "name": "Tapo L920/L930 light strip", "uses": "light_strip"},
+    {"match": {"model": "HS100*|HS103*|HS105*|KP100*|KP105*|EP10*"}, "name": "Kasa HS100/HS103/HS105/KP105 smart plug", "uses": "plug",
+     "difficulty": {"level": "easy", "note": "Found on the network: the older Kasa models need no account."}},
+    {"match": {"model": "HS110*|KP115*|EP25*"}, "name": "Kasa HS110/KP115 smart plug (energy monitoring)", "uses": "plug_meter",
+     "difficulty": {"level": "easy", "note": "Found on the network: the older Kasa models need no account."}},
+    {"match": {"model": "HS300*"}, "name": "Kasa HS300 power strip (energy monitoring)", "uses": "strip6_meter",
+     "difficulty": {"level": "easy", "note": "Found on the network: the older Kasa models need no account."}},
+    {"match": {"model": "HS200*|HS210*|KS200*"}, "name": "Kasa HS200/HS210 light switch", "uses": "wall_switch",
+     "difficulty": {"level": "easy", "note": "Found on the network: the older Kasa models need no account."}},
+    {"match": {"model": "HS220*|ES20M*"}, "name": "Kasa HS220 dimmer switch", "uses": "dimmer",
+     "difficulty": {"level": "easy", "note": "Found on the network: the older Kasa models need no account."}},
+    {"match": {"model": "KL125*|KL130*|KL135*|LB130*"}, "name": "Kasa KL125/KL130 colour bulb", "uses": "color_bulb",
+     "difficulty": {"level": "easy", "note": "Found on the network: the older Kasa models need no account."}},
+    {"match": {"model": "*"}, "name": "TP-Link Tapo / Kasa device (other)", "uses": "plug"}
+  ]
+}

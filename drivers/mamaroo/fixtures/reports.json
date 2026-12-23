@@ -1,0 +1,9 @@
+{
+  "description": "Reports of a real mamaRoo 4 (\"Blimp1.0\", firmware 1.1, hardware 4.3.0; 2026-11-29), as hex, with what they mean.",
+  "standby": {"hex": "53 03 00 00 01 00 00 00 00 01 38 40 00", "power": false, "pattern": 3},
+  "on_moving": {"hex": "53 01 01 00 01 01 01 00 00 01 38 3f 00", "power": true, "motion": true, "speed": 1, "auto_off_seconds": 14399},
+  "stopping": {"hex": "53 01 00 00 01 01 01 00 00 01 38 3b 01", "motion": true, "speed": 0, "stopping": true},
+  "sound": {"hex": "53 01 00 04 02 01 00 01 00 01 38 40 00", "sound": true, "track": 4, "volume": 2},
+  "timer_ran_out": {"hex": "53 03 01 00 01 01 01 00 00 01 ff ff 01", "motion": true, "stopping": true, "auto_off_seconds": 65535, "note": "a 1-minute timer ran out: it stops by itself, the countdown wraps"},
+  "motion_data": {"hex": "44 02 6e 5c a5 4f 00 9f 00 31 79 42 a5 4f 0a 00", "note": "not known yet; ignored"}
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Bluetooth-proxy",
+  "title": "ESPHome Bluetooth-proxy",
+  "description": "Egy ESPHome-mal (bluetooth_proxy, aktív kapcsolatokkal) futó ESP32 olyan Bluetooth-eszközök közelében, amelyeket a vezérlő maga nem ér el: a LED-szalagokat (Triones és társai) ezen át találja meg és vezérli, ahogy a Home Assistant. Az API-ját közvetlenül beszéli (az API-kulccsal titkosítva, vagy anélkül); semmit nem kell telepíteni. Mutatja a szabad Bluetooth-kapcsolatait és azt, amit hall.",
+  "account": "API-titkosítási kulcs",
+  "address_hint": "A proxy címe a hálózaton, a portjával, ha az nem 6053 (pl. 192.168.1.60 vagy bt-proxy.local:6053).",
+  "pairing": {
+    "confirm_device": "A vezérlő csatlakozik a proxyhoz (az API-kulccsal, ha titkosított), és megnézi, hogy Bluetooth-proxy-e aktív kapcsolatokkal."
+  },
+  "errors": {
+    "unreachable": "A proxy nem válaszol a hálózaton. Van áram alatt, és ugyanazon a hálózaton van, mint a vezérlő? (Az API-portja 6053.)",
+    "auth_failed": "A proxy nem fogadta el az API-kulcsot: add meg az ESPHome-konfigurációjából (api: encryption: key). A titkosítás nélküli proxyhoz nem kell kulcs: hagyd üresen.",
+    "unsupported": "Ez az ESPHome-eszköz nem Bluetooth-proxy aktív kapcsolatokkal (bluetooth_proxy: active: true).",
+    "timeout": "A proxy nem válaszolt időben.",
+    "protocol_error": "A proxy váratlan választ adott. Frissítsd az ESPHome-ját, majd próbáld újra."
+  },
+  "models": {
+    "ESPHome Bluetooth proxy": "ESPHome Bluetooth-proxy"
+  },
+  "labels": {
+    "Free Bluetooth connections": "Szabad Bluetooth-kapcsolatok",
+    "Bluetooth devices heard": "Hallott Bluetooth-eszközök",
+    "Bluetooth connections in all": "Bluetooth-kapcsolatok összesen",
+    "ESPHome version": "ESPHome-verzió",
+    "Board": "Panel",
+    "Encrypted connection": "Titkosított kapcsolat",
+    "An ESP32 flashed with ESPHome's Bluetooth proxy (the ready-made web installer does it); its API key from its configuration.": "Egy ESPHome Bluetooth-proxyval felírt ESP32 (a kész webes telepítő megcsinálja); az API-kulcsa a konfigurációjából."
+  }
+}

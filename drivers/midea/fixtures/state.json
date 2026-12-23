@@ -1,0 +1,30 @@
+{
+  "ac": {
+    "power": false, "mode": "cool", "target_temperature": 24.0, "fan_speed": 102, "swing_vertical": false,
+    "swing_horizontal": false, "turbo": false, "follow_me": false, "eco": false, "purifier": false, "smart_eye": false,
+    "aux_mode": "off", "sleep": false, "fahrenheit": false, "indoor_temperature": 27.0, "outdoor_temperature": 31.5,
+    "filter_alert": false, "display": true, "error_code": 0, "target_humidity": 50, "freeze_protection": false,
+    "comfort": false,
+    "properties": {"angle_vertical": 0, "angle_horizontal": 0, "breeze": 1, "breeze_away_direction": 0, "cascade": 0,
+                   "flash": false, "fresh_air": 0, "out_silent": false, "self_clean": false, "sound": true, "ieco": false,
+                   "rate_select": 100},
+    "groups": {"compressor_frequency": 0, "target_compressor_frequency": 0, "compressor_current": 0,
+               "compressor_voltage": 230, "indoor_coil_temperature": 26.0, "outdoor_coil_temperature": 31.0,
+               "discharge_temperature": 35, "target_indoor_fan_speed": 0, "indoor_fan_speed": 0, "water_pump": false,
+               "indoor_humidity": 48, "outdoor_fan_speed": 0, "defrosting": false, "outdoor_unit_power": 0,
+               "louvre_angle_horizontal": 90, "louvre_angle_vertical": 45, "total_energy": 152.37,
+               "current_energy": 0.0, "realtime_power": 0.0},
+    "capabilities": {"heat": true, "cool": true, "dry": true, "auto": true, "aux": true, "swing_horizontal": true,
+                     "fan_custom": true, "eco": true, "freeze_protection": true, "filter_reminder": true,
+                     "display_control": true, "ieco": true, "angle_vertical": true, "angle_horizontal": true,
+                     "smart_eye": true, "self_clean": true, "breeze": true, "breeze_away_direction": true,
+                     "fresh_air": true, "cascade": true, "flash": true, "out_silent": true, "anion": true,
+                     "sound": true, "turbo_cool": true, "energy": true, "target_humidity": true, "rate_select": 5,
+                     "min_temperature": 16, "max_temperature": 30, "half_degrees": true}
+  },
+  "a1": {
+    "power": false, "mode": "manual", "fan_speed": "medium", "target_humidity": 50, "child_lock": false,
+    "anion": false, "pump": false, "has_pump": true, "filter_alert": false, "tank": 20, "water_level_set": 75,
+    "current_humidity": 62, "current_temperature": 21.5, "swing": false, "error_code": 0
+  }
+}

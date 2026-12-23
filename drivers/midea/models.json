@@ -1,0 +1,922 @@
+{
+  "description": "A Midea family unit is one channel. An air conditioner (device type 0xAC): the climate (on/off, mode, target in half degrees within the unit's range, fan in up to five steps and auto, the louvres' swing and their five fixed positions each way, one programme at a time: eco, turbo, sleep, the 8 °C frost guard, comfort, iECO; the display and the ioniser), and its features as settings and readings; what a unit does not have (by its capability answer) is left out. A dehumidifier (0xA1): on/off, target humidity, mode, fan, the tank, the pump and its settings.",
+  "models": [
+    {
+      "name": "Midea air conditioner",
+      "match": {
+        "type": "ac"
+      },
+      "setup": "Add the unit to the maker's app (MSmartHome, NetHome Plus, …) first. A newer (V3) unit needs that account's e-mail address and password once, to fetch its key from the maker's cloud; after that it is controlled on the home network only.",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "climate",
+              "modes": [
+                "off",
+                "auto",
+                "cool",
+                "dry",
+                "heat",
+                "fan_only"
+              ],
+              "fan_modes": [
+                "auto",
+                "low",
+                "medium_low",
+                "medium",
+                "medium_high",
+                "high"
+              ],
+              "min": 16,
+              "max": 30,
+              "step": 0.5,
+              "swing_modes": [
+                "default",
+                "full_swing",
+                "fixed_upper",
+                "fixed_upper_middle",
+                "fixed_middle",
+                "fixed_lower_middle",
+                "fixed_lower"
+              ],
+              "swing_horizontal_modes": [
+                "default",
+                "full_swing",
+                "left",
+                "left_center",
+                "center",
+                "right_center",
+                "right"
+              ],
+              "preset_modes": [
+                "none",
+                "eco",
+                "boost",
+                "sleep",
+                "away",
+                "comfort",
+                "ieco"
+              ]
+            },
+            {
+              "type": "sensor:humidity",
+              "driver": {
+                "attr": "indoor_humidity",
+                "needs": "humidity"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 1,
+              "category": "main",
+              "label": "Outdoor temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "attr": "outdoor_temperature"
+              }
+            },
+            {
+              "type": "power_meter",
+              "driver": {
+                "needs": "energy"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 2,
+              "category": "diagnostic",
+              "label": "Energy this run",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "attr": "current_energy",
+                "needs": "energy"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 3,
+              "category": "config",
+              "label": "Target humidity (dry mode)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 30,
+              "max": 80,
+              "step": 1,
+              "unit": "%",
+              "driver": {
+                "attr": "target_humidity",
+                "needs": "target_humidity"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 4,
+              "category": "config",
+              "label": "Fan speed",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 1,
+              "max": 100,
+              "step": 1,
+              "unit": "%",
+              "driver": {
+                "attr": "fan_custom",
+                "needs": "fan_custom"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 1,
+              "category": "config",
+              "label": "Auxiliary heating",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "off",
+                "aux_heat",
+                "aux_only"
+              ],
+              "titles": {
+                "off": "Off",
+                "aux_heat": "Auxiliary heat",
+                "aux_only": "Auxiliary heat only"
+              },
+              "driver": {
+                "attr": "aux_mode",
+                "needs": "aux_heat"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 1,
+              "category": "config",
+              "label": "Prompt tone",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "beep"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 2,
+              "category": "config",
+              "label": "Outdoor unit silent",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "out_silent",
+                "needs": "out_silent"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 3,
+              "category": "config",
+              "label": "Smart eye",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "smart_eye",
+                "needs": "smart_eye"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 4,
+              "category": "config",
+              "label": "Self clean",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "self_clean",
+                "needs": "self_clean"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 2,
+              "category": "config",
+              "label": "Breeze",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "off",
+                "breeze_away",
+                "breeze_mild",
+                "breezeless"
+              ],
+              "titles": {
+                "off": "Off",
+                "breeze_away": "Breeze away",
+                "breeze_mild": "Mild breeze",
+                "breezeless": "Breezeless"
+              },
+              "driver": {
+                "attr": "breeze",
+                "needs": "breeze_any"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 3,
+              "category": "config",
+              "label": "Breeze away direction",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "off",
+                "up",
+                "down"
+              ],
+              "titles": {
+                "off": "Off",
+                "up": "Up",
+                "down": "Down"
+              },
+              "driver": {
+                "attr": "breeze_away_direction",
+                "needs": "breeze_away_direction"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 4,
+              "category": "config",
+              "label": "Cascade airflow",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "off",
+                "up",
+                "down"
+              ],
+              "titles": {
+                "off": "Off",
+                "up": "Up",
+                "down": "Down"
+              },
+              "driver": {
+                "attr": "cascade",
+                "needs": "cascade"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 5,
+              "category": "config",
+              "label": "Flash cool",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "flash",
+                "needs": "flash"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 5,
+              "category": "config",
+              "label": "Fresh air",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "off",
+                "low",
+                "medium",
+                "high",
+                "full"
+              ],
+              "titles": {
+                "off": "Off",
+                "low": "Low",
+                "medium": "Medium",
+                "high": "High",
+                "full": "Full"
+              },
+              "driver": {
+                "attr": "fresh_air",
+                "needs": "fresh_air"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 6,
+              "category": "config",
+              "label": "Power limit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "no_limit",
+                "gear_75",
+                "gear_50",
+                "level_5",
+                "level_4",
+                "level_3",
+                "level_2",
+                "level_1"
+              ],
+              "titles": {
+                "no_limit": "No limit",
+                "gear_75": "75%",
+                "gear_50": "50%",
+                "level_5": "Level 5",
+                "level_4": "Level 4",
+                "level_3": "Level 3",
+                "level_2": "Level 2",
+                "level_1": "Level 1"
+              },
+              "driver": {
+                "attr": "rate_select",
+                "needs": "rate_select"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 6,
+              "category": "config",
+              "label": "Follow me",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "follow_me"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 5,
+              "category": "config",
+              "label": "Follow-me room temperature",
+              "access": [
+                "read",
+                "write"
+              ],
+              "min": 0,
+              "max": 37,
+              "step": 0.5,
+              "unit": "°C",
+              "driver": {
+                "attr": "follow_me_temperature"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 7,
+              "category": "config",
+              "label": "Temperatures in °F on the unit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "fahrenheit"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 8,
+              "category": "diagnostic",
+              "label": "Filter needs cleaning",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "attr": "filter_alert"
+              }
+            },
+            {
+              "type": "button",
+              "instance": 1,
+              "category": "config",
+              "label": "Reset the filter reminder",
+              "confirm": true,
+              "driver": {
+                "attr": "reset_filter"
+              }
+            },
+            {
+              "type": "text",
+              "instance": 1,
+              "category": "diagnostic",
+              "label": "Error code",
+              "driver": {
+                "attr": "error_code"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 6,
+              "category": "diagnostic",
+              "label": "Predicted mean vote (comfort)",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "attr": "pmv"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 7,
+              "category": "diagnostic",
+              "label": "Compressor frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "attr": "compressor_frequency",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 8,
+              "category": "diagnostic",
+              "label": "Target compressor frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "attr": "target_compressor_frequency",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 9,
+              "category": "diagnostic",
+              "label": "Compressor current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "attr": "compressor_current",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 10,
+              "category": "diagnostic",
+              "label": "Compressor voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "attr": "compressor_voltage",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 11,
+              "category": "diagnostic",
+              "label": "Indoor coil temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "attr": "indoor_coil_temperature",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 12,
+              "category": "diagnostic",
+              "label": "Outdoor coil temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "attr": "outdoor_coil_temperature",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 13,
+              "category": "diagnostic",
+              "label": "Discharge pipe temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "attr": "discharge_temperature",
+                "needs": "group1"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 14,
+              "category": "diagnostic",
+              "label": "Indoor fan speed",
+              "access": [
+                "read"
+              ],
+              "unit": "rpm",
+              "driver": {
+                "attr": "indoor_fan_speed",
+                "needs": "group2"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 15,
+              "category": "diagnostic",
+              "label": "Target indoor fan speed",
+              "access": [
+                "read"
+              ],
+              "unit": "rpm",
+              "driver": {
+                "attr": "target_indoor_fan_speed",
+                "needs": "group2"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 9,
+              "category": "diagnostic",
+              "label": "Water pump running",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "attr": "water_pump",
+                "needs": "group2"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 16,
+              "category": "diagnostic",
+              "label": "Outdoor fan speed",
+              "access": [
+                "read"
+              ],
+              "unit": "rpm",
+              "driver": {
+                "attr": "outdoor_fan_speed",
+                "needs": "group5"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 10,
+              "category": "diagnostic",
+              "label": "Defrosting",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "attr": "defrosting",
+                "needs": "group5"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 17,
+              "category": "diagnostic",
+              "label": "Outdoor unit power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "attr": "outdoor_unit_power",
+                "needs": "group7"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 18,
+              "category": "diagnostic",
+              "label": "Horizontal louvre angle",
+              "access": [
+                "read"
+              ],
+              "unit": "°",
+              "driver": {
+                "attr": "louvre_angle_horizontal",
+                "needs": "group11"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 19,
+              "category": "diagnostic",
+              "label": "Vertical louvre angle",
+              "access": [
+                "read"
+              ],
+              "unit": "°",
+              "driver": {
+                "attr": "louvre_angle_vertical",
+                "needs": "group11"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Midea dehumidifier",
+      "match": {
+        "type": "a1"
+      },
+      "setup": "Add the unit to the maker's app (MSmartHome, …) first. A newer (V3) unit needs that account's e-mail address and password once, to fetch its key from the maker's cloud; after that it is controlled on the home network only.",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "switch",
+              "device_class": "generic",
+              "driver": {
+                "attr": "power"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 1,
+              "category": "main",
+              "label": "Target humidity",
+              "access": [
+                "read",
+                "write"
+              ],
+              "tile": true,
+              "min": 35,
+              "max": 85,
+              "step": 1,
+              "unit": "%",
+              "driver": {
+                "attr": "target_humidity"
+              }
+            },
+            {
+              "type": "sensor:humidity",
+              "driver": {
+                "attr": "current_humidity"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 1,
+              "category": "main",
+              "label": "Mode",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "manual",
+                "continuous",
+                "auto",
+                "clothes_dry",
+                "shoes_dry",
+                "silent"
+              ],
+              "titles": {
+                "manual": "Set humidity",
+                "continuous": "Continuous",
+                "auto": "Auto",
+                "clothes_dry": "Clothes drying",
+                "shoes_dry": "Shoe drying",
+                "silent": "Silent"
+              },
+              "driver": {
+                "attr": "mode"
+              },
+              "tile": true
+            },
+            {
+              "type": "enum",
+              "instance": 2,
+              "category": "config",
+              "label": "Fan speed",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "lowest",
+                "low",
+                "medium",
+                "high",
+                "auto"
+              ],
+              "titles": {
+                "lowest": "Lowest",
+                "low": "Low",
+                "medium": "Medium",
+                "high": "High",
+                "auto": "Auto"
+              },
+              "driver": {
+                "attr": "fan_speed"
+              }
+            },
+            {
+              "type": "sensor:temperature",
+              "driver": {
+                "attr": "current_temperature"
+              }
+            },
+            {
+              "type": "number",
+              "instance": 2,
+              "category": "main",
+              "label": "Water tank level",
+              "access": [
+                "read"
+              ],
+              "unit": "%",
+              "driver": {
+                "attr": "tank"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 1,
+              "category": "main",
+              "label": "Water tank full",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "attr": "tank_full"
+              }
+            },
+            {
+              "type": "enum",
+              "instance": 3,
+              "category": "config",
+              "label": "Water level setting",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "25",
+                "50",
+                "75",
+                "100"
+              ],
+              "titles": {
+                "25": "25%",
+                "50": "50%",
+                "75": "75%",
+                "100": "100%"
+              },
+              "driver": {
+                "attr": "water_level_set"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 2,
+              "category": "config",
+              "label": "Child lock",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "child_lock"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 3,
+              "category": "config",
+              "label": "Ioniser",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "anion"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 4,
+              "category": "config",
+              "label": "Swing",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "swing"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 5,
+              "category": "config",
+              "label": "Pump",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "pump",
+                "needs": "has_pump"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 6,
+              "category": "config",
+              "label": "Prompt tone",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "attr": "beep"
+              }
+            },
+            {
+              "type": "binary",
+              "instance": 7,
+              "category": "diagnostic",
+              "label": "Filter needs cleaning",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "attr": "filter_alert"
+              }
+            },
+            {
+              "type": "button",
+              "instance": 1,
+              "category": "config",
+              "label": "Reset the filter reminder",
+              "confirm": true,
+              "driver": {
+                "attr": "reset_filter"
+              }
+            },
+            {
+              "type": "text",
+              "instance": 1,
+              "category": "diagnostic",
+              "label": "Error code",
+              "driver": {
+                "attr": "error_code"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

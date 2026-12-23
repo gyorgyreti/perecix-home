@@ -1,0 +1,40 @@
+{
+  "id": "itag",
+  "name": "iTag Bluetooth key finder",
+  "version": 1,
+  "description": "iTag-style Bluetooth LE key finders (Blow KL01, iTAG and their clones), locally, without pairing, an account or a cloud: its button (press, double press), beeping to find it, in range or not, what it does when carried out of range, its battery and signal.",
+  "transport": "ble",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [
+    "bleak==3.1.0"
+  ],
+  "discovery": [
+    {"ble": {"local_name": "iTAG*"}},
+    {"ble": {"local_name": "iTag*"}},
+    {"ble": {"local_name": "ITAG*"}},
+    {"ble": {"local_name": "Itag*"}},
+    {"ble": {"local_name": "KL01*"}},
+    {"ble": {"local_name": "KL-01*"}},
+    {"ble": {"local_name": "Blow*"}},
+    {"ble": {"local_name": "BLOW*"}}
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "errors": {
+    "unreachable": "The tag is not in range. Bring it near the controller (and keep its phone app closed).",
+    "unsupported": "This machine has no Bluetooth support for the tag.",
+    "timeout": "The tag did not answer in time.",
+    "invalid_value": "The tag did not accept the setting."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found over Bluetooth; one click (the controller has to be near it)."
+  }
+}

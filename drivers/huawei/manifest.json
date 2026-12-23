@@ -1,0 +1,34 @@
+{
+  "id": "huawei",
+  "name": "Huawei SUN2000 inverter",
+  "version": 1,
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "Installer account",
+  "account_login": "username",
+  "address_hint": "The Smart Dongle's, inverter's or EMMA's IP address, e.g. 192.168.1.40 (an older inverter's Wi-Fi: 192.168.200.1:6607). RS485: rtu://converter:port or serial:/dev/ttyUSB0. Behind an EMMA: modbus://IP:502?unit=N.",
+  "description": "Huawei SUN2000 inverters on the home network through their Smart Dongle (Modbus TCP) or on their RS485 port, with the LUNA2000 battery (both units and every pack), the power meter and the optimizers they see: PV strings, production and yields, the AC side per phase, the grid's import and export, the house's consumption, the battery (charge, power, health, temperature), each optimizer's values, status and alarms. Settable: export control and limits, power derating, MPPT scanning, starting and stopping the inverter; the battery's working mode, charging from the grid, power limits, end-of-charge and end-of-discharge levels, back-up reserve, time-of-use (an LG RESU's prices too), fixed and peak-shaving periods, and forced charging or discharging. Also the EMMA energy manager (the plant's flows and energies, its meters, the battery's mode and schedules, export control, peak shaving) and the SCharger EV charger (charging, its mode, current and power limits).",
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Added by its address. Modbus TCP must be switched on in the FusionSolar app first."
+  },
+  "errors": {
+    "unreachable": "The inverter does not answer at this address. Is the address right, and is Modbus TCP switched on in the FusionSolar app?",
+    "timeout": "The inverter did not answer in time. It takes one Modbus connection at a time: is another program connected to it?",
+    "protocol_error": "The inverter gave an answer we do not understand. Its firmware may be older than 2023.",
+    "unsupported": "The inverter does not allow this (its model or firmware does not have it).",
+    "invalid_value": "This value is not allowed here (out of range, or a period line in the wrong form).",
+    "auth_failed": "The inverter did not take the installer account. Give the installer's user name and password (factory: installer / 00000a)."
+  }
+}

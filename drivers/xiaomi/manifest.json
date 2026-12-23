@@ -1,0 +1,60 @@
+{
+  "id": "xiaomi",
+  "name": "Xiaomi cameras",
+  "version": 1,
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 54321,
+        "query": "driver"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "quality": "bronze",
+  "difficulty": {
+    "level": "medium",
+    "note": "Needs your Xiaomi account (the one of the Mi Home app); Xiaomi may send a code by e-mail or SMS the first time."
+  },
+  "errors": {
+    "unreachable": "The camera does not answer. Is it on, and on the same network as the controller?",
+    "timeout": "The camera did not answer in time.",
+    "auth_failed": "The camera cannot sign in to the Xiaomi account: give the account in its settings, or check its e-mail address and password there.",
+    "verify_code": "Xiaomi sent a code to the account's e-mail address or phone: type it in.",
+    "captcha_needed": "Xiaomi asks for a picture code now. Sign in once in the Mi Home app, wait a few minutes, then try again.",
+    "not_in_account": "This camera is not in the Xiaomi account given (another family member's account?).",
+    "protocol_error": "The camera gave an answer we do not understand. It may run another firmware.",
+    "unsupported": "The driver does not know this camera or feature yet.",
+    "invalid_value": "The camera refused the setting."
+  },
+  "account": "Xiaomi account",
+  "account_help": {
+    "text": "No Xiaomi account yet? Install the Xiaomi Home app (it was called Mi Home) and create an account in it or on Xiaomi's sign-up page. Add the camera in the app, then come back here with the same account.",
+    "links": [
+      {
+        "label": "Create a Xiaomi account",
+        "url": "https://account.xiaomi.com/pass/register"
+      },
+      {
+        "label": "Xiaomi Home on Google Play",
+        "url": "https://play.google.com/store/apps/details?id=com.xiaomi.smarthome"
+      },
+      {
+        "label": "Xiaomi Home on the App Store",
+        "url": "https://apps.apple.com/app/mi-home-xiaomi-smart-home/id957323480"
+      }
+    ]
+  },
+  "address_hint": "The camera's IP address on your network (the Mi Home app shows it: the camera's settings → Network info).",
+  "description": "Xiaomi (Mi Home) Wi-Fi cameras: live video, recording on the controller (no Xiaomi cloud plan needed), pan and tilt, both lenses of a dual camera, talking through the camera, night vision, lights and the camera's settings. The video comes straight from the camera on your network; the Xiaomi account gives the keys for it."
+}

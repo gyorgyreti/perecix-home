@@ -1,0 +1,32 @@
+{
+  "name": "iTag Bluetooth-os kulcskereső",
+  "title": "iTag Bluetooth-os kulcskereső",
+  "description": "iTag típusú Bluetooth LE kulcskeresők (Blow KL01, iTAG és klónjaik), helyben, párosítás, fiók és felhő nélkül: a gombja (egy és dupla nyomás), csipogtatás a megtalálásához, hatótávon belül van-e, mit csinál, ha kiviszik a hatótávból, az eleme és a jelerősség.",
+  "pairing": {
+    "confirm_device": "Ezt a kulcskeresőt találtuk a közelben. Párosítás, gomb és fiók nem kell hozzá; a telefonos appját zárd be, amíg a vezérlő csatlakozik hozzá."
+  },
+  "models": {
+    "iTag key finder": "iTag kulcskereső"
+  },
+  "values": {
+    "single_push": "Egy nyomás",
+    "double_push": "Dupla nyomás"
+  },
+  "labels": {
+    "Button": "Gomb",
+    "Beeping (find it)": "Csipogás (megkeresés)",
+    "In range": "Hatótávon belül",
+    "Beep when carried out of range": "Csipogjon, ha kiviszik a hatótávból",
+    "Found over Bluetooth; one click (the controller has to be near it).": "Bluetooth-on magától megtalálja; egy kattintás (a vezérlő legyen a közelében).",
+    "No": "Nem",
+    "Quiet beep": "Halk csipogás",
+    "Loud beep": "Hangos csipogás",
+    "Wait before out of range": "Várakozás, mielőtt „nincs hatótávon belül”"
+  },
+  "errors": {
+    "unreachable": "A kulcskereső nincs hatótávon belül. Vidd a vezérlő közelébe (és zárd be a telefonos appját).",
+    "unsupported": "Ezen a gépen nincs Bluetooth-támogatás a kulcskeresőhöz.",
+    "timeout": "A kulcskereső nem jelentkezett időben.",
+    "invalid_value": "A kulcskereső nem fogadta el a beállítást."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "_comment": "A made-up household: what the simulated meter starts from (three phases, gas, water and heat on its M-Bus). Ids are invented.",
+  "date": "261207",
+  "seconds": 43200,
+  "meter_id": "E0000000000000001",
+  "gas_id": "G0000000000000001",
+  "water_id": "W0000000000000001",
+  "heat_id": "H0000000000000001",
+  "tariff": 2,
+  "used_1": 1520.317,
+  "used_2": 2387.904,
+  "used_3": 12.5,
+  "used_4": 3.25,
+  "delivered_1": 410.061,
+  "delivered_2": 977.442,
+  "delivered_3": 0.5,
+  "delivered_4": 0.0,
+  "gas": 1834.527,
+  "water": 412.993,
+  "heat": 61.204,
+  "short_failures": 3,
+  "long_failures": 1,
+  "phases": [
+    {"drawn": 230.0, "returned": 0.0, "voltage": 231.2, "sags": 0, "swells": 0, "factor": 0.97},
+    {"drawn": 180.0, "returned": 0.0, "voltage": 229.8, "sags": 1, "swells": 0, "factor": 0.95},
+    {"drawn": 95.0, "returned": 0.0, "voltage": 232.4, "sags": 0, "swells": 0, "factor": 0.92}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "DP sets as the plugs report them (format as seen from the real plugs on the PC's network, 2026-11; values made up).",
+  "metered_on": {
+    "1": true,
+    "9": 0,
+    "18": 54,
+    "19": 123,
+    "20": 2310
+  },
+  "metered_off_idle": {
+    "1": false,
+    "9": 0,
+    "18": 0,
+    "19": 0,
+    "20": 2298
+  },
+  "plain_off": {
+    "1": false,
+    "9": 0
+  }
+}

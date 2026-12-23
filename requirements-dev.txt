@@ -1,0 +1,8 @@
+# Everything a developer needs: the central's and the controller's packages, the e2e browser driver and the linter.
+# python -m pip install -r requirements-dev.txt   then once: python -m playwright install chromium
+-r requirements.txt
+-r requirements-controller.txt
+playwright==1.65.2
+ruff==0.17.6
+# Resolves the controllers' runtime packages for another machine type (devtool/python/build_runtime.py).
+uv==0.13.9

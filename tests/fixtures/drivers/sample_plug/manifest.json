@@ -1,0 +1,12 @@
+{
+  "id": "sample_plug",
+  "name": "Sample plug (test driver)",
+  "version": 1,
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": ["darwin", "linux", "win32"],
+  "requirements": [],
+  "discovery": [{"udp": {"port": 6667}}],
+  "pairing": ["confirm_device", "credentials"],
+  "quality": "draft"
+}

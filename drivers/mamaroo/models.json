@@ -1,0 +1,18 @@
+{
+  "description": "A mamaRoo is one swing channel: on/off, the motion (5 patterns, 5 speeds), the sound (6 tracks, 5 volumes), a stop timer in minutes and the built-in 4-hour auto-off. The patterns' and tracks' order is the swing's own numbering; their names are given by the UI.",
+  "models": [
+    {
+      "name": "4moms mamaRoo",
+      "match": {"local_name": "*"},
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {"type": "swing", "patterns": ["motion_1", "motion_2", "motion_3", "motion_4", "motion_5"],
+             "tracks": ["track_1", "track_2", "track_3", "track_4", "track_5", "track_6"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

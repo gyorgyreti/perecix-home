@@ -1,0 +1,39 @@
+{
+  "description": "An iTag has three channels, so its tile shows each: in range (with what it does when carried out of range, its battery and the signal strength when last found), beeping to find it, and its button (an event).",
+  "models": [
+    {
+      "name": "iTag key finder",
+      "match": {"local_name": "*"},
+      "report_interval": 3600,
+      "channels": [
+        {
+          "channel": 1,
+          "label": "In range",
+          "capabilities": [
+            {"type": "binary", "label": "In range", "access": ["read"]},
+            {"type": "enum", "category": "config", "label": "Beep when carried out of range", "access": ["read", "write"],
+             "values": ["off", "mild", "high"], "titles": {"off": "No", "mild": "Quiet beep", "high": "Loud beep"}},
+            {"type": "number", "category": "config", "label": "Wait before out of range", "unit": "s", "min": 0, "max": 600,
+             "step": 10, "access": ["read", "write"]},
+            {"type": "sensor:battery", "category": "diagnostic"},
+            {"type": "sensor:signal", "category": "diagnostic"}
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "Beeping (find it)",
+          "capabilities": [
+            {"type": "binary", "label": "Beeping (find it)", "access": ["read", "write"]}
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "Button",
+          "capabilities": [
+            {"type": "event", "label": "Button", "events": ["single_push", "double_push"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

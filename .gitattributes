@@ -1,0 +1,6 @@
+*.sh text eol=lf
+# What is shipped to the controllers is signed byte by byte (docs/dev/releases.md): the same bytes on every machine.
+*.py text eol=lf
+*.json text eol=lf
+requirements*.txt text eol=lf
+VERSION text eol=lf

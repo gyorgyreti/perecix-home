@@ -1,0 +1,454 @@
+# The assistant's Hungarian sentences (hassil templates). Ideas and some phrasings come from the Home Assistant
+# "intents" project's Hungarian sentences (https://github.com/OHF-Voice/intents, CC-BY-4.0); written anew here for
+# Perecix Home's own lists (the names' inflected forms come from server/assist/hungarian.py).
+#
+# Syntax: (a|b) one of them, [a] may be left out, (a; b) in any order, {list} a list's value, <rule> a rule below.
+# Write every word whole (no "kapcsol(d|j)"): the typo correction compares whole words.
+language: hu
+
+expansion_rules:
+  turn_on: "(kapcsold be|kapcsolj be|kapcsold fel|kapcsolnád be|kapcsold föl|gyújtsd fel|gyújts fel|gyújtsd meg|bekapcsolnád|bekapcsolni|indítsd el)"
+  turn_off: "(kapcsold ki|kapcsolj ki|kapcsold le|kapcsolj le|kapcsolnád ki|oltsd le|olts le|oltsd ki|oltsd el|kikapcsolnád|kikapcsolni|állítsd le|állítsd meg)"
+  on_word: "(be|bekapcsol|bekapcsolás|fel)"
+  off_word: "(ki|kikapcsol|kikapcsolás|le)"
+  all: "(minden|az összes|összes|mind a|mindegyik)"
+  set: "(állítsd|tedd|vedd|állítsad|állítanád)"
+  percent: "{level} (százalékra|százalékosra|%-ra|%ra|%)"
+  percent_is: "{level} (százalék|százalékos|%)"
+  degrees: "{temperature} (fokra|fokosra|°C-ra|°-ra|celsiusra)"
+  degrees_is: "{temperature} (fok|fokos|°C|°|celsius)"
+  open: "(nyisd ki|nyisd fel|húzd fel|engedd fel|emeld fel|nyitsd ki)"
+  close: "(csukd be|zárd be|húzd le|engedd le|ereszd le|csukd le)"
+  start: "(indítsd el|indítsd|kapcsold be|aktiváld|futtasd|futtasd le|játszd le|mehet)"
+  scene_word: "(jelenetet|jelenet|jelenetet)"
+  automation_word: "(automatizmust|automatizmus|automatizálást|automatizálás)"
+  outside: "(kint|kinn|odakint|odakinn|kívül|a szabadban)"
+  temperature_q: "(hány fok van|hány fok|mennyi a hőmérséklet|milyen meleg van|milyen hideg van|hány fokot mér|mekkora a hőmérséklet)"
+  humidity_q: "(mennyi a páratartalom|milyen párás|mekkora a páratartalom|mennyi a pára)"
+  power_q: "(mennyit fogyaszt|mennyi a fogyasztása|mennyit termel|mekkora a teljesítménye|mennyi a teljesítménye|mennyi áramot fogyaszt|hány wattot fogyaszt)"
+
+skip_words:
+  - "hé george"
+  - "szia george"
+  - "george"
+  - "kérlek szépen"
+  - "kérlek"
+  - "kérem"
+  - "légyszi"
+  - "légy szíves"
+  - "szépen"
+  - "most"
+  - "azonnal"
+  - "akkor"
+  - "na"
+  - "és"
+  - "is"
+  - "megtennéd hogy"
+  - "megtennéd"
+  - "tudnád"
+
+lists:
+  domain_t:
+    values:
+      - {in: "lámpát", out: light}
+      - {in: "lámpákat", out: light}
+      - {in: "fényt", out: light}
+      - {in: "fényeket", out: light}
+      - {in: "világítást", out: light}
+      - {in: "villanyt", out: light}
+      - {in: "villanyokat", out: light}
+      - {in: "konnektort", out: switch}
+      - {in: "konnektorokat", out: switch}
+      - {in: "aljzatot", out: switch}
+      - {in: "aljzatokat", out: switch}
+      - {in: "dugaljat", out: switch}
+      - {in: "kapcsolót", out: switch}
+      - {in: "kapcsolókat", out: switch}
+      - {in: "klímát", out: climate}
+      - {in: "klímákat", out: climate}
+      - {in: "légkondit", out: climate}
+      - {in: "légkondikat", out: climate}
+      - {in: "légkondicionálót", out: climate}
+      - {in: "fűtést", out: climate}
+      - {in: "termosztátot", out: climate}
+      - {in: "redőnyt", out: cover}
+      - {in: "redőnyöket", out: cover}
+      - {in: "rolót", out: cover}
+      - {in: "rolókat", out: cover}
+      - {in: "árnyékolót", out: cover}
+      - {in: "árnyékolókat", out: cover}
+      - {in: "függönyt", out: cover}
+      - {in: "függönyöket", out: cover}
+      - {in: "tévét", out: media}
+      - {in: "tévéket", out: media}
+      - {in: "tv-t", out: media}
+      - {in: "televíziót", out: media}
+      - {in: "hangszórót", out: media}
+      - {in: "hangszórókat", out: media}
+      - {in: "porszívót", out: vacuum}
+      - {in: "robotporszívót", out: vacuum}
+  domain:
+    values:
+      - {in: "lámpa", out: light}
+      - {in: "lámpák", out: light}
+      - {in: "fény", out: light}
+      - {in: "fények", out: light}
+      - {in: "világítás", out: light}
+      - {in: "villany", out: light}
+      - {in: "konnektor", out: switch}
+      - {in: "aljzat", out: switch}
+      - {in: "kapcsoló", out: switch}
+      - {in: "klíma", out: climate}
+      - {in: "légkondi", out: climate}
+      - {in: "fűtés", out: climate}
+      - {in: "termosztát", out: climate}
+      - {in: "redőny", out: cover}
+      - {in: "redőnyök", out: cover}
+      - {in: "roló", out: cover}
+      - {in: "árnyékoló", out: cover}
+      - {in: "függöny", out: cover}
+      - {in: "tévé", out: media}
+      - {in: "hangszóró", out: media}
+      - {in: "porszívó", out: vacuum}
+  color:
+    values:
+      - {in: "piros", out: "#ff0000"}
+      - {in: "vörös", out: "#ff0000"}
+      - {in: "zöld", out: "#00ff00"}
+      - {in: "kék", out: "#0000ff"}
+      - {in: "sárga", out: "#ffd000"}
+      - {in: "narancs", out: "#ff8000"}
+      - {in: "narancssárga", out: "#ff8000"}
+      - {in: "lila", out: "#8000ff"}
+      - {in: "rózsaszín", out: "#ff4080"}
+      - {in: "fehér", out: "#ffffff"}
+      - {in: "türkiz", out: "#00ffff"}
+      - {in: "cián", out: "#00ffff"}
+  color_ra:
+    values:
+      - {in: "pirosra", out: "#ff0000"}
+      - {in: "vörösre", out: "#ff0000"}
+      - {in: "zöldre", out: "#00ff00"}
+      - {in: "kékre", out: "#0000ff"}
+      - {in: "sárgára", out: "#ffd000"}
+      - {in: "narancsra", out: "#ff8000"}
+      - {in: "narancssárgára", out: "#ff8000"}
+      - {in: "lilára", out: "#8000ff"}
+      - {in: "rózsaszínre", out: "#ff4080"}
+      - {in: "fehérre", out: "#ffffff"}
+      - {in: "türkizre", out: "#00ffff"}
+      - {in: "ciánra", out: "#00ffff"}
+  mode_ra:
+    values:
+      - {in: "hűtésre", out: cool}
+      - {in: "hűtés módra", out: cool}
+      - {in: "fűtésre", out: heat}
+      - {in: "fűtés módra", out: heat}
+      - {in: "automatára", out: auto}
+      - {in: "automatikusra", out: auto}
+      - {in: "auto módra", out: auto}
+      - {in: "szárításra", out: dry}
+      - {in: "párátlanításra", out: dry}
+      - {in: "ventilátorra", out: fan_only}
+      - {in: "ventilátor módra", out: fan_only}
+      - {in: "szellőztetésre", out: fan_only}
+  mode_verb:
+    values:
+      - {in: "hűtsön", out: cool}
+      - {in: "hűts", out: cool}
+      - {in: "fűtsön", out: heat}
+      - {in: "fűts", out: heat}
+      - {in: "szárítson", out: dry}
+      - {in: "párátlanítson", out: dry}
+      - {in: "szellőztessen", out: fan_only}
+  level:
+    range: {from: 0, to: 100}
+  temperature:
+    range: {from: 5, to: 35, fractions: halves}
+
+intents:
+  TurnOn:
+    data:
+      - sentences:
+          - "<turn_on> {name_t}"
+          - "{name_t} <turn_on>"
+          - "{name} <on_word>"
+          - "<turn_on> {domain_t} {area_ban}"
+          - "{area_ban} <turn_on> {domain_t}"
+          - "<turn_on> [a|az] {area_i} {domain_t}"
+          - "<turn_on> {domain_t}"
+          - "<turn_on>"
+      - sentences:
+          - "<turn_on> <all> {domain_t}"
+          - "<turn_on> <all> {domain_t} {area_ban}"
+          - "{area_ban} <turn_on> <all> {domain_t}"
+        slots:
+          all: true
+      - sentences:
+          - "<turn_on> mindent {area_ban}"
+          - "{area_ban} <turn_on> mindent"
+        slots:
+          everything: true
+  TurnOff:
+    data:
+      - sentences:
+          - "<turn_off> {name_t}"
+          - "{name_t} <turn_off>"
+          - "{name} <off_word>"
+          - "<turn_off> {domain_t} {area_ban}"
+          - "{area_ban} <turn_off> {domain_t}"
+          - "<turn_off> [a|az] {area_i} {domain_t}"
+          - "<turn_off> {domain_t}"
+          - "<turn_off>"
+      - sentences:
+          - "<turn_off> <all> {domain_t}"
+          - "<turn_off> <all> {domain_t} {area_ban}"
+          - "{area_ban} <turn_off> <all> {domain_t}"
+        slots:
+          all: true
+      - sentences:
+          - "<turn_off> mindent {area_ban}"
+          - "{area_ban} <turn_off> mindent"
+          - "<turn_off> mindent"
+        slots:
+          everything: true
+  SetLevel:
+    data:
+      - sentences:
+          - "<set> {name_t} <percent>"
+          - "{name_t} <set> <percent>"
+          - "{name_t} <percent>"
+          - "{name} legyen <percent_is>"
+          - "[<set>] [a|az] {name} (fényerejét|fényerőt|hangerejét|hangerőt|pozícióját) <percent>"
+          - "[a|az] {name} (fényerejét|fényerőt|hangerejét|hangerőt|pozícióját) <set> <percent>"
+          - "[a|az] {name} (fényereje|hangereje|pozíciója) legyen <percent_is>"
+          - "<set> [<all>] {domain_t} {area_ban} <percent>"
+          - "{area_ban} <set> [<all>] {domain_t} <percent>"
+          - "({area_ban}; {domain} legyen <percent_is>)"
+          - "[a|az] {area_i} {domain} legyen <percent_is>"
+          - "[a|az] {area_i} {domain} legyenek <percent_is>"
+          - "[a|az] {area_i} {domain} legyenek {level} (százalékon|%-on)"
+          - "<set> [a|az] (fényerőt|hangerőt) <percent>"
+          - "legyen <percent_is>"
+          - "<set> <percent>"
+  Dim:
+    data:
+      - sentences:
+          - "{name} legyen (halványabb|sötétebb|halkabb)"
+          - "(halványítsd|halkítsd) [le] {name_t}"
+          - "{name_t} (halványítsd|halkítsd) [le]"
+          - "(legyen halványabb|legyen sötétebb|halványabb|sötétebb|halványítsd|halkítsd|halkabban|legyen halkabb|halkabb|vedd lejjebb|lejjebb)"
+  Brighten:
+    data:
+      - sentences:
+          - "{name} legyen (világosabb|fényesebb|hangosabb)"
+          - "(világosítsd|hangosítsd) [fel] {name_t}"
+          - "(legyen világosabb|legyen fényesebb|világosabb|fényesebb|világosítsd|hangosítsd|hangosabban|legyen hangosabb|hangosabb|vedd feljebb|feljebb)"
+  SetColor:
+    data:
+      - sentences:
+          - "{name} legyen {color}"
+          - "<set> {name_t} {color_ra}"
+          - "{name_t} <set> {color_ra}"
+          - "(váltsd|színezd) {name_t} {color_ra}"
+          - "{name_t} {color_ra}"
+          - "<set> [<all>] {domain_t} {area_ban} {color_ra}"
+          - "legyen {color}"
+          - "(<set>|váltsd) {color_ra}"
+  SetTemperature:
+    data:
+      - sentences:
+          - "<set> {name_t} <degrees>"
+          - "{name_t} <set> <degrees>"
+          - "{name_t} <degrees>"
+          - "{name} legyen <degrees_is>"
+          - "({area_ban}; legyen <degrees_is>)"
+          - "({area_ban}; <set> [a|az] (hőmérsékletet|fűtést|klímát) <degrees>)"
+          - "<set> [a|az] (hőmérsékletet|fűtést|klímát) {area_ban} <degrees>"
+          - "{area_ban} <set> [a|az] (hőmérsékletet|fűtést|klímát) <degrees>"
+          - "legyen <degrees_is>"
+          - "<set> <degrees>"
+  SetMode:
+    data:
+      - sentences:
+          - "{name} {mode_verb}"
+          - "<set> {name_t} {mode_ra}"
+          - "{name_t} <set> {mode_ra}"
+          - "(kapcsold|váltsd) {name_t} {mode_ra}"
+          - "{area_ban} {mode_verb} {domain}"
+          - "({area_ban}; {domain} {mode_verb})"
+          - "{domain} {mode_verb}"
+          - "<set> {domain_t} {mode_ra}"
+          - "{mode_verb}"
+          - "(<set>|kapcsold|váltsd) {mode_ra}"
+  Open:
+    data:
+      - sentences:
+          - "<open> {name_t}"
+          - "{name_t} <open>"
+          - "<open> [<all>] {domain_t} {area_ban}"
+          - "{area_ban} <open> [<all>] {domain_t}"
+          - "<open> <all> {domain_t}"
+          - "<open> {domain_t}"
+          - "{domain_t} <open>"
+          - "<open>"
+  Close:
+    data:
+      - sentences:
+          - "<close> {name_t}"
+          - "{name_t} <close>"
+          - "<close> [<all>] {domain_t} {area_ban}"
+          - "{area_ban} <close> [<all>] {domain_t}"
+          - "<close> <all> {domain_t}"
+          - "<close> {domain_t}"
+          - "{domain_t} <close>"
+          - "<close>"
+  RunScene:
+    data:
+      - sentences:
+          - "[<start>] [a|az] {scene} <scene_word>"
+          - "<scene_word> {scene}"
+          - "{scene} <scene_word> (indítása|bekapcsolása|be|indul)"
+          - "<start> {scene_t}"
+  RunAutomation:
+    data:
+      - sentences:
+          - "[<start>] [a|az] {automation} <automation_word>"
+          - "{automation} <automation_word> (futtatása|indítása|indul)"
+          - "<start> {automation_t}"
+  GetState:
+    data:
+      - sentences:
+          - "(be van kapcsolva|ki van kapcsolva|bekapcsolva van|ég|világít|megy|működik|nyitva van|zárva van|csukva van|le van húzva|fel van húzva|nyitva|zárva) [a|az] {name}"
+          - "[a|az] {name} (be van kapcsolva|ki van kapcsolva|bekapcsolva van|ég|világít|megy|működik|nyitva van|zárva van|csukva van|le van húzva|fel van húzva|nyitva|zárva)"
+          - "(milyen állapotban van|mi van|mi a helyzet|hogy áll|hogy van) [a|az] {name}"
+          - "[a|az] {name} (állapota|helyzete)"
+          - "mit (mutat|mér) [a|az] {name}"
+          - "mennyit mutat [a|az] {name}"
+          - "[a|az] {name}"
+          - "{name_t}"
+  GetTemperature:
+    data:
+      - sentences:
+          - "<temperature_q> {area_ban}"
+          - "{area_ban} <temperature_q>"
+          - "<temperature_q> [a|az] {name}"
+          - "[a|az] {name} (hőmérséklete|hány fokot mér|hány fokot mutat)"
+          - "mennyi [a|az] {name} hőmérséklete"
+          - "<temperature_q>"
+      - sentences:
+          - "<temperature_q> <outside>"
+          - "<outside> <temperature_q>"
+          - "milyen idő van <outside>"
+          - "hány fok van kint a kertben"
+        slots:
+          outside: true
+  GetHumidity:
+    data:
+      - sentences:
+          - "<humidity_q> {area_ban}"
+          - "{area_ban} <humidity_q>"
+          - "<humidity_q> [a|az] {name}"
+          - "<humidity_q>"
+      - sentences:
+          - "<humidity_q> <outside>"
+        slots:
+          outside: true
+  GetPower:
+    data:
+      - sentences:
+          - "<power_q> [a|az] {name}"
+          - "[a|az] {name} <power_q>"
+          - "mennyi [a|az] {name} (fogyasztása|teljesítménye)"
+          - "<power_q>"
+  Help:
+    data:
+      - sentences:
+          - "(mit tudsz|mit tudsz csinálni|mire vagy képes|miben tudsz segíteni|mit kérdezhetek|mit mondhatok|segítség|súgó|help|hogyan működsz|mit csinálsz)"
+  Cancel:
+    data:
+      - sentences:
+          - "(mégse|hagyd|hagyd abba|felejtsd el|semmi|nem kell|nem fontos|töröld)"
+  "Yes":
+    data:
+      - sentences:
+          - "(igen|ja|aha|jó|persze|rendben|mehet|oké|ok|okés|úgy|pontosan|naná)"
+  "No":
+    data:
+      - sentences:
+          - "(nem|ne|nem az|dehogy|nem azt)"
+
+responses:
+  done_on: "Bekapcsoltam: {names}."
+  done_off: "Kikapcsoltam: {names}."
+  done_level: "Beállítottam: {names} → {value} %."
+  done_dim: "Halványabb lett: {names}."
+  done_brighten: "Erősebb lett: {names}."
+  done_color: "Beállítottam a színt: {names}."
+  done_temperature: "Beállítottam: {names} → {value} °C."
+  done_mode: "Beállítottam: {names} → {value}."
+  done_open: "Nyitom: {names}."
+  done_close: "Zárom: {names}."
+  done_scene: "Elindítottam a jelenetet: {name}."
+  done_automation: "Elindítottam az automatizmust: {name}."
+  ai_pending: "Jóváhagyásra vár: {names}. A Perecix Home-ban hagyhatod jóvá."
+  ai_denied: "{names}: ezt egy AI nem teheti meg (az admin beállítása szerint)."
+  ai_stopped: "Az AI-kapcsolatok most le vannak állítva (vészleállító)."
+  ai_rate_limited: "Túl sok parancs egyszerre; várj egy kicsit."
+  ai_too_many_pending: "Már több kérés vár jóváhagyásra; előbb azokat kell eldönteni."
+  partly: "Nem sikerült: {names}."
+  failed: "Nem sikerült: {names} ({reason})."
+  not_understood: "Ezt nem értettem. Írd le másképp, vagy kérdezd meg, mit tudok."
+  no_target: "Melyik eszközre gondolsz?"
+  not_found_area: "Nem találok {domain} eszközt itt: {area}."
+  not_found_domain: "Nem találok ilyen eszközt: {domain}."
+  no_devices: "Még nincs eszköz, amit vezérelhetnék. Adj hozzá egyet a Vezérlők oldalon."
+  which: "Többet is találtam. Melyikre gondolsz?"
+  did_you_mean: "Erre gondoltál: „{text}”?"
+  cancelled: "Rendben, hagyom."
+  nothing_pending: "Rendben."
+  protected: "{names} védett eszköz: nem kapcsolhatom. Az eszköz oldalán tudod kezelni."
+  view_only: "{names}: ehhez csak megtekintési jogod van."
+  offline: "{names} most nem elérhető."
+  unsupported: "{names}: ezt nem tudja."
+  state_on: "{name}: bekapcsolva."
+  state_off: "{name}: kikapcsolva."
+  state_unknown: "{name}: az állapota most nem ismert."
+  state_position: "{name}: {value} %-on áll."
+  state_open: "{name}: nyitva."
+  state_closed: "{name}: zárva."
+  state_value: "{name}: {value}."
+  state_media: "{name}: {playing}."
+  temperature: "{place}: {value} °C."
+  temperatures: "A hőmérők: {values}."
+  no_thermometer: "Nincs hőmérő, amit látok{where}."
+  no_outside: "Nem tudom, melyik hőmérő van kint. Adj neki egy „Kint” vagy „Kert” címkét."
+  humidity: "{place}: {value} %."
+  humidities: "A páratartalom-mérők: {values}."
+  no_hygrometer: "Nincs páratartalom-mérő, amit látok{where}."
+  power: "{name}: {value} W."
+  powers: "A mérők: {values}."
+  no_meter: "Nincs fogyasztásmérő, amit látok{where}."
+  help: "Ilyeneket mondhatsz: „kapcsold le a nappali lámpát”, „a konyhai lámpák legyenek 40 százalékon”, „legyen 22 fok a nappaliban”, „húzd le a redőnyt”, „indítsd el a Mozi jelenetet”, „hány fok van kint?”, „mennyit fogyaszt a mosógép?”. Az eszközöket a nevükön, a helyiségeket a címkéjükön ismerem."
+  help_examples: "Próbáld ki például:"
+  help_short: "Kapcsolok, állítok fényerőt, színt, hőmérsékletet és redőnyt, indítok jelenetet és automatizmust, és megmondom, mi van bekapcsolva, hány fok van, mennyit fogyaszt valami. Az eszközöket a nevükön (és a becenevükön), a helyiségeket a címkéjükön ismerem."
+  domain_light: "lámpa"
+  domain_switch: "kapcsoló"
+  domain_climate: "klíma"
+  domain_cover: "redőny"
+  domain_media: "lejátszó"
+  domain_vacuum: "porszívó"
+  domain_all: "kapcsolható"
+  mode_cool: "hűtés"
+  mode_heat: "fűtés"
+  mode_auto: "automatikus"
+  mode_dry: "szárítás"
+  mode_fan_only: "ventilátor"
+  playing: "lejátszás"
+  paused: "szünetel"
+  idle: "nem játszik"
+  "yes": "Igen"
+  "no": "Nem"
+  and: "és"
+  outside_where: " kint"
+  in_where: " itt: {area}"

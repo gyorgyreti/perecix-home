@@ -1,0 +1,81 @@
+# Every push and pull request: the linter, every unit test (on the controllers' Python 3.11 and on a current one),
+# the TypeScript check and build of the web apps, and the e2e's quick smoke on a throwaway Perecix Home of simulated
+# controllers (tests/e2e_stack.py: no real device, no dev stack).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Unit tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python -m unittest discover -s tests
+        env:
+          PYTHONIOENCODING: utf-8
+
+  windows:
+    # A Windows PC as a controller: its installer is valid PowerShell, and the updater builds and starts its runtime
+    # with Windows' paths.
+    name: Windows controller (installer and updater)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest tests.test_pairing tests.test_updates tests.test_release_signature
+        env:
+          PYTHONIOENCODING: utf-8
+
+  web:
+    name: Web apps and e2e smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: npm ci
+      - name: TypeScript
+        run: |
+          npx tsc --noEmit -p central
+          npx tsc --noEmit -p devtool
+      - run: npm run build
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: E2E quick smoke
+        run: python tests/e2e_smoke.py --quick --headless --models API
+        env:
+          PYTHONIOENCODING: utf-8

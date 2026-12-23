@@ -1,0 +1,29 @@
+{
+  "name": "Android TV",
+  "pairing": {
+    "confirm_device": "Ezt a TV-t találtuk a hálózaton. A párosításhoz a TV kódot mutat a képernyőn.",
+    "code": "Írd be a TV képernyőjén látható 6 karakteres kódot."
+  },
+  "errors": {
+    "unreachable": "A TV nem érhető el. Be van kapcsolva vagy készenlétben, és ugyanazon a hálózaton van?",
+    "not_paired": "A TV már nem ismeri ezt a vezérlőt. Párosítsd újra.",
+    "invalid_value": "A kód nem stimmel. Írd be újra a TV-n látható kódot.",
+    "protocol_error": "A párosítás nem sikerült. Próbáld újra."
+  },
+  "apps": {
+    "youtube": "YouTube",
+    "netflix": "Netflix",
+    "plex": "Plex",
+    "spotify": "Spotify"
+  },
+  "labels": {
+    "Google Assistant": "Google Asszisztens",
+    "Settings": "Beállítások",
+    "Found on the network; pairing needs only the code the TV shows.": "Magától megtalálja a hálózaton; a párosításhoz csak a TV-n megjelenő kódot kell beírni.",
+    "Manufacturer": "Gyártó",
+    "Model": "Típus",
+    "Remote service version": "Távirányító-szolgáltatás verziója"
+  },
+  "title": "Android TV / Google TV",
+  "description": "Android TV / Google TV a helyi hálózaton, ahogy a telefonos távirányító appok: felhő és a TV-re telepített app nélkül."
+}

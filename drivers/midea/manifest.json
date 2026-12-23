@@ -1,0 +1,45 @@
+{
+  "id": "midea",
+  "name": "Midea air conditioner and dehumidifier (local)",
+  "version": 1,
+  "description": "Midea family air conditioners and dehumidifiers (Midea, Comfee, Ariston, Toshiba Lifestyle, Electrolux and other brands with a Midea Wi-Fi module) on the home network, over their local protocol: found by discovery. A newer (V3) unit's key is fetched once from the maker's cloud with the user's own app account; after that no cloud is used. Air conditioners: on/off, mode, target temperature, fan, louvres and their positions, programmes (eco, turbo, sleep, frost guard, comfort, iECO), display, ioniser, auxiliary heat, breeze modes, fresh air, power limit, self clean, energy, diagnostics. Dehumidifiers: on/off, target humidity, mode, fan, tank, pump, child lock, ioniser, swing.",
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 6445,
+        "query": "driver"
+      }
+    },
+    {
+      "udp_scan": {
+        "port": 20086,
+        "query": "driver"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "MSmartHome account",
+  "errors": {
+    "unreachable": "The unit does not answer on the home network. Is it switched on at the mains and on the same network as the controller?",
+    "auth_failed": "The unit's key could not be fetched: give the e-mail address and password of the maker's app (MSmartHome) the unit is in. If the unit was paired again in the app since, it has a new key: give the account again.",
+    "unsupported": "No Midea air conditioner or dehumidifier answers at this address (or it is a kind this driver does not know yet).",
+    "protocol_error": "The unit gave an unexpected answer. Try again; if it stays, switch the unit off and on at the mains.",
+    "timeout": "The unit did not answer in time.",
+    "invalid_value": "The unit did not accept the value."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Found on the network; a newer unit needs the maker's app account (e-mail and password) once, to fetch its key."
+  }
+}

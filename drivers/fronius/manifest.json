@@ -1,0 +1,33 @@
+{
+  "id": "fronius",
+  "name": "Fronius inverter",
+  "version": 1,
+  "transport": "lan",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {"dhcp": {"mac": "00:03:AC*"}}
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "address_hint": "The inverter's (or its Datamanager's) IP address or host name, e.g. 192.168.1.20. Modbus TCP on another port than 502: 192.168.1.20:1502.",
+  "description": "Fronius inverters on the home network: Gen24, Gen24 Plus and Tauro on their own, Symo, Primo, Galvo and Eco through their Datamanager (several inverters, a Smart Meter, a battery, an Ohmpilot). Read through the Solar API: production, the grid's import and export, the house's consumption, autonomy and self-consumption, the battery (charge, power, temperature, cells), the Smart Meter per phase, the Ohmpilot, the inverters' AC and DC values, MPPT inputs, status and error codes. Over Modbus TCP the AC power limit and the battery's charge and discharge limits, minimum reserve and grid charging can be set.",
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Added by its IP address. A Gen24's Solar API has to be switched on on its web page first; the limits also need Modbus TCP and inverter control via Modbus switched on there."
+  },
+  "errors": {
+    "unreachable": "The inverter does not answer at this address. Is the address right, and is the inverter (or its Datamanager) on the network?",
+    "timeout": "The inverter did not answer in time. A Datamanager may need a minute after it was switched on.",
+    "protocol_error": "This is not a Fronius Solar API. On a Gen24 switch the Solar API on (its web page: Communication > Solar API).",
+    "unsupported": "The inverter does not allow this. For the limits switch on Modbus TCP and inverter control via Modbus on its web page.",
+    "invalid_value": "Not possible: with both battery limits on, the charge and the discharge limit together must be at least 0%."
+  }
+}

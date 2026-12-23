@@ -1,0 +1,97 @@
+{
+  "id": "copilot",
+  "name": "GitHub Copilot in the chat",
+  "description": "Lets the chat answer with your own GitHub Copilot subscription: GitHub's Copilot runtime and its Python SDK, on the central only.",
+  "version": 1,
+  "kind": [
+    "program",
+    "python"
+  ],
+  "provides": {
+    "ai_provider": "copilot"
+  },
+  "criticality": "optional",
+  "runs_on": "central",
+  "stage": "stable",
+  "access": [
+    "internet",
+    "runs_program"
+  ],
+  "licence": {
+    "name": "GitHub Copilot CLI License",
+    "file": "LICENSE.md",
+    "accept": true
+  },
+  "requires": {
+    "app": ">=0.107.0",
+    "os": {
+      "darwin": "*",
+      "linux": "*",
+      "win32": "*"
+    },
+    "resources": {
+      "memory_gb": 2,
+      "disk_gb": 1
+    },
+    "network": "internet"
+  },
+  "conflicts": [],
+  "settings": {},
+  "sources": {
+    "macos-arm64": [
+      {
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.124/github-copilot-1.0.124-darwin-arm64.tgz",
+        "sha256": "119a8f5f0648a500baa74a055519519279c20999e1a465a580e926f8e4412718",
+        "into": "runtime"
+      }
+    ],
+    "macos-x64": [
+      {
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.124/github-copilot-1.0.124-darwin-x64.tgz",
+        "sha256": "24ea1bc436941ca4cf996cc2cfef14cde550352f8c7bb35c25e396cdd71a4adb",
+        "into": "runtime"
+      }
+    ],
+    "linux-arm64": [
+      {
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.124/github-copilot-1.0.124-linux-arm64.tgz",
+        "sha256": "b49189854654692e2f9b6fcc03a45bc86fd798527a656b6e949f36551addbd7d",
+        "into": "runtime"
+      }
+    ],
+    "linux-x64": [
+      {
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.124/github-copilot-1.0.124-linux-x64.tgz",
+        "sha256": "70d45cf4c5a45f5c17d6801cc1571059e0446fb3536c5886c1f26f0c11b34458",
+        "into": "runtime"
+      }
+    ],
+    "windows-x64": [
+      {
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.124/github-copilot-1.0.124-win32-x64.tgz",
+        "sha256": "59db2e4d89fb0ef3416492ae8105aa1b748ab560c513d3d18d3ad71af02201cb",
+        "into": "runtime"
+      }
+    ]
+  },
+  "python": [
+    "microsoft-copilot-sdk==2.0.11",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "annotated-types==0.8.0",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0",
+    "httpx==0.29.0",
+    "httpcore==1.0.9",
+    "h11==0.16.0",
+    "anyio==4.16.0",
+    "idna==3.20",
+    "certifi==2026.11.20",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6"
+  ],
+  "size": {
+    "download_mb": 125,
+    "installed_mb": 370
+  }
+}

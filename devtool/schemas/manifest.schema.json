@@ -1,0 +1,384 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Perecix Home driver: manifest.json",
+  "description": "A bekötés leírása (docs/driver-standard.md). A vezérlők a drivers/_core/schema.py szerint ellenőrzik.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "transport",
+    "iot_class",
+    "platforms",
+    "pairing",
+    "quality"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$",
+      "description": "A bekötés azonosítója, egyben a mappa neve: kisbetű, szám és _, betűvel kezdve."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "A bekötés neve, ahogy a felület mutatja."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Egy-két mondat arról, mit köt be és hogyan."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "A bekötés saját változatszáma (1-től)."
+    },
+    "transport": {
+      "oneOf": [
+        {
+          "const": "lan",
+          "description": "Helyi hálózat, kábel"
+        },
+        {
+          "const": "wifi",
+          "description": "Wi-Fi a helyi hálózaton"
+        },
+        {
+          "const": "ble",
+          "description": "Bluetooth LE"
+        },
+        {
+          "const": "zigbee",
+          "description": "Zigbee, koordinátoron át"
+        },
+        {
+          "const": "thread",
+          "description": "Thread / Matter"
+        },
+        {
+          "const": "zwave",
+          "description": "Z-Wave, vezérlőn át"
+        },
+        {
+          "const": "cloud",
+          "description": "A gyártó felhője"
+        },
+        {
+          "const": "bridge",
+          "description": "A gyártó hídja vagy gatewaye"
+        },
+        {
+          "const": "serial",
+          "description": "Soros port (USB-kábel a vezérlőn, vagy hálózati átalakító)"
+        }
+      ],
+      "description": "Min keresztül beszél a vezérlő az eszközzel."
+    },
+    "iot_class": {
+      "oneOf": [
+        {
+          "const": "local_push",
+          "description": "Helyi, az eszköz maga jelzi a változást"
+        },
+        {
+          "const": "local_polling",
+          "description": "Helyi, a vezérlő kérdezi le"
+        },
+        {
+          "const": "cloud_push",
+          "description": "Felhő, a felhő jelzi a változást"
+        },
+        {
+          "const": "cloud_polling",
+          "description": "Felhő, a vezérlő kérdezi le"
+        },
+        {
+          "const": "assumed",
+          "description": "Az eszköz nem jelez vissza: az állapot feltételezett"
+        }
+      ],
+      "description": "Honnan tudja a vezérlő az eszköz állapotát."
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "darwin",
+          "linux",
+          "win32"
+        ]
+      },
+      "description": "Mely gépeken fut a bekötés (macOS, Linux, Windows).",
+      "default": [
+        "darwin",
+        "linux",
+        "win32"
+      ]
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+==[A-Za-z0-9_.+-]+( *;[ A-Za-z0-9_.=<>!'\\\"-]+)?$"
+      },
+      "description": "Python-csomagok rögzített verzióval (név==verzió). A vezérlőkre a frissítéssel kerülnek, kézi lépés nincs."
+    },
+    "discovery": {
+      "type": "array",
+      "description": "Mire figyeljen a közös felfedezés (egy elem = egy forrás).",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "mdns": {
+            "type": "string",
+            "minLength": 1,
+            "description": "mDNS szolgáltatás, pl. _shelly._tcp"
+          },
+          "ble": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "BLE hirdetés, pl. {\"local_name\": \"Triones*\"}"
+          },
+          "udp": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "UDP szórás, pl. {\"port\": 6667}"
+          },
+          "udp_scan": {
+            "type": "object",
+            "required": [
+              "port"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "message"
+                ]
+              },
+              {
+                "required": [
+                  "query"
+                ]
+              }
+            ],
+            "description": "Kérdés szórással (a válaszoló eszközök), pl. {\"port\": 7000, \"message\": \"{\\\"t\\\":\\\"scan\\\"}\"}; bináris kérdésnél {\"port\": 20002, \"query\": \"driver\"} (a meghajtó scan_query(port) függvénye adja)",
+            "properties": {
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "query": {
+                "const": "driver"
+              },
+              "address": {
+                "type": "string",
+                "pattern": "^2(2[4-9]|3[0-9])\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$",
+                "description": "Multicast-csoport a szórás helyett, pl. a WS-Discovery 239.255.255.250-je (ONVIF-kamerák)"
+              }
+            }
+          },
+          "dhcp": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "DHCP / ARP, pl. {\"hostname\": \"shelly*\"}"
+          },
+          "ssdp": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "SSDP, pl. {\"st\": \"urn:…\"}"
+          },
+          "zigbee": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "A Zigbee-koordinátor jelentése"
+          }
+        }
+      },
+      "defaultSnippets": [
+        {
+          "label": "mDNS",
+          "body": [
+            {
+              "mdns": "${1:_example._tcp}"
+            }
+          ]
+        }
+      ]
+    },
+    "pairing": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "const": "confirm_device",
+            "description": "A felhasználó jóváhagyja a talált eszközt"
+          },
+          {
+            "const": "code",
+            "description": "Egy kódot kell begépelni (pl. a TV-n megjelenőt)"
+          },
+          {
+            "const": "credentials",
+            "description": "Felhasználónév és jelszó vagy kulcs"
+          },
+          {
+            "const": "press_button",
+            "description": "Meg kell nyomni egy gombot az eszközön"
+          },
+          {
+            "const": "choose_channels",
+            "description": "A csatornák elnevezése"
+          },
+          {
+            "const": "address",
+            "description": "Az eszköz címét kell megadni"
+          }
+        ]
+      },
+      "description": "A párosítás lépései, sorrendben; a szövegük a strings.hu.json-ban van."
+    },
+    "quality": {
+      "oneOf": [
+        {
+          "const": "draft",
+          "description": "Kísérleti: a leírásból készült, valódi eszközön még nem futott"
+        },
+        {
+          "const": "bronze",
+          "description": "Valódi eszközön működik az alapfunkció"
+        },
+        {
+          "const": "silver",
+          "description": "Helyreáll, minden hibakód lefedett, van diagnosztika"
+        },
+        {
+          "const": "gold",
+          "description": "Felfedezés, teljes párosítás, élő vezérlés, minden ismert modell"
+        }
+      ],
+      "description": "Megbízhatósági szint (docs/driver-standard.md)."
+    },
+    "errors": {
+      "type": "object",
+      "description": "Mit mondjon a felület egy hibakódra, angolul (a magyarja a strings.hu.json „errors”-ában).",
+      "propertyNames": {
+        "pattern": "^[a-z_]{1,32}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      }
+    },
+    "difficulty": {
+      "type": "object",
+      "required": [
+        "level",
+        "note"
+      ],
+      "additionalProperties": false,
+      "description": "Mennyire nehéz a felhasználónak bekötni: easy (magától megtalálja, egy kattintás), medium (ügyeskedni kell, pl. kulcsot szerezni), hard (technikai tudás, párosítási nehézségek). A note angolul, a magyarja a strings.hu.json labels-ében.",
+      "properties": {
+        "level": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "account": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "A gyártói fiók neve (pl. „TP-Link ID”), ha az eszköz csak azzal enged be: a felvételkor a felület az e-mail-címét és jelszavát kéri, a meghajtó a rekord kulcsában kapja (JSON: username, password)."
+    },
+    "account_login": {
+      "enum": [
+        "email",
+        "username",
+        "key"
+      ],
+      "description": "Mivel lép be a fiók: e-mail-címmel (a gyártó felhős fiókja, ez az alap), felhasználónévvel (az eszköz saját fiókja, pl. egy kameráé), vagy key: egyetlen titkos kulcs, felhasználónév nélkül (pl. egy mérő visszafejtő kulcsa)."
+    },
+    "address_hint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "Angolul: mit kell beírni címnek, ha az eszköz cím alapján vehető fel (a felvételi ablak a mező alatt mutatja; a magyarja a strings.hu.json address_hint-je)."
+    },
+    "account_help": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Akinek még nincs fiókja: hogyan csináljon (a felvételi ablak a fiók mezői alatt mutatja). Angolul; a szöveg magyarja a strings.hu.json account_help-je, a linkek feliratáé a labels-é.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "url"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A felület kiegészítései.",
+      "properties": {
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Saját felületi elemek azonosítói."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "description": "Every Cast device speaks the same protocol; the class (from the mDNS model and capabilities) decides how it is shown. A group's members become channels of their own while it runs.",
+  "models": [
+    {
+      "match": {
+        "class": "speaker"
+      },
+      "name": "Google Cast speaker",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "media",
+              "device_class": "speaker"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "class": "tv"
+      },
+      "name": "Chromecast (TV)",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "media",
+              "device_class": "tv"
+            },
+            {
+              "type": "binary",
+              "category": "config",
+              "label": "Ignore the TV's input (HDMI-CEC)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "store": "ignore_cec"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "class": "display"
+      },
+      "name": "Nest Hub (display)",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "media",
+              "device_class": "display"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "class": "group"
+      },
+      "name": "Speaker group",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "media",
+              "device_class": "group"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

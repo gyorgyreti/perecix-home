@@ -1,0 +1,143 @@
+{
+  "description": "Cast messages as the devices send them (shapes from the protocol; ids are made up).",
+  "mdns": [
+    [
+      "192.168.1.30",
+      "_googlecast._tcp.local",
+      "PTR",
+      "Nest-Audio-0f1e2d3c4b5a69788796a5b4c3d2e1f0._googlecast._tcp.local"
+    ],
+    [
+      "192.168.1.30",
+      "Nest-Audio-0f1e2d3c4b5a69788796a5b4c3d2e1f0._googlecast._tcp.local",
+      "SRV",
+      [
+        8009,
+        "0f1e2d3c.local"
+      ]
+    ],
+    [
+      "192.168.1.30",
+      "Nest-Audio-0f1e2d3c4b5a69788796a5b4c3d2e1f0._googlecast._tcp.local",
+      "TXT",
+      {
+        "id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "md": "Nest Audio",
+        "fn": "Nappali hangszóró",
+        "ca": "199172",
+        "rs": ""
+      }
+    ],
+    [
+      "192.168.1.30",
+      "Google-Cast-Group-aa11bb22cc33dd44ee55ff6677889900._googlecast._tcp.local",
+      "SRV",
+      [
+        32187,
+        "0f1e2d3c.local"
+      ]
+    ],
+    [
+      "192.168.1.30",
+      "Google-Cast-Group-aa11bb22cc33dd44ee55ff6677889900._googlecast._tcp.local",
+      "TXT",
+      {
+        "id": "aa11bb22-cc33-dd44-ee55-ff6677889900",
+        "md": "Google Cast Group",
+        "fn": "Egész ház",
+        "ca": "199204"
+      }
+    ]
+  ],
+  "receiver_status": {
+    "type": "RECEIVER_STATUS",
+    "requestId": 1,
+    "status": {
+      "applications": [
+        {
+          "appId": "CC32E753",
+          "displayName": "Spotify",
+          "isIdleScreen": false,
+          "namespaces": [
+            {
+              "name": "urn:x-cast:com.google.cast.media"
+            },
+            {
+              "name": "urn:x-cast:com.spotify.chromecast.secure.v1"
+            }
+          ],
+          "sessionId": "7E2FF513-CDF6-9A91-2B28-3E3DE7BAC174",
+          "statusText": "Spotify",
+          "transportId": "web-5"
+        }
+      ],
+      "isActiveInput": true,
+      "isStandBy": false,
+      "volume": {
+        "controlType": "attenuation",
+        "level": 0.35,
+        "muted": false,
+        "stepInterval": 0.05
+      }
+    }
+  },
+  "media_status": {
+    "type": "MEDIA_STATUS",
+    "requestId": 0,
+    "status": [
+      {
+        "mediaSessionId": 3,
+        "playbackRate": 1,
+        "playerState": "PLAYING",
+        "currentTime": 61.2,
+        "supportedMediaCommands": 514511,
+        "volume": {
+          "level": 1,
+          "muted": false
+        },
+        "media": {
+          "contentId": "spotify:track:x",
+          "streamType": "BUFFERED",
+          "contentType": "application/x-spotify.track",
+          "duration": 214.5,
+          "metadata": {
+            "metadataType": 3,
+            "title": "Esti jazz",
+            "artist": "Demo rádió",
+            "albumName": "Hangolódás",
+            "images": [
+              {
+                "url": "https://example.invalid/cover.jpg"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "multizone_status": {
+    "type": "MULTIZONE_STATUS",
+    "requestId": 2,
+    "status": {
+      "devices": [
+        {
+          "deviceId": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+          "name": "Nappali hangszóró",
+          "volume": {
+            "level": 0.4,
+            "muted": false
+          }
+        },
+        {
+          "deviceId": "1a2b3c4d5e6f708192a3b4c5d6e7f809",
+          "name": "Konyha hangszóró",
+          "volume": {
+            "level": 0.25,
+            "muted": true
+          }
+        }
+      ],
+      "isMultichannel": false
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "macos-arm64": {
+    "sha256": "4a0ba792a3ebf86fd5de8e7040273e2224342c301a937eb44ce961e9e962c29a",
+    "size": 132990741
+  },
+  "windows-x64": {
+    "sha256": "948bbf54022159c90272b6b0dc2f746cb268fe0d4540397c1433707b3acdaef6",
+    "size": 121653672
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "templates": {
+    "metered_plug": [{"channel": 1, "capabilities": [
+      {"type": "switch", "device_class": "outlet"},
+      {"type": "power_meter"},
+      {"type": "number", "category": "config", "access": ["read", "write"], "min": 0, "max": 3600, "step": 1, "unit": "s", "label": "auto_off"}
+    ]}]
+  },
+  "models": [
+    {"match": {"product": "plug-a"}, "name": "Sample plug A", "uses": "metered_plug"},
+    {"match": {"product": "strip-2"}, "name": "Sample strip with two sockets", "channels": [
+      {"channel": 1, "label": "l1", "capabilities": [{"type": "switch", "device_class": "outlet"}]},
+      {"channel": 2, "label": "l2", "capabilities": [{"type": "switch", "device_class": "outlet"}]}
+    ], "quirks": [{"id": "no_state_push", "firmware": "<1.2", "assumed": true}]}
+  ]
+}

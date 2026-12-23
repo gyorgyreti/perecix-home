@@ -1,0 +1,46 @@
+{
+  "id": "tapo",
+  "name": "TP-Link Tapo / Kasa (local)",
+  "version": 1,
+  "description": "TP-Link Tapo and Kasa plugs, power strips, wall switches, dimmers, bulbs, light strips, hubs with their sensors and radiator valves, robot vacuums and cameras on the home network, without the cloud: the newer ones over KLAP (or the older AES passthrough, or HTTPS for the H200 hub, the vacuums and the cameras) with the TP-Link ID, the older Kasa ones over their XOR protocol. Switching, energy monitoring, brightness, colours, effects, presets, timers, overload protection, sensors, the siren, cleaning, a camera's picture and video (with its camera account), privacy mode, detections, pan/tilt, LED, child lock, firmware updates, restart.",
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [
+    "av==19.0.2"
+  ],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 20002,
+        "query": "driver"
+      }
+    },
+    {
+      "udp_scan": {
+        "port": 9999,
+        "query": "driver"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "TP-Link ID",
+  "errors": {
+    "unreachable": "The device does not answer. Is it plugged in and on the same network as the controller?",
+    "auth_failed": "The device did not take the TP-Link ID: give the e-mail address and password of the Tapo or Kasa app (the account the device is in). If the password was changed, give the new one.",
+    "unsupported": "This TP-Link device or this feature is not known to the driver yet.",
+    "protocol_error": "The device gave an unexpected answer. Try again; if it stays, restart the device.",
+    "invalid_value": "The device did not accept the value."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Found on the network; the Tapo models (and the newer Kasa ones) need the TP-Link ID: the e-mail address and password of the Tapo or Kasa app."
+  }
+}

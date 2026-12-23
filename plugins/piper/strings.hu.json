@@ -1,0 +1,15 @@
+{
+ "name": "Piper hangok",
+ "description": "A kimondott válaszokat természetes magyar hangon mondja ki a központon (Piper, három hanggal: Anna, Berta, Imre). Nélküle a gép saját hangja szól.",
+ "settings": {
+  "voice": "Hang",
+  "speed": "Tempó"
+ },
+ "titles": {
+  "speed": {
+   "slow": "Lassabb",
+   "normal": "Normál",
+   "fast": "Gyorsabb"
+  }
+ }
+}

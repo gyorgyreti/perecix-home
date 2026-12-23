@@ -1,0 +1,495 @@
+{
+  "description": "Ecowitt gateways report every sensor paired with them in one answer (get_livedata_info); the model table says where each reading is (list + id, or list + field) and what kind of value it is (for the unit). A reading the gateway does not send (no such sensor) is left out.",
+  "templates": {
+    "gateway": [
+      {
+        "channel": 1,
+        "label": "outdoor",
+        "capabilities": [
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "list": "common_list",
+              "id": "0x02",
+              "kind": "temperature"
+            }
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "list": "common_list",
+              "id": "0x07",
+              "kind": "humidity"
+            }
+          },
+          {
+            "type": "sensor:pressure",
+            "driver": {
+              "list": "wh25",
+              "field": "rel",
+              "kind": "pressure"
+            }
+          },
+          {
+            "type": "sensor:wind_speed",
+            "driver": {
+              "list": "common_list",
+              "id": "0x0B",
+              "kind": "wind"
+            }
+          },
+          {
+            "type": "sensor:wind_gust",
+            "driver": {
+              "list": "common_list",
+              "id": "0x0C",
+              "kind": "wind"
+            }
+          },
+          {
+            "type": "sensor:wind_direction",
+            "driver": {
+              "list": "common_list",
+              "id": "0x0A",
+              "kind": "direction"
+            }
+          },
+          {
+            "type": "sensor:rainfall",
+            "driver": {
+              "list": "rain",
+              "id": "0x0E",
+              "kind": "rain_rate"
+            }
+          },
+          {
+            "type": "sensor:precipitation",
+            "driver": {
+              "list": "rain",
+              "id": "0x10",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "sensor:irradiance",
+            "driver": {
+              "list": "common_list",
+              "id": "0x15",
+              "kind": "solar"
+            }
+          },
+          {
+            "type": "sensor:uv_index",
+            "driver": {
+              "list": "common_list",
+              "id": "0x17",
+              "kind": "uv"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "label": "Dew point",
+            "access": [
+              "read"
+            ],
+            "min": -60,
+            "max": 60,
+            "unit": "°C",
+            "driver": {
+              "list": "common_list",
+              "id": "0x03",
+              "kind": "temperature"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "label": "Feels like",
+            "access": [
+              "read"
+            ],
+            "min": -60,
+            "max": 70,
+            "unit": "°C",
+            "driver": {
+              "list": "common_list",
+              "id": "3",
+              "kind": "temperature"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 3,
+            "label": "Apparent temperature",
+            "access": [
+              "read"
+            ],
+            "min": -60,
+            "max": 70,
+            "unit": "°C",
+            "driver": {
+              "list": "common_list",
+              "id": "4",
+              "kind": "temperature"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 4,
+            "label": "Vapour pressure deficit",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 20,
+            "unit": "kPa",
+            "driver": {
+              "list": "common_list",
+              "id": "5",
+              "kind": "vpd"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 5,
+            "label": "Strongest gust today",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 400,
+            "unit": "km/h",
+            "driver": {
+              "list": "common_list",
+              "id": "0x19",
+              "kind": "wind"
+            }
+          },
+          {
+            "type": "sensor:illuminance",
+            "driver": {
+              "list": "common_list",
+              "id": "0x15",
+              "kind": "lux"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 6,
+            "label": "Rain this event",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "rain",
+              "id": "0x0D",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 7,
+            "label": "Rain in 24 hours",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "rain",
+              "id": "0x7C",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 8,
+            "label": "Rain this week",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "rain",
+              "id": "0x11",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 9,
+            "label": "Rain this month",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "rain",
+              "id": "0x12",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 10,
+            "label": "Rain this year",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100000,
+            "unit": "mm",
+            "driver": {
+              "list": "rain",
+              "id": "0x13",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 11,
+            "label": "Rain in total",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1000000,
+            "unit": "mm",
+            "driver": {
+              "list": "rain",
+              "id": "0x14",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 12,
+            "label": "Absolute pressure",
+            "access": [
+              "read"
+            ],
+            "min": 300,
+            "max": 1200,
+            "unit": "hPa",
+            "driver": {
+              "list": "wh25",
+              "field": "abs",
+              "kind": "pressure"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 13,
+            "label": "Black globe temperature",
+            "access": [
+              "read"
+            ],
+            "min": -60,
+            "max": 90,
+            "unit": "°C",
+            "driver": {
+              "list": "common_list",
+              "id": "0xA1",
+              "kind": "temperature"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 14,
+            "label": "Wet-bulb globe temperature (WBGT)",
+            "access": [
+              "read"
+            ],
+            "min": -60,
+            "max": 70,
+            "unit": "°C",
+            "driver": {
+              "list": "common_list",
+              "id": "0xA2",
+              "kind": "temperature"
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "indoor",
+        "capabilities": [
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "list": "wh25",
+              "field": "intemp",
+              "kind": "temperature"
+            }
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "list": "wh25",
+              "field": "inhumi",
+              "kind": "humidity"
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "piezo",
+        "capabilities": [
+          {
+            "type": "enum",
+            "instance": 1,
+            "label": "Raining now",
+            "access": [
+              "read"
+            ],
+            "values": [
+              "raining",
+              "dry"
+            ],
+            "titles": {
+              "raining": "Raining",
+              "dry": "Not raining"
+            },
+            "driver": {
+              "list": "piezoRain",
+              "id": "srain_piezo",
+              "kind": "raining"
+            }
+          },
+          {
+            "type": "sensor:rainfall",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x0E",
+              "kind": "rain_rate"
+            }
+          },
+          {
+            "type": "sensor:precipitation",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x10",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "label": "Rain this event",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x0D",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "label": "Rain in 24 hours",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x7C",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 3,
+            "label": "Rain this week",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x11",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 4,
+            "label": "Rain this month",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 10000,
+            "unit": "mm",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x12",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 5,
+            "label": "Rain this year",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100000,
+            "unit": "mm",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x13",
+              "kind": "rain"
+            }
+          },
+          {
+            "type": "number",
+            "instance": 6,
+            "label": "Rain in total",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1000000,
+            "unit": "mm",
+            "driver": {
+              "list": "piezoRain",
+              "id": "0x14",
+              "kind": "rain"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "match": {
+        "model": "*"
+      },
+      "name": "Ecowitt gateway (GW1100/GW1200/GW2000/GW3000)",
+      "uses": "gateway"
+    }
+  ]
+}

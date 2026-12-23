@@ -1,0 +1,10 @@
+{
+  "description": "State notifications (EF 01 77 -> 66 ... 99) as hex, in the reply format the real strip used on the Mac (2026-11); to be replaced by captured replies.",
+  "status": {
+    "on_red_full": "66152341200aff0000000a99",
+    "on_orange_40": "66152341200a663600000a99",
+    "off_white": "66152441200affffff000a99",
+    "rainbow_fade_fast": "661523252001000000000a99"
+  },
+  "not_a_status": "cc2333"
+}

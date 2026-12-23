@@ -1,0 +1,5031 @@
+{
+  "models": [
+    {
+      "match": {
+        "family": "ET"
+      },
+      "name": "GoodWe ET / EH / BT / BH hybrid inverter",
+      "setup": "The inverter's Wi-Fi or LAN dongle must be on the home network (set up with the SolarGo app). Add it by its IP address; a LAN dongle with Modbus TCP also as \"address:502\".",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Inverter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "ppv",
+                "energy": "e_total"
+              }
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "House consumption",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "house_consumption"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "ppv1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "ppv2"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv3"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv3"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "ppv3"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv4"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv4"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "ppv4"
+              },
+              "instance": 13
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "PV4 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "not_connected",
+                "no_power",
+                "producing"
+              ],
+              "titles": {
+                "not_connected": "PV panels not connected",
+                "no_power": "Connected, no power",
+                "producing": "Producing power"
+              },
+              "driver": {
+                "reading": "pv4_mode"
+              }
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "PV3 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "not_connected",
+                "no_power",
+                "producing"
+              ],
+              "titles": {
+                "not_connected": "PV panels not connected",
+                "no_power": "Connected, no power",
+                "producing": "Producing power"
+              },
+              "driver": {
+                "reading": "pv3_mode"
+              },
+              "instance": 2
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "PV2 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "not_connected",
+                "no_power",
+                "producing"
+              ],
+              "titles": {
+                "not_connected": "PV panels not connected",
+                "no_power": "Connected, no power",
+                "producing": "Producing power"
+              },
+              "driver": {
+                "reading": "pv2_mode"
+              },
+              "instance": 3
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "PV1 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "not_connected",
+                "no_power",
+                "producing"
+              ],
+              "titles": {
+                "not_connected": "PV panels not connected",
+                "no_power": "Connected, no power",
+                "producing": "Producing power"
+              },
+              "driver": {
+                "reading": "pv1_mode"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "total_inverter_power"
+              },
+              "instance": 14
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Grid power (+ export, − import)",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "active_power"
+              },
+              "instance": 15
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Load L1",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "load_p1"
+              },
+              "instance": 16
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Load L2",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "load_p2"
+              },
+              "instance": 17
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Load L3",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "load_p3"
+              },
+              "instance": 18
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Load",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "load_ptotal"
+              },
+              "instance": 19
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter temperature (air)",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature_air"
+              },
+              "instance": 20
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter temperature (module)",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature_module"
+              },
+              "instance": 21
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter temperature (radiator)",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature"
+              },
+              "instance": 22
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Function bits",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "function_bit"
+              },
+              "instance": 23
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Bus voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "bus_voltage"
+              },
+              "instance": 24
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "N-bus voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "nbus_voltage"
+              },
+              "instance": 25
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Warning code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "warning_code"
+              },
+              "instance": 26
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Safety country code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "safety_country"
+              },
+              "instance": 27
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Work mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "wait",
+                "on_grid",
+                "off_grid",
+                "fault",
+                "flash",
+                "check",
+                "battery_standby",
+                "battery_charging",
+                "battery_discharging"
+              ],
+              "titles": {
+                "wait": "Waiting",
+                "on_grid": "Normal (on the grid)",
+                "off_grid": "Normal (off the grid)",
+                "fault": "Fault",
+                "flash": "Updating firmware",
+                "check": "Self-check",
+                "battery_standby": "Battery standby",
+                "battery_charging": "Battery charging",
+                "battery_discharging": "Battery discharging"
+              },
+              "driver": {
+                "reading": "work_mode"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Operation mode code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "operation_mode_code"
+              },
+              "instance": 28
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Total PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_total"
+              },
+              "instance": 29
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Today's PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_day"
+              },
+              "instance": 30
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Total energy exported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_total_exp"
+              },
+              "instance": 31
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Operating hours",
+              "access": [
+                "read"
+              ],
+              "unit": "h",
+              "driver": {
+                "reading": "h_total"
+              },
+              "instance": 32
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy exported today",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_day_exp"
+              },
+              "instance": 33
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Total energy imported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_total_imp"
+              },
+              "instance": 34
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Energy imported today",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_day_imp"
+              },
+              "instance": 35
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Total load",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_load_total"
+              },
+              "instance": 36
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Load today",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_load_day"
+              },
+              "instance": 37
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Diagnostic status code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "diagnose_result"
+              },
+              "instance": 38
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Error",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_error",
+                "internal_communication",
+                "eeprom",
+                "frequency",
+                "dsp_communication",
+                "phase_angle",
+                "relay_check",
+                "voltage_consistency",
+                "frequency_consistency",
+                "backup_overload",
+                "dc_injection_high",
+                "isolation",
+                "grid_voltage",
+                "external_fan",
+                "pv_over_voltage",
+                "utility_phase",
+                "over_temperature",
+                "internal_fan",
+                "dc_bus_high",
+                "ground_current",
+                "utility_loss",
+                "ac_hct",
+                "relay_device",
+                "gfci_device",
+                "gfci_consistency",
+                "dci_consistency",
+                "ac_hct_check",
+                "gfci_device_check",
+                "unknown_error"
+              ],
+              "titles": {
+                "no_error": "No error",
+                "internal_communication": "Internal communication failure",
+                "eeprom": "EEPROM read/write failure",
+                "frequency": "Grid frequency failure",
+                "dsp_communication": "DSP communication failure",
+                "phase_angle": "Phase angle failure",
+                "relay_check": "Relay check failure",
+                "voltage_consistency": "Grid voltage consistency failure",
+                "frequency_consistency": "Grid frequency consistency failure",
+                "backup_overload": "Back-up overload",
+                "dc_injection_high": "DC injection too high",
+                "isolation": "Isolation failure",
+                "grid_voltage": "Grid voltage failure",
+                "external_fan": "External fan failure",
+                "pv_over_voltage": "PV over-voltage",
+                "utility_phase": "Grid phase failure",
+                "over_temperature": "Over temperature",
+                "internal_fan": "Internal fan failure",
+                "dc_bus_high": "DC bus voltage too high",
+                "ground_current": "Ground current failure",
+                "utility_loss": "Grid lost",
+                "ac_hct": "AC current sensor failure",
+                "relay_device": "Relay failure",
+                "gfci_device": "Residual current device failure",
+                "gfci_consistency": "Residual current consistency failure",
+                "dci_consistency": "DC injection consistency failure",
+                "ac_hct_check": "AC current sensor check failure",
+                "gfci_device_check": "Residual current device check failure",
+                "unknown_error": "Unknown error"
+              },
+              "driver": {
+                "reading": "error"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Error codes",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "error_codes"
+              },
+              "instance": 39
+            },
+            {
+              "type": "enum",
+              "category": "config",
+              "label": "Operation mode",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "general",
+                "off_grid",
+                "backup",
+                "eco",
+                "peak_shaving",
+                "self_use",
+                "eco_charge",
+                "eco_discharge"
+              ],
+              "titles": {
+                "general": "General",
+                "off_grid": "Off-grid",
+                "backup": "Back-up",
+                "eco": "Eco",
+                "peak_shaving": "Peak shaving",
+                "self_use": "Self-use",
+                "eco_charge": "Eco charge",
+                "eco_discharge": "Eco discharge"
+              },
+              "driver": {
+                "reading": "operation_mode",
+                "write": "operation_mode"
+              },
+              "instance": 7
+            },
+            {
+              "type": "binary",
+              "category": "config",
+              "label": "Export limiting",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "reading": "export_enabled",
+                "write": "export_enabled"
+              }
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Export limit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "W",
+              "min": 0,
+              "max": 10000,
+              "step": 100,
+              "driver": {
+                "reading": "export_limit",
+                "write": "export_limit"
+              },
+              "instance": 40
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Inverter time",
+              "driver": {
+                "reading": "pv_time"
+              }
+            },
+            {
+              "type": "button",
+              "category": "config",
+              "label": "Synchronise the clock",
+              "driver": {
+                "action": "sync_clock"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV power in total",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "ppv_total"
+              },
+              "instance": 41
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV5 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv5"
+              },
+              "instance": 42
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV5 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv5"
+              },
+              "instance": 43
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV6 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv6"
+              },
+              "instance": 44
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV6 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv6"
+              },
+              "instance": 45
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV7 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv7"
+              },
+              "instance": 46
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV7 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv7"
+              },
+              "instance": 47
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV8 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv8"
+              },
+              "instance": 48
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV8 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv8"
+              },
+              "instance": 49
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV9 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv9"
+              },
+              "instance": 50
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV9 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv9"
+              },
+              "instance": 51
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV10 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv10"
+              },
+              "instance": 52
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV10 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv10"
+              },
+              "instance": 53
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV11 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv11"
+              },
+              "instance": 54
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV11 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv11"
+              },
+              "instance": 55
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV12 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv12"
+              },
+              "instance": 56
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV12 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv12"
+              },
+              "instance": 57
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV13 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv13"
+              },
+              "instance": 58
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV13 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv13"
+              },
+              "instance": 59
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV14 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv14"
+              },
+              "instance": 60
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV14 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv14"
+              },
+              "instance": 61
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV15 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv15"
+              },
+              "instance": 62
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV15 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv15"
+              },
+              "instance": 63
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV16 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv16"
+              },
+              "instance": 64
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV16 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv16"
+              },
+              "instance": 65
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT1 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt1"
+              },
+              "instance": 66
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt1"
+              },
+              "instance": 67
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT2 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt2"
+              },
+              "instance": 68
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt2"
+              },
+              "instance": 69
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT3 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt3"
+              },
+              "instance": 70
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt3"
+              },
+              "instance": 71
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT4 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt4"
+              },
+              "instance": 72
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT4 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt4"
+              },
+              "instance": 73
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT5 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt5"
+              },
+              "instance": 74
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT5 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt5"
+              },
+              "instance": 75
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT6 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt6"
+              },
+              "instance": 76
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT6 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt6"
+              },
+              "instance": 77
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT7 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt7"
+              },
+              "instance": 78
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT7 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt7"
+              },
+              "instance": 79
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT8 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pmppt8"
+              },
+              "instance": 80
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "MPPT8 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "imppt8"
+              },
+              "instance": 81
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Reactive power L1",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "reactive_power1"
+              },
+              "instance": 82
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Reactive power L2",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "reactive_power2"
+              },
+              "instance": 83
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Reactive power L3",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "reactive_power3"
+              },
+              "instance": 84
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Apparent power L1",
+              "access": [
+                "read"
+              ],
+              "unit": "VA",
+              "driver": {
+                "reading": "apparent_power1"
+              },
+              "instance": 85
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "Smart Meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "meter_power",
+                "energy": "meter_e_total_imp"
+              }
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Meter communication",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "unknown",
+                "normal",
+                "disconnected"
+              ],
+              "titles": {
+                "unknown": "Unknown",
+                "normal": "Normal",
+                "disconnected": "Disconnected"
+              },
+              "driver": {
+                "reading": "meter_comm_status"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power L1",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "meter_power1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power L2",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "meter_power2"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power L3",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "meter_power3"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter reactive power",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "meter_reactive_power"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power factor L1",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "meter_power_factor1"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power factor L2",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "meter_power_factor2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power factor L3",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "meter_power_factor3"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter power factor",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "meter_power_factor"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "meter_freq"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy exported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_exp"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy imported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_imp"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter apparent power",
+              "access": [
+                "read"
+              ],
+              "unit": "VA",
+              "driver": {
+                "reading": "meter_apparent_power"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter type",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "meter_type"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter software version",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "meter_sw_version"
+              },
+              "instance": 14
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "meter_voltage1"
+              },
+              "instance": 15
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter L2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "meter_voltage2"
+              },
+              "instance": 16
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter L3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "meter_voltage3"
+              },
+              "instance": 17
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "meter_current1"
+              },
+              "instance": 18
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter L2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "meter_current2"
+              },
+              "instance": 19
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter L3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "meter_current3"
+              },
+              "instance": 20
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy exported L1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_exp1"
+              },
+              "instance": 21
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy exported L2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_exp2"
+              },
+              "instance": 22
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy exported L3",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_exp3"
+              },
+              "instance": 23
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy imported L1",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_imp1"
+              },
+              "instance": 24
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy imported L2",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_imp2"
+              },
+              "instance": 25
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy imported L3",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_imp3"
+              },
+              "instance": 26
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter 2 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "meter2_active_power"
+              },
+              "instance": 27
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Meter 2 communication",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "unknown",
+                "normal",
+                "disconnected"
+              ],
+              "titles": {
+                "unknown": "Unknown",
+                "normal": "Normal",
+                "disconnected": "Disconnected"
+              },
+              "driver": {
+                "reading": "meter2_comm_status"
+              },
+              "instance": 2
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "Battery",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vbattery1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ibattery1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Battery power (+ discharge, − charge)",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pbattery1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Battery mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_battery",
+                "standby",
+                "discharging",
+                "charging",
+                "to_be_charged",
+                "to_be_discharged"
+              ],
+              "titles": {
+                "no_battery": "No battery",
+                "standby": "Standby",
+                "discharging": "Discharging",
+                "charging": "Charging",
+                "to_be_charged": "Waiting to charge",
+                "to_be_discharged": "Waiting to discharge"
+              },
+              "driver": {
+                "reading": "battery_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Total battery charge",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_bat_charge_total"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery charge today",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_bat_charge_day"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Total battery discharge",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_bat_discharge_total"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery discharge today",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_bat_discharge_day"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery BMS",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_bms"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery index",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_index"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery status",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_status"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery_temperature"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery charge limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "battery_charge_limit"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery discharge limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "battery_discharge_limit"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery error (low)",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_error_l"
+              },
+              "instance": 14
+            },
+            {
+              "type": "sensor:battery",
+              "driver": {
+                "reading": "battery_soc"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery state of health",
+              "access": [
+                "read"
+              ],
+              "unit": "%",
+              "driver": {
+                "reading": "battery_soh"
+              },
+              "instance": 15
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery modules",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_modules"
+              },
+              "instance": 16
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery warning (low)",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_warning_l"
+              },
+              "instance": 17
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery protocol",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_protocol"
+              },
+              "instance": 18
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery error (high)",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_error_h"
+              },
+              "instance": 19
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery warning (high)",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_warning_h"
+              },
+              "instance": 20
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery software version",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_sw_version"
+              },
+              "instance": 21
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery hardware version",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_hw_version"
+              },
+              "instance": 22
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Highest cell temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery_max_cell_temp"
+              },
+              "instance": 23
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Lowest cell temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery_min_cell_temp"
+              },
+              "instance": 24
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Highest cell voltage (mV)",
+              "access": [
+                "read"
+              ],
+              "unit": "mV",
+              "driver": {
+                "reading": "battery_max_cell_voltage"
+              },
+              "instance": 25
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Lowest cell voltage (mV)",
+              "access": [
+                "read"
+              ],
+              "unit": "mV",
+              "driver": {
+                "reading": "battery_min_cell_voltage"
+              },
+              "instance": 26
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Depth of discharge (on the grid)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "%",
+              "min": 0,
+              "max": 99,
+              "step": 1,
+              "driver": {
+                "reading": "discharge_depth",
+                "write": "discharge_depth"
+              },
+              "instance": 27
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Battery charge current",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "A",
+              "min": 0,
+              "max": 100,
+              "step": 0.1,
+              "driver": {
+                "reading": "charge_current",
+                "write": "charge_current"
+              },
+              "instance": 28
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "Back-up",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "backup_v1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "backup_i1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "backup_f1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Load mode L1",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "disconnected",
+                "connected"
+              ],
+              "titles": {
+                "disconnected": "Load disconnected",
+                "connected": "Load connected"
+              },
+              "driver": {
+                "reading": "load_mode1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "backup_p1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "backup_v2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "backup_i2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L2 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "backup_f2"
+              },
+              "instance": 7
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Load mode L2",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "disconnected",
+                "connected"
+              ],
+              "titles": {
+                "disconnected": "Load disconnected",
+                "connected": "Load connected"
+              },
+              "driver": {
+                "reading": "load_mode2"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L2 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "backup_p2"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "backup_v3"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "backup_i3"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L3 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "backup_f3"
+              },
+              "instance": 11
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Load mode L3",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "disconnected",
+                "connected"
+              ],
+              "titles": {
+                "disconnected": "Load disconnected",
+                "connected": "Load connected"
+              },
+              "driver": {
+                "reading": "load_mode3"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L3 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "backup_p3"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up load",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "backup_ptotal"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "UPS load",
+              "access": [
+                "read"
+              ],
+              "unit": "%",
+              "driver": {
+                "reading": "ups_load"
+              },
+              "instance": 14
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Grid",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pgrid1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid2"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid2"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pgrid2"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid3"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid3"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid3"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pgrid3"
+              },
+              "instance": 12
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Grid mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "disconnected",
+                "connected",
+                "fault"
+              ],
+              "titles": {
+                "disconnected": "Not connected to the grid",
+                "connected": "Connected to the grid",
+                "fault": "Fault"
+              },
+              "driver": {
+                "reading": "grid_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Reactive power",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "reactive_power"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Apparent power",
+              "access": [
+                "read"
+              ],
+              "unit": "VA",
+              "driver": {
+                "reading": "apparent_power"
+              },
+              "instance": 14
+            }
+          ]
+        },
+        {
+          "channel": 6,
+          "label": "Battery 2",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vbattery2"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ibattery2"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Battery 2 power (+ discharge, − charge)",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pbattery2"
+              },
+              "instance": 3
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Battery 2 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_battery",
+                "standby",
+                "discharging",
+                "charging",
+                "to_be_charged",
+                "to_be_discharged"
+              ],
+              "titles": {
+                "no_battery": "No battery",
+                "standby": "Standby",
+                "discharging": "Discharging",
+                "charging": "Charging",
+                "to_be_charged": "Waiting to charge",
+                "to_be_discharged": "Waiting to discharge"
+              },
+              "driver": {
+                "reading": "battery2_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Battery 2 state of charge",
+              "access": [
+                "read"
+              ],
+              "unit": "%",
+              "driver": {
+                "reading": "battery2_soc"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 state of health",
+              "access": [
+                "read"
+              ],
+              "unit": "%",
+              "driver": {
+                "reading": "battery2_soh"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery2_temperature"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 charge limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "battery2_charge_limit"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 discharge limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "battery2_discharge_limit"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 modules",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery2_modules"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 highest cell temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery2_max_cell_temp"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 lowest cell temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery2_min_cell_temp"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 highest cell voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "mV",
+              "driver": {
+                "reading": "battery2_max_cell_voltage"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery 2 lowest cell voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "mV",
+              "driver": {
+                "reading": "battery2_min_cell_voltage"
+              },
+              "instance": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "family": "ES"
+      },
+      "name": "GoodWe ES / EM / BP hybrid inverter",
+      "setup": "The inverter's Wi-Fi dongle must be on the home network (set up with the SolarGo app). Add it by its IP address (this family answers on UDP only).",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Inverter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "ppv",
+                "energy": "e_total"
+              }
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "House consumption",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "house_consumption"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "PV1 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "not_connected",
+                "no_power",
+                "producing"
+              ],
+              "titles": {
+                "not_connected": "PV panels not connected",
+                "no_power": "Connected, no power",
+                "producing": "Producing power"
+              },
+              "driver": {
+                "reading": "pv1_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "PV2 mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "not_connected",
+                "no_power",
+                "producing"
+              ],
+              "titles": {
+                "not_connected": "PV panels not connected",
+                "no_power": "Connected, no power",
+                "producing": "Producing power"
+              },
+              "driver": {
+                "reading": "pv2_mode"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "On-grid power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pload"
+              },
+              "instance": 6
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Work mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "wait",
+                "on_grid",
+                "off_grid",
+                "fault",
+                "flash",
+                "check",
+                "battery_standby",
+                "battery_charging",
+                "battery_discharging"
+              ],
+              "titles": {
+                "wait": "Waiting",
+                "on_grid": "Normal (on the grid)",
+                "off_grid": "Normal (off the grid)",
+                "fault": "Fault",
+                "flash": "Updating firmware",
+                "check": "Self-check",
+                "battery_standby": "Battery standby",
+                "battery_charging": "Battery charging",
+                "battery_discharging": "Battery discharging"
+              },
+              "driver": {
+                "reading": "energy_mode"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Total PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_total"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Operating hours",
+              "access": [
+                "read"
+              ],
+              "unit": "h",
+              "driver": {
+                "reading": "h_total"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Today's PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_day"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Load today",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_load_day"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Total load",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_load_total"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Grid power (+ export, − import)",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "active_power"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Effective work mode",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "effective_work_mode"
+              },
+              "instance": 14
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Grid direction",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "idle",
+                "exporting",
+                "importing"
+              ],
+              "titles": {
+                "idle": "Idle",
+                "exporting": "Exporting",
+                "importing": "Importing"
+              },
+              "driver": {
+                "reading": "grid_in_out"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Diagnostic status code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "diagnose_result"
+              },
+              "instance": 15
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Error",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_error",
+                "internal_communication",
+                "eeprom",
+                "frequency",
+                "dsp_communication",
+                "phase_angle",
+                "relay_check",
+                "voltage_consistency",
+                "frequency_consistency",
+                "backup_overload",
+                "dc_injection_high",
+                "isolation",
+                "grid_voltage",
+                "external_fan",
+                "pv_over_voltage",
+                "utility_phase",
+                "over_temperature",
+                "internal_fan",
+                "dc_bus_high",
+                "ground_current",
+                "utility_loss",
+                "ac_hct",
+                "relay_device",
+                "gfci_device",
+                "gfci_consistency",
+                "dci_consistency",
+                "ac_hct_check",
+                "gfci_device_check",
+                "unknown_error"
+              ],
+              "titles": {
+                "no_error": "No error",
+                "internal_communication": "Internal communication failure",
+                "eeprom": "EEPROM read/write failure",
+                "frequency": "Grid frequency failure",
+                "dsp_communication": "DSP communication failure",
+                "phase_angle": "Phase angle failure",
+                "relay_check": "Relay check failure",
+                "voltage_consistency": "Grid voltage consistency failure",
+                "frequency_consistency": "Grid frequency consistency failure",
+                "backup_overload": "Back-up overload",
+                "dc_injection_high": "DC injection too high",
+                "isolation": "Isolation failure",
+                "grid_voltage": "Grid voltage failure",
+                "external_fan": "External fan failure",
+                "pv_over_voltage": "PV over-voltage",
+                "utility_phase": "Grid phase failure",
+                "over_temperature": "Over temperature",
+                "internal_fan": "Internal fan failure",
+                "dc_bus_high": "DC bus voltage too high",
+                "ground_current": "Ground current failure",
+                "utility_loss": "Grid lost",
+                "ac_hct": "AC current sensor failure",
+                "relay_device": "Relay failure",
+                "gfci_device": "Residual current device failure",
+                "gfci_consistency": "Residual current consistency failure",
+                "dci_consistency": "DC injection consistency failure",
+                "ac_hct_check": "AC current sensor check failure",
+                "gfci_device_check": "Residual current device check failure",
+                "unknown_error": "Unknown error"
+              },
+              "driver": {
+                "reading": "error"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Error codes",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "error_codes"
+              },
+              "instance": 16
+            },
+            {
+              "type": "enum",
+              "category": "config",
+              "label": "Operation mode",
+              "access": [
+                "read",
+                "write"
+              ],
+              "values": [
+                "general",
+                "off_grid",
+                "backup",
+                "eco",
+                "eco_charge",
+                "eco_discharge"
+              ],
+              "titles": {
+                "general": "General",
+                "off_grid": "Off-grid",
+                "backup": "Back-up",
+                "eco": "Eco",
+                "eco_charge": "Eco charge",
+                "eco_discharge": "Eco discharge"
+              },
+              "driver": {
+                "reading": "operation_mode",
+                "write": "operation_mode"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Export limit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "W",
+              "min": 0,
+              "max": 10000,
+              "step": 100,
+              "driver": {
+                "reading": "export_limit",
+                "write": "export_limit"
+              },
+              "instance": 17
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "Smart Meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "meter_power",
+                "energy": "meter_e_total_imp"
+              }
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Meter status",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "unknown",
+                "normal",
+                "disconnected"
+              ],
+              "titles": {
+                "unknown": "Unknown",
+                "normal": "Normal",
+                "disconnected": "Disconnected"
+              },
+              "driver": {
+                "reading": "meter_status"
+              }
+            }
+          ]
+        },
+        {
+          "channel": 3,
+          "label": "Battery",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vbattery1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery status",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_status"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "battery_temperature"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ibattery1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery charge limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "battery_charge_limit"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery discharge limit",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "battery_discharge_limit"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery error code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_error"
+              },
+              "instance": 7
+            },
+            {
+              "type": "sensor:battery",
+              "driver": {
+                "reading": "battery_soc"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery state of health",
+              "access": [
+                "read"
+              ],
+              "unit": "%",
+              "driver": {
+                "reading": "battery_soh"
+              },
+              "instance": 8
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Battery mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_battery",
+                "standby",
+                "discharging",
+                "charging",
+                "to_be_charged",
+                "to_be_discharged"
+              ],
+              "titles": {
+                "no_battery": "No battery",
+                "standby": "Standby",
+                "discharging": "Discharging",
+                "charging": "Charging",
+                "to_be_charged": "Waiting to charge",
+                "to_be_discharged": "Waiting to discharge"
+              },
+              "driver": {
+                "reading": "battery_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Battery warning",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "battery_warning"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Depth of discharge (on the grid)",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "%",
+              "min": 0,
+              "max": 99,
+              "step": 1,
+              "driver": {
+                "reading": "discharge_depth",
+                "write": "discharge_depth"
+              },
+              "instance": 10
+            }
+          ]
+        },
+        {
+          "channel": 4,
+          "label": "Back-up",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "backup_v1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "backup_i1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up L1 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "backup_f1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Load mode L1",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "disconnected",
+                "connected"
+              ],
+              "titles": {
+                "disconnected": "Load disconnected",
+                "connected": "Load connected"
+              },
+              "driver": {
+                "reading": "load_mode1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Back-up power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "backup_p1"
+              },
+              "instance": 4
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Grid",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "pgrid1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Grid mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "disconnected",
+                "connected",
+                "fault"
+              ],
+              "titles": {
+                "disconnected": "Not connected to the grid",
+                "connected": "Connected to the grid",
+                "fault": "Fault"
+              },
+              "driver": {
+                "reading": "grid_mode"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "family": "DT"
+      },
+      "name": "GoodWe DT / SDT three-phase inverter",
+      "setup": "The inverter's Wi-Fi or LAN dongle must be on the home network (set up with the SolarGo app). Add it by its IP address; a LAN dongle with Modbus TCP also as \"address:502\".",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Inverter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "ppv",
+                "energy": "e_total"
+              }
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "House consumption",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "house_consumption"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv3"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv3"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv4"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv4"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "total_inverter_power"
+              },
+              "instance": 10
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Work mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "wait",
+                "on_grid",
+                "off_grid",
+                "fault",
+                "flash",
+                "check",
+                "battery_standby",
+                "battery_charging",
+                "battery_discharging"
+              ],
+              "titles": {
+                "wait": "Waiting",
+                "on_grid": "Normal (on the grid)",
+                "off_grid": "Normal (off the grid)",
+                "fault": "Fault",
+                "flash": "Updating firmware",
+                "check": "Self-check",
+                "battery_standby": "Battery standby",
+                "battery_charging": "Battery charging",
+                "battery_discharging": "Battery discharging"
+              },
+              "driver": {
+                "reading": "work_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Warning code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "warning_code"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV input power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "total_input_power"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Heatsink temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature_heatsink"
+              },
+              "instance": 14
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Today's PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_day"
+              },
+              "instance": 15
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Total PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_total"
+              },
+              "instance": 16
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Operating hours",
+              "access": [
+                "read"
+              ],
+              "unit": "h",
+              "driver": {
+                "reading": "h_total"
+              },
+              "instance": 17
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Safety country code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "safety_country"
+              },
+              "instance": 18
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Function bits",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "function_bit"
+              },
+              "instance": 19
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Bus voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "bus_voltage"
+              },
+              "instance": 20
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "N-bus voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "nbus_voltage"
+              },
+              "instance": 21
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Derating mode code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "derating_mode"
+              },
+              "instance": 22
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Wi-Fi signal",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "rssi"
+              },
+              "instance": 23
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Error",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_error",
+                "internal_communication",
+                "eeprom",
+                "frequency",
+                "dsp_communication",
+                "phase_angle",
+                "relay_check",
+                "voltage_consistency",
+                "frequency_consistency",
+                "backup_overload",
+                "dc_injection_high",
+                "isolation",
+                "grid_voltage",
+                "external_fan",
+                "pv_over_voltage",
+                "utility_phase",
+                "over_temperature",
+                "internal_fan",
+                "dc_bus_high",
+                "ground_current",
+                "utility_loss",
+                "ac_hct",
+                "relay_device",
+                "gfci_device",
+                "gfci_consistency",
+                "dci_consistency",
+                "ac_hct_check",
+                "gfci_device_check",
+                "unknown_error"
+              ],
+              "titles": {
+                "no_error": "No error",
+                "internal_communication": "Internal communication failure",
+                "eeprom": "EEPROM read/write failure",
+                "frequency": "Grid frequency failure",
+                "dsp_communication": "DSP communication failure",
+                "phase_angle": "Phase angle failure",
+                "relay_check": "Relay check failure",
+                "voltage_consistency": "Grid voltage consistency failure",
+                "frequency_consistency": "Grid frequency consistency failure",
+                "backup_overload": "Back-up overload",
+                "dc_injection_high": "DC injection too high",
+                "isolation": "Isolation failure",
+                "grid_voltage": "Grid voltage failure",
+                "external_fan": "External fan failure",
+                "pv_over_voltage": "PV over-voltage",
+                "utility_phase": "Grid phase failure",
+                "over_temperature": "Over temperature",
+                "internal_fan": "Internal fan failure",
+                "dc_bus_high": "DC bus voltage too high",
+                "ground_current": "Ground current failure",
+                "utility_loss": "Grid lost",
+                "ac_hct": "AC current sensor failure",
+                "relay_device": "Relay failure",
+                "gfci_device": "Residual current device failure",
+                "gfci_consistency": "Residual current consistency failure",
+                "dci_consistency": "DC injection consistency failure",
+                "ac_hct_check": "AC current sensor check failure",
+                "gfci_device_check": "Residual current device check failure",
+                "unknown_error": "Unknown error"
+              },
+              "driver": {
+                "reading": "error"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Error codes",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "error_codes"
+              },
+              "instance": 24
+            },
+            {
+              "type": "binary",
+              "category": "config",
+              "label": "Export limiting",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "reading": "export_enabled",
+                "write": "export_enabled"
+              }
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Export limit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "%",
+              "min": 0,
+              "max": 200,
+              "step": 1,
+              "driver": {
+                "reading": "export_limit",
+                "write": "export_limit"
+              },
+              "instance": 25
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Inverter time",
+              "driver": {
+                "reading": "pv_time"
+              }
+            },
+            {
+              "type": "button",
+              "category": "config",
+              "label": "Synchronise the clock",
+              "driver": {
+                "action": "sync_clock"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Leakage current",
+              "access": [
+                "read"
+              ],
+              "unit": "mA",
+              "driver": {
+                "reading": "leakage_current"
+              },
+              "instance": 26
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "Smart Meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "meter_power",
+                "energy": "meter_e_total_imp"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy exported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_exp"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy imported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_imp"
+              },
+              "instance": 2
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Meter communication",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "unknown",
+                "normal",
+                "disconnected"
+              ],
+              "titles": {
+                "unknown": "Unknown",
+                "normal": "Normal",
+                "disconnected": "Disconnected"
+              },
+              "driver": {
+                "reading": "meter_comm_status"
+              }
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Grid",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1–L2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vline1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2–L3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vline2"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3–L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vline3"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid3"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid1"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid2"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid3"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid1"
+              },
+              "instance": 10
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L2 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid2"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L3 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid3"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Apparent power",
+              "access": [
+                "read"
+              ],
+              "unit": "VA",
+              "driver": {
+                "reading": "apparent_power"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Reactive power",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "reactive_power"
+              },
+              "instance": 14
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power factor",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "power_factor"
+              },
+              "instance": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "family": "DT",
+        "phases": 1
+      },
+      "name": "GoodWe MS / DNS / XS single-phase inverter",
+      "setup": "The inverter's Wi-Fi or LAN dongle must be on the home network (set up with the SolarGo app). Add it by its IP address; a LAN dongle with Modbus TCP also as \"address:502\".",
+      "channels": [
+        {
+          "channel": 1,
+          "label": "Inverter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "ppv",
+                "energy": "e_total"
+              }
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "House consumption",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "house_consumption"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv2"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV2 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv2"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv3"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV3 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv3"
+              },
+              "instance": 7
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vpv4"
+              },
+              "instance": 8
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV4 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "ipv4"
+              },
+              "instance": 9
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "total_inverter_power"
+              },
+              "instance": 10
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Work mode",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "wait",
+                "on_grid",
+                "off_grid",
+                "fault",
+                "flash",
+                "check",
+                "battery_standby",
+                "battery_charging",
+                "battery_discharging"
+              ],
+              "titles": {
+                "wait": "Waiting",
+                "on_grid": "Normal (on the grid)",
+                "off_grid": "Normal (off the grid)",
+                "fault": "Fault",
+                "flash": "Updating firmware",
+                "check": "Self-check",
+                "battery_standby": "Battery standby",
+                "battery_charging": "Battery charging",
+                "battery_discharging": "Battery discharging"
+              },
+              "driver": {
+                "reading": "work_mode"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Warning code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "warning_code"
+              },
+              "instance": 11
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "PV input power",
+              "access": [
+                "read"
+              ],
+              "unit": "W",
+              "driver": {
+                "reading": "total_input_power"
+              },
+              "instance": 12
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Inverter temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature"
+              },
+              "instance": 13
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Heatsink temperature",
+              "access": [
+                "read"
+              ],
+              "unit": "°C",
+              "driver": {
+                "reading": "temperature_heatsink"
+              },
+              "instance": 14
+            },
+            {
+              "type": "number",
+              "category": "main",
+              "label": "Today's PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_day"
+              },
+              "instance": 15
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Total PV generation",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "e_total"
+              },
+              "instance": 16
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Operating hours",
+              "access": [
+                "read"
+              ],
+              "unit": "h",
+              "driver": {
+                "reading": "h_total"
+              },
+              "instance": 17
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Safety country code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "safety_country"
+              },
+              "instance": 18
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Function bits",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "function_bit"
+              },
+              "instance": 19
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Bus voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "bus_voltage"
+              },
+              "instance": 20
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "N-bus voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "nbus_voltage"
+              },
+              "instance": 21
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Derating mode code",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "derating_mode"
+              },
+              "instance": 22
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Wi-Fi signal",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "rssi"
+              },
+              "instance": 23
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Error",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "no_error",
+                "internal_communication",
+                "eeprom",
+                "frequency",
+                "dsp_communication",
+                "phase_angle",
+                "relay_check",
+                "voltage_consistency",
+                "frequency_consistency",
+                "backup_overload",
+                "dc_injection_high",
+                "isolation",
+                "grid_voltage",
+                "external_fan",
+                "pv_over_voltage",
+                "utility_phase",
+                "over_temperature",
+                "internal_fan",
+                "dc_bus_high",
+                "ground_current",
+                "utility_loss",
+                "ac_hct",
+                "relay_device",
+                "gfci_device",
+                "gfci_consistency",
+                "dci_consistency",
+                "ac_hct_check",
+                "gfci_device_check",
+                "unknown_error"
+              ],
+              "titles": {
+                "no_error": "No error",
+                "internal_communication": "Internal communication failure",
+                "eeprom": "EEPROM read/write failure",
+                "frequency": "Grid frequency failure",
+                "dsp_communication": "DSP communication failure",
+                "phase_angle": "Phase angle failure",
+                "relay_check": "Relay check failure",
+                "voltage_consistency": "Grid voltage consistency failure",
+                "frequency_consistency": "Grid frequency consistency failure",
+                "backup_overload": "Back-up overload",
+                "dc_injection_high": "DC injection too high",
+                "isolation": "Isolation failure",
+                "grid_voltage": "Grid voltage failure",
+                "external_fan": "External fan failure",
+                "pv_over_voltage": "PV over-voltage",
+                "utility_phase": "Grid phase failure",
+                "over_temperature": "Over temperature",
+                "internal_fan": "Internal fan failure",
+                "dc_bus_high": "DC bus voltage too high",
+                "ground_current": "Ground current failure",
+                "utility_loss": "Grid lost",
+                "ac_hct": "AC current sensor failure",
+                "relay_device": "Relay failure",
+                "gfci_device": "Residual current device failure",
+                "gfci_consistency": "Residual current consistency failure",
+                "dci_consistency": "DC injection consistency failure",
+                "ac_hct_check": "AC current sensor check failure",
+                "gfci_device_check": "Residual current device check failure",
+                "unknown_error": "Unknown error"
+              },
+              "driver": {
+                "reading": "error"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Error codes",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "error_codes"
+              },
+              "instance": 24
+            },
+            {
+              "type": "binary",
+              "category": "config",
+              "label": "Export limiting",
+              "access": [
+                "read",
+                "write"
+              ],
+              "driver": {
+                "reading": "export_enabled",
+                "write": "export_enabled"
+              }
+            },
+            {
+              "type": "number",
+              "category": "config",
+              "label": "Export limit",
+              "access": [
+                "read",
+                "write"
+              ],
+              "unit": "W",
+              "min": 0,
+              "max": 10000,
+              "step": 100,
+              "driver": {
+                "reading": "export_limit",
+                "write": "export_limit"
+              },
+              "instance": 25
+            },
+            {
+              "type": "text",
+              "category": "diagnostic",
+              "label": "Inverter time",
+              "driver": {
+                "reading": "pv_time"
+              }
+            },
+            {
+              "type": "button",
+              "category": "config",
+              "label": "Synchronise the clock",
+              "driver": {
+                "action": "sync_clock"
+              }
+            }
+          ]
+        },
+        {
+          "channel": 2,
+          "label": "Smart Meter",
+          "capabilities": [
+            {
+              "type": "power_meter",
+              "driver": {
+                "power": "meter_power",
+                "energy": "meter_e_total_imp"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy exported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_exp"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Meter energy imported",
+              "access": [
+                "read"
+              ],
+              "unit": "kWh",
+              "driver": {
+                "reading": "meter_e_total_imp"
+              },
+              "instance": 2
+            },
+            {
+              "type": "enum",
+              "category": "diagnostic",
+              "label": "Meter communication",
+              "access": [
+                "read"
+              ],
+              "values": [
+                "unknown",
+                "normal",
+                "disconnected"
+              ],
+              "titles": {
+                "unknown": "Unknown",
+                "normal": "Normal",
+                "disconnected": "Disconnected"
+              },
+              "driver": {
+                "reading": "meter_comm_status"
+              }
+            }
+          ]
+        },
+        {
+          "channel": 5,
+          "label": "Grid",
+          "capabilities": [
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1–L2 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vline1"
+              }
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 voltage",
+              "access": [
+                "read"
+              ],
+              "unit": "V",
+              "driver": {
+                "reading": "vgrid1"
+              },
+              "instance": 2
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 current",
+              "access": [
+                "read"
+              ],
+              "unit": "A",
+              "driver": {
+                "reading": "igrid1"
+              },
+              "instance": 3
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Grid L1 frequency",
+              "access": [
+                "read"
+              ],
+              "unit": "Hz",
+              "driver": {
+                "reading": "fgrid1"
+              },
+              "instance": 4
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Apparent power",
+              "access": [
+                "read"
+              ],
+              "unit": "VA",
+              "driver": {
+                "reading": "apparent_power"
+              },
+              "instance": 5
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Reactive power",
+              "access": [
+                "read"
+              ],
+              "unit": "var",
+              "driver": {
+                "reading": "reactive_power"
+              },
+              "instance": 6
+            },
+            {
+              "type": "number",
+              "category": "diagnostic",
+              "label": "Power factor",
+              "access": [
+                "read"
+              ],
+              "driver": {
+                "reading": "power_factor"
+              },
+              "instance": 7
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

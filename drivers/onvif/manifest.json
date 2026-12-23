@@ -1,0 +1,39 @@
+{
+  "id": "onvif",
+  "name": "ONVIF camera (local)",
+  "version": 1,
+  "description": "IP cameras and video doorbells that speak ONVIF (Reolink, Hikvision, Dahua, TP-Link Tapo and VIGI, Amcrest, Axis and most others) on the home network, without the cloud: the picture, the camera's events (motion, person, vehicle, sound, tampering, its input), pan, tilt and zoom with presets, the infrared light and the wiper, restarting it and setting its clock. Switching it off, privacy mode and motion detection are kept by the controller.",
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 3702,
+        "address": "239.255.255.250",
+        "query": "driver"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "Camera account",
+  "account_login": "username",
+  "errors": {
+    "unreachable": "The camera does not answer. Is it on and on the same network as the controller? Is ONVIF switched on in its own app?",
+    "auth_failed": "The camera did not take the user name and password. Give the camera's own account (some cameras need a separate ONVIF user, made in their app or web page).",
+    "unsupported": "The camera does not offer this over ONVIF.",
+    "protocol_error": "The camera gave an unexpected answer. Try again; if it stays, restart the camera."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found on the network; the camera's user name and password are asked for (ONVIF may have to be switched on in its app first)."
+  }
+}

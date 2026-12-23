@@ -1,0 +1,40 @@
+{
+  "id": "deye",
+  "name": "Deye inverter",
+  "version": 1,
+  "transport": "wifi",
+  "iot_class": "local_polling",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "udp_scan": {
+        "port": 48899,
+        "message": "WIFIKIT-214028-READ"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "account": "Logger serial number",
+  "account_login": "key",
+  "address_hint": "The data logger's IP address, e.g. 192.168.1.50; without it, the RS485 port: modbus://host:502, rtu://host:port (an RS485 converter) or serial:/dev/ttyUSB0 (a USB adapter), ?unit=1 when another.",
+  "description": "Deye inverters on the home network through their Solarman data logger, or straight on their RS485 port (Modbus TCP, an RS485 converter, a USB-RS485 adapter): the single- and three-phase hybrids (SG0xLP1, SG0xLP3, SG01HP3) with their battery and its packs, the string inverters and the microinverters. Everything Home Assistant reads: PV strings, production, the house's consumption, the grid per phase and its CTs, the backup output, the generator port, the battery and its BMS, each battery pack, temperatures, status, faults, the clock; worked out: PV power, losses, the battery's state, cycles, health and usable capacity. Settable: every setting Home Assistant has (work mode, selling, peak shaving, energy pattern, the battery's currents, levels and voltages, grid and generator charging, the six time-of-use programs with their days and voltages, the generator, SmartLoad and AC coupling, a microinverter's limit, the clock); the grid protection limits as installer's settings (admins only, after a question).",
+  "quality": "draft",
+  "difficulty": {
+    "level": "medium",
+    "note": "Found on the home network, or added by its logger's IP address. The logger must first be on the home network (Solarman Smart app)."
+  },
+  "errors": {
+    "unreachable": "The data logger does not answer at this address, or did not tell its serial number. Is the address right, and is the logger on the home network? If it answers but does not tell its serial number, give it (on the logger's label, SN).",
+    "timeout": "The data logger answered without the inverter. A string inverter or a microinverter sleeps at night; else check the cable between the logger and the inverter.",
+    "protocol_error": "The inverter gave an answer we do not understand. It may be a model we do not know yet.",
+    "unsupported": "The inverter does not allow this (its model or firmware does not have it).",
+    "invalid_value": "This value is not allowed here (out of range, levels in the wrong order, or a program line in the wrong form)."
+  }
+}

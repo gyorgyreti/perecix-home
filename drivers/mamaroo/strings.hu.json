@@ -1,0 +1,30 @@
+{
+  "name": "4moms mamaRoo babahinta",
+  "pairing": {
+    "confirm_device": "Ezt a mamaRoo babahintát találtuk a közelben. Párosítás, gomb és fiók nem kell hozzá; a telefonos app nyugodtan maradhat."
+  },
+  "values": {
+    "motion_1": "Mozgás 1",
+    "motion_2": "Mozgás 2",
+    "motion_3": "Mozgás 3",
+    "motion_4": "Mozgás 4",
+    "motion_5": "Mozgás 5",
+    "track_1": "Hang 1",
+    "track_2": "Hang 2",
+    "track_3": "Hang 3",
+    "track_4": "Hang 4",
+    "track_5": "Hang 5",
+    "track_6": "Hang 6"
+  },
+  "errors": {
+    "unreachable": "A hinta nem érhető el Bluetooth-on. Be van dugva, és a vezérlő közelében van?",
+    "unsupported": "Ezen a gépen nincs Bluetooth-támogatás a hintához.",
+    "timeout": "A hinta nem jelentkezett időben.",
+    "invalid_value": "A hinta nem fogadta el a beállítást."
+  },
+  "title": "4moms mamaRoo babahinta",
+  "description": "4moms mamaRoo babahinták (mamaRoo 4) Bluetooth LE-n, helyben, párosítás, fiók és felhő nélkül: be/ki, mozgás 5 programmal és 5 sebességgel, 6 hang 5 hangerővel, leállítási időzítő, a beépített automatikus kikapcsolás. Automatizálás a mozgó hintát módosíthatja, de el nem indíthatja (biztonsági szabály).",
+  "labels": {
+    "Found over Bluetooth; one click (the controller has to be near it).": "Bluetooth-on magától megtalálja; egy kattintás (a vezérlő legyen a közelében)."
+  }
+}

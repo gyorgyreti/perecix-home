@@ -1,0 +1,46 @@
+{
+  "description": "An ONVIF camera's channel is built from what it tells about itself (its profiles, PTZ node and event topics), so the table only names the kinds: a fixed camera, a camera that pans, tilts and zooms, and a video doorbell (it reports a visitor).",
+  "templates": {
+    "fixed": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {"type": "camera", "device_class": "camera", "supported": ["on_off", "snapshot", "mjpeg", "privacy", "motion_detection"]},
+          {"type": "event", "label": "Camera events", "events": ["motion", "person", "vehicle", "sound", "tamper", "io_input", "storage_failure"]},
+          {"type": "button", "category": "config", "label": "Restart", "confirm": true},
+          {"type": "button", "instance": 2, "category": "config", "label": "Set the clock"}
+        ]
+      }
+    ],
+    "ptz": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {"type": "camera", "device_class": "camera", "supported": ["on_off", "snapshot", "mjpeg", "privacy", "motion_detection"]},
+          {"type": "event", "label": "Camera events", "events": ["motion", "person", "vehicle", "sound", "tamper", "io_input", "storage_failure"]},
+          {"type": "ptz", "supported": ["continuous", "relative", "absolute", "pan", "tilt", "zoom", "presets", "home"]},
+          {"type": "binary", "category": "config", "label": "Infrared light", "access": ["read", "write"]},
+          {"type": "button", "category": "config", "label": "Restart", "confirm": true},
+          {"type": "button", "instance": 2, "category": "config", "label": "Set the clock"},
+          {"type": "button", "instance": 3, "category": "config", "label": "Wiper"}
+        ]
+      }
+    ],
+    "doorbell": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {"type": "camera", "device_class": "doorbell", "supported": ["on_off", "snapshot", "mjpeg", "privacy", "motion_detection"]},
+          {"type": "event", "label": "Camera events", "events": ["motion", "person", "vehicle", "sound", "doorbell", "tamper", "io_input", "storage_failure"]},
+          {"type": "button", "category": "config", "label": "Restart", "confirm": true},
+          {"type": "button", "instance": 2, "category": "config", "label": "Set the clock"}
+        ]
+      }
+    ]
+  },
+  "models": [
+    {"match": {"kind": "ptz"}, "name": "ONVIF PTZ camera", "uses": "ptz"},
+    {"match": {"kind": "fixed"}, "name": "ONVIF camera", "uses": "fixed"},
+    {"match": {"kind": "doorbell"}, "name": "ONVIF video doorbell", "uses": "doorbell"}
+  ]
+}

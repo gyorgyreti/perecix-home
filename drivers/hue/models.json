@@ -1,0 +1,25 @@
+{
+  "description": "One Hue Bridge; its lights become channels by their number on the bridge (each with the colour modes and effects it has), its rooms and zones from 1000, its sensors and switches from 2000, the bridge itself 3000 (the example channel shows a colour light).",
+  "models": [
+    {
+      "match": {
+        "modelid": "BSB00*"
+      },
+      "name": "Philips Hue Bridge",
+      "channels": [
+        {
+          "channel": 1,
+          "capabilities": [
+            {
+              "type": "light",
+              "color_modes": [
+                "rgb",
+                "color_temp"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

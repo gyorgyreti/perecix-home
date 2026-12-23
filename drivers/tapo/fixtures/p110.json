@@ -1,0 +1,110 @@
+{
+  "description": "Answers of a simulated Tapo P110 (made from the mock, by the field names other projects recorded; not from a real device yet).",
+  "component_nego": {
+    "error_code": 0,
+    "result": {
+      "component_list": [
+        {
+          "id": "device",
+          "ver_code": 1
+        },
+        {
+          "id": "firmware",
+          "ver_code": 1
+        },
+        {
+          "id": "quick_setup",
+          "ver_code": 1
+        },
+        {
+          "id": "time",
+          "ver_code": 1
+        },
+        {
+          "id": "wireless",
+          "ver_code": 1
+        },
+        {
+          "id": "schedule",
+          "ver_code": 1
+        },
+        {
+          "id": "countdown",
+          "ver_code": 1
+        },
+        {
+          "id": "default_states",
+          "ver_code": 1
+        },
+        {
+          "id": "led",
+          "ver_code": 1
+        },
+        {
+          "id": "cloud_connect",
+          "ver_code": 1
+        },
+        {
+          "id": "iot_cloud",
+          "ver_code": 1
+        },
+        {
+          "id": "device_local_time",
+          "ver_code": 1
+        },
+        {
+          "id": "inherit",
+          "ver_code": 1
+        },
+        {
+          "id": "auto_off",
+          "ver_code": 1
+        },
+        {
+          "id": "energy_monitoring",
+          "ver_code": 1
+        },
+        {
+          "id": "child_protection",
+          "ver_code": 1
+        }
+      ]
+    }
+  },
+  "get_device_info": {
+    "error_code": 0,
+    "result": {
+      "device_id": "80225C628B002D2C0000",
+      "fw_ver": "1.3.1 Build 240621 Rel.162048",
+      "hw_ver": "1.0",
+      "type": "SMART.TAPOPLUG",
+      "model": "P110(EU)",
+      "mac": "5C-62-8B-00-2D-2C",
+      "nickname": "VGFwbyBQMTEw",
+      "ip": "198.51.100.20",
+      "ssid": "T3R0aG9u",
+      "signal_level": 3,
+      "rssi": -48,
+      "region": "Europe/Budapest",
+      "overheated": false,
+      "lang": "hu_HU",
+      "specs": "",
+      "time_diff": 60,
+      "device_on": true,
+      "on_time": 0,
+      "auto_off_status": "off",
+      "auto_off_remain_time": 0
+    }
+  },
+  "get_energy_usage": {
+    "error_code": 0,
+    "result": {
+      "current_power": 45200,
+      "today_energy": 320,
+      "month_energy": 8450,
+      "today_runtime": 300,
+      "month_runtime": 9000,
+      "local_time": "2026-12-03 12:00:00"
+    }
+  }
+}

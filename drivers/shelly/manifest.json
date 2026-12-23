@@ -1,0 +1,37 @@
+{
+  "id": "shelly",
+  "name": "Shelly (Gen1–Gen4, local)",
+  "version": 1,
+  "description": "Shelly devices on the home network, without the cloud: Gen2/Gen3/Gen4 over JSON-RPC (HTTP, WebSocket push), Gen1 over HTTP (CoIoT push); battery devices, devices behind a Range Extender, BLU devices through a Shelly gateway.",
+  "transport": "wifi",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [],
+  "discovery": [
+    {
+      "mdns": "_shelly._tcp"
+    },
+    {
+      "mdns": "_http._tcp"
+    }
+  ],
+  "pairing": [
+    "confirm_device",
+    "choose_channels"
+  ],
+  "errors": {
+    "unreachable": "The Shelly does not answer. Is it on and on the same network?",
+    "auth_failed": "The Shelly is password protected, or the password given is wrong. Give its password (set on the Shelly's own web page, user: admin).",
+    "unsupported": "The driver does not know this Shelly type yet.",
+    "busy": "The Shelly does not take remote commands now (e.g. the circuit breaker's safety lock is on)."
+  },
+  "quality": "draft",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found on the network; a protected one asks for its password."
+  }
+}

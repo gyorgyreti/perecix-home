@@ -1,0 +1,31 @@
+# Not a package to install: the project is run from its folder (python edge.py, python -m tools.dev). This file holds
+# the tools' settings. The controllers run Python 3.11 (devtool/python/build_runtime.py), the central 3.11 or newer.
+[project]
+name = "george-home"
+requires-python = ">=3.11"
+dynamic = ["version"]  # the VERSION file
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = ["node_modules", "dist", "reports", "research_notes", "devtool/public", "central/public"]
+
+[tool.ruff.lint]
+# pyflakes (unused or undefined names, imports), pycodestyle errors, bugbear's likely bugs, import order, pyupgrade's
+# safe parts. The project's own style (long lines in docstrings, "%" formatting) is not policed.
+select = ["F", "E", "W", "B", "I"]
+ignore = [
+  "E501",   # line length: the formatter-free code has long lines where they read better
+  "E731",   # a lambda assigned to a name: used for short callbacks
+  "B008",   # calls in default arguments: Path(...) defaults
+  "B904",   # raise ... from err inside except: the original error is logged where it matters
+  "B905",   # zip() without strict=: the zipped lists are of one length by construction
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests and developer scripts put the project on sys.path before importing it.
+"tests/*" = ["E402"]
+"devtool/python/*" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["controller", "server", "tools", "drivers", "devtool"]

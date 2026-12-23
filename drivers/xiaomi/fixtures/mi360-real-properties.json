@@ -1,0 +1,226 @@
+{
+  "_about": "A real Xiaomi Mi 360° Camera (1080p) (MIoT chuangmi.camera.026c02), read once on the home network (miIO get_properties, read only). Its device id is made up.",
+  "model": "chuangmi.camera.026c02",
+  "get_properties": {
+    "params": [
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 1
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 1
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 3
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 2
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 5
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 8
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 6
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 9
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 2
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 3
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 4
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 5
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 1
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 2
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 3
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 4
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 7
+      },
+      {
+        "did": "100000001",
+        "siid": 3,
+        "piid": 1
+      }
+    ],
+    "result": [
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 1,
+        "value": true,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 1,
+        "value": true,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 3,
+        "value": 0,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 2,
+        "value": 0,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 5,
+        "value": false,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 8,
+        "value": false,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 6,
+        "value": true,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 9,
+        "value": true,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 2,
+        "value": 5,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 3,
+        "value": 0,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 4,
+        "value": "00:00:00",
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 5,
+        "piid": 5,
+        "value": "23:59:00",
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 1,
+        "value": 1,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 2,
+        "value": 2304,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 3,
+        "value": 0,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 4,
+        "piid": 4,
+        "value": 2304,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 2,
+        "piid": 7,
+        "value": 0,
+        "code": 0
+      },
+      {
+        "did": "100000001",
+        "siid": 3,
+        "piid": 1,
+        "value": false,
+        "code": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "comment": "A made-up household at noon: 10 kW inverter, 6 kW of sun, a 1.4 kW house load, a 10 kWh battery. Serials are invented.",
+  "sun": 6000,
+  "load": 1400,
+  "rated_power": 10000,
+  "soc": 58,
+  "battery_capacity_wh": 10240,
+  "energy": {
+    "pv": 23456.7,
+    "day": 18.3,
+    "export": 9876.5,
+    "import": 3456.7,
+    "load": 15678.9,
+    "charge": 2345.6,
+    "discharge": 2101.2
+  }
+}

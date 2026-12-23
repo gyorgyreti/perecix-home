@@ -1,0 +1,68 @@
+{
+  "description": "A Shelly Plus 2PM's answers in the documented Gen2 RPC shape (values made up), for the mock and the tests.",
+  "device_info": {
+    "id": "shellyplus2pm-a8032ab1c2d3",
+    "mac": "A8032AB1C2D3",
+    "model": "SNSW-102P16EU",
+    "gen": 2,
+    "fw_id": "20240625-122251/1.3.3-gbdfd9b3",
+    "ver": "1.3.3",
+    "app": "Plus2PM",
+    "auth_en": false,
+    "auth_domain": null,
+    "profile": "switch"
+  },
+  "status": {
+    "switch:0": {
+      "id": 0,
+      "source": "init",
+      "output": true,
+      "apower": 42.7,
+      "voltage": 230.4,
+      "current": 0.21,
+      "aenergy": {
+        "total": 1532.4,
+        "by_minute": [
+          0,
+          0,
+          0
+        ],
+        "minute_ts": 1764000000
+      },
+      "temperature": {
+        "tC": 41.2
+      }
+    },
+    "switch:1": {
+      "id": 1,
+      "source": "init",
+      "output": false,
+      "apower": 0.0,
+      "voltage": 230.4,
+      "current": 0.0,
+      "aenergy": {
+        "total": 87.0,
+        "by_minute": [
+          0,
+          0,
+          0
+        ],
+        "minute_ts": 1764000000
+      },
+      "temperature": {
+        "tC": 41.2
+      }
+    },
+    "sys": {
+      "mac": "A8032AB1C2D3",
+      "uptime": 86400,
+      "available_updates": {}
+    },
+    "wifi": {
+      "sta_ip": "192.168.0.80",
+      "status": "got ip",
+      "ssid": "Otthon",
+      "rssi": -58
+    }
+  }
+}

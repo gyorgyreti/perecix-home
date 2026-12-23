@@ -1,0 +1,10 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["drivers/*/manifest.json"], "url": "./devtool/schemas/manifest.schema.json" },
+    { "fileMatch": ["drivers/*/models.json"], "url": "./devtool/schemas/models.schema.json" },
+    { "fileMatch": ["drivers/*/strings.hu.json"], "url": "./devtool/schemas/strings.schema.json" }
+  ],
+  "python.analysis.extraPaths": ["."],
+  "python.analysis.typeCheckingMode": "basic",
+  "files.exclude": { "**/__pycache__": true }
+}

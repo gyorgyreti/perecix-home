@@ -1,0 +1,6728 @@
+{
+  "description": "Tuya products by their product key (from the device's own announcement), or by the DPs they report (a second socket switch: a power strip). The DPs of a smart plug are the usual ones (1 switch, 9 countdown (s, shown in minutes), 17 energy Wh, 18 mA, 19 W x10, 20 V x10, 38 power-on state, 40 indicator light, 41 child lock); a power strip's sockets are 1-4 with their countdowns 9-12 and USB 7. A product that differs gets its own line. What a device never sends (a plug without a meter, a strip with three sockets) is left out at run time. A light, a sensor, a cover, a thermostat, a fan or a humidifier is known by the Tuya category the cloud gave with its key (\"dj\" a bulb, \"wsdcg\" a thermometer, \"cl\" a curtain…), a v2 light also by its DP 20 switch; their DPs are Tuya's usual schemas for the category (see NOTES.md: what is checked on a real device and what is assumed).",
+  "templates": {
+    "smart_plug": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "dp": {
+                "on": "1"
+              }
+            }
+          },
+          {
+            "type": "power_meter",
+            "category": "main",
+            "driver": {
+              "dp": {
+                "power": [
+                  "19",
+                  10
+                ],
+                "voltage": [
+                  "20",
+                  10
+                ],
+                "current": [
+                  "18",
+                  1000
+                ],
+                "energy": [
+                  "17",
+                  1000
+                ],
+                "returned_energy": {
+                  "code": [
+                    "pro_add_ele",
+                    "reverse_energy_total"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "9",
+                  "per": 60
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "config",
+            "label": "Power-on state",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "power_off",
+              "power_on",
+              "last"
+            ],
+            "titles": {
+              "power_off": "Off",
+              "power_on": "On",
+              "last": "As before the outage"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "38",
+                  "map": {
+                    "power_off": "power_off",
+                    "power_on": "power_on",
+                    "last": "last",
+                    "0": "power_off",
+                    "1": "power_on",
+                    "2": "last",
+                    "off": "power_off",
+                    "on": "power_on",
+                    "memory": "last"
+                  },
+                  "families": [
+                    [
+                      "power_off",
+                      "power_on",
+                      "last"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2"
+                    ],
+                    [
+                      "off",
+                      "on",
+                      "memory"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Indicator light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "relay",
+              "pos",
+              "none"
+            ],
+            "titles": {
+              "relay": "Shows the switch state",
+              "pos": "Lit while off (to find the plug)",
+              "none": "Off"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "40",
+                  "map": {
+                    "relay": "relay",
+                    "pos": "pos",
+                    "none": "none"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "41"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 9,
+            "category": "config",
+            "label": "Backlight",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_backlight"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "config",
+            "label": "Power warning threshold",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 50000,
+            "step": 1,
+            "unit": "W",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "warn_power1",
+                    "warn_power"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "robot_vacuum_lidar": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "vacuum",
+            "fan_speeds": [
+              "closed",
+              "gentle",
+              "normal",
+              "strong",
+              "max"
+            ],
+            "modes": [
+              "smart"
+            ],
+            "supported": [
+              "start",
+              "pause",
+              "stop",
+              "return_home",
+              "locate"
+            ],
+            "note": "Local control: the device is reached on the home network, without the cloud. Its map, rooms, zones, no-go areas and virtual walls are only in the maker's cloud for now: use the Smart Life app (or the maker's own app) for them.",
+            "driver": {
+              "dp": {
+                "activity": {
+                  "dp": "5",
+                  "map": {
+                    "smart": "cleaning",
+                    "cleaning": "cleaning",
+                    "zone_clean": "cleaning",
+                    "part_clean": "cleaning",
+                    "wall_clean": "cleaning",
+                    "spot_clean": "cleaning",
+                    "mop_clean": "cleaning",
+                    "goto_pos": "cleaning",
+                    "pos_arrived": "cleaning",
+                    "pos_unarrive": "cleaning",
+                    "paused": "paused",
+                    "goto_charge": "returning",
+                    "charging": "docked",
+                    "charge_done": "docked",
+                    "standby": "idle",
+                    "sleep": "idle",
+                    "fault": "error",
+                    "in_trouble": "error",
+                    "select_room": "cleaning",
+                    "seek_dust_bucket": "returning",
+                    "collecting_dust": "docked"
+                  },
+                  "default": "idle"
+                },
+                "fan_speed": "9",
+                "mode": "4",
+                "error": {
+                  "dp": "28",
+                  "fault": [
+                    "edge_sweep",
+                    "middle_sweep",
+                    "left_wheel",
+                    "right_wheel",
+                    "garbage_box",
+                    "land_check",
+                    "collision",
+                    "wheel_trap",
+                    "low_power",
+                    "poweroff",
+                    "cannot_upgrade",
+                    "edge_trap",
+                    "cannt_arrive",
+                    "td_err",
+                    "lidar_cover",
+                    "lidar_speed_err",
+                    "lidar_point_err",
+                    "psd_dirty",
+                    "side_sweep",
+                    "fan_speed_err",
+                    "dustbox_out",
+                    "dustbox_full",
+                    "dustbox_fullout",
+                    "trapped",
+                    "pick_up",
+                    "no_water_box",
+                    "water_box_empty",
+                    "forbid_area",
+                    "findcharge_fail",
+                    "battery_err"
+                  ]
+                }
+              },
+              "actions": {
+                "start": {
+                  "4": "smart",
+                  "1": true
+                },
+                "pause": {
+                  "2": true
+                },
+                "stop": {
+                  "1": false
+                },
+                "return_home": {
+                  "3": true
+                },
+                "locate": {
+                  "11": true
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "driver": {
+              "dp": {
+                "value": "8"
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "main",
+            "label": "Work mode",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "only_sweep",
+              "only_mop",
+              "both_work"
+            ],
+            "driver": {
+              "dp": {
+                "value": "41"
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "main",
+            "label": "Water level",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "closed",
+              "low",
+              "middle",
+              "high"
+            ],
+            "driver": {
+              "dp": {
+                "value": "10"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Mop attached",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "40",
+                  "map": {
+                    "installed": true,
+                    "none": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Y-pattern mopping",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "48"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "Carpet boost",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "45"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 4,
+            "category": "config",
+            "label": "Do not disturb",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "25"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 5,
+            "category": "config",
+            "label": "Resume after charging",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "27"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 6,
+            "category": "config",
+            "label": "Room-specific settings",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "39"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Volume",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 100,
+            "step": 10,
+            "unit": "%",
+            "driver": {
+              "dp": {
+                "value": "26"
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "config",
+            "label": "Voice language",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "english",
+              "german",
+              "french",
+              "spanish",
+              "italian",
+              "portuguese",
+              "russian",
+              "latin",
+              "japanese",
+              "korean",
+              "chinese_simplified",
+              "chinese_traditional"
+            ],
+            "driver": {
+              "dp": {
+                "value": "36"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Last cleaning: time",
+            "tile": true,
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 9999,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": "6"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 3,
+            "category": "diagnostic",
+            "label": "Last cleaning: area",
+            "tile": true,
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 9999,
+            "unit": "m²",
+            "driver": {
+              "dp": {
+                "value": "7"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 4,
+            "category": "diagnostic",
+            "label": "Total cleaned area",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 99999,
+            "unit": "m²",
+            "driver": {
+              "dp": {
+                "value": "29"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 5,
+            "category": "diagnostic",
+            "label": "Cleanings",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 99999,
+            "driver": {
+              "dp": {
+                "value": "30"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 6,
+            "category": "diagnostic",
+            "label": "Total cleaning time",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 99999,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": "31"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 10,
+            "category": "diagnostic",
+            "label": "Side brush",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "17",
+                  "life": 9000
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 11,
+            "category": "diagnostic",
+            "label": "Side brush: hours left",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 150,
+            "unit": "h",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "17",
+                  "life": 9000,
+                  "hours": true
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 6,
+            "category": "config",
+            "label": "Reset: Side brush",
+            "driver": {
+              "actions": {
+                "press": {
+                  "18": true
+                }
+              }
+            },
+            "confirm": true
+          },
+          {
+            "type": "number",
+            "instance": 12,
+            "category": "diagnostic",
+            "label": "Main brush",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "19",
+                  "life": 18000
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 13,
+            "category": "diagnostic",
+            "label": "Main brush: hours left",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 300,
+            "unit": "h",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "19",
+                  "life": 18000,
+                  "hours": true
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 7,
+            "category": "config",
+            "label": "Reset: Main brush",
+            "driver": {
+              "actions": {
+                "press": {
+                  "20": true
+                }
+              }
+            },
+            "confirm": true
+          },
+          {
+            "type": "number",
+            "instance": 14,
+            "category": "diagnostic",
+            "label": "Filter",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "21",
+                  "life": 9000
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 15,
+            "category": "diagnostic",
+            "label": "Filter: hours left",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 150,
+            "unit": "h",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "21",
+                  "life": 9000,
+                  "hours": true
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 8,
+            "category": "config",
+            "label": "Reset: Filter",
+            "driver": {
+              "actions": {
+                "press": {
+                  "22": true
+                }
+              }
+            },
+            "confirm": true
+          },
+          {
+            "type": "number",
+            "instance": 16,
+            "category": "diagnostic",
+            "label": "Mop",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "23",
+                  "life": 9000
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 17,
+            "category": "diagnostic",
+            "label": "Mop: hours left",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 150,
+            "unit": "h",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "23",
+                  "life": 9000,
+                  "hours": true
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 9,
+            "category": "config",
+            "label": "Reset: Mop",
+            "driver": {
+              "actions": {
+                "press": {
+                  "24": true
+                }
+              }
+            },
+            "confirm": true
+          },
+          {
+            "type": "text",
+            "category": "diagnostic",
+            "label": "Firmware",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "34",
+                  "info": "Firmware_Version"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 10,
+            "category": "config",
+            "label": "Mute voice",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "voice_switch"
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 10,
+            "category": "config",
+            "label": "Reset the map",
+            "confirm": true,
+            "driver": {
+              "actions": {
+                "press": {
+                  "code:reset_map": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Remote control",
+        "capabilities": [
+          {
+            "type": "button",
+            "instance": 1,
+            "label": "Forward",
+            "driver": {
+              "actions": {
+                "press": {
+                  "12": "forward"
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 2,
+            "label": "Turn left",
+            "driver": {
+              "actions": {
+                "press": {
+                  "12": "turn_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 3,
+            "label": "Turn right",
+            "driver": {
+              "actions": {
+                "press": {
+                  "12": "turn_right"
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 4,
+            "label": "Stop",
+            "driver": {
+              "actions": {
+                "press": {
+                  "12": "stop"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "power_strip": [
+      {
+        "channel": 1,
+        "label": "Socket 1",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "dp": {
+                "on": "1"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "9",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Socket 2",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "dp": {
+                "on": "2"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "10",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "Socket 3",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "dp": {
+                "on": "3"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "11",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 4,
+        "label": "Socket 4",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "driver": {
+              "dp": {
+                "on": "4"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "12",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 5,
+        "label": "USB",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "driver": {
+              "dp": {
+                "on": "7"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 6,
+        "label": "Socket 5",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_5"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_5",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 7,
+        "label": "Socket 6",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "outlet",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_6"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_6",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 99,
+        "label": "Whole strip",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "category": "main",
+            "driver": {
+              "dp": {
+                "power": [
+                  "19",
+                  10
+                ],
+                "voltage": [
+                  "20",
+                  10
+                ],
+                "current": [
+                  "18",
+                  1000
+                ],
+                "energy": [
+                  "17",
+                  1000
+                ],
+                "returned_energy": {
+                  "code": [
+                    "pro_add_ele",
+                    "reverse_energy_total"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "config",
+            "label": "Power-on state",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "power_off",
+              "power_on",
+              "last"
+            ],
+            "titles": {
+              "power_off": "Off",
+              "power_on": "On",
+              "last": "As before the outage"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "38",
+                  "map": {
+                    "power_off": "power_off",
+                    "power_on": "power_on",
+                    "last": "last",
+                    "0": "power_off",
+                    "1": "power_on",
+                    "2": "last",
+                    "off": "power_off",
+                    "on": "power_on",
+                    "memory": "last"
+                  },
+                  "families": [
+                    [
+                      "power_off",
+                      "power_on",
+                      "last"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2"
+                    ],
+                    [
+                      "off",
+                      "on",
+                      "memory"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Indicator light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "relay",
+              "pos",
+              "none"
+            ],
+            "titles": {
+              "relay": "Shows the switch state",
+              "pos": "Lit while off (to find the plug)",
+              "none": "Off"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "40",
+                  "map": {
+                    "relay": "relay",
+                    "pos": "pos",
+                    "none": "none"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": "41"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 9,
+            "category": "config",
+            "label": "Backlight",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_backlight"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "config",
+            "label": "Power warning threshold",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 50000,
+            "step": 1,
+            "unit": "W",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "warn_power1",
+                    "warn_power"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "light_v2": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "light",
+            "driver": {
+              "dp": {
+                "light": {
+                  "on": "20",
+                  "mode": "21",
+                  "bright": "22",
+                  "temp": "23",
+                  "colour": "24",
+                  "format": "v2"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "26",
+                  "per": 60
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Do not disturb",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "do_not_disturb"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Energy saving",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_save_energy"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Night light",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "light",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_night_light"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "Second light",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "light",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_1"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "Brightness",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1000,
+            "step": 1,
+            "unit": "%",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "bright_value_1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "light_v1": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "light",
+            "driver": {
+              "dp": {
+                "light": {
+                  "on": "1",
+                  "mode": "2",
+                  "bright": "3",
+                  "temp": "4",
+                  "colour": "5",
+                  "format": "v1"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Do not disturb",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "do_not_disturb"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Energy saving",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_save_energy"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Night light",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "light",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_night_light"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "Second light",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "light",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_1"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "Brightness",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1000,
+            "step": 1,
+            "unit": "%",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "bright_value_1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sensor_climate": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "va_temperature",
+                    "temp_current"
+                  ],
+                  "dp": "1",
+                  "scale": 10
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "va_humidity",
+                    "humidity_value",
+                    "humidity_current"
+                  ],
+                  "dp": "2"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery_low",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "battery_state",
+                  "dp": "3",
+                  "map": {
+                    "low": true,
+                    "middle": false,
+                    "high": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ],
+                  "dp": "4"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "External probe",
+            "access": [
+              "read"
+            ],
+            "min": -50,
+            "max": 150,
+            "unit": "°C",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "ext_temp"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:illuminance",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "bright_value"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Tamper alarm",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temper_alarm"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sensor_contact": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "sensor:contact",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "doorcontact_state",
+                    "switch"
+                  ],
+                  "dp": "1"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ],
+                  "dp": "2"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Tamper alarm",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temper_alarm"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sensor_motion": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "sensor:motion",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "pir",
+                  "dp": "1",
+                  "map": {
+                    "pir": true,
+                    "none": false
+                  },
+                  "default": false
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ],
+                  "dp": "4"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Tamper alarm",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temper_alarm"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sensor_smoke": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "sensor:smoke",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "1",
+                  "map": {
+                    "alarm": true,
+                    "normal": false,
+                    "1": true,
+                    "2": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 1,
+            "label": "Mute the alarm",
+            "driver": {
+              "actions": {
+                "press": {
+                  "16": true
+                }
+              }
+            },
+            "category": "config"
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Alarm muted",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": "16"
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Smoke density",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1000,
+            "driver": {
+              "dp": {
+                "value": "2"
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Tamper alarm",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": "4"
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Fault",
+            "access": [
+              "read"
+            ],
+            "values": [
+              "none",
+              "serious",
+              "sensor",
+              "probe",
+              "power"
+            ],
+            "titles": {
+              "none": "No fault",
+              "serious": "Serious fault",
+              "sensor": "Sensor fault",
+              "probe": "Probe fault",
+              "power": "Power fault"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "11",
+                  "map": {
+                    "0": "none",
+                    "1": "serious",
+                    "2": "sensor",
+                    "4": "probe",
+                    "8": "power"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 2,
+            "category": "config",
+            "label": "Self-test",
+            "confirm": true,
+            "driver": {
+              "actions": {
+                "press": {
+                  "8": true
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Self-test result",
+            "access": [
+              "read"
+            ],
+            "values": [
+              "checking",
+              "check_success",
+              "check_failure",
+              "others"
+            ],
+            "titles": {
+              "checking": "Testing…",
+              "check_success": "Passed",
+              "check_failure": "Failed",
+              "others": "Other"
+            },
+            "driver": {
+              "dp": {
+                "value": "9"
+              }
+            }
+          },
+          {
+            "type": "sensor:battery_low",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "14",
+                  "map": {
+                    "low": true,
+                    "middle": false,
+                    "high": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": "15"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sensor_leak": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "sensor:leak",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "watersensor_state",
+                  "dp": "1",
+                  "map": {
+                    "1": true,
+                    "2": false,
+                    "alarm": true,
+                    "normal": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery_low",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "battery_state",
+                  "dp": "3",
+                  "map": {
+                    "low": true,
+                    "middle": false,
+                    "high": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ],
+                  "dp": "4"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Tamper alarm",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temper_alarm"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "cover": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "cover",
+            "driver": {
+              "dp": {
+                "position": {
+                  "code": [
+                    "percent_state",
+                    "percent_control"
+                  ],
+                  "dp": "3",
+                  "write_code": "percent_control",
+                  "write": "2"
+                },
+                "state": {
+                  "code": [
+                    "percent_state",
+                    "percent_control"
+                  ],
+                  "dp": "3",
+                  "position_state": true
+                }
+              },
+              "actions": {
+                "open": {
+                  "code:control@1": "open"
+                },
+                "close": {
+                  "code:control@1": "close"
+                },
+                "stop": {
+                  "code:control@1": "stop"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "config",
+            "label": "Motor direction",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "forward",
+              "back"
+            ],
+            "titles": {
+              "forward": "Normal",
+              "back": "Reversed"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "control_back_mode",
+                  "dp": "5",
+                  "map": {
+                    "forward": "forward",
+                    "back": "back"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Reverse direction",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "control_back",
+                    "opposite"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Mode",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "morning",
+              "night"
+            ],
+            "titles": {
+              "morning": "Morning",
+              "night": "Night"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "mode",
+                  "map": {
+                    "morning": "morning",
+                    "night": "night"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Last move took",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1000000,
+            "unit": "s",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "time_total"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Backlight",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_backlight"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Curtain 2",
+        "capabilities": [
+          {
+            "type": "cover",
+            "device_class": "curtain",
+            "needs": [
+              "position"
+            ],
+            "driver": {
+              "dp": {
+                "position": {
+                  "code": [
+                    "percent_state_2",
+                    "percent_control_2"
+                  ],
+                  "write_code": "percent_control_2"
+                },
+                "state": {
+                  "code": [
+                    "percent_state_2",
+                    "percent_control_2"
+                  ],
+                  "position_state": true
+                }
+              },
+              "actions": {
+                "open": {
+                  "code:control_2": "open"
+                },
+                "close": {
+                  "code:control_2": "close"
+                },
+                "stop": {
+                  "code:control_2": "stop"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "Curtain 3",
+        "capabilities": [
+          {
+            "type": "cover",
+            "device_class": "curtain",
+            "needs": [
+              "position"
+            ],
+            "driver": {
+              "dp": {
+                "position": {
+                  "code": [
+                    "percent_state_3",
+                    "percent_control_3"
+                  ],
+                  "write_code": "percent_control_3"
+                },
+                "state": {
+                  "code": [
+                    "percent_state_3",
+                    "percent_control_3"
+                  ],
+                  "position_state": true
+                }
+              },
+              "actions": {
+                "open": {
+                  "code:control_3": "open"
+                },
+                "close": {
+                  "code:control_3": "close"
+                },
+                "stop": {
+                  "code:control_3": "stop"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "thermostat": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "climate",
+            "modes": [
+              "heat",
+              "auto"
+            ],
+            "min": 5,
+            "max": 35,
+            "step": 0.5,
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch",
+                  "dp": "1"
+                },
+                "target_temperature": {
+                  "code": "temp_set",
+                  "dp": "2",
+                  "scale": 10
+                },
+                "current_temperature": {
+                  "code": "temp_current",
+                  "dp": "3",
+                  "scale": 10
+                },
+                "mode": {
+                  "code": "mode",
+                  "dp": "4",
+                  "map": {
+                    "manual": "heat",
+                    "program": "auto"
+                  }
+                }
+              }
+            },
+            "spec_range": "target_temperature",
+            "spec_options": {
+              "modes": "mode"
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "child_lock",
+                  "dp": "6"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Frost protection",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "frost"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Temperature correction",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": -9,
+            "max": 9,
+            "step": 1,
+            "unit": "°C",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temp_correction"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "diagnostic",
+            "label": "Valve open",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "valve_state",
+                  "map": {
+                    "open": true,
+                    "close": false,
+                    "closed": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "fan": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "fan",
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": [
+                    "switch",
+                    "fan_switch",
+                    "switch_fan"
+                  ],
+                  "dp": "1"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "main",
+            "label": "Speed",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "level_1",
+              "level_2",
+              "level_3",
+              "level_4",
+              "level_5",
+              "level_6"
+            ],
+            "titles": {
+              "level_1": "1",
+              "level_2": "2",
+              "level_3": "3",
+              "level_4": "4",
+              "level_5": "5",
+              "level_6": "6"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fan_speed",
+                    "fan_speed_enum",
+                    "speed"
+                  ],
+                  "dp": "3",
+                  "map": {
+                    "1": "level_1",
+                    "2": "level_2",
+                    "3": "level_3",
+                    "4": "level_4",
+                    "5": "level_5",
+                    "6": "level_6"
+                  }
+                }
+              }
+            },
+            "spec_options": {
+              "values": "value"
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Mode",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "normal",
+              "sleep",
+              "nature"
+            ],
+            "titles": {
+              "normal": "Normal",
+              "sleep": "Sleep",
+              "nature": "Natural breeze"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "fan_mode",
+                  "dp": "2",
+                  "map": {
+                    "normal": "normal",
+                    "sleep": "sleep",
+                    "nature": "nature"
+                  }
+                }
+              }
+            },
+            "spec_options": {
+              "values": "value"
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "config",
+            "label": "Direction",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "forward",
+              "reverse"
+            ],
+            "titles": {
+              "forward": "Forward",
+              "reverse": "Reverse"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "fan_direction",
+                  "dp": "8",
+                  "map": {
+                    "forward": "forward",
+                    "reverse": "reverse"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Oscillation",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "switch_horizontal",
+                    "shake",
+                    "swing"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Vertical swing",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_vertical"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "Ionizer",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "anion"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 4,
+            "category": "config",
+            "label": "Humidifying",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "humidifier"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 5,
+            "category": "config",
+            "label": "Oxygen",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "oxygen"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 6,
+            "category": "config",
+            "label": "Natural wind",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "fan_cool"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 7,
+            "category": "config",
+            "label": "Sound",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "fan_beep"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 8,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "child_lock"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 4,
+            "category": "config",
+            "label": "Switch off in",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "1h",
+              "2h",
+              "3h",
+              "4h",
+              "5h",
+              "6h",
+              "7h",
+              "8h",
+              "9h",
+              "10h",
+              "11h",
+              "12h",
+              "24h"
+            ],
+            "titles": {
+              "off": "Off",
+              "1h": "1 h",
+              "2h": "2 h",
+              "3h": "3 h",
+              "4h": "4 h",
+              "5h": "5 h",
+              "6h": "6 h",
+              "7h": "7 h",
+              "8h": "8 h",
+              "9h": "9 h",
+              "10h": "10 h",
+              "11h": "11 h",
+              "12h": "12 h",
+              "24h": "24 h"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_set",
+                  "map": {
+                    "cancel": "off",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "5h": "5h",
+                    "6h": "6h",
+                    "7h": "7h",
+                    "8h": "8h",
+                    "9h": "9h",
+                    "10h": "10h",
+                    "11h": "11h",
+                    "12h": "12h",
+                    "24h": "24h"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Switches off in",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1440,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temp_current"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Light",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "light",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": [
+                    "light",
+                    "switch_led"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "Brightness",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1000,
+            "step": 1,
+            "unit": "%",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "bright_value",
+                    "bright_value_1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "humidifier": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": [
+                    "switch",
+                    "switch_spray"
+                  ],
+                  "dp": "1"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "Target humidity",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 30,
+            "max": 90,
+            "step": 5,
+            "unit": "%",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "humidity_set",
+                  "dp": "13"
+                }
+              }
+            },
+            "spec_range": "value"
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "humidity_current",
+                  "dp": "14"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "config",
+            "label": "Spray mode",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "auto",
+              "health",
+              "baby",
+              "sleep",
+              "humidity",
+              "work"
+            ],
+            "titles": {
+              "auto": "Automatic",
+              "health": "Health",
+              "baby": "Baby",
+              "sleep": "Sleep",
+              "humidity": "Humidity",
+              "work": "Work"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "spray_mode",
+                  "map": {
+                    "auto": "auto",
+                    "health": "health",
+                    "baby": "baby",
+                    "sleep": "sleep",
+                    "humidity": "humidity",
+                    "work": "work"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Spray level",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "level_1",
+              "level_2",
+              "level_3",
+              "level_4",
+              "level_5",
+              "level_6",
+              "level_7",
+              "level_8",
+              "level_9",
+              "level_10"
+            ],
+            "titles": {
+              "level_1": "1",
+              "level_2": "2",
+              "level_3": "3",
+              "level_4": "4",
+              "level_5": "5",
+              "level_6": "6",
+              "level_7": "7",
+              "level_8": "8",
+              "level_9": "9",
+              "level_10": "10"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "level",
+                  "map": {
+                    "level_1": "level_1",
+                    "level_2": "level_2",
+                    "level_3": "level_3",
+                    "level_4": "level_4",
+                    "level_5": "level_5",
+                    "level_6": "level_6",
+                    "level_7": "level_7",
+                    "level_8": "level_8",
+                    "level_9": "level_9",
+                    "level_10": "level_10"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "config",
+            "label": "Mood light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "colour_1",
+              "colour_2",
+              "colour_3",
+              "colour_4",
+              "colour_5"
+            ],
+            "titles": {
+              "off": "Off",
+              "colour_1": "1",
+              "colour_2": "2",
+              "colour_3": "3",
+              "colour_4": "4",
+              "colour_5": "5"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "moodlighting",
+                  "map": {
+                    "0": "off",
+                    "1": "colour_1",
+                    "2": "colour_2",
+                    "3": "colour_3",
+                    "4": "colour_4",
+                    "5": "colour_5"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Sleep",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "sleep"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Sterilization",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "sterilization"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "Sound",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_sound"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 4,
+            "category": "config",
+            "label": "Switch off in",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "1h",
+              "2h",
+              "3h",
+              "4h",
+              "5h",
+              "6h",
+              "7h",
+              "8h",
+              "9h",
+              "10h",
+              "11h",
+              "12h",
+              "24h"
+            ],
+            "titles": {
+              "off": "Off",
+              "1h": "1 h",
+              "2h": "2 h",
+              "3h": "3 h",
+              "4h": "4 h",
+              "5h": "5 h",
+              "6h": "6 h",
+              "7h": "7 h",
+              "8h": "8 h",
+              "9h": "9 h",
+              "10h": "10 h",
+              "11h": "11 h",
+              "12h": "12 h",
+              "24h": "24 h"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_set",
+                  "map": {
+                    "cancel": "off",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "5h": "5h",
+                    "6h": "6h",
+                    "7h": "7h",
+                    "8h": "8h",
+                    "9h": "9h",
+                    "10h": "10h",
+                    "11h": "11h",
+                    "12h": "12h",
+                    "24h": "24h"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Switches off in",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1440,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temp_current"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "button",
+            "instance": 10,
+            "label": "Scene",
+            "confirm": false
+          }
+        ]
+      }
+    ],
+    "air_conditioner": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "climate",
+            "modes": [
+              "cool",
+              "heat",
+              "dry",
+              "fan_only",
+              "auto"
+            ],
+            "fan_modes": [
+              "auto",
+              "quiet",
+              "low",
+              "medium_low",
+              "medium",
+              "medium_high",
+              "high",
+              "turbo"
+            ],
+            "swing_modes": [
+              "default",
+              "full_swing"
+            ],
+            "swing_horizontal_modes": [
+              "default",
+              "full_swing"
+            ],
+            "min": 16,
+            "max": 31,
+            "step": 1,
+            "spec_options": {
+              "modes": "mode",
+              "fan_modes": "fan_mode",
+              "swing_modes": "swing_mode",
+              "swing_horizontal_modes": "swing_horizontal_mode"
+            },
+            "spec_range": "target_temperature",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch",
+                  "dp": "1"
+                },
+                "target_temperature": {
+                  "code": "temp_set",
+                  "dp": "2",
+                  "scale_auto": true
+                },
+                "current_temperature": {
+                  "code": "temp_current",
+                  "dp": "3",
+                  "scale_auto": "2"
+                },
+                "mode": {
+                  "code": "mode",
+                  "map": {
+                    "cold": "cool",
+                    "hot": "heat",
+                    "wet": "dry",
+                    "wind": "fan_only",
+                    "auto": "auto"
+                  }
+                },
+                "fan_mode": {
+                  "code": [
+                    "fan_speed_enum",
+                    "windspeed",
+                    "fan_speed"
+                  ],
+                  "map": {
+                    "auto": "auto",
+                    "mute": "quiet",
+                    "low": "low",
+                    "low_mid": "medium_low",
+                    "mid": "medium",
+                    "mid_high": "medium_high",
+                    "high": "high",
+                    "strong": "turbo",
+                    "turbo": "turbo",
+                    "1": "low",
+                    "2": "medium_low",
+                    "3": "medium",
+                    "4": "medium_high",
+                    "5": "high",
+                    "6": "turbo"
+                  }
+                },
+                "swing_mode": {
+                  "code": [
+                    "switch_vertical",
+                    "swing",
+                    "shake"
+                  ],
+                  "map": {
+                    "true": "full_swing",
+                    "false": "default"
+                  }
+                },
+                "swing_horizontal_mode": {
+                  "code": "switch_horizontal",
+                  "map": {
+                    "true": "full_swing",
+                    "false": "default"
+                  }
+                },
+                "display_light": {
+                  "code": "light"
+                },
+                "ionizer": {
+                  "code": "anion"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "humidity_current"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Target humidity",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "unit": "%",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "humidity_set"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Eco",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "mode_eco",
+                    "eco"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Sleep",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "sleep"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "Auxiliary heat",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "heat"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 4,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "lock",
+                    "child_lock"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 5,
+            "category": "config",
+            "label": "Beep",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "beep",
+                    "buzzer"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "config",
+            "label": "Switch off in",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "1h",
+              "2h",
+              "3h",
+              "4h",
+              "5h",
+              "6h",
+              "7h",
+              "8h",
+              "9h",
+              "10h",
+              "11h",
+              "12h",
+              "24h"
+            ],
+            "titles": {
+              "off": "Off",
+              "1h": "1 h",
+              "2h": "2 h",
+              "3h": "3 h",
+              "4h": "4 h",
+              "5h": "5 h",
+              "6h": "6 h",
+              "7h": "7 h",
+              "8h": "8 h",
+              "9h": "9 h",
+              "10h": "10 h",
+              "11h": "11 h",
+              "12h": "12 h",
+              "24h": "24 h"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_set",
+                  "map": {
+                    "cancel": "off",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "5h": "5h",
+                    "6h": "6h",
+                    "7h": "7h",
+                    "8h": "8h",
+                    "9h": "9h",
+                    "10h": "10h",
+                    "11h": "11h",
+                    "12h": "12h",
+                    "24h": "24h"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Switches off in",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1440,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Doing now",
+            "access": [
+              "read"
+            ],
+            "values": [
+              "cooling",
+              "heating",
+              "drying",
+              "ventilation",
+              "idle",
+              "off"
+            ],
+            "titles": {
+              "cooling": "Cooling",
+              "heating": "Heating",
+              "drying": "Drying",
+              "ventilation": "Ventilating",
+              "idle": "Idle",
+              "off": "Off"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "work_status",
+                    "work_state"
+                  ],
+                  "map": {
+                    "cooling": "cooling",
+                    "heating": "heating",
+                    "dehumidify": "drying",
+                    "ventilation": "ventilation",
+                    "idle": "idle",
+                    "standby": "idle",
+                    "off": "off"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "config",
+            "label": "Temperature unit on the unit",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "celsius",
+              "fahrenheit"
+            ],
+            "titles": {
+              "celsius": "°C",
+              "fahrenheit": "°F"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "temp_unit_convert",
+                    "c_f"
+                  ],
+                  "map": {
+                    "c": "celsius",
+                    "f": "fahrenheit",
+                    "C": "celsius",
+                    "F": "fahrenheit"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "text",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Fault",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fault",
+                    "fault_alarm"
+                  ],
+                  "fault": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "heater": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "climate",
+            "min": 5,
+            "max": 35,
+            "step": 1,
+            "spec_range": "target_temperature",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch",
+                  "dp": "1"
+                },
+                "target_temperature": {
+                  "code": "temp_set",
+                  "dp": "2",
+                  "scale_auto": true
+                },
+                "current_temperature": {
+                  "code": "temp_current",
+                  "dp": "3",
+                  "scale_auto": "2"
+                },
+                "display_light": {
+                  "code": "light"
+                },
+                "ionizer": {
+                  "code": "anion"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "main",
+            "label": "Heat level",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "level_1",
+              "level_2",
+              "level_3",
+              "level_4"
+            ],
+            "titles": {
+              "level_1": "1",
+              "level_2": "2",
+              "level_3": "3",
+              "level_4": "4"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "level",
+                  "map": {
+                    "1": "level_1",
+                    "2": "level_2",
+                    "3": "level_3",
+                    "4": "level_4"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Mode",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "smart",
+              "auto",
+              "manual",
+              "comfort",
+              "eco",
+              "low",
+              "high",
+              "frost"
+            ],
+            "titles": {
+              "smart": "Smart",
+              "auto": "Automatic",
+              "manual": "Manual",
+              "comfort": "Comfort",
+              "eco": "Eco",
+              "low": "Low",
+              "high": "High",
+              "frost": "Frost protection"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "mode",
+                  "map": {
+                    "smart": "smart",
+                    "auto": "auto",
+                    "manual": "manual",
+                    "comfort": "comfort",
+                    "eco": "eco",
+                    "low": "low",
+                    "high": "high",
+                    "af": "frost",
+                    "antifreeze": "frost"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Eco",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "mode_eco",
+                    "eco"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Oscillation",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "shake",
+                    "swing"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "lock",
+                    "child_lock"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "config",
+            "label": "Switch off in",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "1h",
+              "2h",
+              "3h",
+              "4h",
+              "5h",
+              "6h",
+              "7h",
+              "8h",
+              "9h",
+              "10h",
+              "11h",
+              "12h",
+              "24h"
+            ],
+            "titles": {
+              "off": "Off",
+              "1h": "1 h",
+              "2h": "2 h",
+              "3h": "3 h",
+              "4h": "4 h",
+              "5h": "5 h",
+              "6h": "6 h",
+              "7h": "7 h",
+              "8h": "8 h",
+              "9h": "9 h",
+              "10h": "10 h",
+              "11h": "11 h",
+              "12h": "12 h",
+              "24h": "24 h"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_set",
+                  "map": {
+                    "cancel": "off",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "5h": "5h",
+                    "6h": "6h",
+                    "7h": "7h",
+                    "8h": "8h",
+                    "9h": "9h",
+                    "10h": "10h",
+                    "11h": "11h",
+                    "12h": "12h",
+                    "24h": "24h"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Switches off in",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1440,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 4,
+            "category": "diagnostic",
+            "label": "Doing now",
+            "access": [
+              "read"
+            ],
+            "values": [
+              "heating",
+              "warming",
+              "idle"
+            ],
+            "titles": {
+              "heating": "Heating",
+              "warming": "Keeping warm",
+              "idle": "Idle"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "work_state",
+                    "work_status"
+                  ],
+                  "map": {
+                    "heating": "heating",
+                    "warming": "warming",
+                    "keep_warm": "warming",
+                    "idle": "idle",
+                    "standby": "idle"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "power_meter",
+            "driver": {
+              "dp": {
+                "power": {
+                  "code": [
+                    "work_power",
+                    "cur_power"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 5,
+            "category": "config",
+            "label": "Temperature unit on the unit",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "celsius",
+              "fahrenheit"
+            ],
+            "titles": {
+              "celsius": "°C",
+              "fahrenheit": "°F"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "temp_unit_convert",
+                    "c_f"
+                  ],
+                  "map": {
+                    "c": "celsius",
+                    "f": "fahrenheit",
+                    "C": "celsius",
+                    "F": "fahrenheit"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "text",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Fault",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fault",
+                    "fault_alarm"
+                  ],
+                  "fault": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "dehumidifier": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": [
+                    "switch",
+                    "power"
+                  ],
+                  "dp": "1"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "Target humidity",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 35,
+            "max": 80,
+            "step": 5,
+            "unit": "%",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "dehumidify_set_value",
+                    "humidity_set"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "main",
+            "label": "Target humidity",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "10",
+              "15",
+              "20",
+              "25",
+              "30",
+              "35",
+              "40",
+              "45",
+              "50",
+              "55",
+              "60",
+              "65",
+              "70",
+              "75",
+              "80",
+              "85",
+              "90",
+              "95"
+            ],
+            "titles": {
+              "10": "10%",
+              "15": "15%",
+              "20": "20%",
+              "25": "25%",
+              "30": "30%",
+              "35": "35%",
+              "40": "40%",
+              "45": "45%",
+              "50": "50%",
+              "55": "55%",
+              "60": "60%",
+              "65": "65%",
+              "70": "70%",
+              "75": "75%",
+              "80": "80%",
+              "85": "85%",
+              "90": "90%",
+              "95": "95%"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "dehumidify_set_enum",
+                  "map": {
+                    "10": "10",
+                    "15": "15",
+                    "20": "20",
+                    "25": "25",
+                    "30": "30",
+                    "35": "35",
+                    "40": "40",
+                    "45": "45",
+                    "50": "50",
+                    "55": "55",
+                    "60": "60",
+                    "65": "65",
+                    "70": "70",
+                    "75": "75",
+                    "80": "80",
+                    "85": "85",
+                    "90": "90",
+                    "95": "95"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "humidity_indoor",
+                    "humidity_current"
+                  ],
+                  "dp": "6"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "temp_indoor",
+                    "temp_current"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:pm25",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "pm25",
+                    "pm25_value"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Mode",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "dehumidify",
+              "drying",
+              "continuous",
+              "auto",
+              "sleep",
+              "manual"
+            ],
+            "titles": {
+              "dehumidify": "Dehumidify",
+              "drying": "Laundry drying",
+              "continuous": "Continuous",
+              "auto": "Automatic",
+              "sleep": "Sleep",
+              "manual": "Manual"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "mode",
+                  "map": {
+                    "dehumidify": "dehumidify",
+                    "drying": "drying",
+                    "continuous": "continuous",
+                    "auto": "auto",
+                    "sleep": "sleep",
+                    "manual": "manual"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "config",
+            "label": "Fan speed",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "low",
+              "medium",
+              "high",
+              "auto"
+            ],
+            "titles": {
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High",
+              "auto": "Automatic"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fan_speed_enum",
+                    "fan_speed"
+                  ],
+                  "map": {
+                    "low": "low",
+                    "mid": "medium",
+                    "middle": "medium",
+                    "high": "high",
+                    "auto": "auto"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "main",
+            "label": "Water tank full",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fault",
+                    "fault_alarm"
+                  ],
+                  "flag": [
+                    "tankfull",
+                    "water_full",
+                    "FULL",
+                    "full",
+                    "tank_full"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "child_lock",
+                    "lock"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "Sleep",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "sleep"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 4,
+            "category": "config",
+            "label": "UV light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "uv"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 5,
+            "category": "config",
+            "label": "Drying heat",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "heat"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 6,
+            "category": "config",
+            "label": "Light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "light"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 7,
+            "category": "config",
+            "label": "Ionizer",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "anion"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 8,
+            "category": "diagnostic",
+            "label": "Defrosting",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "defrost"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 9,
+            "category": "config",
+            "label": "Swing",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "swing"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 4,
+            "category": "config",
+            "label": "Switch off in",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "1h",
+              "2h",
+              "3h",
+              "4h",
+              "5h",
+              "6h",
+              "7h",
+              "8h",
+              "9h",
+              "10h",
+              "11h",
+              "12h",
+              "24h"
+            ],
+            "titles": {
+              "off": "Off",
+              "1h": "1 h",
+              "2h": "2 h",
+              "3h": "3 h",
+              "4h": "4 h",
+              "5h": "5 h",
+              "6h": "6 h",
+              "7h": "7 h",
+              "8h": "8 h",
+              "9h": "9 h",
+              "10h": "10 h",
+              "11h": "11 h",
+              "12h": "12 h",
+              "24h": "24 h"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_set",
+                  "map": {
+                    "cancel": "off",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "5h": "5h",
+                    "6h": "6h",
+                    "7h": "7h",
+                    "8h": "8h",
+                    "9h": "9h",
+                    "10h": "10h",
+                    "11h": "11h",
+                    "12h": "12h",
+                    "24h": "24h"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "diagnostic",
+            "label": "Switches off in",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1440,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "text",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Fault",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fault",
+                    "fault_alarm"
+                  ],
+                  "fault": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "air_purifier": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "fan",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": [
+                    "switch",
+                    "power"
+                  ],
+                  "dp": "1"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:pm25",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "pm25",
+                    "pm25_value"
+                  ],
+                  "dp": "2"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "main",
+            "label": "Mode",
+            "tile": true,
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "auto",
+              "sleep",
+              "manual",
+              "pollen",
+              "comfortable",
+              "strong"
+            ],
+            "titles": {
+              "auto": "Automatic",
+              "sleep": "Sleep",
+              "manual": "Manual",
+              "pollen": "Pollen",
+              "comfortable": "Comfort",
+              "strong": "Strong"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "mode",
+                  "map": {
+                    "auto": "auto",
+                    "sleep": "sleep",
+                    "manual": "manual",
+                    "pollen": "pollen",
+                    "comfortable": "comfortable",
+                    "comfort": "comfortable",
+                    "strong": "strong"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "main",
+            "label": "Fan speed",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "sleep",
+              "low",
+              "medium",
+              "high",
+              "auto",
+              "level_1",
+              "level_2",
+              "level_3",
+              "level_4",
+              "level_5",
+              "level_6"
+            ],
+            "titles": {
+              "sleep": "Sleep",
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High",
+              "auto": "Automatic",
+              "level_1": "1",
+              "level_2": "2",
+              "level_3": "3",
+              "level_4": "4",
+              "level_5": "5",
+              "level_6": "6"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "speed",
+                    "fan_speed_enum",
+                    "fan_speed"
+                  ],
+                  "map": {
+                    "1": "level_1",
+                    "2": "level_2",
+                    "3": "level_3",
+                    "4": "level_4",
+                    "5": "level_5",
+                    "6": "level_6",
+                    "sleep": "sleep",
+                    "low": "low",
+                    "mid": "medium",
+                    "middle": "medium",
+                    "high": "high",
+                    "auto": "auto"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 3,
+            "category": "diagnostic",
+            "label": "Air quality",
+            "access": [
+              "read"
+            ],
+            "values": [
+              "great",
+              "good",
+              "mild",
+              "medium",
+              "severe"
+            ],
+            "titles": {
+              "great": "Excellent",
+              "good": "Good",
+              "mild": "Fair",
+              "medium": "Poor",
+              "severe": "Very poor"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "air_quality",
+                  "map": {
+                    "great": "great",
+                    "good": "good",
+                    "mild": "mild",
+                    "medium": "medium",
+                    "severe": "severe"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:temperature",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "temp",
+                    "temp_indoor",
+                    "temp_current"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:humidity",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "humidity",
+                    "humidity_indoor",
+                    "humidity_value"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:co2",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "eco2",
+                    "co2_value"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "main",
+            "label": "TVOC",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 5000,
+            "unit": "ppm",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "tvoc",
+                    "voc_value"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 2,
+            "category": "main",
+            "label": "Filter left",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "filter",
+                    "filter_life"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 3,
+            "category": "diagnostic",
+            "label": "Filter days left",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1000,
+            "unit": "d",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "filter_days"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 4,
+            "category": "diagnostic",
+            "label": "Running time in total",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100000000,
+            "unit": "min",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "total_time"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 5,
+            "category": "diagnostic",
+            "label": "Air cleaned in total",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 100000000,
+            "unit": "m³",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "total_pm"
+                }
+              }
+            }
+          },
+          {
+            "type": "button",
+            "instance": 1,
+            "category": "config",
+            "label": "Filter changed (reset)",
+            "confirm": true,
+            "driver": {
+              "actions": {
+                "press": {
+                  "code:filter_reset": true
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Ionizer",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "anion"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "lock",
+                    "child_lock"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "config",
+            "label": "UV light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "uv"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 4,
+            "category": "config",
+            "label": "Humidifying",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "wet"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 5,
+            "category": "config",
+            "label": "Light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "light"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 4,
+            "category": "config",
+            "label": "Switch off in",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "off",
+              "1h",
+              "2h",
+              "3h",
+              "4h",
+              "5h",
+              "6h",
+              "7h",
+              "8h",
+              "9h",
+              "10h",
+              "11h",
+              "12h",
+              "24h"
+            ],
+            "titles": {
+              "off": "Off",
+              "1h": "1 h",
+              "2h": "2 h",
+              "3h": "3 h",
+              "4h": "4 h",
+              "5h": "5 h",
+              "6h": "6 h",
+              "7h": "7 h",
+              "8h": "8 h",
+              "9h": "9 h",
+              "10h": "10 h",
+              "11h": "11 h",
+              "12h": "12 h",
+              "24h": "24 h"
+            },
+            "spec_options": {
+              "values": "value"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_set",
+                  "map": {
+                    "cancel": "off",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "5h": "5h",
+                    "6h": "6h",
+                    "7h": "7h",
+                    "8h": "8h",
+                    "9h": "9h",
+                    "10h": "10h",
+                    "11h": "11h",
+                    "12h": "12h",
+                    "24h": "24h"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 6,
+            "category": "diagnostic",
+            "label": "Switches off in",
+            "access": [
+              "read"
+            ],
+            "min": 0,
+            "max": 1440,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_left"
+                }
+              }
+            }
+          },
+          {
+            "type": "text",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Fault",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fault",
+                    "fault_alarm"
+                  ],
+                  "fault": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "radiator_valve": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "climate",
+            "modes": [
+              "heat",
+              "auto"
+            ],
+            "min": 5,
+            "max": 35,
+            "step": 0.5,
+            "spec_options": {
+              "modes": "mode"
+            },
+            "spec_range": "target_temperature",
+            "needs": [
+              "target_temperature"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch"
+                },
+                "target_temperature": {
+                  "code": "temp_set"
+                },
+                "current_temperature": {
+                  "code": "temp_current"
+                },
+                "mode": {
+                  "code": "mode",
+                  "map": {
+                    "manual": "heat",
+                    "hot": "heat",
+                    "comfortable": "heat",
+                    "auto": "auto",
+                    "schedule": "auto"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "child_lock"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 2,
+            "category": "config",
+            "label": "Open window detection",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "window_check"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 3,
+            "category": "diagnostic",
+            "label": "Window open",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "window_state",
+                  "map": {
+                    "opened": true,
+                    "open": true,
+                    "close": false,
+                    "closed": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 4,
+            "category": "config",
+            "label": "Frost protection",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "frost"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Temperature correction",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": -9,
+            "max": 9,
+            "step": 1,
+            "unit": "°C",
+            "spec_range": "value",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "temp_correction"
+                }
+              }
+            }
+          },
+          {
+            "type": "sensor:battery",
+            "category": "diagnostic",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "battery_percentage",
+                    "va_battery",
+                    "battery_value",
+                    "battery",
+                    "residual_electricity"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "text",
+            "instance": 1,
+            "category": "diagnostic",
+            "label": "Fault",
+            "access": [
+              "read"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": [
+                    "fault",
+                    "fault_alarm"
+                  ],
+                  "fault": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "wall_switch": [
+      {
+        "channel": 1,
+        "label": "Switch 1",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": [
+                    "switch_1",
+                    "switch"
+                  ],
+                  "dp": "1"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_1",
+                  "per": 60,
+                  "dp": "9"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 2,
+        "label": "Switch 2",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_2",
+                  "dp": "2"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_2",
+                  "per": 60,
+                  "dp": "10"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 3,
+        "label": "Switch 3",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_3",
+                  "dp": "3"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_3",
+                  "per": 60,
+                  "dp": "11"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 4,
+        "label": "Switch 4",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_4",
+                  "dp": "4"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_4",
+                  "per": 60,
+                  "dp": "12"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 5,
+        "label": "Switch 5",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_5"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_5",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 6,
+        "label": "Switch 6",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_6"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_6",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 7,
+        "label": "Switch 7",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_7"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_7",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 8,
+        "label": "Switch 8",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_8"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_8",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 9,
+        "label": "Switch 9",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_9"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_9",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 10,
+        "label": "Switch 10",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_10"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_10",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 11,
+        "label": "Switch 11",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_11"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_11",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 12,
+        "label": "Switch 12",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_12"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_12",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 13,
+        "label": "Switch 13",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_13"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_13",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 14,
+        "label": "Switch 14",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_14"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_14",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 15,
+        "label": "Switch 15",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_15"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_15",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 16,
+        "label": "Switch 16",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_16"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_16",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 17,
+        "label": "Switch 17",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_17"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_17",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 18,
+        "label": "Switch 18",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_18"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_18",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 19,
+        "label": "Switch 19",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_19"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_19",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 20,
+        "label": "Switch 20",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_20"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_20",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 21,
+        "label": "Switch 21",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_21"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_21",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 22,
+        "label": "Switch 22",
+        "capabilities": [
+          {
+            "type": "switch",
+            "device_class": "generic",
+            "needs": [
+              "on"
+            ],
+            "driver": {
+              "dp": {
+                "on": {
+                  "code": "switch_22"
+                }
+              }
+            }
+          },
+          {
+            "type": "number",
+            "instance": 1,
+            "category": "config",
+            "label": "Countdown",
+            "access": [
+              "read",
+              "write"
+            ],
+            "min": 0,
+            "max": 1440,
+            "step": 1,
+            "unit": "min",
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "countdown_22",
+                  "per": 60
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "channel": 99,
+        "label": "Whole switch",
+        "capabilities": [
+          {
+            "type": "power_meter",
+            "category": "main",
+            "driver": {
+              "dp": {
+                "power": [
+                  "19",
+                  10
+                ],
+                "voltage": [
+                  "20",
+                  10
+                ],
+                "current": [
+                  "18",
+                  1000
+                ],
+                "energy": [
+                  "17",
+                  1000
+                ],
+                "returned_energy": {
+                  "code": [
+                    "pro_add_ele",
+                    "reverse_energy_total"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 1,
+            "category": "config",
+            "label": "Power-on state",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "power_off",
+              "power_on",
+              "last"
+            ],
+            "titles": {
+              "power_off": "Off",
+              "power_on": "On",
+              "last": "As before the outage"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "38",
+                  "map": {
+                    "power_off": "power_off",
+                    "power_on": "power_on",
+                    "last": "last",
+                    "0": "power_off",
+                    "1": "power_on",
+                    "2": "last",
+                    "off": "power_off",
+                    "on": "power_on",
+                    "memory": "last"
+                  },
+                  "families": [
+                    [
+                      "power_off",
+                      "power_on",
+                      "last"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2"
+                    ],
+                    [
+                      "off",
+                      "on",
+                      "memory"
+                    ]
+                  ],
+                  "code": "relay_status"
+                }
+              }
+            }
+          },
+          {
+            "type": "enum",
+            "instance": 2,
+            "category": "config",
+            "label": "Indicator light",
+            "access": [
+              "read",
+              "write"
+            ],
+            "values": [
+              "relay",
+              "pos",
+              "none"
+            ],
+            "titles": {
+              "relay": "Shows the switch state",
+              "pos": "Lit while off (to find the plug)",
+              "none": "Off"
+            },
+            "driver": {
+              "dp": {
+                "value": {
+                  "dp": "40",
+                  "map": {
+                    "relay": "relay",
+                    "pos": "pos",
+                    "none": "none"
+                  },
+                  "code": "light_mode"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 1,
+            "category": "config",
+            "label": "Child lock",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "child_lock",
+                  "dp": "41"
+                }
+              }
+            }
+          },
+          {
+            "type": "binary",
+            "instance": 9,
+            "category": "config",
+            "label": "Backlight",
+            "access": [
+              "read",
+              "write"
+            ],
+            "driver": {
+              "dp": {
+                "value": {
+                  "code": "switch_backlight"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "match": {
+        "product": "keyjup78v54myhan"
+      },
+      "name": "Tuya Wi-Fi smart plug (type A)",
+      "uses": "smart_plug"
+    },
+    {
+      "match": {
+        "product": "v0pgfrtfjohuyd4a"
+      },
+      "name": "AENO RC2S robot vacuum",
+      "difficulty": {
+        "level": "hard",
+        "note": "Needs a Tuya developer account, and the vacuum paired in the Smart Life app (not in the AENO app: its account cannot be linked). Pairing it again changes its key. Its map stays in the maker's cloud."
+      },
+      "uses": "robot_vacuum_lidar",
+      "setup": "Close the AENO app on your phone while adding it (the vacuum takes one local connection at a time), and keep the vacuum on its dock, switched on. If the controller cannot reach it, switch the vacuum off and on, wait a minute or two and try again."
+    },
+    {
+      "match": {
+        "product": "*",
+        "dps": [
+          "20"
+        ]
+      },
+      "name": "Tuya Wi-Fi light / LED controller",
+      "uses": "light_v2"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "tyndj"
+        ]
+      },
+      "name": "Tuya solar light",
+      "uses": "light_v1"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "dj",
+          "dd",
+          "dc",
+          "xdd",
+          "fwd",
+          "gyd"
+        ]
+      },
+      "name": "Tuya Wi-Fi light (older)",
+      "uses": "light_v1"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "wsdcg"
+        ]
+      },
+      "name": "Tuya temperature and humidity sensor",
+      "uses": "sensor_climate"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "mcs"
+        ]
+      },
+      "name": "Tuya door / window sensor",
+      "uses": "sensor_contact"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "pir"
+        ]
+      },
+      "name": "Tuya motion sensor",
+      "uses": "sensor_motion"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "ywbj"
+        ]
+      },
+      "name": "Tuya smoke detector",
+      "uses": "sensor_smoke"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "sj"
+        ]
+      },
+      "name": "Tuya water leak sensor",
+      "uses": "sensor_leak"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "cl",
+          "clkg"
+        ]
+      },
+      "name": "Tuya curtain / blind motor",
+      "uses": "cover"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "wk"
+        ]
+      },
+      "name": "Tuya thermostat",
+      "uses": "thermostat"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "wkf"
+        ]
+      },
+      "name": "Tuya radiator valve",
+      "uses": "radiator_valve"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "fs",
+          "fsd"
+        ]
+      },
+      "name": "Tuya fan",
+      "uses": "fan"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "jsq"
+        ]
+      },
+      "name": "Tuya humidifier",
+      "uses": "humidifier"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "kt"
+        ]
+      },
+      "name": "Tuya air conditioner",
+      "uses": "air_conditioner"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "qn"
+        ]
+      },
+      "name": "Tuya heater",
+      "uses": "heater"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "cs"
+        ]
+      },
+      "name": "Tuya dehumidifier",
+      "uses": "dehumidifier"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "kj"
+        ]
+      },
+      "name": "Tuya air purifier",
+      "uses": "air_purifier"
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "scenes"
+        ]
+      },
+      "name": "Tuya app scenes",
+      "uses": "scenes",
+      "setup": "Needs the Tuya cloud account kept on this controller (Keys from the Tuya cloud → keep it for cloud access). Each tap-to-run scene of the Smart Life / Tuya Smart app becomes a button; it runs in the Tuya cloud."
+    },
+    {
+      "match": {
+        "product": "*",
+        "category": [
+          "kg"
+        ]
+      },
+      "name": "Tuya Wi-Fi wall switch (multi-gang)",
+      "uses": "wall_switch"
+    },
+    {
+      "match": {
+        "product": "*",
+        "dps": [
+          "2"
+        ]
+      },
+      "name": "Tuya Wi-Fi power strip (generic)",
+      "uses": "power_strip"
+    },
+    {
+      "match": {
+        "product": "*"
+      },
+      "name": "Tuya Wi-Fi smart plug (generic)",
+      "uses": "smart_plug"
+    }
+  ]
+}

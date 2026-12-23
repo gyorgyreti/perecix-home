@@ -1,0 +1,42 @@
+{
+  "id": "mamaroo",
+  "name": "4moms mamaRoo baby swing",
+  "version": 1,
+  "description": "4moms mamaRoo baby swings (mamaRoo 4) over Bluetooth LE, locally, without pairing, an account or a cloud: on/off, motion with 5 patterns and 5 speeds, 6 sounds with 5 volumes, a stop timer, the built-in auto-off. Automations may change a moving swing but never start it (a safety rule).",
+  "transport": "ble",
+  "iot_class": "local_push",
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "requirements": [
+    "bleak==3.1.0"
+  ],
+  "discovery": [
+    {
+      "ble": {
+        "local_name": "Blimp*"
+      }
+    },
+    {
+      "ble": {
+        "local_name": "mamaRoo*"
+      }
+    }
+  ],
+  "pairing": [
+    "confirm_device"
+  ],
+  "errors": {
+    "unreachable": "The swing cannot be reached over Bluetooth. Is it plugged in and near the controller?",
+    "unsupported": "This machine has no Bluetooth support for the swing.",
+    "timeout": "The swing did not answer in time.",
+    "invalid_value": "The swing did not accept the setting."
+  },
+  "quality": "bronze",
+  "difficulty": {
+    "level": "easy",
+    "note": "Found over Bluetooth; one click (the controller has to be near it)."
+  }
+}

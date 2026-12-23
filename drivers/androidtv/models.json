@@ -1,0 +1,81 @@
+{
+  "description": "Every Android TV / Google TV speaks the same remote protocol; the apps and keys are what the platform offers.",
+  "templates": {
+    "android_tv": [
+      {
+        "channel": 1,
+        "capabilities": [
+          {
+            "type": "media",
+            "device_class": "tv",
+            "apps": [
+              "youtube",
+              "netflix",
+              "plex",
+              "spotify"
+            ],
+            "keys": [
+              "power",
+              "source",
+              "home",
+              "back",
+              "menu",
+              "exit",
+              "up",
+              "down",
+              "left",
+              "right",
+              "ok",
+              "vol_up",
+              "vol_down",
+              "mute",
+              "ch_up",
+              "ch_down",
+              "play",
+              "pause",
+              "stop",
+              "rewind",
+              "fast_forward",
+              "num_0",
+              "num_1",
+              "num_2",
+              "num_3",
+              "num_4",
+              "num_5",
+              "num_6",
+              "num_7",
+              "num_8",
+              "num_9",
+              "assist",
+              "settings",
+              "info",
+              "guide",
+              "captions",
+              "search",
+              "all_apps",
+              "red",
+              "green",
+              "yellow",
+              "blue",
+              "audio_track",
+              "last_channel",
+              "play_pause",
+              "next",
+              "previous",
+              "teletext"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "match": {
+        "mdns": "_androidtvremote2._tcp"
+      },
+      "name": "Android TV / Google TV",
+      "uses": "android_tv"
+    }
+  ]
+}
