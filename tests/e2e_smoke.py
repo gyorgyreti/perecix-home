@@ -3647,6 +3647,21 @@ def camera_picture(cam, scope, where):
     return image if loaded else None
 
 
+# Chrome's default fake microphone opens the machine's real audio input too: on a Mac where the program running the
+# tests has no answer yet about the microphone, that never comes back, and no sound or video plays in the browser from
+# then on. Its second fake microphone is only made up, so a page asking for any microphone gets that one.
+FAKE_MICROPHONE = """(() => {
+  const media = navigator.mediaDevices;
+  if (!media) return;
+  const ask = media.getUserMedia.bind(media);
+  media.getUserMedia = async wanted => {
+    if (wanted?.audio !== true) return ask(wanted);
+    const made = (await media.enumerateDevices()).find(device => device.label === 'Fake Audio Input 1');
+    return ask(made ? { ...wanted, audio: { deviceId: { exact: made.deviceId } } } : wanted);
+  };
+})()"""
+
+
 QUICK = False  # the quick smoke: long waits (a recording's end) only in the full run
 
 
@@ -5389,6 +5404,7 @@ def run(args, user, password):
                                      args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
         # Hungarian labels before signing in too, whatever the machine's own language is.
         page = browser.new_page(viewport={"width": 1280, "height": 900}, locale="hu-HU")
+        page.add_init_script(FAKE_MICROPHONE)
         SHOT_PAGES.append(page)
         # Failed requests are checked via responses (with URL), so the generic
         # "Failed to load resource" console line is skipped here.

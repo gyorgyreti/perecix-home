@@ -3,6 +3,14 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.114.1
+
+Fixes only.
+
+- The e2e gives the browser a microphone that is only made up. Chrome's default fake one also opens the machine's real
+  audio input; on a Mac without an answer about the microphone it never came back, and the simulated cameras' picture,
+  video and sound failed after the doorbell's talk check. Nothing changes in the product.
+
 ## 0.114.0
 
 Signed releases: a controller can be bound to install only what the maker signed (`docs/dev/releases.md`). **Not turned on
