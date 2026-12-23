@@ -643,6 +643,15 @@ export interface AssistSuggestions {
   examples: string[];
 }
 
+/** What a Home Assistant's backup holds: read by the central, its devices' keys stay there. */
+export interface ImportedHome {
+  id: string;
+  name: string | null;
+  rooms: string[];
+  /** With a `reason` its user has to add it; without one the central can (by its index here). */
+  devices: { name: string; room: string | null; integration: string; reason?: string }[];
+}
+
 export interface CentralApi extends GeorgeHomeDataSource {
   /** The assistant (no language model: the home's own sentences); the same rights as the web UI. */
   assist?(request: AssistRequest): Promise<AssistAnswer>;
@@ -661,6 +670,11 @@ export interface CentralApi extends GeorgeHomeDataSource {
    * gets ("image:<id>") is returned; it becomes the background when the Screen is saved with it. */
   uploadScreenBackground?(id: string, file: Blob): Promise<string>;
   screenImageUrl?(imageId: string): string;
+  /** Admins, from the home network: a Home Assistant's backup (.tar), read while it is sent and not stored. */
+  readHomeBackup?(file: Blob, onProgress?: (share: number) => void): Promise<ImportedHome>;
+  /** One of its devices onto a controller, with its name and its room as a tag. */
+  importHomeDevice?(id: string, index: number, target: string): Promise<void>;
+  endHomeImport?(id: string): Promise<void>;
   /** Calls back on every change of the live connection; returns the unsubscribe function. */
   watchConnection?(onChange: (status: ConnectionStatus) => void): () => void;
   /** Admins: a controller on another machine (Mac, PC, Pi), paired with a one-time code. */

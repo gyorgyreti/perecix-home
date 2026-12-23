@@ -811,6 +811,7 @@ export function GeorgeHome({ dataSource }: GeorgeHomeProps) {
     content = <SetupWizard accountMade={loggedIn} onAccount={setUp} homeName={own?.name}
       onHomeName={own && dataSource.renameController ? name => dataSource.renameController!(own.id, name) : undefined}
       onFindDevices={own ? () => { setSettingUp(false); setAddingTo({ target: own.target, name: own.name }); } : undefined}
+      importer={own ? { api: dataSource, target: own.target } : undefined}
       onAlreadySetUp={() => setSettingUp(false)} onDone={() => setSettingUp(false)} />;
   } else if (!loggedIn && setup === undefined) {
     content = null;

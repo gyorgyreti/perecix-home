@@ -35,6 +35,7 @@ from controller.real_common import (
     account_name,
     camera_keys,
     clean_name,
+    clean_record,
     manual_drivers,
     pairing_hint,
     tuya_kind,
@@ -43,6 +44,9 @@ from controller.real_common import (
 from drivers import androidtv, triones, tuya
 from drivers._core import registry
 from drivers._core.errors import DriverError
+
+# The drivers whose devices another system's backup tells enough about to be added without the user (adopt).
+ADOPTED = ("shelly", "hue", "cast", "gree", "onvif", "fronius", "goodwe")
 
 
 class Adding:
@@ -673,6 +677,54 @@ class Adding:
                   "product": str(step.data.get("model") or handler.manifest["name"])[:80], "extra": extra}
         self._store(record)
         self.log("added %s (%s, %s at %s)" % (record["id"], name, driver, address))
+        return {"device": self._public(record["id"]), "record": record}
+
+    def adopt(self, message):
+        """A device that another system on the home network already used (a Home Assistant backup): its driver, address
+        on the network and key are known, so nothing is asked of the user. Its driver tries it before it is stored."""
+        driver, host, key = message.get("driver"), message.get("host"), message.get("key")
+        if driver not in ADOPTED or not (host is None or registry.valid_address(host)) \
+                or not (key is None or isinstance(key, str) and 0 < len(key) <= 200):
+            raise DeviceError(400, "invalid_request")
+        name = clean_name(message.get("name"))
+        address = message.get("address")  # the device's own id, where the other system knew it
+        if driver in manual_drivers() and host:
+            return self.add({"driver": driver, "address": host, "name": name, **({"key": key} if key else {})})
+        with self.lock:  # it may have a newer address by now than in the backup
+            seen = self.sightings.get((driver, address)) if isinstance(address, str) else None
+        host = seen["ip"] if seen and self._visible(seen) else host
+        if not host:
+            raise DeviceError(409, "not_visible")
+        if driver == "hue":
+            return self._adopt_hue(address, host, key, name)
+        if driver == "shelly":
+            step = self.host.driver(driver).pair_step("confirm_device", {"ip": host, **({"key": key} if key else {})})
+            if step.kind == "error":
+                raise DeviceError(409, step.code if step.code in PAIRING_ERRORS else "unsupported_device", pairing_hint(step))
+            address = step.data.get("address")
+        if not isinstance(address, str):
+            raise DeviceError(400, "invalid_request")
+        product = message.get("model") if isinstance(message.get("model"), str) else None
+        self._seen(address, host, driver, (seen or {}).get("product") or (product or "")[:80] or None, driver)
+        return self.add({"driver": driver, "address": address, "name": name, **({"key": key} if key else {})})
+
+    def _adopt_hue(self, address, host, key, name):
+        """A Hue Bridge knows the other system's application key already: no button press."""
+        with self.lock:
+            known = self.db.execute("SELECT id FROM devices WHERE driver = 'hue' AND address = ?", (address,)).fetchone()
+        if known:
+            return {"device": self._public(known["id"]), **self.export_record({"device_id": known["id"]})}
+        record = clean_record({"id": "d-" + uuid.uuid4().hex[:12], "name": name, "kind": STANDARD_DRIVERS["hue"],
+                               "driver": "hue", "address": address, "ip": host, "key": key})
+        from drivers.hue.connection import request
+        try:
+            status, _ = request(host, "GET", "/clip/v2/resource/bridge", key=key)
+        except DriverError as error:
+            raise DeviceError(409, error.code if error.code in PAIRING_ERRORS else "unreachable")
+        if status != 200:
+            raise DeviceError(409, "auth_failed")
+        self._store(record)
+        self.log("adopted %s (%s, hue at %s)" % (record["id"], name, host))
         return {"device": self._public(record["id"]), "record": record}
 
     def _pushed(self, device_id):

@@ -86,7 +86,12 @@ def read_home(config_path):
     config = load_config(config_path)
     folder = Path(config_path).resolve().parent / config.get("data_dir", ".")
     central = folder / config["database_file"]
-    rooms = {row["id"]: row["name"] for row in _rows(central, "SELECT id, name FROM rooms ORDER BY name")}
+    # A place is a tag here, on a device's channels. HA has one area for a device: its first tag, of its first channel
+    # that has one. Which tag is a room and which is not (e.g. "Christmas") nobody has told, so the others are left.
+    rooms = {}
+    for row in _rows(central, "SELECT target, device_id, tags FROM channel_settings ORDER BY channel"):
+        for tag in json.loads(row["tags"] or "[]")[:1]:
+            rooms.setdefault((row["target"], row["device_id"]), tag)
     settings = {(row["target"], row["device_id"]): row for row in _rows(central, "SELECT * FROM device_settings")}
     names = {row["id"]: row["name"] for row in _rows(central, "SELECT id, name FROM controller_names")}
     languages = _rows(central, "SELECT value FROM user_preferences JOIN users ON users.id = user_id "
@@ -97,8 +102,8 @@ def read_home(config_path):
         path = registry_path(config_path, config, edge_id)
         for row in _rows(path, "SELECT * FROM devices ORDER BY added_at") if Path(path).exists() else []:
             given = settings.get((edge_id, row["id"]), {})
-            devices.append({**row, "name": given.get("name") or row["name"], "room": rooms.get(given.get("room_id"))})
-    return {"location_name": names.get(config.get("central_edge_id")), "rooms": list(rooms.values()), "devices": devices,
+            devices.append({**row, "name": given.get("name") or row["name"], "room": rooms.get((edge_id, row["id"]))})
+    return {"location_name": names.get(config.get("central_edge_id")), "rooms": sorted({device["room"] for device in devices if device["room"]}), "devices": devices,
             "language": json.loads(languages[0]["value"]) if languages else "en",
             "time_zone": zone.read_text(encoding="utf-8").strip() if zone.exists() else None}
 
@@ -112,7 +117,9 @@ def plan(home):
         elif device["driver"] in TOGETHER:
             together.setdefault(device["driver"], []).append(device)
         elif device["driver"] in WAYS and device["ip"]:
-            entries.append({**WAYS[device["driver"]](device), "devices": [named]})
+            # A bridge's entry holds its lamps too, so the bridge itself is told by its id.
+            own = {"identifier": device["address"]} if device["driver"] == "hue" else {}
+            entries.append({**WAYS[device["driver"]](device), "devices": [{**named, **own}]})
         else:
             left_out.append({**named, "reason": BY_USER.get(device["driver"], "not_in_ha")})
     for driver, devices in together.items():

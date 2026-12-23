@@ -53,6 +53,7 @@ from server import ai_oauth as ai_oauth_module
 from server import ai_policy as ai_policy_module
 from server import api_tokens as api_tokens_module
 from server import api_v1, event_log, remote, routes
+from server import ha_import as ha_import_module
 from server import plugins as plugins_module
 from server import screens as screens_module
 from server.accounts import Accounts, ApiFailure
@@ -196,6 +197,7 @@ accounts = None
 api_tokens = None  # personal API tokens for /api/v1 (api_tokens.py)
 mailer = None
 automations = None
+ha_imports = ha_import_module.Imports()  # the homes read from a Home Assistant's backup (ha_import.py)
 screens = None  # each user's own Screens (screens.py)
 events = None  # the event log: who did what and when (event_log.py)
 two_factor = None  # two-step sign-in (two_factor.py)
@@ -2646,6 +2648,8 @@ class CentralHandler(Handler):
             if not self.allowed():
                 return self.send(403, {"error": "Only same-origin local requests are allowed"})
             return self.oauth_post(path)
+        if path == "/api/home-import":
+            return self.read_home_backup()
         # A Screen's background picture comes as it is (not JSON: the JSON requests are limited to 64 KB).
         if path != "/api/screens/background":
             return super().do_POST()
@@ -2664,6 +2668,31 @@ class CentralHandler(Handler):
             self.send(failure.status, failure.body())
         except ValueError as error:
             self.send(400, {"error": str(error)})
+
+    def read_home_backup(self):
+        """A Home Assistant's backup, read while it arrives (tens of gigabytes may come, nothing is stored of it)."""
+        if not self.allowed():
+            return self.send(403, {"error": "Only same-origin local requests are allowed"})
+        body = None
+        try:
+            user = self.signed_in()
+            if user["role"] != "admin" or self.remote_address is not None:
+                raise ApiFailure(403, "forbidden", "Only an admin, from the home network")
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0:
+                raise ValueError("Invalid request length")
+            body = ha_import_module.Body(self.rfile, length)
+            answer = 200, ha_imports.read(user["id"], body)
+        except ApiFailure as failure:
+            answer = failure.status, failure.body()
+        except ha_import_module.BadBackup as error:
+            answer = 400, {"error": "This backup cannot be read", "code": str(error)}
+        except ValueError as error:
+            answer = 400, {"error": str(error)}
+        # What is left of the file is taken too: a browser that is still sending does not read the answer.
+        if body is None or not body.finish():
+            self.close_connection = True
+        self.send(*answer)
 
     def do_GET(self):
         # "Is the central here?" Browsers ask every node after losing the connection, from another origin.

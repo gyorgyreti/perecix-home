@@ -23,6 +23,7 @@ python -m tools.boot_env check     # minden részt kipróbál
 | `offline` | a képből hálózat nélkül indítja el az otthont, és elkészíti az első fiókját: internet nem kellhet hozzá |
 | `emulate` | elindítja a Perecix Home képét az emulátorban, amíg a weboldala válaszol; `--base`: az érintetlen kép |
 | `move` | egy kitalált Perecix Home-ot új Home Assistantba költöztet, szimulált eszközökkel; a `--keep` futva hagyja |
+| `take` | a `move` által átköltöztetett otthont a Home Assistant saját mentéséből visszahozza egy, a képből indított otthonba |
 | `ha` | elindítja a próba Home Assistantot a `http://127.0.0.1:18123/` címen; a `--fresh` újra elkészíti az otthonát |
 | `ha-stop` | leállítja; az adatai a `perecix-boot-ha` kötetben maradnak |
 | `check` | a műhely, a kép partíciói, a Home Assistant és az emulátor, egymás után |
@@ -50,8 +51,20 @@ integráció, amely egy új Home Assistant beállításai mellé kerül. A Home 
 nélkül is be tud állítani (`WAYS` és `TOGETHER` a `to_ha.py` fájlban). A többit az okával együtt felsorolja a
 felhasználónak. A fiókok jelszava, a jelenetek és az automatizmusok nem kerülnek át.
 
+## Átvétel a Home Assistantból
+
+Az admin odaadja az otthonnak a Home Assistant saját mentését (`POST /api/home-import`, csak az otthoni hálózatról). A
+`server/ha_import.py` érkezés közben olvassa ki belőle a nyilvántartásokat, és semmit nem tárol el. A böngésző a szobák
+és az eszközök listáját kapja meg, kulcsot soha. Ezután egyenként kéri az eszközöket (`/api/home-import/device`), és a
+vezérlő mindegyiket kipróbálja, mielőtt megtartja (`adopt` a `controller/real_adding.py` fájlban, `ADOPTED`: a
+meghajtók, amelyekhez tudja).
+
+A szobából címke lesz. A felhasználók, a jelenetek és az automatizmusok nem jönnek át. A titkosított mentést
+visszautasítja, és megmondja, hogyan tölthető le feloldva.
+
 ## Mit mutat meg az emulátor
 
 A QEMU Raspberry Pi 3-a közvetlenül a kernelt indítja. Ezért azt mutatja meg, hogy a képben lévő rendszer elindul. Nem
 mutatja meg a valódi indulást SD-kártyáról, SSD-ről vagy pendrive-ról, a Raspberry Pi 4-et és 5-öt, a wifit és a
-Bluetooth-t: ezekhez valódi gép kell. Minden indítás új rétegre ír, így a letöltött kép sosem változik.
+Bluetooth-t: ezekhez valódi gép kell. Az emulált hálózat a weboldalt sem
+engedte kívülről megnyitni: az otthon saját naplója mutatja a konzolon, hogy kiszolgálja. Minden indítás új rétegre ír, így a letöltött kép sosem változik.

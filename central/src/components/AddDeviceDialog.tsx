@@ -29,6 +29,8 @@ import { AccountFields, accountKey, accountReady, ApiError, defineMessages, driv
 import { DifficultyChip, DifficultyNotice } from './DifficultyChip';
 import type { CentralApi, DiscoveredDevice, Discovery } from '../data/api';
 import { AddByAddress } from './AddByAddress';
+import { useAccountText } from './accountUi';
+import { HomeImport } from './HomeImport';
 import { SimulateDevice } from './SimulateDevice';
 import { TvPairFlow } from './TvPairFlow';
 
@@ -561,6 +563,9 @@ export function AddDeviceDialog({ open, target, controllerName, api, onClose, on
     }
   }
 
+  const [importing, setImporting] = useState(false);
+  const { t: account } = useAccountText();
+
   async function uploadFromList(file: File | undefined) {
     if (!file) return;
     setError('');
@@ -689,6 +694,13 @@ export function AddDeviceDialog({ open, target, controllerName, api, onClose, on
                 </List>
               </Box>
             ))}
+            {discovery && api.readHomeBackup && (importing ? (
+              <Box component="section" mb={2}>
+                <Typography variant="subtitle1" component="h3" fontWeight={600}>{account('haTitle')}</Typography>
+                <Typography variant="body2" color="text.secondary" mb={2}>{account('haHint')}</Typography>
+                <HomeImport api={api} target={target} onBack={() => setImporting(false)} onDone={() => { setImporting(false); load(); }} />
+              </Box>
+            ) : <Button size="small" sx={{ mb: 2 }} onClick={() => setImporting(true)}>{account('setupFromHa')}</Button>)}
             {discovery && (
               <AddByAddress target={target} drivers={discovery.manual} api={api}
                 onAdded={name => { onNotice(t('addedNotice', { name })); load(); }} />

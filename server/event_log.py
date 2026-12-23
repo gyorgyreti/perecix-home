@@ -27,6 +27,7 @@ ROUTES = {
     "/api/devices/apps": ("device", "apps"),
     "/api/devices/camera-layout": ("device", "camera_layout"),
     "/api/devices/add": ("device", "add"),
+    "/api/home-import/device": ("device", "add"),
     "/api/devices/simulate": ("device", "add_simulated"),
     "/api/devices/pair-finish": ("device", "paired"),
     "/api/devices/delete": ("device", "delete"),

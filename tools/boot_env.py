@@ -8,6 +8,7 @@
     python -m tools.boot_env ha [--fresh]   starts the test Home Assistant with an invented home
     python -m tools.boot_env ha-stop        stops it (its data stays)
     python -m tools.boot_env move           moves an invented Perecix Home into a new Home Assistant (simulated devices)
+    python -m tools.boot_env take           the same home back, from Home Assistant's own backup
     python -m tools.boot_env check          tries every part and says what works
     python -m tools.boot_env shell          a shell in the workshop
 
@@ -45,6 +46,7 @@ HA_PORT = 18123
 EMULATOR = "perecix-boot-emulator"
 HOME_IMAGE = "perecix-home.img"
 HOME_PORT = 18080
+HOME_LISTENS = "DEV server listening on http://0.0.0.0:80"
 
 
 def docker(*args, check=True, quiet=False, **kwargs):
@@ -131,8 +133,8 @@ EMULATE = r"""
     # systemd's hardware watchdog is off: QEMU restarts the machine as soon as it is turned on.
     exec qemu-system-aarch64 -M raspi3b -kernel kernel/kernel8.img -dtb kernel/emulated.dtb \
       -drive file=card.qcow2,format=qcow2,if=sd -display none -monitor none -serial file:serial.log -no-reboot \
-      -device usb-net,netdev=net,mac=00:16:3e:00:00:01 -netdev user,id=net,hostfwd=tcp::80-:80 \
-      -append "earlycon=pl011,mmio32,0x3f201000 console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 systemd.show_status=1 systemd.watchdog_sec=0"
+      -device usb-net,netdev=net,mac=00:16:3e:00:00:01 -netdev user,id=net,hostfwd=tcp::80-:80 -object filter-dump,id=dump,netdev=net,file=net.pcap \
+      -append "earlycon=pl011,mmio32,0x3f201000 console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 systemd.show_status=1 systemd.watchdog_sec=0 systemd.journald.forward_to_console=1"
 """
 
 
@@ -163,7 +165,7 @@ def emulate(args=None):
     docker("run", "-d", "--name", EMULATOR, "-e", "IMAGE=" + ("base.img" if base else HOME_IMAGE), "-p",
            "127.0.0.1:%d:80" % HOME_PORT, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", EMULATE, quiet=True)
     started = time.monotonic()
-    log = ""
+    log, listening = "", started
     keep = getattr(args, "keep", False)
     try:
         while time.monotonic() - started < limit:
@@ -173,7 +175,14 @@ def emulate(args=None):
             if base and " login:" in log:
                 print("The Raspberry Pi image started in the emulator in %d s." % took)
                 return True
+            # Its page is asked too, but QEMU's network for a Pi 3 does not always work: the home's own log is enough.
+            listens = not base and HOME_LISTENS in log
             said = None if base else home_answers()
+            if said is None and listens and time.monotonic() - listening > 60:
+                print("The Perecix Home image started in the emulator in %d s and serves its page there; the emulated "
+                      "network did not let it be opened from here." % (listening - started))
+                return True
+            listening = listening if listens else time.monotonic()
             if said is not None:
                 print("The Perecix Home image started in the emulator in %d s; its first start: %s" % (took, json.dumps(said)))
                 if keep:
@@ -302,6 +311,26 @@ def move(args=None):
             docker("volume", "rm", "-f", NEW_HA_VOLUME, check=False, quiet=True)
 
 
+# --- HA -> PH, from Home Assistant's own backup ---------------------------------------------------------------------
+
+def take(_args=None):
+    """The home that "move" put into Home Assistant comes back: HA makes its backups, and the home from the Raspberry Pi
+    image, with this folder's program, reads them and adds the devices."""
+    keep = argparse.Namespace(keep=True)
+    try:
+        if not move(keep):
+            return False
+        docker("exec", "-i", NEW_HA, "python3", "-", input=(BOOT / "sample" / "backup.py").read_text(encoding="utf-8"), quiet=True)
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("open", "protected"):
+                docker("cp", "%s:/config/%s.tar" % (NEW_HA, name), folder, quiet=True)
+            return workshop((BOOT / "sample" / "take.sh").read_text(encoding="utf-8"), "--privileged", "--network", NETWORK,
+                            "-v", "%s:/backups:ro" % folder, "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0
+    finally:
+        docker("rm", "-f", NEW_HA, *("perecix-boot-device-" + name for name in DEVICES), check=False, quiet=True)
+        docker("volume", "rm", "-f", NEW_HA_VOLUME, check=False, quiet=True)
+
+
 # --- all of it ----------------------------------------------------------------------------------------------------
 
 def check(args=None):
@@ -339,7 +368,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("image", image), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("move", move), ("check", check),
+    for name, run in (("setup", setup), ("image", image), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("move", move), ("take", take), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)

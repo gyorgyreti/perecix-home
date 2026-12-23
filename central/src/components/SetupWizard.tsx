@@ -1,8 +1,9 @@
 import { Alert, Box, Button, Card, Stack, Step, StepLabel, Stepper, TextField, Typography } from '@mui/material';
 import { useState, type FormEvent } from 'react';
 import { ApiError, useI18n } from '@george-home/shared-ui';
-import type { RegistrationData } from '../data/api';
+import type { CentralApi, RegistrationData } from '../data/api';
 import { useAccountText } from './accountUi';
+import { HomeImport } from './HomeImport';
 
 interface SetupWizardProps {
   /** The first account is there and signed in: the home's name comes next. */
@@ -12,13 +13,15 @@ interface SetupWizardProps {
   /** Absent until the home's own controller has reported in. */
   onHomeName?: (name: string) => Promise<void>;
   onFindDevices?: () => void;
+  /** The rooms and devices of a Home Assistant's backup, on this home's controller. */
+  importer?: { api: CentralApi; target: string };
   /** Somebody else made the first account meanwhile: sign-in instead. */
   onAlreadySetUp: () => void;
   onDone: () => void;
 }
 
 /** A new home's first start: its first account (the admin), its name, then its devices. */
-export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFindDevices, onAlreadySetUp, onDone }: SetupWizardProps) {
+export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFindDevices, importer, onAlreadySetUp, onDone }: SetupWizardProps) {
   const { t, error: describe, fieldError } = useAccountText();
   const { language } = useI18n();
   const [named, setNamed] = useState(false);
@@ -28,6 +31,7 @@ export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFi
   const [name, setName] = useState('');
   const [home, setHome] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [failure, setFailure] = useState<unknown>();
   const step = !accountMade ? 0 : named ? 2 : 1;
   const mismatch = repeat.length > 0 && repeat !== password;
@@ -59,8 +63,8 @@ export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFi
   const nameError = fieldError(failure, 'name');
   const generalError = failure !== undefined && !emailError && !passwordError && !nameError ? describe(failure) : '';
   const taken = failure instanceof ApiError && failure.code === 'already_set_up';
-  const title = [t('setupAccountTitle'), t('setupHomeTitle'), t('setupDevicesTitle')][step];
-  const hint = [t('setupAccountHint'), t('setupHomeHint'), t('setupDevicesHint')][step];
+  const title = [t('setupAccountTitle'), t('setupHomeTitle'), importing ? t('haTitle') : t('setupDevicesTitle')][step];
+  const hint = [t('setupAccountHint'), t('setupHomeHint'), importing ? t('haHint') : t('setupDevicesHint')][step];
 
   return (
     <Box sx={{ minHeight: '70vh', display: 'grid', placeItems: 'center' }}>
@@ -102,9 +106,11 @@ export function SetupWizard({ accountMade, onAccount, homeName, onHomeName, onFi
               <Button type="submit" variant="contained" size="large" disabled={busy || !homeValue.trim() || !onHomeName}>{t('setupNext')}</Button>
             </>
           )}
-          {step === 2 && (
+          {step === 2 && importing && importer && <HomeImport {...importer} onBack={() => setImporting(false)} onDone={onDone} />}
+          {step === 2 && !importing && (
             <>
               <Button variant="contained" size="large" disabled={!onFindDevices} onClick={onFindDevices}>{t('setupFindDevices')}</Button>
+              {importer?.api.readHomeBackup && <Button variant="outlined" onClick={() => setImporting(true)}>{t('setupFromHa')}</Button>}
               <Button onClick={onDone}>{t('setupLater')}</Button>
             </>
           )}

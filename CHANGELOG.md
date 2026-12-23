@@ -3,6 +3,17 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.118.0
+
+**Taking over from Home Assistant.** The controllers' protocol only grew (`adopt`); an older controller refuses it.
+
+- A new home's first start, and "Connect a device", take a Home Assistant's own backup: its rooms come over as tags, and
+  Shelly, Hue, Cast, Gree, ONVIF, Fronius and GoodWe devices are added with what the backup knows of them. The others are
+  listed with the reason. Tried with a real Home Assistant's backup and simulated Shelly, Hue and Cast devices only.
+- The backup is read while it is sent and is not stored. The devices' keys are kept in memory for at most an hour and
+  never go to the browser. An encrypted backup has to be downloaded from Home Assistant's own page, which decrypts it.
+- Moving into a Home Assistant takes the rooms from the devices' first tags (it looked for them in an unused table).
+
 ## 0.117.0
 
 **A new home's first start** and the beginnings of the Raspberry Pi image. The controllers' protocol does not change.

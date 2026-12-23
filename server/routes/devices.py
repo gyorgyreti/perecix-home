@@ -288,6 +288,44 @@ def add(req, app):
     return req.send(201, app.directory.add(req.data.get("target"), req.data))
 
 
+@post("/api/home-import/device", access="admin")
+def import_device(req, app):
+    """One device of the home read from a Home Assistant's backup (POST /api/home-import, central.py): {"id", "index",
+    "target"}. It gets its name, and its room as a tag."""
+    device = app.ha_imports.device(req.user["id"], req.data.get("id"), req.data.get("index"))
+    if device is None:
+        raise ApiFailure(404, "unknown_import", "Read the backup again")
+    target = req.data.get("target")
+    device_id = app.directory.adopt(target, {**device["way"], "name": device["name"]})
+    # A bridge is in no room itself: its lamps are, each in its own.
+    if device["room"] and device["way"]["driver"] != "hue":
+        _tag_channels(app, target, device_id, device["room"])
+        app.changed()
+    return req.send(201, {"device_id": device_id})
+
+
+def _tag_channels(app, target, device_id, tag, seconds=6):
+    """The tag onto every channel of a device just added: its controller tells them with its next report."""
+    until, channels = time.monotonic() + seconds, [1]
+    while time.monotonic() < until:
+        found = next((item for edge in app.controllers_state()["edges"] if edge["id"] == target for item in edge["devices"]
+                      if item["id"] == device_id), None)
+        if found is not None and (isinstance(found.get("channels"), list) and found["channels"]):
+            channels = [channel["index"] for channel in found["channels"]]
+            break
+        time.sleep(0.2)
+    with app.lock, app.db:
+        app.db.executemany("""INSERT INTO channel_settings (target, device_id, channel, tags) VALUES (?, ?, ?, ?)
+            ON CONFLICT(target, device_id, channel) DO NOTHING""",
+                           [(target, device_id, channel, json.dumps([tag], ensure_ascii=False)) for channel in channels])
+
+
+@post("/api/home-import/end", access="admin")
+def import_end(req, app):
+    app.ha_imports.end(req.user["id"], req.data.get("id"))
+    return req.send(200, {"ok": True})
+
+
 @post("/api/devices/simulate", access="admin")
 def simulate(req, app):
     return req.send(201, app.directory.simulate(req.data.get("target"), req.data))

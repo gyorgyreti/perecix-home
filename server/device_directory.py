@@ -380,6 +380,18 @@ class DeviceDirectory:
         self.changed()
         return {"device": added.get("device")}
 
+    def adopt(self, target, fields):
+        """A device that another system used (server/ha_import.py), with what that knew about it; no question asked."""
+        self._controller(target)
+        added = self._ask(target, "adopt", timeout=45, **fields)
+        record = added.get("record")
+        if not isinstance(record, dict) or not isinstance(record.get("id"), str):
+            raise ApiFailure(502, "invalid_record", MESSAGES["invalid_record"])
+        with self.lock, self.db:
+            self._store(record["id"], target, record)
+        self.changed()
+        return record["id"]
+
     def simulate(self, target, data):
         """A simulated device on a controller: a driver's own mock as one of its models (no device needed)."""
         self._controller(target)
