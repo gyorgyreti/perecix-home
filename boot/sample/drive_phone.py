@@ -1,4 +1,4 @@
-"""The phone of the boot drive's start (drive_starts.sh): opens the page, holds the drive, and asks what is on the machine."""
+"""The phone of the boot drive's start (drive_starts.sh): opens the page, gives the drive its first code, and asks what is on the machine."""
 
 import base64
 import hashlib
@@ -30,7 +30,7 @@ server = base64.b64decode(json.loads(ask("/api/key"))["key"])
 secret = X25519PrivateKey.generate()
 mine = secret.public_key().public_bytes_raw()
 key = HKDF(SHA256(), 32, server + mine, b"perecix wifi setup 1").derive(secret.exchange(X25519PublicKey.from_public_bytes(server)))
-said = ChaCha20Poly1305(key).encrypt(bytes(12), json.dumps({"action": "hello", "token": TOKEN, "number": 1}).encode(), None)
+said = ChaCha20Poly1305(key).encrypt(bytes(12), json.dumps({"action": "hello", "token": TOKEN, "number": 1, "drive_code": "TRYA-1234", "new": True}).encode(), None)
 ask("/api/do", {"key": base64.b64encode(mine).decode(), "data": base64.b64encode(said).decode()})
 state = json.loads(ask("/api/state", **{"X-Perecix-Mark": hashlib.sha256(b"perecix drive mark " + TOKEN.encode()).hexdigest()}))
 machine = state["machine"] or {}

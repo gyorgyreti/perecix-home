@@ -315,6 +315,8 @@ class PageTest(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
         self.base = "http://127.0.0.1:%d" % self.server.server_address[1]
         self.number = 0
+        self.assertEqual(self.ask("/api/key")[1]["new"], True)
+        self.assertEqual(self.hello(new=True)[0], 202)
 
     def ask(self, path, data=None, **headers):
         try:
@@ -330,6 +332,9 @@ class PageTest(unittest.TestCase):
                                       base64.b64decode(self.ask("/api/key")[1]["key"]))).encode()
         return self.ask("/api/do", self.said)
 
+    def hello(self, token="t" * 40, code="ABCD-2345", **more):
+        return self.tell("hello", token, drive_code=code, **more)
+
     def state(self):
         return self.ask("/api/state", **{"X-Perecix-Mark": self.desk.mark()})
 
@@ -341,17 +346,41 @@ class PageTest(unittest.TestCase):
             time.sleep(0.02)
         self.fail("the job did not end")
 
-    def test_the_first_phone_holds_it_and_nothing_can_be_sent_again(self):
-        self.assertEqual(self.ask("/api/state")[0], 403)
-        self.assertEqual(self.tell("hello")[0], 202)
+    def test_only_who_has_the_drives_code_holds_it_and_nothing_can_be_sent_again(self):
+        self.assertEqual((self.ask("/api/state")[0], self.ask("/api/key")[1]["new"]), (403, False))
         self.assertEqual(self.ask("/api/do", self.said), (400, {"error": "invalid"}))
-        self.assertEqual(self.tell("hello", token="o" * 40), (403, {"error": "taken"}))
+        other = "o" * 40
+        self.assertEqual(self.tell("off", token=other), (403, {"error": "code"}))
+        for code, more in ((None, {}), ("ABCD", {}), ("ABCD-2346", {"new": True})):  # a second first code is no first one
+            self.assertEqual(self.hello(other, code, **more), (400, {"error": "drive_code"}))
+        self.assertEqual(self.hello(other), (400, {"error": "slow"}))  # right after a wrong one nothing is tried
+        self.assertEqual(self.desk.holder, "t" * 40)
+        self.desk.wait_until = 0
+        self.assertEqual(self.hello(other, "abcd 2345")[0], 202)
+        self.assertEqual(self.tell("forget"), (403, {"error": "code"}))
+        self.assertEqual(self.hello()[0], 202)
         self.assertEqual(self.ask("/api/state", **{"X-Perecix-Mark": "0" * 64})[0], 403)
         self.assertEqual(self.state()[1]["machine"]["system"], "ph")
 
+    def test_the_code_stays_after_a_start_and_a_computer_can_ask_for_a_new_one(self):
+        folder, firmware = self.desk.folder, self.desk.folder / "firmware"
+        kept = self.desk.code_file.read_text()
+        self.assertNotIn("ABCD", kept.upper().replace("-", ""))
+        again = server.Desk(folder, lambda: [], model="")
+        self.assertTrue(again.code_file.exists() and again.holder is None)
+        server.forget_code(folder, firmware)  # no such partition, no such wish
+        firmware.mkdir()
+        (firmware / "config.txt").touch()
+        server.forget_code(folder, firmware)
+        self.assertEqual(again.code_file.read_text(), kept)
+        for wish in ("Perecix-New-Code", "perecix-new-code.txt"):
+            again.code_file.write_text(kept)
+            (firmware / wish).mkdir() if "." not in wish else (firmware / wish).touch()
+            server.forget_code(folder, firmware)
+            self.assertEqual(([path.name for path in firmware.iterdir()], again.code_file.exists()), (["config.txt"], False))
+
     def test_a_card_put_in_later_is_seen_and_of_two_disks_the_user_chooses(self):
         self.found = []
-        self.tell("hello")
         self.assertIsNone(self.state()[1]["machine"])
         self.found = [{"path": "/dev/x", "size": 1, "model": ""}]
         self.assertEqual(self.state()[1]["machine"]["disk"], "/dev/x")
@@ -380,7 +409,6 @@ class PageTest(unittest.TestCase):
             self.assertEqual((self.ended()["error"], self.did), (why, []))
 
     def test_a_card_changed_for_another_of_the_same_kind_is_not_written(self):
-        self.tell("hello")
         self.state()
         self.found = [{"path": "/dev/x", "size": 1, "model": "", "serial": "another"}]
         self.assertEqual(self.tell("switch", system="ha", code=backup.new_code(), found="ph"), (400, {"error": "changed"}))
