@@ -35,6 +35,32 @@ def command(capability, **body):
     return {"action": "capability", "params": {"channel": 1, "capability": capability, "instance": 1, **body}}
 
 
+class VoiceTest(unittest.TestCase):
+    """What a voice satellite never does (who speaks is not known), whatever the AI levels are set to."""
+
+    def test_kept_from_voice(self):
+        for device, wanted, kept in (
+                (LAMP, command("light", set={"on": True}), False), (PLUG, command("switch", set={"on": True}), False),
+                (GATE, command("cover", action="open", args={}), True), (GATE, command("cover", action="close", args={}), False),
+                (SWING, command("swing", set={"on": True}), True), (SWING, command("swing", set={"on": False}), False),
+                (VALVE, command("binary", set={"value": True}), True), (VALVE, command("binary", set={"value": False}), False),
+                (LAMP, command("light", instance=9, set={"on": True}), True)):  # not there: not let through either
+            with self.subTest(device=device["name"], command=wanted):
+                self.assertIs(ai_policy.kept_from_voice(device, wanted), kept)
+
+    def test_not_inside_a_scene_either(self):
+        devices = {("e", device["id"]): device for device in (LAMP, GATE, VALVE)}
+        lamp = {"type": "device", "target": "e", "device_id": "d-lamp", "state": {"on": True}}
+        gate = {"type": "device", "target": "e", "device_id": "d-gate", "state": {"on": True}}
+        valve = {"type": "setting", "target": "e", "device_id": "d-valve", "channel": 1, "capability": "binary", "instance": 1,
+                 "property": "value", "value": True}
+        scenes = {"s": {"id": "s", "actions": [lamp, gate]}, "loop": {"id": "loop", "actions": [{"type": "scene", "scene_id": "loop"}]}}
+        for steps, kept in (([lamp], False), ([lamp, gate], True), ([valve], True), ([{"type": "scene", "scene_id": "s"}], True),
+                            ([{**gate, "state": {"on": False}}], False), ([{"type": "scene", "scene_id": "loop"}], False)):
+            with self.subTest(steps=steps):
+                self.assertIs(ai_guard.steps_kept_from_voice(steps, devices, scenes), kept)
+
+
 class PolicyTest(unittest.TestCase):
     def setUp(self):
         db = sqlite3.connect(":memory:", check_same_thread=False)

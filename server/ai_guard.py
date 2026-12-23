@@ -12,7 +12,7 @@ import json
 import time
 import uuid
 
-from server.ai_policy import RANK, strictest
+from server.ai_policy import RANK, kept_from_voice, strictest
 
 MAX_PENDING = 3
 APPROVAL_SECONDS = 10 * 60
@@ -171,6 +171,26 @@ def action_commands(action, devices):
                                               "channel": channel.get("index", 1), "state": {"on": on}}, devices)
         return found
     return []
+
+
+def steps_kept_from_voice(actions, devices, scenes, seen=None):
+    """Whether a scene's or automation's steps hold one a voice satellite may not start (ai_policy.kept_from_voice)."""
+    seen = seen or set()
+    for action in actions:
+        scene = scenes.get(action.get("scene_id")) if action.get("type") == "scene" else None
+        if scene and scene["id"] not in seen and steps_kept_from_voice(scene["actions"], devices, scenes, seen | {scene["id"]}):
+            return True
+        commands = action_commands(action, devices)
+        if action.get("type") == "setting" and (action.get("target"), action.get("device_id")) in devices:
+            params = {key: action.get(key, 1) for key in ("channel", "capability", "instance")}
+            if action.get("property") is None:
+                params.update(action=action.get("action") or "press", args=action.get("args") or {})
+            else:
+                params["set"] = {action["property"]: action.get("value")}
+            commands = [(action["target"], action["device_id"], {"action": "capability", "params": params})]
+        if any(kept_from_voice(devices[(target, device_id)], command) for target, device_id, command in commands):
+            return True
+    return False
 
 
 def steps_level(policy, actions, devices, scenes=None, seen=None):

@@ -50,7 +50,7 @@ export const eventLogMessages = defineMessages({
     action_request_decide: 'Kérés elbírálása', action_mail_settings: 'E-mail beállítás', action_mail_hold: 'E-mail küldés szüneteltetése',
     action_mail_test: 'Teszt e-mail', action_remote: 'Távoli elérés be/ki', action_remote_rotate: 'Új távoli cím',
     action_standby: 'Tartalék vezérlő', action_controller_paired: 'Vezérlő párosítása',
-    action_plugin_enabled: 'Bővítmény bekapcsolása', action_plugin_disabled: 'Bővítmény kikapcsolása', action_ai_options: 'AI-beállítás (javaslatok)', action_voice_command: 'Hangparancs (Hé, Perec)', action_voice_muted: 'Mikrofon némítva', action_voice_unmuted: 'Mikrofon visszakapcsolva', action_assistant_forgotten: 'Asszisztens-beszélgetések törölve', action_assistant_sentence_forgotten: 'Egy asszisztens-üzenet törölve',
+    action_plugin_enabled: 'Bővítmény bekapcsolása', action_plugin_disabled: 'Bővítmény kikapcsolása', action_ai_options: 'AI-beállítás (javaslatok)', action_voice_command: 'Hangparancs (Hé, Perec)', action_voice_muted: 'Mikrofon némítva', action_voice_unmuted: 'Mikrofon visszakapcsolva', action_satellite_added: 'Hangszatellit hozzáadva', action_satellite_changed: 'Hangszatellit módosítva', action_satellite_removed: 'Hangszatellit törölve', action_satellite_muted: 'Hangszatellit némítva', action_satellite_unmuted: 'Hangszatellit visszakapcsolva', action_assistant_forgotten: 'Asszisztens-beszélgetések törölve', action_assistant_sentence_forgotten: 'Egy asszisztens-üzenet törölve',
   },
   en: {
     intro: 'Who switched or changed what and when: device control and settings, automations, sign-ins (the failed ones too) and administration. Kept for 180 days.',
@@ -87,7 +87,7 @@ export const eventLogMessages = defineMessages({
     action_request_decide: 'Request decided', action_mail_settings: 'Email settings', action_mail_hold: 'Email sending paused',
     action_mail_test: 'Test email', action_remote: 'Remote access on/off', action_remote_rotate: 'New remote address',
     action_standby: 'Standby controller', action_controller_paired: 'Controller paired',
-    action_plugin_enabled: 'Plugin turned on', action_plugin_disabled: 'Plugin turned off', action_ai_options: 'AI setting (proposals)', action_voice_command: 'Voice command (Hé, Perec)', action_voice_muted: 'Microphone muted', action_voice_unmuted: 'Microphone back on', action_assistant_forgotten: 'Assistant conversations deleted', action_assistant_sentence_forgotten: 'An assistant message deleted',
+    action_plugin_enabled: 'Plugin turned on', action_plugin_disabled: 'Plugin turned off', action_ai_options: 'AI setting (proposals)', action_voice_command: 'Voice command (Hé, Perec)', action_voice_muted: 'Microphone muted', action_voice_unmuted: 'Microphone back on', action_satellite_added: 'Voice satellite added', action_satellite_changed: 'Voice satellite changed', action_satellite_removed: 'Voice satellite removed', action_satellite_muted: 'Voice satellite muted', action_satellite_unmuted: 'Voice satellite back on', action_assistant_forgotten: 'Assistant conversations deleted', action_assistant_sentence_forgotten: 'An assistant message deleted',
   },
 });
 type Key = keyof typeof eventLogMessages.hu;
@@ -96,7 +96,7 @@ type T = (key: Key, values?: Record<string, string | number>) => string;
 const KINDS: EventKind[] = ['device', 'automation', 'account', 'admin', 'system', 'ai'];
 const PERIODS = [1, 7, 30, 0] as const;
 // What is shown of a request, in this order (ids are not: the names are shown instead).
-const SHOWN = ['name', 'on', 'brightness', 'set', 'action', 'args', 'tag', 'state', 'role', 'decision', 'enabled', 'standby',
+const SHOWN = ['name', 'satellite', 'room', 'on', 'brightness', 'set', 'action', 'args', 'tag', 'state', 'role', 'decision', 'enabled', 'standby',
   'scope', 'reason', 'email'];
 
 function value(item: unknown, t: T): string {
@@ -123,7 +123,7 @@ function part(name: string, item: unknown, t: T): string {
   if (name === 'set' && item && typeof item === 'object' && !Array.isArray(item)) {
     return Object.entries(item as Record<string, unknown>).map(([inner, innerValue]) => part(inner, innerValue, t)).join(', ');
   }
-  return name === 'name' || name === 'email' ? String(item) : `${name}: ${value(item, t)}`;
+  return ['name', 'satellite', 'room', 'email'].includes(name) ? String(item) : `${name}: ${value(item, t)}`;
 }
 
 export function summary(event: EventEntry, t: T) {

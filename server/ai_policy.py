@@ -270,6 +270,25 @@ class AiPolicy:
         return devices
 
 
+# What a voice satellite never does (nobody knows who speaks: a child, a guest, someone at an open window): opening a
+# gate, a safety function, starting what moves a baby. Closing and stopping them is allowed where an AI may do it too.
+KEPT_FROM_VOICE = ("entrance", "safety", "baby")
+
+
+def kept_from_voice(device, command):
+    """Whether one of today's commands is refused when it was said to a voice satellite."""
+    address = command_address(device, command)
+    if address is None:
+        return True
+    channel, kind, instance, capability_command = address
+    item = next((item for each in legacy.describe(device).channels if each.index == channel
+                 for item in each.capabilities if item.type == kind and item.instance == instance), None)
+    if item is None:
+        return True
+    found = base(item)
+    return found.get("reason") in KEPT_FROM_VOICE and not (found.get("off") == "allow" and is_off(item, capability_command))
+
+
 def command_address(device, command):
     """(channel, capability type, instance, capability command) of one of today's commands, or None."""
     try:

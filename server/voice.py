@@ -99,6 +99,63 @@ class Features:
         return self.embeddings[None, :, :]
 
 
+def level(chunk):
+    """How loud a chunk of sound is (the RMS of its int16 samples)."""
+    samples = chunk.tolist() if hasattr(chunk, "tolist") else chunk
+    return (sum(sample * sample for sample in samples) / len(samples)) ** 0.5 if len(samples) else 0.0
+
+
+def noise_of(levels):
+    """The room's own noise among the last chunk levels. One that has only just begun to listen (at the start, after an
+    answer) has little but the speech itself: its quietest chunk then."""
+    ordered = sorted(levels)
+    return ordered[int(len(ordered) * 0.2) if len(ordered) >= 2 * RATE / STEP else 0] if ordered else 0.0
+
+
+def clearness(levels):
+    """How clearly speech stands out of the room's own noise in the last seconds' chunk levels: what is compared when
+    several microphones hear the same sentence (their loudness alone depends on each one's gain)."""
+    if not levels:
+        return 0.0
+    return sorted(levels)[int(len(levels) * 0.9)] / max(noise_of(levels), 20.0)
+
+
+class Arbiter:
+    """One sentence, one answer: when several microphones (the central's, the satellites') hear the same "Hé, Perec",
+    the one that hears it the clearest takes it, the others keep quiet."""
+
+    WINDOW = 0.4     # s: the others may still say they heard it too
+    COOLDOWN = 2.0   # s: after a round, a late one is the same sentence
+
+    def __init__(self, clock=time.monotonic, sleep=time.sleep):
+        self.clock, self.sleep = clock, sleep
+        self.lock = threading.Lock()
+        self.sources, self.round = set(), None
+
+    def listening(self, source, on):
+        with self.lock:
+            (self.sources.add if on else self.sources.discard)(source)
+
+    def claim(self, source, clear=0.0):
+        """Whether `source` answers this wake-up (waits WINDOW when another microphone listens too)."""
+        with self.lock:
+            now, current = self.clock(), self.round
+            if current and now < current["until"]:
+                current["claims"].setdefault(source, (clear, -len(current["claims"])))
+            elif current and now < current["until"] + self.COOLDOWN and current["winner"] != source:
+                return False
+            else:
+                wait = self.WINDOW if self.sources - {source} else 0.0
+                current = self.round = {"until": now + wait, "claims": {source: (clear, 0)}, "winner": None}
+            left = current["until"] - now
+        if left > 0:
+            self.sleep(left)
+        with self.lock:
+            if current["winner"] is None:
+                current["winner"] = max(current["claims"], key=lambda item: current["claims"][item])
+            return current["winner"] == source
+
+
 class WakeWord:
     def __init__(self, folder):
         import onnxruntime
@@ -128,11 +185,41 @@ class Whisper:
         return " ".join(segment.text for segment in segments).strip()
 
 
+class SharedWhisper:
+    """One Whisper for every microphone (its model is large): one sentence is written down at a time."""
+
+    def __init__(self, factory=Whisper):
+        self.factory, self.lock = factory, threading.Lock()
+        self.folder, self.model = None, None
+
+    def __call__(self, folder):
+        with self.lock:
+            if self.folder != folder:
+                self.model, self.folder = self.factory(folder), folder
+        return self
+
+    def text(self, samples, prompt=None):
+        with self.lock:
+            return self.model.text(samples, prompt)
+
+
+# Said together, "kapcsold fel" sounds "kapcsolt fel", and "húzd le" "húsz le": Whisper writes what it hears.
+HEARD_AS = ((re.compile(r"\b(kapcsol)t(?=\s+(?:fel|le|be|ki)\b)", re.I), r"\1d"),
+            (re.compile(r"\b(hú)sz(?=\s+(?:fel|le)\b)", re.I), r"\1zd"))
+
+
+def as_meant(text):
+    """What Whisper wrote down, with the verbs of a command as they are spelled."""
+    for heard, meant in HEARD_AS:
+        text = heard.sub(meant, text)
+    return text.strip(" ,.!?")
+
+
 def command_of(text):
     """What was said after the name ("Hé, Perec, kapcsold fel a lámpát" -> "kapcsold fel a lámpát"). The wake-up is
     confirmed by now: where Whisper writes another name this time ("Hé, Béret, ..."), that one goes."""
     name = NAME if NAME.search(text) else ANY_NAME
-    return name.sub("", text, count=1).strip(" ,.!?")
+    return as_meant(name.sub("", text, count=1))
 
 
 CHIME = "/System/Library/Sounds/Tink.aiff"  # macOS's own short sound: "I heard you"
@@ -229,8 +316,10 @@ class Listener:
 
     def __init__(self, plugin_path, settings, answer, log=print, source=microphone, speak=say, ding=chime,
                  wake_factory=WakeWord, whisper_factory=Whisper, activate=None, changed=lambda: None, mute_file=None,
-                 clock=time.monotonic):
-        """`mute_file`: where the muting is kept (it stays muted after a restart)."""
+                 clock=time.monotonic, arbiter=None):
+        """`mute_file`: where the muting is kept (it stays muted after a restart). `arbiter`: which microphone answers
+        when a voice satellite heard the same sentence."""
+        self.arbiter = arbiter
         self.plugin_path, self.settings, self.answer, self.log = plugin_path, settings, answer, log
         self.changed, self.mute_file, self.clock = changed, mute_file, clock
         self.source, self.speak, self.ding = source, speak, ding
@@ -327,6 +416,8 @@ class Listener:
             chunks = self.source()
             history = collections.deque(maxlen=int(3 * RATE / STEP))
             self._set(state="listening")
+            if self.arbiter:
+                self.arbiter.listening("central", True)
             self.log("voice: listening for \"Hé, Perec\"")
             for chunk in chunks:
                 if stopping.is_set():
@@ -338,6 +429,10 @@ class Listener:
                 threshold = THRESHOLDS.get(self.settings().get("sensitivity"), THRESHOLDS["medium"])
                 if wake.score(chunk) < threshold:
                     continue
+                if self.arbiter and not self.arbiter.claim("central", clearness([level(item) for item in history])):
+                    history.clear()
+                    wake.steps = 0
+                    continue  # a satellite hears it better: that one answers
                 heard = np.concatenate(list(history))[-int(WAKE_SECONDS * RATE):]
                 self._woken(heard, chunks, whisper, stopping)
                 history.clear()
@@ -350,6 +445,9 @@ class Listener:
             self.log("voice: stopped: %s" % error)
             self._set(state="failed", error=str(error)[:200])
             time.sleep(5)
+        finally:
+            if self.arbiter:
+                self.arbiter.listening("central", False)
 
     def _record(self, chunks, seconds, stopping, start_wait=START_WAIT):
         """The command: until 0.8 s of silence after some speech, or the limit; with no speech, it gives up

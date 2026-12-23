@@ -3,6 +3,22 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.116.0
+
+**Voice satellites**: "Hé, Perec" in the other rooms. The controllers' protocol does not change. Tried with simulated satellites
+only, no real one yet.
+
+- Admin → Voice satellites: an ESPHome voice device by its address (paired with a key of its own), or a simulated one
+  that is told what to hear. The central connects to them, encrypted, on the home network only.
+- A command without a room is about the satellite's room; "everywhere" is the whole home (typed sentences know it too).
+  Nothing fitting there: it says so.
+- Of several microphones (the central's own too) that hear one sentence, only the one that hears it the clearest answers.
+- Anyone signed in mutes one or all of them in the header; it stays so after a restart. A command cut off by muting or a
+  lost connection is not carried out.
+- A satellite acts with a chosen user's rights, but never opens a gate or starts a safety or baby function.
+- "Then 22 degrees" after a lamp was switched means the air conditioner, not the lamp.
+- Commands Whisper writes as they sound ("kapcsolt fel", "húsz le") are understood.
+
 ## 0.115.0
 
 The wake word is **"Hé, Perec"** ("Hé, George" until now, which no longer wakes it). The controllers' protocol does not change.

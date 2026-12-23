@@ -520,5 +520,65 @@ class LanguagesTest(unittest.TestCase):
             self.assertTrue(lists["scene"]["values"])
 
 
+class RoomTest(unittest.TestCase):
+    """A sentence said to a voice satellite: with no room named, it is about the satellite's room."""
+
+    def say(self, text, room, language="hu"):
+        fake = FakeHome()
+        answer = engine.answer(fake, text, language, None, "room-test", None, room)
+        return [device for device, _ in fake.sent], answer
+
+    def test_no_room_named_is_the_satellites_room(self):
+        living = ["d-nappali-lampa", "d-allolampa"]
+        for text, room, wanted in (
+                ("kapcsold fel a lámpát", "Konyha", ["d-konyha-lampa"]),
+                ("kapcsold fel a lámpát", "Nappali", living),
+                ("kapcsold le az összes lámpát", "Nappali", living),
+                ("kapcsolj le mindent", "Konyha", ["d-konyha-lampa"]),
+                ("legyen halványabb", "Konyha", ["d-konyha-lampa"]),
+                ("legyen 22 fok", "Nappali", ["d-klima"]),
+                ("húzd le a redőnyt", "Nappali", ["d-redony"])):
+            with self.subTest(text=text, room=room):
+                self.assertEqual(self.say(text, room)[0], wanted)
+        self.assertEqual(self.say("turn off the lights", "Konyha", "en")[0], ["d-konyha-lampa"])
+
+    def test_a_named_room_or_device_wins(self):
+        self.assertEqual(self.say("kapcsold be a lámpát a nappaliban", "Konyha")[0], ["d-nappali-lampa", "d-allolampa"])
+        self.assertEqual(self.say("kapcsold be a mosógépet", "Konyha")[0], ["d-mosogep"])
+        self.assertEqual(self.say("kapcsold be az állólámpát", "Konyha")[0], ["d-allolampa"])
+
+    def test_nothing_fits_there(self):
+        """Never another room's instead: it says there is none here."""
+        for text in ("legyen 22 fok", "húzd le a redőnyt"):
+            with self.subTest(text):
+                sent, answer = self.say(text, "Konyha")
+                self.assertEqual(sent, [])
+                self.assertIn("Konyha", answer["text"])
+
+    def test_everywhere(self):
+        for text, language in (("kapcsold le mindenhol a lámpát", "hu"), ("kapcsold le a lámpát az egész házban", "hu"),
+                               ("turn off the lights everywhere", "en")):
+            for room in ("Konyha", None):
+                with self.subTest(text=text, room=room):
+                    self.assertTrue({"d-nappali-lampa", "d-allolampa", "d-konyha-lampa"} <= set(self.say(text, room, language)[0]))
+
+    def test_the_rooms_own_temperature(self):
+        self.assertIn("23,5", self.say("hány fok van", "Nappali")[1]["text"])
+        self.assertNotIn("5,9", self.say("hány fok van", "Nappali")[1]["text"])
+
+    def test_what_was_meant_before_fits_or_goes(self):
+        """"Then 22 degrees" after a lamp: the climate in the room, not the lamp."""
+        fake = FakeHome()
+        first = engine.answer(fake, "kapcsold fel a lámpát", "hu", None, "room-test", None, "Nappali")
+        engine.answer(fake, "legyen 22 fok", "hu", first["conversation_id"], "room-test", None, "Nappali")
+        self.assertEqual(fake.sent[-1][0], "d-klima")
+
+    def test_it_waits_for_an_answer(self):
+        fake = FakeHome()
+        answer = engine.answer(fake, "legyen halványabb", "hu", None, "room-test")
+        self.assertTrue(engine.waiting("room-test", answer["conversation_id"]))
+        self.assertFalse(engine.waiting("someone else", answer["conversation_id"]))
+
+
 if __name__ == "__main__":
     unittest.main()

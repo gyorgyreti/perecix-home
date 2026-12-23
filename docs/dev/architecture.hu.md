@@ -211,6 +211,25 @@ A választ a `say` mondja ki, és naplózza. A `state["voice"]` minden oldalon m
 CC0-s beszédből (az elején áll, mi kell hozzá); az ébresztőszó cseréje az ottani mondatok, a `server/voice.py` `PROMPT`-ja
 és `WORD`-je, meg a nevét említő szövegek cseréje.
 
+**Hangszatellitek (`server/satellites.py`).** Mikrofonok a többi szobában, az ESPHome natív API-ján
+(`satellite_link.py`, a Bluetooth-proxyk Noise-kódjára építve). **A központ kapcsolódik a szatellithez**, csak privát
+címre és csak kulccsal; a központon semmi nem vár szatellitekre, így egy nem párosított eszköz se hangot küldeni, se
+hallgatózni nem tud. A kulcs nélküli eszköz véletlen kulcsot kap (titkosítva tároljuk, és a szatellit törlésekor
+visszavesszük). Az ilyen eszköz első kézfogása nem bizonyítja, ki felel, ezért megbízható hálózaton párosítsd.
+Minden szatellitnek van egy `Station`-je (egy szál): ébresztőszó (a központ modellje a hangján, vagy a szatellit
+sajátja), majd `voice.Arbiter` (minden mikrofon, amely 0,4 s-on belül hallotta, jelentkezik; az nyer, ahol a beszéd
+a legjobban kiemelkedik a saját zajából, a többi 2 s-ig csendben marad), Whisper, `satellite_answer`, és a válasz
+hangként a kapcsolaton (sima hangszóró) vagy címként (médialejátszó). A parancs végrehajtása előtt a station megnézi,
+hogy a kapcsolat él-e még, és nincs-e némítva; ha nem, a parancsot eldobja. A némított szatellitről leiratkozik (az
+leállítja a mikrofonját), és ami hang mégis jönne, azt eldobja. Az asszisztens megkapja a szatellit szobáját (`room`):
+ha a mondat nem nevez meg helyet, az a szoba, és ha ott nincs hozzá illő eszköz, ezt mondja, nem egy másik szobáét
+kapcsolja. A kiválasztott felhasználó jogaival működik, soha nem a felhasználó saját AI-ján át, és kaput nem nyit,
+biztonsági vagy babafunkciót nem indít, jelenetben vagy automatizmusban sem (`ai_policy.kept_from_voice`): nem tudni,
+ki beszél. A `satellite_mock.py` szimulált szatellit: a valódi protokoll, beszéd helyett szöveggel (`SimulatedEars`),
+ezért bővítmény sem kell hozzá. Tesztek: `tests/test_satellites.py`. Valódi eszközön a „Hé, Perec”-hez az ESPHome-beállításnak
+folyamatosan kell küldenie a hangot (`use_wake_word: true` és `voice_assistant.start_continuous`); amelyiknek saját
+ébresztőszava van, az úgy működik, ahogy van, azzal a szóval.
+
 **Bemondás hangszórón (CAST-13).** Egy médialejátszó `play_media` parancsa `say:<szöveg>` címmel (a teljes nézet
 „Bemondás” mezője, egy automatizmus vagy jelenet lejátszása, az AI `control_device`-a) a központon hanggá válik, mielőtt
 sorba kerül (`central.py` `announcement`): a `piper` bővítmény hangján (`voice.piper_wav`), különben a gép saját
