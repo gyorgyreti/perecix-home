@@ -3,6 +3,18 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.115.0
+
+The wake word is **"Hé, Perec"** ("Hé, George" until now, which no longer wakes it). The controllers' protocol does not change.
+
+- A new model of our own in the wake word plugin (version 2), made and measured by `tools/wakeword.py` from CC0 speech
+  only. The plugin's new package must be built or published with this version: until a central has it, the listening
+  says that it failed.
+- Whisper's check knows the new word in the ways it writes it ("Peretz", "Péret"); "perec" alone, "perc" and "hé" with
+  another name are not taken for it.
+- A spoken command is understood where Whisper writes the name differently the second time.
+- The assistant skips "Hé, Perec" at the start of a typed sentence too. Every text names the new wake word, in both languages.
+
 ## 0.114.0
 
 Signed releases: a controller can be bound to install only what the maker signed (`docs/dev/releases.md`). **Not turned on

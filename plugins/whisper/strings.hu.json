@@ -1,4 +1,4 @@
 {
  "name": "Whisper beszédfelismerés",
- "description": "A magyar és angol beszédet a központon írja le (az OpenAI Whisper, kis modell): ellenőrzi a „Hé, George” ébredéseket, és leírja a parancsokat. Semmi nem megy ki a házból."
+ "description": "A magyar és angol beszédet a központon írja le (az OpenAI Whisper, kis modell): ellenőrzi a „Hé, Perec” ébredéseket, és leírja a parancsokat. Semmi nem megy ki a házból."
 }

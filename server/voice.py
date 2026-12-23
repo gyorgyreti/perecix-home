@@ -1,10 +1,10 @@
-""""Hé, George" on the central's microphone: two plugins, both on the central's own controller.
+""""Hé, Perec" on the central's microphone: two plugins, both on the central's own controller.
 
 - `wakeword` (plugins/wakeword): our wake word model with the two feature models it runs on (a mel spectrogram and
   a speech embedding, from the openWakeWord project) and onnxruntime. The features are computed here (Features), in
-  80 ms steps: the last 16 embeddings (1.28 s) go to the model, which says how sure it is that "Hé, George" ended.
+  80 ms steps: the last 16 embeddings (1.28 s) go to the model, which says how sure it is that "Hé, Perec" ended.
 - `whisper` (plugins/whisper): faster-whisper with Whisper's small model. It checks every wake-up on the same sound
-  (did it hear "George"?: a wake word model alone wakes far too often on ordinary speech), then writes down the
+  (did it hear "Hé, Perec"?: a wake word model alone wakes far too often on ordinary speech), then writes down the
   command, in Hungarian.
 - The command goes to the assistant as a typed sentence would (central.py `voice_answer`, with the rights of the
   admin who turned the listening on); the answer is said aloud (macOS's own voice) and is in the event log.
@@ -27,10 +27,13 @@ WARMUP_STEPS = 25                           # the first 2 s after starting are n
 WAKE_SECONDS = 1.8                          # the sound before a wake-up checked by Whisper
 COMMAND_MAX, SILENCE_END = 7.0, 0.8         # a command: at most 7 s, ended by 0.8 s of silence
 START_WAIT = 5.0                            # after the sound: this long (real time) to start saying the command
-PROMPT = "Hé, George!"                      # Whisper's hint: it writes the name as the wake word is spelled
-# The whole wake word: "Hé" and the name ("George" alone, e.g. someone talking about a George, does not wake it).
-CONFIRM = re.compile(r"\bh[eé]j?[\s,.!?-]*(george|dzsordzs|dzsorzs|dzsordz|dzsörzs|dzsorcs|dzsords|gyordzs)", re.I)
-NAME = re.compile(r"^.*?(george|dzsordzs|dzsorzs|dzsordz|dzsörzs|dzsorcs|dzsords|gyordzs)[\s,.!?:;-]*", re.I)
+# Whisper's hint: it writes the name as it is spelled here ("Perec", not "Peretz" or "Béret").
+PROMPT = "Perec, a házvezérlő. Hé, Perec!"
+WORD = r"p[eé]re(?:cz|c|tsz|ts|tz|t)\b"    # how Whisper writes it (never "perc", "persze", "perecet")
+# The whole wake word: "Hé" and the name ("perec" alone, e.g. someone talking about a pretzel, does not wake it).
+CONFIRM = re.compile(r"\bh[eé]j?[\s,.!?-]*" + WORD, re.I)
+NAME = re.compile(r"^.*?" + WORD + r"[\s,.!?:;-]*", re.I)
+ANY_NAME = re.compile(r"^.*?\bh[eé]j?[\s,.!?-]+\w+[\s,.!?:;-]*", re.I)
 
 
 class Unsupported(Exception):
@@ -100,11 +103,11 @@ class WakeWord:
     def __init__(self, folder):
         import onnxruntime
         self.features = Features(folder / "files" / "melspectrogram.onnx", folder / "files" / "embedding_model.onnx")
-        self.model = onnxruntime.InferenceSession(str(folder / "files" / "he_george.onnx"), providers=["CPUExecutionProvider"])
+        self.model = onnxruntime.InferenceSession(str(folder / "files" / "he_perec.onnx"), providers=["CPUExecutionProvider"])
         self.steps = 0
 
     def score(self, chunk):
-        """How sure the model is, after this chunk, that "Hé, George" just ended (0-1)."""
+        """How sure the model is, after this chunk, that "Hé, Perec" just ended (0-1)."""
         frames = self.features.step(chunk)
         self.steps += 1
         if self.steps <= WARMUP_STEPS:
@@ -126,8 +129,10 @@ class Whisper:
 
 
 def command_of(text):
-    """What was said after the name ("Hé, George, kapcsold fel a lámpát" -> "kapcsold fel a lámpát")."""
-    return NAME.sub("", text, count=1).strip(" ,.!?")
+    """What was said after the name ("Hé, Perec, kapcsold fel a lámpát" -> "kapcsold fel a lámpát"). The wake-up is
+    confirmed by now: where Whisper writes another name this time ("Hé, Béret, ..."), that one goes."""
+    name = NAME if NAME.search(text) else ANY_NAME
+    return name.sub("", text, count=1).strip(" ,.!?")
 
 
 CHIME = "/System/Library/Sounds/Tink.aiff"  # macOS's own short sound: "I heard you"
@@ -208,7 +213,7 @@ def say_wav(text, language="hu"):
 
 def say(text, language="hu"):
     """The answer aloud with the machine's own voice (macOS `say`; a Hungarian voice when there is one), started and
-    not waited for: the listening goes on, and a new "Hé, George" stops it. -> the speaking process, or None."""
+    not waited for: the listening goes on, and a new "Hé, Perec" stops it. -> the speaking process, or None."""
     if sys.platform != "darwin" or not text:
         return None
     voice = ["-v", "Tünde"] if language == "hu" else []
@@ -263,7 +268,7 @@ class Listener:
         return self.speaking is not None and self.speaking.poll() is None
 
     def _hush(self):
-        """Stops the answer being said (a new "Hé, George" interrupts it; muting too)."""
+        """Stops the answer being said (a new "Hé, Perec" interrupts it; muting too)."""
         if self._talking():
             try:
                 self.speaking.terminate()
@@ -322,7 +327,7 @@ class Listener:
             chunks = self.source()
             history = collections.deque(maxlen=int(3 * RATE / STEP))
             self._set(state="listening")
-            self.log("voice: listening for \"Hé, George\"")
+            self.log("voice: listening for \"Hé, Perec\"")
             for chunk in chunks:
                 if stopping.is_set():
                     break
@@ -384,7 +389,7 @@ class Listener:
             if self._talking():
                 self._set(state="answering")
             return
-        self._hush()  # "Hé, George" while it talks: it stops and listens to the new command
+        self._hush()  # "Hé, Perec" while it talks: it stops and listens to the new command
         self._set(woke_at=time.time())  # the voice's user's chat opens
         if self.settings().get("chime", True):
             self.ding()
@@ -392,7 +397,7 @@ class Listener:
         after = np.concatenate([early, rest])
         said = whisper.text(np.concatenate([heard, after]), PROMPT)
         command = command_of(said)
-        if not command:  # "Hé, George" and nothing in the 5 s after the sound: back to listening
+        if not command:  # "Hé, Perec" and nothing in the 5 s after the sound: back to listening
             return
         self._set(state="answering", heard=command, at=time.time())
         reply = self.answer(command)
