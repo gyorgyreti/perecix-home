@@ -8,6 +8,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from cryptography.fernet import Fernet
 
@@ -478,7 +479,14 @@ class RealDevicesTest(unittest.TestCase):
         again.close()
 
     def test_an_unreachable_device_goes_offline_after_missed_polls(self):
+        # Only the polls below count: not the background loop's, and the one after adding has to be over.
+        self.devices.close()
+        with mock.patch.object(real_devices.RealDevices, "_poll_loop"):
+            self.devices = controller(self.folder.name, "quiet")
+        before = set(threading.enumerate())
         device_id = ok(self.add(key=KEY))["device"]["id"]
+        for thread in set(threading.enumerate()) - before:
+            thread.join(10)
         self.devices.poll(device_id)
         PLUGS[ADDRESS]["reachable"] = False
         self.devices.poll(device_id)
