@@ -63,7 +63,7 @@ A vezérlő (`edge.py`) egy otthon eszközeit kezeli, és egyetlen kimenő WebSo
 - **Saját adatok helyben:** az eszközelőzmények (35 nap) és az eszközbeállítások (párosítás, automatikus kikapcsolás, kalibráció) a vezérlő saját SQLite-fájljaiban vannak (`analytics.py`, `device_settings.py`). A központ csak összesítést kér le.
 - **Rendszeradatok:** verzió, platform, indulási idő, CPU-hőmérséklet (Linuxon `/sys/class/thermal`-ból, különben `null`) és szabad tárhely %-ban. A központ ellenőrzi és csak memóriában tartja, adminoknak mutatja.
 
-**Csomópont:** a központ szerepére jelölt vezérlők (`config.json` → `cluster.nodes`) `node.py`-ként futnak: a vezérlő mellett egy szavazó szolgáltatást is indítanak, tárolják a központ adatmásolatát (háttérszálon, hogy a lemezírás ne fogja meg a vezérlőt), és szükség esetén elindítják a központot. A `python edge.py --id edge-otthon-2` az első telepített Pi-t indítja (`central_edge_id`, most `edge-otthon-2`), amely induláskor felveszi a szerepet, ha még senkinél sincs.
+**Csomópont:** a központ szerepére jelölt vezérlők (`config.json` → `cluster.nodes`) `node.py`-ként futnak: a vezérlő mellett egy szavazó szolgáltatást is indítanak, tárolják a központ adatmásolatát (háttérszálon, hogy a lemezírás ne fogja meg a vezérlőt), és szükség esetén elindítják a központot. A `python edge.py --id edge-home-2` az első telepített Pi-t indítja (`central_edge_id`, most `edge-home-2`), amely induláskor felveszi a szerepet, ha még senkinél sincs.
 
 Az eszközök most szimuláltak (`mock_state.py`, `mock_weather.py`, valamint a `packages/` alatti mock csomagok: lámpa, kapcsoló, időjárás-állomás, Samsung TV). Valódi hardver (Zigbee, Shelly, Matter) még nincs bekötve.
 
@@ -196,7 +196,7 @@ Fejlesztéskor egy gépen fut minden: négy csomópont (Otthon 2, Otthon, Nyaral
 
 | Feladat | Parancs |
 | --- | --- |
-| Folyamatok indítása | `python edge.py --id edge-otthon-2`, `python edge.py --id edge-otthon`, `python edge.py --id edge-nyaralo`, `python relay.py --name relay-a`, `python relay.py --name relay-b` |
+| Folyamatok indítása | `python edge.py --id edge-home-2`, `python edge.py --id edge-home`, `python edge.py --id edge-holiday-home`, `python relay.py --name relay-a`, `python relay.py --name relay-b` |
 | Felület fejlesztői szerverrel | `npm run dev` (Vite, `5173`-as port, proxy a központhoz) |
 | Build (típusellenőrzéssel) | `npm run build` → `central/dist`, amit a központ kiszolgál |
 | Komponensminta | `npm run storybook` (`6006`-os port) |
