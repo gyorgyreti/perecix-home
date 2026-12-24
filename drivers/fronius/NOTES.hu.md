@@ -1,5 +1,7 @@
 # Fronius inverter – összevető jegyzet
 
+[English version](NOTES.md)
+
 Fronius inverterek a helyi hálózaton: a Gen24 / Gen24 Plus / Tauro (beépített webszerver) és a régebbi Symo, Primo,
 Galvo, Eco egy Datamanager-kártyával (egy Datamanager több invertert, egy Smart Metert és egy Ohmpilotot is lát).
 Olvasás a **Solar API**-n (HTTP/JSON, csak olvasható), írás (teljesítménykorlát, akkukorlátok) **Modbus TCP**-n

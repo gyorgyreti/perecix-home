@@ -1,5 +1,7 @@
 # P1 smart meter (DSMR) – összevető jegyzet
 
+[English version](NOTES.md)
+
 Okosmérők P1 (DSMR) portja: a mérő magától küld egy szöveges telegramot (DSMR 5: másodpercenként, 4: 10
 másodpercenként), a vezérlő csak hallgat. Kábel a vezérlő USB-portján (`/dev/ttyUSB0`, `COM3`), vagy egy
 soros–hálózati olvasó (`host:port`, pl. egy ESP-alapú P1-olvasó TCP-portja).

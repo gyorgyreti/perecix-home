@@ -1,5 +1,7 @@
 # Philips Hue – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó:** a Hue fejlesztői oldalán (developers.meethue.com, regisztrációval) leírt CLIP v2 API: HTTPS a bridge-en, `hue-application-key` fejléc, erőforrások a `/clip/v2/resource/<típus>` alatt, változások a `/eventstream/clip/v2` SSE-folyamon. A párosítás a régi v1-es `POST /api` (`devicetype`, `generateclientkey`), a bridge gombjának megnyomása után 30 másodpercig.

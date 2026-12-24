@@ -1,5 +1,7 @@
 # Huawei SUN2000 inverter – összevető jegyzet
 
+[English version](NOTES.md)
+
 Huawei SUN2000 inverterek a helyi hálózaton. A kapcsolat Modbus TCP, kétféleképpen:
 
 - a **Smart Dongle**-on át (Wi-Fi vagy LAN, port 502), vagy

@@ -1,5 +1,7 @@
 # Gree – jegyzetek
 
+[English version](NOTES.md)
+
 ## Mi ez
 
 A Gree gyártotta Wi-Fi-s klímák (Gree, Cooper&Hunter és más, Gree-modullal szerelt márkák) helyi vezérlése, UDP-n

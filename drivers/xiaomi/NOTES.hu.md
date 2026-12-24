@@ -1,5 +1,7 @@
 # Xiaomi kamerák – összevető jegyzet
 
+[English version](NOTES.md)
+
 A Xiaomi (Mi Home) Wi-Fi kamerák bekötése: a Xiaomi-fiók, a MIoT-beállítások (miIO a helyi hálózaton, a felhő
 tartalékként), és a videó a kamerától közvetlenül (MISS a CS2 átvitelen). A funkciólista és a kör:
 `docs/devices-and-features.hu.md` 19. pont (XMC-01…30).

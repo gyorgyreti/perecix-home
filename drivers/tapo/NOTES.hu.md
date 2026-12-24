@@ -1,5 +1,7 @@
 # TP-Link Tapo / Kasa – összevető jegyzet
 
+[English version](NOTES.md)
+
 2026-12-03. Források (protokoll-tudásként, kódmásolás nélkül): a Home Assistant `tplink` integrációja (entitások,
 beállítási folyamat, szolgáltatások; a protokollt a `python-kasa` csomag adja, az nincs a helyi klónok között), az
 openHAB `tapocontrol` kötése (KLAP, AES passthrough, XOR, a felfedezés csomagja) és `tplinksmarthome` kötése (a

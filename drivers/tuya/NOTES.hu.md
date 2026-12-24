@@ -1,5 +1,7 @@
 # Tuya – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó:** a Tuya IoT Platform dokumentációja a felhős API-t és az adatpont-kódokat (DP code) írja le, a helyi protokollt nem.

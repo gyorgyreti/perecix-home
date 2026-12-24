@@ -1,5 +1,7 @@
 # Shelly – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó:** a Shelly nyilvános API-leírása (Gen2+ JSON-RPC): `Shelly.GetDeviceInfo`, `Shelly.GetStatus`, `Switch.Set`; mDNS `_shelly._tcp`.

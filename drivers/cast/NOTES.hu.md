@@ -1,5 +1,7 @@
 # Google Cast – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó:** a Google a Cast küldőoldalát csak SDK-ként adja (Android, iOS, Chrome), a hálózati protokollt (CASTV2) nem dokumentálja. Nyilvános: a Default Media Receiver (`CC1AD845`) és a média névtér üzenetei (`LOAD`, `PLAY`, `PAUSE`, `SEEK`, `MEDIA_STATUS`) a Web Receiver dokumentációjában.

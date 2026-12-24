@@ -1,154 +1,161 @@
-# Midea family air conditioners and dehumidifiers (`drivers/midea`)
+# A Midea-család klímái és párátlanítói (`drivers/midea`)
 
-Midea makes the Wi-Fi modules of many brands: Midea, Comfee, Ariston AC, Toshiba Lifestyle, Electrolux AC, Carrier
-(some), Inventor (some)… They all speak the same local protocol on TCP port 6444 ("M-Smart LAN"). This driver
-covers the two kinds in our plan: **air conditioners (device type 0xAC)** and **dehumidifiers (0xA1)**. The other
-Midea kinds Home Assistant knows (water heaters, washers, fans, …) are separate devices for later.
+[English version](NOTES.md)
 
-## Sources (2026-12-07, read as protocol knowledge only, no code copied)
+A Midea gyártja sok márka Wi-Fi-moduljait: Midea, Comfee, Ariston klíma, Toshiba Lifestyle, Electrolux klíma, Carrier
+(némelyik), Inventor (némelyik)… Mind ugyanazt a helyi protokollt beszéli a 6444-es TCP-porton („M-Smart LAN”). Ez a
+meghajtó a tervünkben szereplő két fajtát fedi le: a **klímákat (0xAC eszköztípus)** és a **párátlanítókat (0xA1)**. A
+többi Midea-fajta, amelyet a Home Assistant ismer (vízmelegítő, mosógép, ventilátor, …), külön eszköz, későbbre.
 
-- Home Assistant core `midea` integration (added in HA 2026.8, library midea-local 15.4.0): its entities per device
-  type (climate.py, humidifier.py, switch.py, select.py, sensor.py, binary_sensor.py, button.py), config flow.
-- The community `midea_ac` integration (mill1000/midea-ac-py, library msmart-ng 2026.11.1, MIT): AC only, more AC
-  features (iECO, breeze modes, cascade, fresh air, custom fan speed, follow me, energy format).
-- msmart-ng (mill1000/midea-msmart, MIT): LAN framing, V3 handshake, AC commands, capabilities, cloud token.
-- midea-local (midea-lan/midea-local, MIT): AC and A1 message layouts, the new-protocol property tags.
-- midea_ac_lan (wuwentao, MIT): notes on the cloud token services being retired.
+## Források (2026-12-07, csak protokoll-ismeretként olvasva, kód nincs átvéve)
 
-## Protocol (what we implemented)
+- A Home Assistant beépített `midea` integrációja (a HA 2026.8-ban jelent meg, midea-local 15.4.0 könyvtár): az
+  entitásai eszköztípusonként (climate.py, humidifier.py, switch.py, select.py, sensor.py, binary_sensor.py, button.py),
+  beállítási folyamat.
+- A közösségi `midea_ac` integráció (mill1000/midea-ac-py, msmart-ng 2026.11.1 könyvtár, MIT): csak klíma, több
+  klímafunkcióval (iECO, szellő-módok, kaszkád, friss levegő, saját ventilátorsebesség, follow me, energiaformátum).
+- msmart-ng (mill1000/midea-msmart, MIT): LAN-keretezés, V3-as kézfogás, klímaparancsok, képességek, felhős token.
+- midea-local (midea-lan/midea-local, MIT): az AC és az A1 üzeneteinek felépítése, az új protokoll tulajdonságai.
+- midea_ac_lan (wuwentao, MIT): megjegyzések a felhős tokenszolgáltatások megszűnéséről.
 
-- **Discovery:** a fixed 72-byte message (5A 5A 01 11 48 00 92 00 …) to UDP 6445 (and 20086), broadcast or to one
-  address. The reply is a V2 packet (or wrapped in 8370 for V3: strip 8 bytes in front, 16 at the end). Device id:
-  6 bytes little-endian at packet offset 20. The payload (offset 40 to -16) is AES-128-ECB with md5(SIGN_KEY):
-  IP (bytes 0–3, reversed), port (4–5 LE), serial number (8–40), name length (40) and name (`net_ac_XXXX`: the
-  device type is the hex after the first `_`). 5A5A = V2, 8370 = V3.
-- **V2 packet** (5A 5A): 40-byte header (01 11, total length LE, 20 00, 4 zero, timestamp 8 bytes, device id 8 bytes
-  LE, 12 zero), the frame AES-128-ECB + PKCS7 with key md5(SIGN_KEY), then md5(packet + SIGN_KEY).
-- **V3 (8370):** a handshake first: type 0 with the 64-byte token; the answer's 32 bytes are AES-256-CBC (zero IV)
-  with the 32-byte key from the cloud, checked by its sha256; the session key is that XOR the key (valid 12 h).
-  Then each request: 83 70, size BE, 20, pad<<4|6, the plain part (2-byte request id, the V2 packet, random pad)
-  AES-256-CBC with the session key, sha256(header + plain part) at the end. Answers are type 3.
-- **Frame** (AA): length, device type, 5 zero, protocol version, frame type (02 set, 03 query, 04/05 report);
-  the body ends with a message id and a CRC-8 (the Dallas/Maxim table, poly 0x8C reflected); the frame with a
-  two's-complement sum over everything after AA.
-- **AC:** query 41 81 00 FF 03 FF 00 02 …; the state answer C0 (power, mode, target with half degrees and the
-  alternate byte for out-of-range values, fan 0–102, swing bits, turbo, eco, purifier, aux heat, sleep, °F,
-  indoor/outdoor temperature (x−50)/2 with a decimal nibble, filter, display, error code, target humidity, freeze
-  protection, comfort); capabilities B5 (id LE, size, value; a second query when the answer says so); properties
-  B1/B0 (louvre angles, breeze, self clean, rate select, out silent, iECO, cascade, fresh air, buzzer…); group data
-  41 21 01 4x (1 compressor, 2 indoor fan, 4 energy, 5 humidity, 7 outdoor power, 11 louvre angles); toggle display
-  and follow-me temperature as special 0x41 queries. A set is the whole state (0x40), so the driver keeps the last
-  one read and changes only what is asked.
-- **Dehumidifier (A1):** query 41 81 00 FF; set 48 with the whole state (power, mode, fan, target humidity, child
-  lock, anion, pump, swing, water level, filter reset); the answer: power, mode, fan, target, child lock, anion,
-  pump (and whether it has one), filter, tank level, water level setting, humidity, temperature, swing, error.
-- **Energy (group 4):** BCD by default (msmart, midea-local); some units binary. We take BCD when it is valid BCD,
-  else binary, as midea-local's "analysis method" does per capability.
+## Protokoll (amit megvalósítottunk)
 
-## Comparison and decisions
+- **Felfedezés:** rögzített, 72 bájtos üzenet (5A 5A 01 11 48 00 92 00 …) a 6445-ös (és a 20086-os) UDP-portra, szórással
+  vagy egy címre. A válasz V2-csomag (V3-nál 8370-be csomagolva: az elejéről 8, a végéről 16 bájt lejön). Eszközazonosító:
+  6 bájt little-endian a csomag 20. helyén. A tartalom (40-től -16-ig) AES-128-ECB az md5(SIGN_KEY) kulccsal:
+  IP (0–3. bájt, fordítva), port (4–5 LE), sorozatszám (8–40), a név hossza (40) és a név (`net_ac_XXXX`: az eszköztípus
+  az első `_` utáni hexa). 5A5A = V2, 8370 = V3.
+- **V2-csomag** (5A 5A): 40 bájtos fejléc (01 11, teljes hossz LE, 20 00, 4 nulla, 8 bájt időbélyeg, 8 bájt
+  eszközazonosító LE, 12 nulla), a keret AES-128-ECB + PKCS7, md5(SIGN_KEY) kulccsal, végül md5(csomag + SIGN_KEY).
+- **V3 (8370):** előbb kézfogás: 0-s típus a 64 bájtos tokennel; a válasz 32 bájtja AES-256-CBC (nulla IV) a felhőből
+  kapott 32 bájtos kulccsal, a sha256-ja ellenőrzi; a munkamenetkulcs ennek és a kulcsnak a XOR-ja (12 óráig él).
+  Utána minden kérés: 83 70, méret BE, 20, pad<<4|6, a nyílt rész (2 bájtos kérésazonosító, a V2-csomag, véletlen
+  kitöltés) AES-256-CBC a munkamenetkulccsal, a végén sha256(fejléc + nyílt rész). A válaszok 3-as típusúak.
+- **Keret** (AA): hossz, eszköztípus, 5 nulla, protokollverzió, kerettípus (02 írás, 03 kérdés, 04/05 jelentés); a törzs
+  végén üzenetazonosító és CRC-8 (a Dallas/Maxim-tábla, 0x8C polinom tükrözve); a keret végén az AA utáni bájtok
+  összegének kettes komplemense.
+- **Klíma:** kérdés 41 81 00 FF 03 FF 00 02 …; az állapotválasz a C0 (be/ki, mód, célérték fél fokokkal és a tartományon
+  kívüli értékek másik bájtjával, ventilátor 0–102, lengésbitek, turbó, eco, tisztító, kiegészítő fűtés, alvás, °F,
+  beltéri/kültéri hőmérséklet (x−50)/2 egy tizedes félbájttal, szűrő, kijelző, hibakód, kívánt páratartalom,
+  fagyvédelem, komfort); képességek B5 (azonosító LE, méret, érték; második kérdés, ha a válasz kéri); tulajdonságok
+  B1/B0 (lamellaszögek, szellő, öntisztítás, teljesítménykorlát, kültéri csend, iECO, kaszkád, friss levegő, hangjelzés…);
+  csoportadatok 41 21 01 4x (1 kompresszor, 2 beltéri ventilátor, 4 energia, 5 páratartalom, 7 kültéri teljesítmény,
+  11 lamellaszögek); a kijelző váltása és a follow-me hőmérséklet külön 0x41-es kérdésként. Az írás a teljes állapot
+  (0x40), ezért a meghajtó megtartja az utoljára olvasottat, és csak azt változtatja, amit kértek.
+- **Párátlanító (A1):** kérdés 41 81 00 FF; írás 48 a teljes állapottal (be/ki, mód, ventilátor, kívánt páratartalom,
+  gyerekzár, ionizáló, szivattyú, lengés, vízszint, szűrő-nullázás); a válasz: be/ki, mód, ventilátor, célérték,
+  gyerekzár, ionizáló, szivattyú (és hogy van-e), szűrő, tartályszint, vízszint-beállítás, páratartalom, hőmérséklet,
+  lengés, hiba.
+- **Energia (4-es csoport):** alapból BCD (msmart, midea-local); némelyik készüléken bináris. BCD-nek vesszük, ha
+  érvényes BCD, különben binárisnak, ahogy a midea-local „analysis method”-ja teszi képességenként.
 
-| Topic | HA core `midea` | community `midea_ac` | Perecix Home |
+## Összevetés és döntések
+
+| Téma | HA beépített `midea` | közösségi `midea_ac` | Perecix Home |
 |---|---|---|---|
-| Setup | discovery, or manual; V3 key from the cloud (own or preset account) | discovery with country; token shown to copy | discovery; V3: the maker's app account once (MSmartHome); V2: nothing |
-| AC presets | comfort, eco, boost, sleep, away (fixed) | sleep, away, eco, ieco, boost per mode and capability | all six, narrowed by the unit's capabilities |
-| Fan | silent…full, auto | the unit's speeds + custom % | the unit's speeds (our 5-bar names) + custom % when it has it |
-| Louvres | swing on/off both ways + angle selects | the same + louvre angle sensors | swing and the five angles in one choice per direction (the climate view's drawn louvres) |
-| Extras | aux heat, prompt tone, display, out silent, smart eye, anion, sound, self clean, rate select, filter reset, sensors | breeze, cascade, flash, fresh air, purifier, aux mode, follow me, self clean, diagnostics | all of both |
-| Dehumidifier | humidifier entity: modes, target 35–85; fan, water level, pump, child lock, anion, prompt tone, tank, filter | – | all of HA core |
+| Beállítás | felfedezés vagy kézzel; V3-as kulcs a felhőből (saját vagy előre beállított fiók) | felfedezés országgal; a token kimásolható | felfedezés; V3: egyszer a gyártói app fiókja (MSmartHome); V2: semmi |
+| Klíma-programok | comfort, eco, boost, sleep, away (rögzített) | sleep, away, eco, ieco, boost mód és képesség szerint | mind a hat, a készülék képességeire szűkítve |
+| Ventilátor | silent…full, auto | a készülék fokozatai + saját % | a készülék fokozatai (a mi 5 sávos neveinkkel) + saját %, ha van |
+| Lamellák | lengés be/ki mindkét irányban + szögválasztók | ugyanez + lamellaszög-érzékelők | a lengés és az öt szög irányonként egy választóban (a klímanézet rajzolt lamellái) |
+| Extrák | kiegészítő fűtés, hangjelzés, kijelző, kültéri csend, okos szem, ionizáló, hang, öntisztítás, teljesítménykorlát, szűrő-nullázás, érzékelők | szellő, kaszkád, gyorshűtés, friss levegő, tisztító, kiegészítő fűtés módja, follow me, öntisztítás, diagnosztika | mindkettőé |
+| Párátlanító | humidifier entitás: módok, célérték 35–85; ventilátor, vízszint, szivattyú, gyerekzár, ionizáló, hangjelzés, tartály, szűrő | – | a HA beépítettjének minden funkciója |
 
-- **Local only after adding.** The cloud is used once, while adding a V3 unit, to get its token and key with the
-  user's own MSmartHome account. We never use built-in or shared accounts (msmart-ng ships some): it is the user's
-  own unit. The token and key are kept as the device record's key (`3:ac:<unit id>:<token + key, base64>`: 64 + 32
-  bytes give 128 characters, the whole key stays under 200); a V2 unit's key is `2:<kind>:<unit id>:`. The unit id is
-  in the key because a contributed driver's record keeps only key, address, ip and product (no extra).
-- **The cloud's app keys** (MSmartHome app id 1010, its HMAC/IOT/login keys) are the maker's app's own, as every
-  integration uses them; they identify the app, not us. Decided with the owner (2026-12-07): we use them as Home
-  Assistant does (only while adding a V3 unit, with the user's own account, the password not stored), and ask Midea
-  for official access before v1.0.
-- **The prompt tone** is not reported by the units: the driver keeps it (on by default, as the remote) and sends it
-  with every command, as HA does (a "restore" switch).
-- **The swing and the angle in one choice:** `default` = no swing, no fixed angle (the unit's own); `full_swing` =
-  swinging; the five fixed positions = the angle property (1, 25, 50, 75, 100). A unit without angles offers
-  default and full swing only.
-- **Slow data** (energy, the diagnostic groups) is read once a minute, the state and the properties at every read.
+- **A felvétel után csak helyben.** A felhő egyszer kell, egy V3-as készülék felvételekor: a tokent és a kulcsot a
+  felhasználó saját MSmartHome-fiókjával kérjük el. Beépített vagy közös fiókot sosem használunk (az msmart-ng szállít
+  ilyet): a készülék a felhasználóé. A token és a kulcs az eszközrekord kulcsa (`3:ac:<készülékazonosító>:<token + kulcs,
+  base64>`: 64 + 32 bájt 128 karakter, a teljes kulcs 200 alatt marad); a V2-es készüléké `2:<fajta>:<készülékazonosító>:`.
+  A készülékazonosító azért van a kulcsban, mert egy hozzáadott meghajtó rekordja csak a kulcsot, a címet, az ip-t és a
+  terméket őrzi (extra nélkül).
+- **A felhő alkalmazáskulcsai** (az MSmartHome app 1010-es azonosítója, a HMAC/IOT/belépési kulcsai) a gyártó appjáé,
+  minden integráció ezeket használja; az appot azonosítják, nem minket. A tulajdonossal eldöntve (2026-12-07): úgy
+  használjuk, mint a Home Assistant (csak V3-as készülék felvételekor, a felhasználó saját fiókjával, a jelszót nem
+  tároljuk), és a v1.0 előtt hivatalos hozzáférést kérünk a Mideától.
+- **A hangjelzést** a készülékek nem jelentik: a meghajtó őrzi (alapból be, mint a távirányítón), és minden paranccsal
+  elküldi, ahogy a HA is (egy „restore” kapcsoló).
+- **A lengés és a szög egy választóban:** `default` = nincs lengés, nincs rögzített szög (a készülékre bízva);
+  `full_swing` = leng; az öt rögzített állás = a szög-tulajdonság (1, 25, 50, 75, 100). Szögek nélküli készülék csak az
+  alapállást és a teljes lengést kínálja.
+- **A lassú adatok** (energia, a diagnosztikai csoportok) percenként egyszer, az állapot és a tulajdonságok minden
+  olvasáskor jönnek.
 
-## Quirks
+## Furcsaságok
 
-- A set is always the whole state: a command before the first read reads first.
-- The display is toggled, not set: the driver sends the toggle only when the reported state differs.
-- `out_silent` must be sent as 3 (1 gives a firmware error, per midea-local).
-- Breeze-away direction is only taken together with a breeze command (msmart).
-- The cloud's token services are being retired by Midea (midea_ac_lan README): a unit added now keeps working
-  locally, but adding a new V3 unit may stop working one day. A re-paired unit gets a new token.
+- Az írás mindig a teljes állapot: az első olvasás előtti parancs előbb olvas.
+- A kijelző váltható, nem állítható: a meghajtó csak akkor küldi a váltást, ha a jelentett állapot eltér.
+- Az `out_silent` 3-ként megy (az 1 a midea-local szerint firmware-hibát ad).
+- Az „elkerülő szellő” irányát csak szellő-paranccsal együtt fogadja (msmart).
+- A Midea megszünteti a felhős tokenszolgáltatásokat (a midea_ac_lan README-je): a most felvett készülék helyben tovább
+  működik, de új V3-as készülék felvétele egy nap leállhat. Az újrapárosított készülék új tokent kap.
 
-## Open questions
+## Nyitott kérdések
 
-- Not tried on a real unit (none at hand): the frames follow the sources above; the mock speaks the same frames
-  (V2 and V3 with real encryption) so our encoder and decoder agree with each other, not yet with a unit.
-- The cloud login (MSmartHome) is written from msmart-ng's description and not run against the real cloud.
-- iECO's value layout (msmart: `[0, …]` + 10 zero bytes) is uncertain; we send `[0, on]` + 10 zero bytes.
-- The maker's app keys: used for now (see Decisions); official access from Midea is planned before v1.0. If Midea
-  changes the keys, new V3 units cannot be added until we update (added units keep working locally).
-- Midea's newer API v2 units (HA: "partially supported") and the 0xCC commercial units are not covered.
+- Valódi készüléken nem próbáltuk (nincs kéznél): a keretek a fenti források szerintiek; a mock ugyanezeket a kereteket
+  beszéli (V2 és V3, valódi titkosítással), így a kódolónk és a dekódolónk egymással egyezik, készülékkel még nem.
+- A felhős belépés (MSmartHome) az msmart-ng leírása szerint készült, a valódi felhővel nem futott.
+- Az iECO értékének felépítése (msmart: `[0, …]` + 10 nulla bájt) bizonytalan; mi `[0, on]` + 10 nulla bájtot küldünk.
+- A gyártói app kulcsai: egyelőre használjuk (lásd a döntéseket); a hivatalos hozzáférést a v1.0 elé tervezzük. Ha a
+  Midea kicseréli a kulcsokat, új V3-as készülék a frissítésünkig nem vehető fel (a felvettek helyben tovább működnek).
+- A Midea újabb, API v2-es készülékei (HA: „partially supported”) és a 0xCC kereskedelmi készülékek nincsenek lefedve.
 
 ## Képességfelmérés (2026-12-09)
 
-Sources re-read on 2026-12-09: HA core `midea` (dev: climate, humidifier, switch, select, sensor, binary_sensor,
-button, diagnostics, config_flow; no AC/A1 number or fan entity, no custom service, no options flow) and the
-community `midea_ac` (main: climate with the `set_follow_me` / `send_follow_me_temperature` services, switch,
-select, sensor, binary_sensor, number, button; AC only, its options). No real unit at hand: the "real" column is empty.
+A források 2026-12-09-én újra átolvasva: a HA beépített `midea` integrációja (dev: climate, humidifier, switch, select,
+sensor, binary_sensor, button, diagnostics, config_flow; AC/A1-hez nincs number és fan entitás, saját szolgáltatás,
+beállítási folyamat) és a közösségi `midea_ac` (main: climate a `set_follow_me` / `send_follow_me_temperature`
+szolgáltatásokkal, switch, select, sensor, binary_sensor, number, button; csak klíma, a beállításaival). Valódi készülék
+nincs kéznél: a „valódi” oszlop üres.
 
-### Midea air conditioner (0xAC)
+### Midea klíma (0xAC)
 
-| Feature | Protocol | Values | HA core / midea_ac | Ours |
+| Funkció | Protokoll | Értékek | HA beépített / midea_ac | Nálunk |
 |---|---|---|---|---|
-| Power, mode | C0 power, mode (B5 narrows) | auto, cool, dry, heat, fan; off | both | Igen |
-| Target temperature | C0 target (+ half degree) | 16–30 °C (B5 min/max), 0.5 or 1 step | both | Igen |
-| Smart dry with target humidity | mode smart dry, target humidity | 30–80 % | midea_ac | Igen (number, in dry mode) |
-| Fan | C0 fan 0–102 | silent…full, auto; custom % | both (midea_ac: number) | Igen (5 bars + auto; % when the unit has custom speed) |
-| Presets | eco, turbo, sleep, freeze protection, comfort, iECO | per mode and capability | both (comfort: core; ieco: midea_ac) | Igen (all six, narrowed by capabilities) |
-| Swing and louvre angles | C0 swing bits; B1 angles | off/vertical/horizontal/both; five angles each way | core: swing + angle selects; midea_ac: angle selects (reversible) | Igen (swing and angle in one choice per direction) |
-| Display | toggle (0x41 special) | on/off | both | Igen |
-| Ioniser / purifier | C0 purifier | on/off | core `anion`; midea_ac purifier on/off **and multi-mode select** | Részben: on/off only (the multi-mode purifier: MIDEA-24) |
-| Aux heating | aux mode | off / aux / aux only | both | Igen |
-| Breeze away / mild / breezeless, direction | B1 | | midea_ac | Igen |
-| Cascade airflow | B1 | | midea_ac | Igen |
-| Flash cool | | | midea_ac | Igen |
-| Fresh air | B1 | levels | (core: no; midea_ac: in its library) | Igen |
-| Rate select (power limit) | B1 | levels | both | Igen |
-| Smart eye, self clean, outdoor silent, sound | B1 | on/off | core | Igen |
-| Self clean start / running | | button, binary | midea_ac | Igen (switch shows and starts it) |
-| Prompt tone | sent with each command | on/off, never reported | core (restore switch), midea_ac option | Igen (kept by the driver) |
-| Follow me + room temperature | 0x41 special | on/off, 0–37 °C | midea_ac services | Igen |
-| °F on the unit | C0 | on/off | midea_ac (follows HA's units) | Igen (switch) |
-| Indoor / outdoor temperature, humidity | C0, group 5 | °C, % | both | Igen |
-| Energy (total, this run), power | group 4 (BCD or binary) | kWh, W | both (midea_ac: format option) | Igen (format detected) |
-| Filter alert, reset | C0, command | | both | Igen |
-| Error code, PMV | C0 | | core (PMV off by default), midea_ac (error code attribute) | Igen |
-| Group 1, 2, 5, 7, 11 diagnostics | 41 21 01 4x | compressor Hz/A/V, coils, discharge, fan rpm, pump, defrost, outdoor power, louvre angles | midea_ac (off by default) | Igen |
-| Compressor power and temperature, evaporator and condenser temperature, water in/out | (core sensor list, presence-gated) | W, °C | core, only if the library reports them | Igen (2026-12-10: group 7 = compressor power, group 1 = discharge, evaporator, condenser; water in/out is not an AC value; MIDEA-25) — was: Nem (MIDEA-25: which AC units and which frame give them is to be checked in midea-local) |
-| Child lock | | | core lists it for many kinds; for AC not certain | – (check with MIDEA-25) |
-| Diagnostics | | raw attributes (token, key redacted) | both | Igen |
-| Options: temperature step, fan step, reversed horizontal angles, capability overrides, fan-only workaround, update interval | | | midea_ac | – (the unit's capabilities decide; no per-unit tuning offered; MIDEA-S idea if asked) |
+| Be/ki, mód | C0 be/ki, mód (a B5 szűkíti) | auto, hűtés, szárítás, fűtés, ventilátor; ki | mindkettő | Igen |
+| Célhőmérséklet | C0 célérték (+ fél fok) | 16–30 °C (B5 min/max), 0,5-ös vagy 1-es lépés | mindkettő | Igen |
+| Okos szárítás kívánt páratartalommal | okos szárítás mód, kívánt páratartalom | 30–80 % | midea_ac | Igen (szám, szárítás módban) |
+| Ventilátor | C0 ventilátor 0–102 | silent…full, auto; saját % | mindkettő (midea_ac: szám) | Igen (5 sáv + auto; %, ha a készülék tud saját sebességet) |
+| Programok | eco, turbó, alvás, fagyvédelem, komfort, iECO | mód és képesség szerint | mindkettő (comfort: beépített; ieco: midea_ac) | Igen (mind a hat, a képességekre szűkítve) |
+| Lengés és lamellaszögek | C0 lengésbitek; B1 szögek | ki/függőleges/vízszintes/mindkettő; irányonként öt szög | beépített: lengés + szögválasztók; midea_ac: szögválasztók (megfordítható) | Igen (a lengés és a szög irányonként egy választóban) |
+| Kijelző | váltás (külön 0x41) | be/ki | mindkettő | Igen |
+| Ionizáló / tisztító | C0 tisztító | be/ki | beépített `anion`; midea_ac tisztító be/ki **és többfokozatú választó** | Részben: csak be/ki (a többfokozatú tisztító: MIDEA-24) |
+| Kiegészítő fűtés | kiegészítő fűtés módja | ki / kiegészítő / csak kiegészítő | mindkettő | Igen |
+| Elkerülő / enyhe / szellőmentes, irány | B1 | | midea_ac | Igen |
+| Kaszkád légáram | B1 | | midea_ac | Igen |
+| Gyorshűtés | | | midea_ac | Igen |
+| Friss levegő | B1 | fokozatok | (beépített: nincs; midea_ac: a könyvtárában) | Igen |
+| Teljesítménykorlát | B1 | fokozatok | mindkettő | Igen |
+| Okos szem, öntisztítás, kültéri csend, hang | B1 | be/ki | beépített | Igen |
+| Öntisztítás indítása / fut | | gomb, bináris | midea_ac | Igen (a kapcsoló mutatja és indítja) |
+| Hangjelzés | minden paranccsal megy | be/ki, sosem jelenti | beépített (restore kapcsoló), midea_ac beállítás | Igen (a meghajtó őrzi) |
+| Follow me + szobahőmérséklet | külön 0x41 | be/ki, 0–37 °C | midea_ac szolgáltatások | Igen |
+| °F a készüléken | C0 | be/ki | midea_ac (a HA mértékegységét követi) | Igen (kapcsoló) |
+| Beltéri / kültéri hőmérséklet, páratartalom | C0, 5-ös csoport | °C, % | mindkettő | Igen |
+| Energia (összes, mostani működés), teljesítmény | 4-es csoport (BCD vagy bináris) | kWh, W | mindkettő (midea_ac: formátum-beállítás) | Igen (a formátumot felismeri) |
+| Szűrő-figyelmeztetés, nullázás | C0, parancs | | mindkettő | Igen |
+| Hibakód, PMV | C0 | | beépített (a PMV alapból ki), midea_ac (hibakód attribútum) | Igen |
+| Az 1, 2, 5, 7, 11-es csoport diagnosztikája | 41 21 01 4x | kompresszor Hz/A/V, hőcserélők, nyomóoldal, ventilátor-fordulatszám, szivattyú, leolvasztás, kültéri teljesítmény, lamellaszögek | midea_ac (alapból ki) | Igen |
+| A kompresszor teljesítménye és hőmérséklete, az elpárologtató és a kondenzátor hőmérséklete, víz be/ki | (a beépített érzékelőlistája, ha jelenti) | W, °C | beépített, csak ha a könyvtár jelenti | Igen (2026-12-10: 7-es csoport = kompresszor-teljesítmény, 1-es csoport = nyomóoldal, elpárologtató, kondenzátor; a víz be/ki nem klímaérték; MIDEA-25) — korábban: Nem (MIDEA-25: a midea-localban ellenőrizendő, melyik klíma és melyik keret adja) |
+| Gyerekzár | | | a beépített sok fajtánál felsorolja; klímánál nem biztos | – (a MIDEA-25-tel ellenőrizendő) |
+| Diagnosztika | | nyers attribútumok (token, kulcs kitakarva) | mindkettő | Igen |
+| Beállítások: hőmérséklet lépése, ventilátor lépése, fordított vízszintes szögek, képességek felülírása, csak-ventilátor kerülőút, frissítési köz | | | midea_ac | – (a készülék képességei döntenek; készülékenkénti hangolás nincs; kérésre MIDEA-S ötlet) |
 
-### Midea dehumidifier (0xA1)
+### Midea párátlanító (0xA1)
 
-| Feature | Protocol | Values | HA core | Ours |
+| Funkció | Protokoll | Értékek | HA beépített | Nálunk |
 |---|---|---|---|---|
-| Power, mode | 48 / answer | modes per unit (set, continuous, smart, clothes dry, shoes dry…) | humidifier | Igen |
-| Target humidity | | 35–85 % | humidifier | Igen |
-| Current humidity, temperature | answer | | sensors | Igen |
-| Fan speed | | unit's speeds | select | Igen |
-| Water level setting, tank level, tank full | | | select, sensor, binary | Igen |
-| Pump | | on/off (if it has one) | switch | Igen |
-| Pump running | | binary | `water_pump_running` | – (2026-12-10: `water_pump_running` is the AC's condensate pump, group 2 byte 8 bit 4, which we read; the A1 tells only its pump switch and whether it has one, byte 9 bits 3/4, both ours; MIDEA-26) |
-| Child lock, ioniser, swing, prompt tone | | | switches | Igen |
-| Filter alert, reset, error code | | | binary | Igen |
-| Diagnostics | | | yes | Igen |
+| Be/ki, mód | 48 / válasz | készülékenkénti módok (beállított, folyamatos, okos, ruhaszárítás, cipőszárítás…) | humidifier | Igen |
+| Kívánt páratartalom | | 35–85 % | humidifier | Igen |
+| Mért páratartalom, hőmérséklet | válasz | | érzékelők | Igen |
+| Ventilátorsebesség | | a készülék fokozatai | select | Igen |
+| Vízszint-beállítás, tartályszint, tele a tartály | | | select, sensor, binary | Igen |
+| Szivattyú | | be/ki (ha van) | switch | Igen |
+| Jár a szivattyú | | bináris | `water_pump_running` | – (2026-12-10: a `water_pump_running` a klíma kondenzvíz-szivattyúja, 2-es csoport 8. bájt 4. bit, ezt olvassuk; az A1 csak a szivattyú kapcsolóját mondja meg, és hogy van-e, 9. bájt 3/4. bit, mindkettő megvan; MIDEA-26) |
+| Gyerekzár, ionizáló, lengés, hangjelzés | | | kapcsolók | Igen |
+| Szűrő-figyelmeztetés, nullázás, hibakód | | | binary | Igen |
+| Diagnosztika | | | van | Igen |
 
-Summary: HA parity except MIDEA-24 (multi-mode purifier), MIDEA-25 (the extra sensors HA core shows when the library
-has them) and MIDEA-26 (the dehumidifier's pump-running state). midea_ac's per-unit tuning options are not offered:
-our driver reads the unit's capabilities instead.
+Összegzés: HA-szint, kivéve a MIDEA-24-et (többfokozatú tisztító), a MIDEA-25-öt (a további érzékelők, amelyeket a HA
+beépítettje akkor mutat, ha a könyvtárában megvannak) és a MIDEA-26-ot (jár-e a párátlanító szivattyúja). A midea_ac
+készülékenkénti hangolási beállításait nem kínáljuk: a meghajtónk helyette a készülék képességeit olvassa.
 
 ### Utóellenőrzés (2026-12-10)
 

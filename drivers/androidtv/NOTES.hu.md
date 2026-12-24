@@ -1,5 +1,7 @@
 # Android TV – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó (Google):** a távirányító-protokoll (v2) nincs hivatalosan dokumentálva. A Cast-protokoll szerkezete ismert, a Google TV-k az mDNS-hirdetésükben mindkettőt jelzik.

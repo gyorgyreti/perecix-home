@@ -1,5 +1,7 @@
 # 4moms mamaRoo – jegyzetek
 
+[English version](NOTES.md)
+
 ## Mi ez
 
 A 4moms mamaRoo 4 babahinta helyi vezérlése Bluetooth LE-n, felhő, fiók és párosítás nélkül. A tulajdonos hintáján

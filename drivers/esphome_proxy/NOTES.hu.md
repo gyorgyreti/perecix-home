@@ -1,5 +1,7 @@
 # ESPHome Bluetooth-proxy – jegyzetek
 
+[English version](NOTES.md)
+
 Miért: a Triones LED-szalag (LEDBLE-14) messze lehet a vezérlő gépétől; a Home Assistant ilyenkor egy ESPHome
 Bluetooth-proxyn (egy ESP32-n a szalag közelében) át éri el. Nálunk ugyanígy: a proxy saját eszköz, a rajta át hallott
 Bluetooth-eszközök a saját meghajtójukkal, a proxyn át kapcsolódnak. A tulajdonos döntése (2026-12-10): ESPHome-proxy.

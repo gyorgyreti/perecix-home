@@ -1,5 +1,7 @@
 # ONVIF – összevető jegyzet
 
+[English version](NOTES.md)
+
 2026-12-04 · v1 („Kamera – induló funkciókészlet és bővítési út”, claude.ai doksi; a háttér a „Kamera eszköz
 brainstorming” doksiban).
 

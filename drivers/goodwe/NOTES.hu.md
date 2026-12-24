@@ -1,5 +1,7 @@
 # GoodWe inverter – összevető jegyzet
 
+[English version](NOTES.md)
+
 GoodWe inverterek a helyi hálózaton, a Wi-Fi- vagy LAN-dongle-jükön keresztül. Négy család, négy modell:
 
 - **ET**: az ET, EH, BT, BH hibridek (és rokonaik), Modbus-cím `0xF7`;

@@ -1,5 +1,7 @@
 # Deye inverter – összevető jegyzet
 
+[English version](NOTES.md)
+
 Deye inverterek a helyi hálózaton, a Solarman adatgyűjtőjükön (Wi-Fi- vagy LAN-stick; a mikroinverteré beépített) át:
 
 - egyfázisú hibridek (SUN-…K-SG0xLP1),

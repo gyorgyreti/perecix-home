@@ -1,5 +1,7 @@
 # Ecowitt – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó:** az Ecowitt átjárók (GW1100, GW1200, GW2000, GW3000) helyi HTTP API-ja: `get_livedata_info`, `get_units_info`, `get_network_info`, `get_device_info`, `get_version`, mind GET, paraméter nélkül. Nyilvános, részletes gyártói leírást nem találtunk. A mezők értelmezése az Ecowitt saját Home Assistant integrációjából (`Ecowitt/ha-ecowitt-iot`) és az általa használt `wittiot` könyvtárból (`PPw096/wittiot`, `wittiot/api.py`) származik. Csak olvastuk, a kódot nem vettük át, és nem is függünk tőle.

@@ -1,5 +1,7 @@
 # Triones – összevető jegyzet
 
+[English version](NOTES.md)
+
 ## Források
 
 1. **Gyártó:** nincs nyilvános leírás. A protokoll a HappyLighting app forgalmából és nyílt leírásokból ismert (lásd a `protocol.py` fejlécét).
