@@ -334,6 +334,20 @@ class PowerCutTest(HomeUpdateCase):
 
 
 class RequestTest(HomeUpdateCase):
+    def test_an_updater_that_ended_in_the_middle_is_finished_by_its_next_start(self):
+        for phase in ("checking", "installing", "stopping", "back"):
+            with self.subTest(phase):
+                machine = self.machine(phase)
+                machine.tell(phase=phase, version=NEW, previous=OLD)
+                if phase == "back":
+                    machine.point("current", OLD)
+                machine.system.stop()
+                service.run(machine)
+                self.assertIsNone(machine.state().get("phase"))
+                self.assertEqual(machine.state()["result"]["state"], "went_back" if phase == "back" else "interrupted")
+                self.assertTrue(machine.system.running)
+                self.assert_home(machine, OLD)
+
     def ask(self, machine, op):
         (machine.data / "update" / service.REQUEST).write_text(json.dumps({"op": op}))
 
@@ -374,6 +388,12 @@ class RequestTest(HomeUpdateCase):
 
 
 class StickTest(HomeUpdateCase):
+    def test_a_look_that_was_cut_short_is_not_shown_for_ever(self):
+        machine = self.machine()
+        machine.tell(stick={"state": "looking"})
+        service.run(machine)
+        self.assertNotIn("stick", machine.state())
+
     def test_only_sticks_that_nothing_is_mounted_from_are_looked_at(self):
         listed = {"blockdevices": [
             {"path": "/dev/sda", "tran": "usb", "children": [

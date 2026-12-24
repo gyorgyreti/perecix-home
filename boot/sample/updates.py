@@ -10,6 +10,8 @@ The updater in them waits only 45 s for an answer instead of 10 minutes.
 
 import base64
 import json
+import os
+import shutil
 import sys
 import tarfile
 from pathlib import Path
@@ -21,7 +23,7 @@ from boot.update import package  # noqa: E402
 from controller.release_signature import key_id  # noqa: E402
 from tools import release_signing  # noqa: E402
 
-OUT = Path("/work/updates")
+OUT = Path(os.environ.get("OUT", "/work/updates"))
 VERSIONS = {"good": "900.0.0", "crashes": "900.0.1", "silent": "900.0.2"}
 CHANGES = {"good": "", "crashes": "raise SystemExit('a trial: this release does not work')\n",
            "silent": "import time\nwhile True:\n    time.sleep(60)\n"}
@@ -51,6 +53,7 @@ def main():
         text = package.statement(version, about["python"], OUT / "payload", unpacked)
         package.write(OUT / ("%s.update" % name), release_signing.signature_of(text, [private], package.CONTEXT), OUT / "payload")
     (OUT / "payload").unlink()
+    shutil.rmtree(folder)
 
 
 if __name__ == "__main__":

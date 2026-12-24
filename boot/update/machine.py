@@ -349,6 +349,18 @@ class Machine:
         if self.data.is_dir():
             sync_folder(self.data)
 
+    def resume(self):
+        """The updater itself was cut short while the machine went on: what it left is finished, and the home runs."""
+        state = self.state()
+        phase = state.get("phase")
+        if phase == "trying":
+            self.watch()
+        elif phase == "back":
+            self.go_back(state.get("reason") or "did_not_start")
+        elif phase:
+            self.recover()
+            self.system.start()
+
     # ---- after a power cut ---------------------------------------------------------------------------------------
 
     def recover(self):

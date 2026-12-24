@@ -15,6 +15,8 @@ updates are taken as before. The first release that brings a key turns it on ([T
 - **The statement** is `RELEASE.json` in the project folder. It names the version and a hash of the contents of the app
   package and of each machine type's runtime package, and carries one or more signatures. The hash is of the files
   (names and bytes), not of the compressed package, so any central can pack them.
+- **The central's own machine**, when it was installed from the Raspberry Pi image, has an update file of its own, signed
+  with the same keys ([updates.md](updates.md)).
 - **The central** sends the statement with its offer (`update_offer`, field `release`). It only passes it on. An older
   controller ignores the field.
 - **The controller** (`controller/release_signature.py`, `controller/updater.py`) checks the signature and the version

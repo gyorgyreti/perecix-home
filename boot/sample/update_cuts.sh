@@ -1,6 +1,7 @@
 # The disk of the running machine of update.sh as a power cut would leave it at this very moment: what the system still
 # has in its memory is not on it (python -m tools.boot_env update).
-#   take FIRST LAST EVERY [PHASE]   such moments, EVERY seconds apart, from when the updater reaches PHASE (--pid of the machine)
+#   take FIRST LAST EVERY PHASE …   such moments, EVERY seconds apart, from when the updater reaches PHASE; then the next
+#                                   four, numbered on. It says "ready" when it waits (--pid of the machine)
 #   look FIRST LAST                 starts the home from each as the machine would. BROKEN is a release that cannot
 #                                   start: the machine is started again until the updater gives it up.
 set -eu
@@ -12,17 +13,21 @@ recover() {
 }
 case $1 in
 take)
+  shift
   for i in $(seq 0 127); do [ -e "/dev/loop$i" ] || mknod "/dev/loop$i" b 7 "$i"; done
   mkdir -p cuts
-  if [ -n "${5:-}" ]; then
-    for _ in $(seq 3000); do grep -q "\"phase\": \"$5\"" /proc/1/root/var/lib/perecix-update/state.json 2>/dev/null && break; sleep 0.02; done
-  fi
-  for i in $(seq "$2" "$3"); do
-    truncate -s 1500M "cuts/$i"; cow=$(losetup -f --show "cuts/$i")
-    dmsetup suspend --nolockfs $name  # nothing is flushed first: a power cut does not wait either
-    echo "0 $size snapshot $under $cow N 8" | dmsetup create "$name-cut-$i" --noudevsync || { dmsetup resume $name; exit 1; }
-    dmsetup resume $name
-    sleep "$4"
+  last=$(($# / 4 * 4 - 2)); eval "last=\${$last}"
+  for i in $(seq "$1" "$last"); do truncate -s 1500M "cuts/$i"; losetup -f --show "cuts/$i" > "/tmp/$i"; done
+  echo ready
+  while [ $# -gt 0 ]; do
+    for _ in $(seq 6000); do grep -q "\"phase\": \"$4\"" /proc/1/root/var/lib/perecix-update/state.json 2>/dev/null && break; sleep 0.01; done
+    for i in $(seq "$1" "$2"); do
+      dmsetup suspend --nolockfs $name  # nothing is flushed first: a power cut does not wait either
+      echo "0 $size snapshot $under $(cat "/tmp/$i") N 8" | dmsetup create "$name-cut-$i" --noudevsync || { dmsetup resume $name; exit 1; }
+      dmsetup resume $name
+      sleep "$3"
+    done
+    shift 4
   done;;
 look)
   mkdir -p /m; bad=0
@@ -44,6 +49,7 @@ look)
     chroot /m pkill -KILL -u perecix || true; wait || true
     for _ in $(seq 20); do umount -R /m 2>/dev/null && break; sleep 0.5; done
     dmsetup remove "$name-cut-$i"
+    losetup -a | grep "/cuts/$i)" | cut -d: -f1 | xargs -r losetup -d; rm "cuts/$i"  # they grow as the machine works on
   done
   exit $bad;;
 esac

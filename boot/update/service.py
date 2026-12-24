@@ -97,8 +97,9 @@ def answer(machine, op, search=stick.search):
 
 
 def run(machine):
-    if machine.state().get("phase") == "trying":
-        machine.watch()
+    machine.resume()
+    if (machine.state().get("stick") or {}).get("state") == "looking":  # it was cut short: the page may ask again
+        machine.tell(stick=None)
     while op := take_request(machine):
         answer(machine, op)
 

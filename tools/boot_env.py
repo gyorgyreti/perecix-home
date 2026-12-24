@@ -3,6 +3,7 @@
     python -m tools.boot_env setup          the workshop container, the Raspberry Pi image and Home Assistant (downloads)
     python -m tools.boot_env payload        a release of a home: its program, its web pages and its Python packages
     python -m tools.boot_env update         a home from the image updates itself, and goes back from a bad release
+    python -m tools.boot_env update-stick   the same from a USB stick without internet, in the emulator (half an hour)
     python -m tools.boot_env image          makes the Perecix Home image (perecix-home.img in the volume)
     python -m tools.boot_env offline        starts the home from its image without any network, first account included
     python -m tools.boot_env emulate        starts the Perecix Home image in the emulator until its web page answers
@@ -195,14 +196,29 @@ def update(_args=None):
     def machine(script, *options, quiet=True):
         return docker("exec", "-w", "/", *options, UPDATE_TRIAL, "sh", "-c", script, check=False, quiet=quiet).stdout
 
-    def cuts(what, *numbers, run=workshop, more=()):
-        return run("sh /src/boot/sample/update_cuts.sh %s %s" % (what, " ".join(map(str, numbers))), *inside, *more, check=False)
+    def cuts(what, *more_of_it, more=()):
+        return workshop_beside("sh /src/boot/sample/update_cuts.sh %s %s" % (what, " ".join(map(str, more_of_it))), *inside, *more)
 
-    def wait_for(what, script, good, seconds):
+    def ask(name, *moments):
+        """Hands an update over as the home does, and cuts the power at these moments of it."""
+        taking = cuts("take", *moments, more=("--pid", "container:" + UPDATE_TRIAL)) if moments else None
+        if taking and taking.stdout.readline().strip() != "ready":
+            raise SystemExit("The power cuts could not be made: " + taking.stdout.read())
+        machine(UPDATE_ASK, "-e", "NAME=" + name)
+        return taking and taking.wait()
+
+    def look(*groups):
+        """Side by side, each in a container of its own; before the next update, so the kept disks do not fill Docker's."""
+        looks = [cuts("look", first, last, more=("-e", "BROKEN=900.0.1")) for first, last in groups]
+        for one in looks:
+            print(one.communicate()[0], end="", flush=True)
+            good.append(one.returncode == 0)
+
+    def wait_for(what, script, answer, seconds):
         until = time.monotonic() + seconds
         while time.monotonic() < until:
             said = machine(script)
-            if good in said:
+            if answer in said:
                 return
             time.sleep(1)
         raise SystemExit("%s did not come; the last answer: %s\n%s" % (what, said, machine("journalctl -u 'perecix-*' --no-pager | tail -40")))
@@ -219,40 +235,70 @@ def update(_args=None):
         workshop("sh /src/boot/sample/update_clean.sh", *inside, check=False, quiet=True)
 
     clean()
-    looks = []
+    good = []
     try:
         docker("run", "-d", "--name", UPDATE_TRIAL, "--privileged", "--network", "none", "--cgroupns", "private", "-v", WORK + ":/work",
                "-v", "%s:/src:ro" % ROOT, WORKSHOP, "sh", "/src/boot/sample/update.sh", quiet=True)
         wait_for("The home", "curl -s -m 3 http://127.0.0.1/api/alive", '"controller": true', 180)
         machine("""curl -s -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1' -d '{"email":"first@example.com",
             "password":"%s","language":"en","timezone":"Europe/Budapest"}' http://127.0.0.1/api/setup; sync""" % secrets.token_urlsafe(12))
-        together = ("--pid", "container:" + UPDATE_TRIAL)
-        machine(UPDATE_ASK, "-e", "NAME=good")
-        cuts("take", 1, 6, 1, "installing", more=together)
-        cuts("take", 7, 14, 0.1, "stopping", more=together)
-        cuts("take", 15, 16, 2, "trying", more=together)
+        ask("good", 1, 3, 0.7, "installing", 4, 10, 0.05, "stopping", 11, 12, 2, "trying")
+        look((1, 4), (5, 8), (9, 12))
         result("updated", "900.0.0")
         alive("900.0.0")
         print("A good update: it stays.", flush=True)
-        machine(UPDATE_ASK, "-e", "NAME=crashes")
-        cuts("take", 17, 18, 2, "trying", more=together)
-        cuts("take", 19, 26, 0.1, "back", more=together)
+        ask("crashes", 13, 14, 2, "trying", 15, 20, 0.05, "back")
+        look((13, 14), (15, 17), (18, 20))
         result("went_back", "900.0.1")
         alive("900.0.0")
         print("One that crashes: back to the version before it.", flush=True)
-        machine(UPDATE_ASK, "-e", "NAME=silent")
-        # Side by side, each in a container of its own, while the machine waits for the silent one.
-        looks = [cuts("look", first, last, run=workshop_beside, more=("-e", "BROKEN=900.0.1")) for first, last in ((1, 8), (9, 16), (17, 21), (22, 26))]
+        ask("silent")
         result("went_back", "900.0.2")
         alive("900.0.0")
         print("One that never answers: back to the version before it.", flush=True)
-        said = [look.communicate()[0] for look in looks]
-        print("".join(said), end="")
-        return not any(look.returncode for look in looks)
+        return all(good)
     finally:
-        for look in looks:
-            look.wait()
         clean()
+
+
+UPDATE_STICK = r"""
+    trap 'umount /mnt 2>/dev/null || true; [ -z "${loop:-}" ] || losetup -d "$loop"; rm -rf stick' EXIT
+    rm -rf stick; mkdir -p stick kernel
+    OUT=/work/stick/updates python3 /src/boot/sample/updates.py
+    # Two sticks as computers write them: one with other things only, one with the update in a partition.
+    truncate -s 64M stick/other.img; mkfs.vfat stick/other.img >/dev/null; mcopy -i stick/other.img /src/README.md ::
+    truncate -s 256M stick/update.img; echo "2048,,c" | sfdisk -q stick/update.img
+    mkfs.vfat -F 32 --offset 2048 stick/update.img $((255 * 1024)) >/dev/null
+    mcopy -i stick/update.img@@1M stick/updates/good.update ::perecix-home-900.0.0-linux-arm64.update
+    cp --sparse=always perecix-home.img stick/card.img
+    offset=$(( $(sfdisk -J stick/card.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])') * 512 ))
+    mcopy -n -o -i stick/card.img@@$offset ::kernel8.img ::bcm2710-rpi-3-b-plus.dtb ::overlays/disable-bt.dtbo stick/
+    fdtoverlay -i stick/bcm2710-rpi-3-b-plus.dtb -o stick/emulated.dtb stick/disable-bt.dtbo
+    offset=$(sfdisk -J stick/card.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][1]["start"]*512)')
+    loop=$(losetup -f --show -o $offset stick/card.img); mount "$loop" /mnt
+    cp stick/updates/release_keys.json /mnt/opt/perecix-home/current/app/controller/release_keys.json
+    cp /src/boot/sample/update_stick.sh /mnt/root/
+    printf '[Service]\nExecStart=/bin/sh /root/update_stick.sh\n' > /mnt/etc/systemd/system/trial.service
+    ln -s /etc/systemd/system/trial.service /mnt/etc/systemd/system/multi-user.target.wants/trial.service
+    umount /mnt; losetup -d "$loop"; loop=
+    qemu-img create -q -f qcow2 -F raw -b card.img stick/card.qcow2 8G
+    timeout $LIMIT qemu-system-aarch64 -M raspi3b -kernel stick/kernel8.img -dtb stick/emulated.dtb \
+      -drive file=stick/card.qcow2,format=qcow2,if=sd \
+      -drive file=stick/other.img,format=raw,if=none,id=other -device usb-storage,drive=other,removable=on \
+      -drive file=stick/update.img,format=raw,if=none,id=update -device usb-storage,drive=update,removable=on \
+      -display none -monitor none -serial stdio -no-reboot \
+      -append "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 systemd.watchdog_sec=0" \
+      < /dev/null > /tmp/console 2>&1 &
+    for i in $(seq $LIMIT); do sleep 1; grep -q "STICK-TEST" /tmp/console && break; done
+    kill %1 || true
+    grep -a "trial: " /tmp/console || tail -40 /tmp/console
+    grep -q "STICK-TEST OK" /tmp/console
+"""
+
+
+def update_stick(args=None):
+    """The image in the emulator with an update on a USB stick, and no network: found, checked, installed and kept."""
+    return workshop(UPDATE_STICK, "--privileged", "-e", "LIMIT=%d" % (getattr(args, "seconds", None) or 3000), "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0
 
 
 # --- the emulator -------------------------------------------------------------------------------------------------
@@ -634,7 +680,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("payload", payload), ("image", image), ("update", update), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
+    for name, run in (("setup", setup), ("payload", payload), ("image", image), ("update", update), ("update-stick", update_stick), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)

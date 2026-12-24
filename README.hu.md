@@ -35,6 +35,7 @@ eszközökkel futnak, így semmihez nem kell valódi hardver.
 - [docs/dev/driver-reference.hu.md](docs/dev/driver-reference.hu.md): a meghajtók formátumai és interfészei
 - [docs/dev/testing.hu.md](docs/dev/testing.hu.md): a gyors és a teljes teszt
 - [docs/dev/architecture.hu.md](docs/dev/architecture.hu.md): hogyan illeszkednek a részek
+- [docs/dev/updates.hu.md](docs/dev/updates.hu.md): hogyan frissíti magát egy telepített otthon, és hogyan áll vissza, ha nem sikerül
 - [docs/dev/releases.hu.md](docs/dev/releases.hu.md): aláírt kiadások, a kulcsok és a cseréjük
 
 Részletesebben (magyarul): a működés ([docs/mukodes.md](docs/mukodes.md)), a meghajtó-szabvány ([docs/driver-standard.md](docs/driver-standard.md)),

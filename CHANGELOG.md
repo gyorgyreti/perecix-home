@@ -3,6 +3,21 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.121.0
+
+**An installed Perecix Home can update itself, and goes back by itself when the new version does not work.** Not turned on
+yet: it needs the release keys, which do not exist yet, and nobody has tried it on a real Raspberry Pi.
+
+- Admin → Update shows the running version, looks for a new one once a day (this can be turned off) and installs it when an
+  admin asks. The same signed file can come on a USB stick, without internet.
+- The new version is installed beside the running one and has to prove itself. If it does not answer, stops again and again
+  or does not start, the version before it returns with the data from before the update. A power cut at any point is survived.
+- The home cannot write its own program: a separate updater checks the maker's signature and does the change.
+- For developers: `docs/dev/updates.md`; `python -m tools.boot_env update` and `update-stick` try it with the image's real
+  services. The image has a new layout (`/opt/perecix-home/releases/<version>`).
+
+The controllers' protocol does not change.
+
 ## 0.120.1
 
 **English everywhere in the code, and four texts that were Hungarian on the English screens.** Comments, names, developer

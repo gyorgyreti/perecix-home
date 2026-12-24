@@ -16,6 +16,8 @@ sorol fel kulcsot, ezért a frissítések úgy mennek, mint eddig. Az első kiad
 - **A nyilatkozat** a projektmappa `RELEASE.json` fájlja. Megnevezi a verziót, az app-csomag és minden gépfajta
   runtime-csomagja tartalmának hash-ét, és egy vagy több aláírás van rajta. A hash a fájlokról szól (név és bájtok),
   nem a tömörített csomagról, így bármelyik központ becsomagolhatja őket.
+- **A központ saját gépének**, ha a Raspberry Pi-képből telepítették, külön frissítőfájlja van, ugyanezekkel a kulcsokkal
+  aláírva ([updates.hu.md](updates.hu.md)).
 - **A központ** az ajánlatával küldi a nyilatkozatot (`update_offer`, `release` mező). Csak továbbadja. A régebbi
   vezérlő nem veszi figyelembe a mezőt.
 - **A vezérlő** (`controller/release_signature.py`, `controller/updater.py`) az aláírást és a verziót a letöltés előtt
