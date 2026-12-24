@@ -1,6 +1,8 @@
 """The development environment of the boot drive and the Raspberry Pi image (docs/dev/boot.md), all of it in Docker.
 
     python -m tools.boot_env setup          the workshop container, the Raspberry Pi image and Home Assistant (downloads)
+    python -m tools.boot_env payload        a release of a home: its program, its web pages and its Python packages
+    python -m tools.boot_env update         a home from the image updates itself, and goes back from a bad release
     python -m tools.boot_env image          makes the Perecix Home image (perecix-home.img in the volume)
     python -m tools.boot_env offline        starts the home from its image without any network, first account included
     python -m tools.boot_env emulate        starts the Perecix Home image in the emulator until its web page answers
@@ -32,8 +34,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BOOT = ROOT / "boot"
 STATE = ROOT / "data" / "boot"  # not in git
-WORKSHOP = "perecix-boot/workshop"
-WORK = "perecix-boot-work"  # the volume with the images: much faster than a folder of a Mac
+WORKSHOP = "perecix-boot/workshop" + os.environ.get("PERECIX_BOOT_TAG", "")  # another tag: a trial of its own beside this one
+WORK = "perecix-boot-work" + os.environ.get("PERECIX_BOOT_TAG", "").replace(":", "-")  # the volume with the images: much faster than a folder of a Mac
 
 PI_NAME = "2026-12-22-raspios-trixie-arm64-lite.img"
 PI_URL = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-22/%s.xz" % PI_NAME
@@ -93,7 +95,7 @@ def setup(_args=None):
 
 # What a home runs, from git's own list (so nothing of a developer's folder gets in), and the built web UI.
 APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py", "relay.py",
-       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image", "boot/wifi/__init__.py", "boot/wifi/radio.py", "boot/wifi/server.py", "boot/wifi/setup.py")
+       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image", "boot/update", "boot/wifi/__init__.py", "boot/wifi/radio.py", "boot/wifi/server.py", "boot/wifi/setup.py")
 DRIVE_APP = ("boot/drive/__init__.py", "boot/drive/disk.py", "boot/drive/backup.py", "boot/drive/switch.py", "boot/drive/writing.py", "boot/drive/server.py", "boot/migration")
 
 
@@ -108,14 +110,42 @@ def app_files(more=()):
     return listed.splitlines() + [page] + sorted(path.relative_to(ROOT).as_posix() for path in built.rglob("*") if path.is_file())
 
 
-def image(args=None):
+PAYLOAD = r"""
+    [ "$(uname -m)" = aarch64 ] || { echo "the packages of a Raspberry Pi are collected on an arm64 machine"; exit 1; }
+    rm -rf release payload.*; mkdir -p release/app release/wheels
+    tar -xf /tmp/app.tar -C release/app --no-same-owner
+    pip download -q --no-cache-dir --only-binary :all: -d release/wheels -r release/app/requirements.txt -r release/app/requirements-controller.txt
+    cd release/app
+    python3 -c '
+import json, sys
+from pathlib import Path
+from boot.update import package
+folder = Path("/work/release")
+entries = [(path.relative_to(folder).as_posix(), path) for path in folder.rglob("*") if path.is_file() and "__pycache__" not in path.parts]
+unpacked = package.pack("/work/payload.tar.gz", entries)
+Path("/work/payload.unpacked").write_text(str(unpacked))
+Path("/work/payload.json").write_text(package.statement(Path("VERSION").read_text().strip(), "%d.%d" % sys.version_info[:2], "/work/payload.tar.gz", unpacked))
+'
+    rm -rf /work/release; cat /work/payload.json; echo
+"""
+
+
+def payload(_args=None):
+    """What an update file holds, unsigned (tools/release_signing.py sign-home signs it); the image is made from it too."""
     STATE.mkdir(parents=True, exist_ok=True)
     package = STATE / "app.tar"
     with tarfile.open(package, "w") as file:
         for name in app_files():
             file.add(ROOT / name, arcname=name)
+    workshop(PAYLOAD, "-v", "%s:/tmp/app.tar:ro" % package)
+    workshop("cp payload.tar.gz payload.json /out/", "-v", "%s:/out" % STATE)
+    return True
+
+
+def image(args=None):
+    payload()
     workshop((BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix")),
-             "--privileged", "-v", "%s:/tmp/app.tar:ro" % package)
+             "--privileged")
     return True
 
 

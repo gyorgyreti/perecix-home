@@ -1,0 +1,20 @@
+[Unit]
+Description=Perecix Home's updater, after a power cut
+# The home and its Wi-Fi setup only start when what an update left is finished or undone. If this fails, they start anyway.
+Before=perecix-home.service perecix-wifi.service
+After=local-fs.target
+DefaultDependencies=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/perecix-home/confirmed/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/opt/perecix-home/confirmed/venv/bin/python -m boot.update.service recover
+TimeoutStartSec=30min
+PrivateNetwork=true
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

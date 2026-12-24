@@ -1,0 +1,23 @@
+[Unit]
+Description=Perecix Home's updater
+# Started at every start of the machine too: a new release that has not proved itself yet is watched on.
+After=perecix-recover.service perecix-home.service
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/perecix-home/confirmed/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/opt/perecix-home/confirmed/venv/bin/python -m boot.update.service run
+Restart=on-failure
+RestartSec=5
+# Root: it changes the program and copies the data. It needs no internet: the home brings the file, or the stick does.
+IPAddressDeny=any
+IPAddressAllow=localhost
+PrivateMounts=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelModules=false
+RestrictSUIDSGID=false
+
+[Install]
+WantedBy=multi-user.target

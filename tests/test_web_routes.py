@@ -66,7 +66,7 @@ class WebRoutesTest(unittest.TestCase):
             seen.add((route.method, route.path))
         public = {route.path for route in routes.WEB.routes if route.access == "public"}
         self.assertEqual(public, {"/api/login", "/api/pair", "/api/password/forgot", "/api/password/reset", "/api/register",
-                                  "/api/setup",
+                                  "/api/setup", "/api/alive",
                                   "/api/camera/hls/{token}/{name}"})
         # Changing controllers and devices for everyone, and the admin pages, are for admins.
         for route in routes.WEB.routes:

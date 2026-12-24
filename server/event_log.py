@@ -66,6 +66,8 @@ ROUTES = {
     "/api/admin/mail": ("admin", "mail_settings"),
     "/api/admin/mail/hold": ("admin", "mail_hold"),
     "/api/admin/mail/test": ("admin", "mail_test"),
+    "/api/admin/update/install": ("admin", "home_update"),
+    "/api/admin/update/stick/install": ("admin", "home_update"),
     "/api/admin/remote": ("admin", "remote"),
     "/api/admin/remote/rotate": ("admin", "remote_rotate"),
     "/api/admin/cluster/standby": ("admin", "standby"),
