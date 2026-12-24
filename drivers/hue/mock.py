@@ -79,7 +79,7 @@ class MockHueDevice(MockDevice):
             return "press_button", None
         return "ok", self.username
 
-    # ---- the Szimuláció panel: what happens at the bridge's devices -----------------------------------------
+    # ---- the Simulation panel: what happens at the bridge's devices -----------------------------------------
 
     def simulations(self):
         return [{"id": key, "label": {"hu": hu, "en": en}} for key, hu, en in SIMULATIONS]

@@ -72,7 +72,7 @@ class GreeOverUdpTest(unittest.TestCase):
         driver = GreeDriver()
         step = driver.pair_step("address", {"ip": server.address})
         self.assertEqual((step.kind, step.data["address"], step.data["key"], step.data["gcm"]), ("done", MAC, KEY, gcm))
-        device = {"id": "d-gree", "name": "Nappali klíma", "address": step.data["address"], "ip": server.address,
+        device = {"id": "d-gree", "name": "Living room AC", "address": step.data["address"], "ip": server.address,
                   "key": step.data["key"], "gcm": step.data["gcm"]}
         return server, driver, device
 
@@ -116,7 +116,7 @@ class GreeOverUdpTest(unittest.TestCase):
         self.addCleanup(server.close)
         found = connection.scan((server.address,), seconds=1)
         self.assertEqual([(unit["mac"], unit["ip"], unit["gcm"], unit["name"]) for unit in found],
-                         [(MAC, server.address, True, "Nappali klíma")])
+                         [(MAC, server.address, True, "Living room AC")])
 
     def test_found_by_the_shared_discovery(self):
         from drivers._core.discovery import DiscoveryService
@@ -126,7 +126,7 @@ class GreeOverUdpTest(unittest.TestCase):
         self.assertEqual(driver.manifest["discovery"], [{"udp_scan": {"port": 7000, "message": '{"t":"scan"}'}}])
         found = []
         DiscoveryService([driver], found.append).scan_udp(seconds=0.5, target=server.address)
-        self.assertEqual(found, [{"driver": "gree", "address": MAC, "ip": server.address, "name": "Nappali klíma",
+        self.assertEqual(found, [{"driver": "gree", "address": MAC, "ip": server.address, "name": "Living room AC",
                                   "model": "Pular", "product": "Gree air conditioner (Pular)"}])
         self.assertIsNone(driver.discover({"udp_scan": {"ip": "10.0.0.9", "port": 7000, "data": b"not json"}}))
         self.assertIsNone(driver.discover({"mdns": {}}))

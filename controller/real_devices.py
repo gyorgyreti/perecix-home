@@ -792,7 +792,7 @@ class RealDevices(LiveControl, Adding, Handover, Cameras, Settings):
                 device.pop("queued", None)
             if model.online and self.analytics:
                 self._log_report(device_id, model)
-            if row["simulated"]:  # its "Szimuláció" (full view)
+            if row["simulated"]:  # its "Simulation" (full view)
                 device["simulations"] = with_demo(self.sim.simulations(row["address"]), device_id, device.get("channels"))
             readings = weather_readings(model, self.now()) if device["kind"] == "weather_station" else None
             if readings or device["kind"] == "weather_station" and model.online:

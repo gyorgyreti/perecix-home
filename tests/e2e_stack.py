@@ -83,7 +83,7 @@ class OwnStack:
                 cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT, env=env), log)
             if edge_id == CENTRAL:
                 self.wait(lambda: self.answers(), 30, "the central answers")
-        self.log("saját környezet: %s (%s)" % (self.url, self.folder))
+        self.log("own environment: %s (%s)" % (self.url, self.folder))
         return self
 
     def answers(self):

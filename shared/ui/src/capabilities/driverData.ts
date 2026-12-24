@@ -13,7 +13,7 @@ export interface StringsFile { name?: string; effects?: Record<string, string>; 
   setup?: Record<string, string>; title?: string; description?: string; models?: Record<string, string>;
   labels?: Record<string, string>; account?: string; address_hint?: string; account_help?: string }
 interface ManifestFile { ui?: { extras?: string[] }; quality?: string; errors?: Record<string, string>; difficulty?: Difficulty;
-  account?: string; account_login?: AccountLogin; address_hint?: string;
+  account?: string; account_login?: AccountLogin; address_hint?: string; channels?: Record<string, string>;
   account_help?: { text: string; links?: { label: string; url: string }[] } }
 /** What a driver's account is given with: an e-mail address, a user name, or a key alone (no name). */
 export type AccountLogin = 'email' | 'username' | 'key';
@@ -116,24 +116,26 @@ export function driverSetupText(driver: string | undefined, model: string | null
   return language === 'hu' && hungarian ? hungarian : english;
 }
 
-/** A driver's own name for its devices (strings.hu.json "name", e.g. "Shelly relé"), or undefined. */
+/** A driver's own name for its devices (strings.hu.json "name", in Hungarian), or undefined. */
 export function driverName(driver: string | undefined): string | undefined {
   return driver ? stringsOf(driver)?.name : undefined;
 }
 
-/** A driver's own name for a channel by its label ("th:2" -> "2. hő- és páramérő", strings.hu.json "channels"). */
-export function driverChannelName(driver: string | undefined, label: string | null | undefined): string | undefined {
-  const names = driver && label ? stringsOf(driver)?.channels : undefined;
+/** A driver's own name for a channel by its label ("th:2" -> "Thermo-hygrometer 2"; its manifest's "channels", in
+ * Hungarian its strings.hu.json "channels"). */
+export function driverChannelName(driver: string | undefined, label: string | null | undefined, language: string): string | undefined {
+  const english = driver ? manifests[`${folder(driver)}manifest.json`]?.channels : undefined;
+  const names = driver && label ? (language === 'hu' ? stringsOf(driver)?.channels ?? english : english) : undefined;
   if (!names || !label) return undefined;
   const [kind, number] = label.split(':');
   return (names[label] ?? names[kind])?.replace('{n}', number ?? '');
 }
 
 /** A channel's heading from its label when it is one of the driver's own words (in its strings "channels" or
- * "labels", e.g. a meter's "Gas meter" / "Gázóra"), not a machine id ("switch:0"); else undefined. */
-export function driverChannelHeading(driver: string | undefined, label: string | null | undefined): string | undefined {
+ * "labels", e.g. a meter's "Gas meter"), not a machine id ("switch:0"); else undefined. */
+export function driverChannelHeading(driver: string | undefined, label: string | null | undefined, language: string): string | undefined {
   if (!driver || !label) return undefined;
-  const own = driverChannelName(driver, label);
+  const own = driverChannelName(driver, label, language);
   if (own) return own;
   const labels = stringsOf(driver)?.labels;
   return labels && (label in labels || Object.values(labels).includes(label)) ? label : undefined;
@@ -232,8 +234,8 @@ export function driverDifficulty(driver: string | undefined, model?: string | nu
   return found ? { level: found.level, note: driverLabel(driver, found.note, language) } : undefined;
 }
 
-/** A short name for a new device from a model's name: without its trailing list in brackets ("Ecowitt átjáró
- * (GW1100/GW1200/GW2000/GW3000)" -> "Ecowitt átjáró"); the model itself is shown under the name anyway. */
+/** A short name for a new device from a model's name: without its trailing list in brackets ("Ecowitt gateway
+ * (GW1100/GW1200/GW2000/GW3000)" -> "Ecowitt gateway"); the model itself is shown under the name anyway. */
 export function shortDeviceName(modelName: string): string {
   const short = modelName.replace(/\s*\([^()]*\/[^()]*\)\s*$/, '').trim();
   return short || modelName;

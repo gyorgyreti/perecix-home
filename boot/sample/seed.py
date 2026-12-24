@@ -10,9 +10,9 @@ import aiohttp
 URL = "http://127.0.0.1:8123"
 CLIENT = URL + "/"
 LOGIN = json.loads(os.environ["SAMPLE_LOGIN"])
-ROOMS = ["Nappali", "Konyha", "Hálószoba"]
+ROOMS = ["Living room", "Kitchen", "Bedroom"]
 # The demo integration's devices: which room each goes to, by a part of its name.
-PLACES = {"Ceiling": "Nappali", "Kitchen": "Konyha", "Bed": "Hálószoba"}
+PLACES = {"Ceiling": "Living room", "Kitchen": "Kitchen", "Bed": "Bedroom"}
 
 
 async def post(session, path, data, token=None, form=False):
@@ -31,7 +31,7 @@ async def main():
             print("The invented home is already there.")
             return
         code = (await post(session, "/api/onboarding/users", {
-            "client_id": CLIENT, "name": "Minta Admin", "language": "hu", **LOGIN}))["auth_code"]
+            "client_id": CLIENT, "name": "Sample Admin", "language": "hu", **LOGIN}))["auth_code"]
         token = (await post(session, "/auth/token", {
             "grant_type": "authorization_code", "code": code, "client_id": CLIENT}, form=True))["access_token"]
         for step in ("core_config", "analytics"):
@@ -64,7 +64,7 @@ async def main():
             for name in ROOMS:
                 if name not in rooms:
                     rooms[name] = (await ask("config/area_registry/create", name=name))["area_id"]
-            await ask("config/auth/create", name="Minta Vendég", group_ids=["system-users"])
+            await ask("config/auth/create", name="Sample Guest", group_ids=["system-users"])
             placed = 0
             for device in await ask("config/device_registry/list"):
                 room = next((room for part, room in PLACES.items() if part in (device["name"] or "")), None)

@@ -145,7 +145,7 @@ function Medium(props: DeviceViewProps<Device>) {
   const t = useMessages(messages);
   const { lamps, set, enabled } = useLamps(props);
   if (!lamps.length) return <Typography variant="body2" color="text.secondary">{t('noLights')}</Typography>;
-  // Two rows fit under the summary; the summary ("3/4 világít") tells about the rest.
+  // Two rows fit under the summary; the summary ("3/4 on") tells about the rest.
   return (
     <Stack gap={0}>
       <Summary props={props} lamps={lamps} />

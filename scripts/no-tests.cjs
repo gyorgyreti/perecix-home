@@ -1,1 +1,1 @@
-console.log('Nincsenek frontend tesztek beállítva.');
+console.log('No frontend tests are set up.');

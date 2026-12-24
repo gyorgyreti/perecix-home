@@ -2,7 +2,7 @@ import { Alert, AlertTitle, Box, Button, Chip, Dialog, DialogActions, DialogCont
 import LoopOutlined from '@mui/icons-material/LoopOutlined';
 import PauseCircleOutline from '@mui/icons-material/PauseCircleOutline';
 import { useState, type ReactNode } from 'react';
-import { ApiError, defineMessages, useMessages } from '@george-home/shared-ui';
+import { ApiError, defineMessages, quoted, useI18n, useMessages } from '@george-home/shared-ui';
 import type { Automation, AutomationInput, AutomationsData } from '../data/api';
 
 const messages = defineMessages({
@@ -89,6 +89,7 @@ export function useLoopGuard() {
 
 function LoopLimitDialog({ ask, initial }: { ask: Ask; initial: number }) {
   const t = useMessages(messages);
+  const { language } = useI18n();
   const [value, setValue] = useState(String(initial));
   const limit = Number(value);
   const valid = Number.isInteger(limit) && limit >= 1 && limit <= 100;
@@ -101,7 +102,7 @@ function LoopLimitDialog({ ask, initial }: { ask: Ask; initial: number }) {
       <DialogContent>
         <Stack spacing={2.5} pt={0.5}>
           <Typography>
-            {ask.kind === 'loop' ? t('loopText', { names: ask.names.map(name => `„${name}”`).join(', ') }) : t('blockedText', { runs: RUNAWAY_RUNS })}
+            {ask.kind === 'loop' ? t('loopText', { names: ask.names.map(name => quoted(name, language)).join(', ') }) : t('blockedText', { runs: RUNAWAY_RUNS })}
           </Typography>
           <TextField label={t('limitLabel')} type="number" value={value} onChange={event => setValue(event.target.value)}
             error={!valid} helperText={valid ? t('limitHelp') : t('limitInvalid')} autoFocus sx={{ maxWidth: 320 }}
@@ -141,6 +142,7 @@ export function BlockedAutomations({ items, onOpen }: {
   items?: { id: string; name: string; blocked_at: number; runs: number }[]; onOpen: () => void;
 }) {
   const t = useMessages(messages);
+  const { language } = useI18n();
   if (!items?.length) return null;
   const runs = items[0].runs;
   return (
@@ -148,7 +150,7 @@ export function BlockedAutomations({ items, onOpen }: {
       action={<Button color="inherit" size="small" onClick={onOpen}>{t('bannerOpen')}</Button>}>
       <AlertTitle>{t('bannerTitle', { count: items.length })}</AlertTitle>
       <Box>{items.length === 1 ? t('bannerOne', { name: items[0].name, runs })
-        : t('bannerMany', { runs, names: items.map(item => `„${item.name}”`).join(', ') })}</Box>
+        : t('bannerMany', { runs, names: items.map(item => quoted(item.name, language)).join(', ') })}</Box>
     </Alert>
   );
 }

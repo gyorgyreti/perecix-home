@@ -21,7 +21,7 @@ export function useAnalyticsFormat() {
   const number = useCallback((value: number, digits = 1) =>
     value.toLocaleString(locale, { maximumFractionDigits: digits }), [locale]);
 
-  /** A stat or tooltip value with its unit, e.g. "5 ó 29 p", "1,2 kWh", "18,4 °C". */
+  /** A stat or tooltip value with its unit, e.g. "5 h 29 min", "1.2 kWh", "18.4 °C". */
   const value = useCallback((raw: number | null | undefined, unit: AnalyticsUnit) => {
     if (raw === null || raw === undefined) return '–';
     switch (unit) {
@@ -41,7 +41,7 @@ export function useAnalyticsFormat() {
     }
   }, [number, t]);
 
-  /** Axis unit caption, e.g. "perc / óra" for hourly on-time, "°C" for temperature. */
+  /** Axis unit caption, e.g. "min / hour" for hourly on-time, "°C" for temperature. */
   const axisUnit = useCallback((unit: AnalyticsUnit, bucketSeconds: number) => {
     if (unit === 'duration') {
       const scale = durationScale(bucketSeconds);

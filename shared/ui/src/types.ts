@@ -29,7 +29,7 @@ interface DeviceBase {
   job?: DeviceJob | null;
   /** A real device (found on the network and added to a controller), not a simulated one. */
   real?: boolean;
-  /** An admin's free words on the device (on any of its channels), e.g. "Nappali", "Karácsony", "Üres ház". */
+  /** An admin's free words on the device (on any of its channels), e.g. "Living room", "Christmas", "Empty house". */
   tags?: string[];
   /** A multi-channel device whose channels are shown as tiles of their own (an admin's choice). */
   split?: boolean;
@@ -40,7 +40,7 @@ interface DeviceBase {
   channel_index?: number;
   /** A driver's mock added by an admin (a "real" device record on its controller, but no device behind it). */
   simulated?: boolean;
-  /** A simulated device: what a person could do at it (its full view's "Szimuláció"), from its mock. */
+  /** A simulated device: what a person could do at it (its full view's "Simulation"), from its mock. */
   simulations?: { id: string; label: Record<string, string> }[];
   /** Its driver, e.g. "tuya". */
   driver?: string;

@@ -56,7 +56,7 @@ def listen(seconds):
             sock.bind(("", port))
             sockets.append(sock)
         except OSError as error:
-            say("  (a %d-es portot nem tudom figyelni: %s)" % (port, error))
+            say("  (cannot listen on port %d: %s)" % (port, error))
     found, unreadable = {}, {}
     own = set(mdns.lan_addresses())
     end = time.time() + seconds
@@ -71,20 +71,20 @@ def listen(seconds):
             if data[:1] == b"{":
                 if ip not in unreadable:
                     unreadable[ip] = (port, len(data))
-                    say("  nem Tuya: %s  port %d  (JSON – pl. egy Gree air conditioner vagy egy telefonos app)" % (ip, port))
+                    say("  not Tuya: %s  port %d  (JSON – e.g. a Gree air conditioner or a phone app)" % (ip, port))
                 continue
             if message:
                 if message["gwId"] not in found:
-                    say("  Tuya-eszköz hirdette magát: %s  id=%s  verzió=%s  termék=%s  (port %d)" % (
+                    say("  a Tuya device announced itself: %s  id=%s  version=%s  product=%s  (port %d)" % (
                         message.get("ip"), message["gwId"], message.get("version"), message.get("productKey"), port))
                 found[message["gwId"]] = (message, port)
             elif ip not in unreadable:
                 unreadable[ip] = (port, len(data))
-                say("  ismeretlen (nem dekódolható) hirdetés: %s  port %d  %d bájt%s" % (
-                    ip, port, len(data), "  – valószínűleg Tuya 3.5" if port == 7000 else ""))
+                say("  unknown (not decodable) announcement: %s  port %d  %d bytes%s" % (
+                    ip, port, len(data), "  – probably Tuya 3.5" if port == 7000 else ""))
         remaining = int(end - time.time())
         if remaining % 10 == 0 and remaining > 0:
-            say("  … még %d s" % remaining)
+            say("  … %d s left" % remaining)
             time.sleep(1)
     for sock in sockets:
         sock.close()
@@ -125,16 +125,16 @@ def scan_network():
     """Every address of the local /24 networks with the Tuya port (6668) open: [(ip, mac)]."""
     networks = {ipaddress.ip_network(address + "/24", strict=False) for address in mdns.lan_addresses()}
     hosts = [str(host) for network in networks for host in network.hosts()]
-    say("  %d cím (%s)…" % (len(hosts), ", ".join(str(network) for network in networks)))
+    say("  %d addresses (%s)…" % (len(hosts), ", ".join(str(network) for network in networks)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=64) as pool:
         results = list(pool.map(lambda ip: (ip, open_ports(ip, (6668,), timeout=2.0)), hosts))
     return [(ip, mac_of(ip)) for ip, ports in results if ports]
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Az AENO RC2S (vagy más ismeretlen eszköz) keresése a wifin")
-    parser.add_argument("--seconds", type=int, default=30, help="ennyi ideig hallgatja a Tuya-hirdetéseket")
-    parser.add_argument("--ip", help="csak ezt a címet nézi meg (pl. amit a router vagy az AENO app mutat)")
+    parser = argparse.ArgumentParser(description="Looks for the AENO RC2S (or another unknown device) on the Wi-Fi")
+    parser.add_argument("--seconds", type=int, default=30, help="how long to listen for Tuya announcements")
+    parser.add_argument("--ip", help="look at this address only (e.g. the one the router or the AENO app shows)")
     args = parser.parse_args()
 
     if args.ip:
@@ -142,40 +142,40 @@ def main():
         mac = mac_of(args.ip)
         ports = open_ports(args.ip, OPEN_PORTS, timeout=1.0)
         mac = mac or mac_of(args.ip)
-        say("  MAC: %s%s" % (mac or "?", "  (Tuya-modulok gyártói előtagja)" if mac and mac[:8] in TUYA_OUIS else ""))
-        say("  nyitott portok: %s" % (", ".join(map(str, ports)) or "egy sem a megnézettek közül"))
-        say("  Tuya helyi port (6668): %s" % ("NYITVA – nagy valószínűséggel Tuya-eszköz" if 6668 in ports else "zárva"))
+        say("  MAC: %s%s" % (mac or "?", "  (a Tuya modules' maker prefix)" if mac and mac[:8] in TUYA_OUIS else ""))
+        say("  open ports: %s" % (", ".join(map(str, ports)) or "none of those looked at"))
+        say("  Tuya local port (6668): %s" % ("OPEN – most probably a Tuya device" if 6668 in ports else "closed"))
         return
 
-    say("1. Tuya-hirdetések figyelése %d másodpercig (a porszívó legyen bekapcsolva, a wifin)…" % args.seconds)
+    say("1. Listening for Tuya announcements for %d seconds (the vacuum switched on and on the Wi-Fi)…" % args.seconds)
     found, unreadable = listen(args.seconds)
-    say("   → %d Tuya-eszköz hirdette magát, %d nem dekódolható hirdetés" % (len(found), len(unreadable)))
+    say("   → %d Tuya devices announced themselves, %d announcements not decodable" % (len(found), len(unreadable)))
 
-    say("\n2. mDNS: ki mit hirdet a hálózaton…")
+    say("\n2. mDNS: who announces what on the network…")
     hosts = mdns_hosts()
     for ip in sorted(hosts, key=lambda value: tuple(int(part) for part in value.split("."))):
         say("  %s: %s" % (ip, "; ".join(sorted(hosts[ip]))[:200]))
     if not hosts:
-        say("  (senki nem válaszolt)")
+        say("  (nobody answered)")
 
-    say("\n3. A Tuya helyi portja (6668) a hálózat címein…")
+    say("\n3. Tuya's local port (6668) on the network's addresses…")
     tuya_hosts = scan_network()
     announced = {message.get("ip") for message, _ in found.values()}
     for ip, mac in tuya_hosts:
-        hint = "  (Tuya-modul gyártói előtag)" if mac and mac[:8] in TUYA_OUIS else ""
-        say("  %s  MAC %s%s%s" % (ip, mac or "?", hint, "  – hirdette is magát" if ip in announced else "  – NEM hirdette magát"))
+        hint = "  (a Tuya module's maker prefix)" if mac and mac[:8] in TUYA_OUIS else ""
+        say("  %s  MAC %s%s%s" % (ip, mac or "?", hint, "  – announced itself too" if ip in announced else "  – did NOT announce itself"))
     if not tuya_hosts:
-        say("  (egy címen sincs nyitva)")
+        say("  (open on no address)")
 
-    say("\nÖsszegzés")
+    say("\nSummary")
     if found or tuya_hosts:
-        say("  Tuya-eszközök: %d hirdetett, %d címen nyitott a 6668-as port." % (len(found), len(tuya_hosts)))
-        say("  Melyik a porszívó? Hasonlítsd össze az AENO appban (porszívó → beállítások → Eszközinformáció) látható")
-        say("  IP- és MAC-címmel. Ha az app „Virtual ID”-t / „Eszközazonosítót” mutat (pl. bf… kezdetű), az Tuya-eszköz,")
-        say("  és az itt kiírt id-vel egyeznie kell.")
+        say("  Tuya devices: %d announced; port 6668 is open on %d addresses." % (len(found), len(tuya_hosts)))
+        say("  Which one is the vacuum? Compare with the IP and MAC address the AENO app shows (vacuum → settings →")
+        say("  Device information). If the app shows a \"Virtual ID\" / \"Device ID\" (e.g. from bf…), it is a Tuya device,")
+        say("  and it must match the id printed here.")
     else:
-        say("  Tuya-eszközt nem találtam. Ha az AENO app mutat IP-címet, futtasd: --ip <cím>")
-    say("  Küldd el nekem ezt a kimenetet (a helyi kulcs nincs benne, az eszközazonosító igen – csak nekem küldd).")
+        say("  No Tuya device found. If the AENO app shows an IP address, run: --ip <address>")
+    say("  This output has no local key in it, but it has the device id: share it only with whom you trust.")
 
 
 if __name__ == "__main__":

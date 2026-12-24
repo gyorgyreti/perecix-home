@@ -70,7 +70,7 @@ class ScreensTest(unittest.TestCase):
         self.assertEqual(self.store.list(ANNA)[0]["tile_style"], "frosted")
         self.store.update(ANNA, {"id": screen, "tile_style": "clear"})
         self.assertEqual(self.store.list(ANNA)[0]["tile_style"], "clear")
-        self.store.update(ANNA, {"id": screen, "name": "Más név"})
+        self.store.update(ANNA, {"id": screen, "name": "Another name"})
         self.assertEqual(self.store.list(ANNA)[0]["tile_style"], "clear", "another change keeps it")
         self.assertEqual(self.failure(self.store.update, ANNA, {"id": screen, "tile_style": "neon"}).code, "invalid_tile_style")
         self.assertEqual(self.failure(lambda: self.new(tile_style="neon")).code, "invalid_tile_style")
@@ -102,7 +102,7 @@ class ScreensTest(unittest.TestCase):
         db = sqlite3.connect(":memory:")
         db.execute("""CREATE TABLE screens (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
             background TEXT NOT NULL, position INTEGER NOT NULL, created_at REAL NOT NULL)""")
-        db.execute("INSERT INTO screens VALUES ('s-000000000001', 'anna', 'Régi', 'tv', 'builtin:dusk', 0, 0)")
+        db.execute("INSERT INTO screens VALUES ('s-000000000001', 'anna', 'Old', 'tv', 'builtin:dusk', 0, 0)")
         screens.create_tables(db)
         self.assertEqual(db.execute("SELECT tile_style FROM screens").fetchone()[0], "frosted")
         db.close()

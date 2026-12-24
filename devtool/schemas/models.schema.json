@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Perecix Home driver: models.json",
-  "description": "Modelltábla: melyik modell milyen csatornákat és funkciókat ad (docs/driver-standard.md).",
+  "description": "Model table: which model gives which channels and features (docs/driver-standard.md).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,8 +11,8 @@
     "capability": {
       "oneOf": [
         {
-          "title": "Kapcsoló (switch)",
-          "markdownDescription": "**Kapcsoló** (`switch`)\n\n- `on` Bekapcsolva: bool ✎",
+          "title": "Switch (switch)",
+          "markdownDescription": "**Switch** (`switch`)\n\n- `on` On: bool ✎",
           "type": "object",
           "required": [
             "type"
@@ -21,13 +21,13 @@
           "properties": {
             "type": {
               "const": "switch",
-              "description": "Kapcsoló (Switch)"
+              "description": "Switch"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -35,15 +35,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -52,7 +52,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -60,12 +60,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -106,7 +106,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "device_class": {
               "enum": [
@@ -116,13 +116,12 @@
                 "heater",
                 "generic"
               ],
-              "description": "Milyen eszköz (a felület ikonja és szövege ebből)."
+              "description": "What kind of device it is (the UI's icon and text come from it)."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Kapcsoló (switch)",
-              "description": "Switch",
+              "label": "Switch (switch)",
               "body": {
                 "type": "switch",
                 "device_class": "${1|outlet,light,fan,heater,generic|}"
@@ -131,8 +130,8 @@
           ]
         },
         {
-          "title": "Fény (light)",
-          "markdownDescription": "**Fény** (`light`)\n\n- `on` Bekapcsolva: bool ✎\n- `brightness` Fényerő: number 1…100 % ✎\n- `color_mode` Színmód: enum\n- `white` Fehér LED: number 0…100 % ✎\n- `color` Szín: color ✎\n- `color_temp` Színhőmérséklet: number 1500…9000 K ✎\n- `effect` Animáció: enum ✎\n- `effect_speed` Animáció sebessége: number 1…100 % ✎\n- `background_color` Animáció háttérszíne: color ✎",
+          "title": "Light (light)",
+          "markdownDescription": "**Light** (`light`)\n\n- `on` On: bool ✎\n- `brightness` Brightness: number 1…100 % ✎\n- `color_mode` Colour mode: enum\n- `white` White LEDs: number 0…100 % ✎\n- `color` Colour: color ✎\n- `color_temp` Colour temperature: number 1500…9000 K ✎\n- `effect` Animation: enum ✎\n- `effect_speed` Animation speed: number 1…100 % ✎\n- `background_color` Animation background: color ✎",
           "type": "object",
           "required": [
             "type"
@@ -141,13 +140,13 @@
           "properties": {
             "type": {
               "const": "light",
-              "description": "Fény (Light)"
+              "description": "Light"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -155,15 +154,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -172,7 +171,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -180,12 +179,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -226,7 +225,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "color_modes": {
               "type": "array",
@@ -243,7 +242,7 @@
                   "white"
                 ]
               },
-              "description": "Mit tud a fény: onoff, brightness, rgb, color_temp, rgbw, rgbww."
+              "description": "What the light can do: onoff, brightness, rgb, color_temp, rgbw, rgbww."
             },
             "effects": {
               "type": "array",
@@ -252,7 +251,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: effects"
+              "description": "List: effects"
             },
             "background": {
               "description": "background"
@@ -260,8 +259,7 @@
           },
           "defaultSnippets": [
             {
-              "label": "Fény (light)",
-              "description": "Light",
+              "label": "Light (light)",
               "body": {
                 "type": "light",
                 "color_modes": [
@@ -272,8 +270,8 @@
           ]
         },
         {
-          "title": "Média (media)",
-          "markdownDescription": "**Média** (`media`)\n\n- `on` Bekapcsolva: bool ✎\n- `volume` Hangerő: number 0…100 % ✎\n- `muted` Némítva: bool ✎\n- `app` Alkalmazás: text\n- `source` Bemenet: text\n- `playback` Lejátszás: enum\n- `title` Cím: text\n- `artist` Előadó: text\n- `album` Album: text\n- `image` Borító: text\n- `position` Pozíció: number 0…1000000 s\n- `duration` Hossz: number 0…1000000 s\n- akció: `key`\n- akció: `launch`\n- akció: `play`\n- akció: `pause`\n- akció: `stop`\n- akció: `next`\n- akció: `previous`\n- akció: `seek`\n- akció: `play_media`\n- akció: `press`\n- akció: `text`\n- akció: `open`\n- akció: `channel`\n- akció: `repeat`",
+          "title": "Media (media)",
+          "markdownDescription": "**Media** (`media`)\n\n- `on` On: bool ✎\n- `volume` Volume: number 0…100 % ✎\n- `muted` Muted: bool ✎\n- `app` App: text\n- `source` Input: text\n- `playback` Playback: enum\n- `title` Title: text\n- `artist` Artist: text\n- `album` Album: text\n- `image` Cover: text\n- `position` Position: number 0…1000000 s\n- `duration` Length: number 0…1000000 s\n- action: `key`\n- action: `launch`\n- action: `play`\n- action: `pause`\n- action: `stop`\n- action: `next`\n- action: `previous`\n- action: `seek`\n- action: `play_media`\n- action: `press`\n- action: `text`\n- action: `open`\n- action: `channel`\n- action: `repeat`",
           "type": "object",
           "required": [
             "type"
@@ -282,13 +280,13 @@
           "properties": {
             "type": {
               "const": "media",
-              "description": "Média (Media)"
+              "description": "Media"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -296,15 +294,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -313,7 +311,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -321,12 +319,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -367,7 +365,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "apps": {
               "type": "array",
@@ -376,7 +374,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: apps"
+              "description": "List: apps"
             },
             "keys": {
               "type": "array",
@@ -385,7 +383,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: keys"
+              "description": "List: keys"
             },
             "supported": {
               "type": "array",
@@ -394,7 +392,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: supported"
+              "description": "List: supported"
             },
             "device_class": {
               "enum": [
@@ -405,13 +403,12 @@
                 "group",
                 "generic"
               ],
-              "description": "Milyen eszköz (a felület ikonja és szövege ebből)."
+              "description": "What kind of device it is (the UI's icon and text come from it)."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Média (media)",
-              "description": "Media",
+              "label": "Media (media)",
               "body": {
                 "type": "media",
                 "device_class": "${1|tv,speaker,receiver,display,group,generic|}"
@@ -420,8 +417,8 @@
           ]
         },
         {
-          "title": "Fogyasztásmérő (power_meter)",
-          "markdownDescription": "**Fogyasztásmérő** (`power_meter`)\n\n- `power` Teljesítmény: number W\n- `energy` Energia: number kWh\n- `voltage` Feszültség: number V\n- `current` Áramerősség: number A\n- `power_factor` Teljesítménytényező: number -1…1\n- `frequency` Frekvencia: number Hz\n- `returned_energy` Visszatáplált energia: number kWh\n- `apparent_power` Látszólagos teljesítmény: number VA",
+          "title": "Power meter (power_meter)",
+          "markdownDescription": "**Power meter** (`power_meter`)\n\n- `power` Power: number W\n- `energy` Energy: number kWh\n- `voltage` Voltage: number V\n- `current` Current: number A\n- `power_factor` Power factor: number -1…1\n- `frequency` Frequency: number Hz\n- `returned_energy` Returned energy: number kWh\n- `apparent_power` Apparent power: number VA",
           "type": "object",
           "required": [
             "type"
@@ -430,13 +427,13 @@
           "properties": {
             "type": {
               "const": "power_meter",
-              "description": "Fogyasztásmérő (Power meter)"
+              "description": "Power meter"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -444,15 +441,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -461,7 +458,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -469,12 +466,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -515,13 +512,12 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Fogyasztásmérő (power_meter)",
-              "description": "Power meter",
+              "label": "Power meter (power_meter)",
               "body": {
                 "type": "power_meter"
               }
@@ -529,8 +525,8 @@
           ]
         },
         {
-          "title": "Klíma (climate)",
-          "markdownDescription": "**Klíma** (`climate`)\n\n- `on` Bekapcsolva: bool ✎\n- `mode` Üzemmód: enum ✎\n- `target_temperature` Kívánt hőmérséklet: number 5…35 °C ✎\n- `current_temperature` Hőmérséklet: number °C\n- `fan_mode` Ventilátor: enum ✎\n- `swing_mode` Függőleges lamella: enum ✎\n- `swing_horizontal_mode` Vízszintes lamella: enum ✎\n- `preset_mode` preset_mode: enum ✎\n- `display_light` display_light: bool ✎\n- `quiet` quiet: bool ✎\n- `fresh_air` fresh_air: bool ✎\n- `xfan` xfan: bool ✎\n- `ionizer` ionizer: bool ✎",
+          "title": "Climate (climate)",
+          "markdownDescription": "**Climate** (`climate`)\n\n- `on` On: bool ✎\n- `mode` Mode: enum ✎\n- `target_temperature` Target temperature: number 5…35 °C ✎\n- `current_temperature` Temperature: number °C\n- `fan_mode` Fan: enum ✎\n- `swing_mode` Vertical louvres: enum ✎\n- `swing_horizontal_mode` Horizontal louvres: enum ✎\n- `preset_mode` preset_mode: enum ✎\n- `display_light` display_light: bool ✎\n- `quiet` quiet: bool ✎\n- `fresh_air` fresh_air: bool ✎\n- `xfan` xfan: bool ✎\n- `ionizer` ionizer: bool ✎",
           "type": "object",
           "required": [
             "type"
@@ -539,13 +535,13 @@
           "properties": {
             "type": {
               "const": "climate",
-              "description": "Klíma (Climate)"
+              "description": "Climate"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -553,15 +549,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -570,7 +566,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -578,12 +574,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -624,7 +620,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "modes": {
               "type": "array",
@@ -633,7 +629,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: modes"
+              "description": "List: modes"
             },
             "fan_modes": {
               "type": "array",
@@ -642,7 +638,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: fan_modes"
+              "description": "List: fan_modes"
             },
             "min": {
               "description": "min"
@@ -660,7 +656,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: swing_modes"
+              "description": "List: swing_modes"
             },
             "swing_horizontal_modes": {
               "type": "array",
@@ -669,7 +665,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: swing_horizontal_modes"
+              "description": "List: swing_horizontal_modes"
             },
             "preset_modes": {
               "type": "array",
@@ -678,13 +674,12 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: preset_modes"
+              "description": "List: preset_modes"
             }
           },
           "defaultSnippets": [
             {
-              "label": "Klíma (climate)",
-              "description": "Climate",
+              "label": "Climate (climate)",
               "body": {
                 "type": "climate"
               }
@@ -693,7 +688,7 @@
         },
         {
           "title": "swing (swing)",
-          "markdownDescription": "**swing** (`swing`)\n\n- `on` Bekapcsolva: bool ✎\n- `moving` moving: bool ✎\n- `pattern` pattern: enum ✎\n- `speed` speed: number 1…5 ✎\n- `sound` sound: bool ✎\n- `track` track: enum ✎\n- `volume` Hangerő: number 1…5 ✎\n- `timer` timer: number 0…240 min ✎\n- `stopping` stopping: bool\n- `auto_off` auto_off: number 0…240 min",
+          "markdownDescription": "**swing** (`swing`)\n\n- `on` On: bool ✎\n- `moving` moving: bool ✎\n- `pattern` pattern: enum ✎\n- `speed` speed: number 1…5 ✎\n- `sound` sound: bool ✎\n- `track` track: enum ✎\n- `volume` Volume: number 1…5 ✎\n- `timer` timer: number 0…240 min ✎\n- `stopping` stopping: bool\n- `auto_off` auto_off: number 0…240 min",
           "type": "object",
           "required": [
             "type"
@@ -702,13 +697,13 @@
           "properties": {
             "type": {
               "const": "swing",
-              "description": "swing (swing)"
+              "description": "swing"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -716,15 +711,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -733,7 +728,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -741,12 +736,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -787,7 +782,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "patterns": {
               "type": "array",
@@ -796,7 +791,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: patterns"
+              "description": "List: patterns"
             },
             "tracks": {
               "type": "array",
@@ -805,13 +800,12 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: tracks"
+              "description": "List: tracks"
             }
           },
           "defaultSnippets": [
             {
               "label": "swing (swing)",
-              "description": "swing",
               "body": {
                 "type": "swing"
               }
@@ -819,8 +813,8 @@
           ]
         },
         {
-          "title": "Gomb (event)",
-          "markdownDescription": "**Gomb** (`event`)\n\n- `event` event: enum\n- `count` count: number 0…\n- `at` at: number 0… s",
+          "title": "Button (event)",
+          "markdownDescription": "**Button** (`event`)\n\n- `event` event: enum\n- `count` count: number 0…\n- `at` at: number 0… s",
           "type": "object",
           "required": [
             "type"
@@ -829,13 +823,13 @@
           "properties": {
             "type": {
               "const": "event",
-              "description": "Gomb (Button)"
+              "description": "Button"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -843,15 +837,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -860,7 +854,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -868,12 +862,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -914,7 +908,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "events": {
               "type": "array",
@@ -923,7 +917,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: events"
+              "description": "List: events"
             },
             "label": {
               "description": "label"
@@ -931,8 +925,7 @@
           },
           "defaultSnippets": [
             {
-              "label": "Gomb (event)",
-              "description": "Button",
+              "label": "Button (event)",
               "body": {
                 "type": "event"
               }
@@ -940,8 +933,8 @@
           ]
         },
         {
-          "title": "Redőny (cover)",
-          "markdownDescription": "**Redőny** (`cover`)\n\n- `position` Pozíció: number 0…100 % ✎\n- `state` Állapot: enum\n- `tilt` Lamella: number 0…100 % ✎\n- akció: `open`\n- akció: `close`\n- akció: `stop`",
+          "title": "Cover (cover)",
+          "markdownDescription": "**Cover** (`cover`)\n\n- `position` Position: number 0…100 % ✎\n- `state` State: enum\n- `tilt` Slats: number 0…100 % ✎\n- action: `open`\n- action: `close`\n- action: `stop`",
           "type": "object",
           "required": [
             "type"
@@ -950,13 +943,13 @@
           "properties": {
             "type": {
               "const": "cover",
-              "description": "Redőny (Cover)"
+              "description": "Cover"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -964,15 +957,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -981,7 +974,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -989,12 +982,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1035,7 +1028,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "device_class": {
               "enum": [
@@ -1045,13 +1038,12 @@
                 "garage",
                 "gate"
               ],
-              "description": "Milyen eszköz (a felület ikonja és szövege ebből)."
+              "description": "What kind of device it is (the UI's icon and text come from it)."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Redőny (cover)",
-              "description": "Cover",
+              "label": "Cover (cover)",
               "body": {
                 "type": "cover",
                 "device_class": "${1|shutter,blind,curtain,garage,gate|}"
@@ -1060,8 +1052,8 @@
           ]
         },
         {
-          "title": "Érzékelő (sensor)",
-          "markdownDescription": "**Érzékelő** (`sensor`)\n\n- `value` Érték: érték",
+          "title": "Sensor (sensor)",
+          "markdownDescription": "**Sensor** (`sensor`)\n\n- `value` Value: value",
           "type": "object",
           "required": [
             "type"
@@ -1072,19 +1064,19 @@
               "oneOf": [
                 {
                   "const": "sensor:temperature",
-                  "description": "Hőmérséklet (°C)"
+                  "description": "Temperature (°C)"
                 },
                 {
                   "const": "sensor:humidity",
-                  "description": "Páratartalom (%)"
+                  "description": "Humidity (%)"
                 },
                 {
                   "const": "sensor:pressure",
-                  "description": "Légnyomás (hPa)"
+                  "description": "Pressure (hPa)"
                 },
                 {
                   "const": "sensor:illuminance",
-                  "description": "Megvilágítás (lx)"
+                  "description": "Illuminance (lx)"
                 },
                 {
                   "const": "sensor:co2",
@@ -1092,39 +1084,39 @@
                 },
                 {
                   "const": "sensor:wind_speed",
-                  "description": "Szélsebesség (km/h)"
+                  "description": "Wind speed (km/h)"
                 },
                 {
                   "const": "sensor:wind_direction",
-                  "description": "Szélirány (°)"
+                  "description": "Wind direction (°)"
                 },
                 {
                   "const": "sensor:rainfall",
-                  "description": "Csapadék (mm/h)"
+                  "description": "Rainfall (mm/h)"
                 },
                 {
                   "const": "sensor:wind_gust",
-                  "description": "Széllökés (km/h)"
+                  "description": "Wind gust (km/h)"
                 },
                 {
                   "const": "sensor:precipitation",
-                  "description": "Napi csapadék (mm)"
+                  "description": "Rain today (mm)"
                 },
                 {
                   "const": "sensor:irradiance",
-                  "description": "Napsugárzás (W/m²)"
+                  "description": "Solar radiation (W/m²)"
                 },
                 {
                   "const": "sensor:uv_index",
-                  "description": "UV-index"
+                  "description": "UV index"
                 },
                 {
                   "const": "sensor:soil_moisture",
-                  "description": "Talajnedvesség (%)"
+                  "description": "Soil moisture (%)"
                 },
                 {
                   "const": "sensor:leaf_wetness",
-                  "description": "Levélnedvesség (%)"
+                  "description": "Leaf wetness (%)"
                 },
                 {
                   "const": "sensor:pm25",
@@ -1136,76 +1128,76 @@
                 },
                 {
                   "const": "sensor:lightning_distance",
-                  "description": "Villám távolsága (km)"
+                  "description": "Lightning distance (km)"
                 },
                 {
                   "const": "sensor:lightning_count",
-                  "description": "Villámok ma"
+                  "description": "Lightning today"
                 },
                 {
                   "const": "sensor:leak",
-                  "description": "Szivárgás"
+                  "description": "Leak"
                 },
                 {
                   "const": "sensor:battery_low",
-                  "description": "Gyenge elem"
+                  "description": "Battery low"
                 },
                 {
                   "const": "sensor:battery",
-                  "description": "Elem (%)"
+                  "description": "Battery (%)"
                 },
                 {
                   "const": "sensor:signal",
-                  "description": "Jelerősség (dBm)"
+                  "description": "Signal (dBm)"
                 },
                 {
                   "const": "sensor:motion",
-                  "description": "Mozgás"
+                  "description": "Motion"
                 },
                 {
                   "const": "sensor:occupancy",
-                  "description": "Jelenlét"
+                  "description": "Occupancy"
                 },
                 {
                   "const": "sensor:contact",
-                  "description": "Nyitás"
+                  "description": "Contact"
                 },
                 {
                   "const": "sensor:smoke",
-                  "description": "Füst"
+                  "description": "Smoke"
                 },
                 {
                   "const": "sensor:voltage",
-                  "description": "Feszültség (V)"
+                  "description": "Voltage (V)"
                 },
                 {
                   "const": "sensor:uptime",
-                  "description": "Üzemidő (s)"
+                  "description": "Uptime (s)"
                 },
                 {
                   "const": "sensor:percent",
-                  "description": "Érték (%)"
+                  "description": "Value (%)"
                 },
                 {
                   "const": "sensor:gas",
-                  "description": "Gáz"
+                  "description": "Gas"
                 },
                 {
                   "const": "sensor:gas_concentration",
-                  "description": "Gázkoncentráció (ppm)"
+                  "description": "Gas concentration (ppm)"
                 },
                 {
                   "const": "sensor:valve_position",
-                  "description": "Szelepnyitás (%)"
+                  "description": "Valve opening (%)"
                 }
               ],
-              "description": "Érzékelő: a mért mennyiség"
+              "description": "Sensor: what is measured"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -1213,15 +1205,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -1230,7 +1222,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -1238,12 +1230,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1284,13 +1276,12 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Érzékelő (sensor)",
-              "description": "Sensor",
+              "label": "Sensor (sensor)",
               "body": {
                 "type": "sensor:${1|temperature,humidity,pressure,illuminance,co2,wind_speed,wind_direction,rainfall,wind_gust,precipitation,irradiance,uv_index,soil_moisture,leaf_wetness,pm25,pm10,lightning_distance,lightning_count,leak,battery_low,battery,signal,motion,occupancy,contact,smoke,voltage,uptime,percent,gas,gas_concentration,valve_position|}"
               }
@@ -1298,8 +1289,8 @@
           ]
         },
         {
-          "title": "Háztartási gép (appliance)",
-          "markdownDescription": "**Háztartási gép** (`appliance`)\n\n- `state` Állapot: enum\n- `program` Program: text\n- `remaining` Hátralévő idő: number min\n- akció: `start`\n- akció: `pause`",
+          "title": "Appliance (appliance)",
+          "markdownDescription": "**Appliance** (`appliance`)\n\n- `state` State: enum\n- `program` Programme: text\n- `remaining` Time left: number min\n- action: `start`\n- action: `pause`",
           "type": "object",
           "required": [
             "type"
@@ -1308,13 +1299,13 @@
           "properties": {
             "type": {
               "const": "appliance",
-              "description": "Háztartási gép (Appliance)"
+              "description": "Appliance"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -1322,15 +1313,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -1339,7 +1330,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -1347,12 +1338,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1393,7 +1384,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "device_class": {
               "enum": [
@@ -1403,13 +1394,12 @@
                 "oven",
                 "generic"
               ],
-              "description": "Milyen eszköz (a felület ikonja és szövege ebből)."
+              "description": "What kind of device it is (the UI's icon and text come from it)."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Háztartási gép (appliance)",
-              "description": "Appliance",
+              "label": "Appliance (appliance)",
               "body": {
                 "type": "appliance",
                 "device_class": "${1|washer,dryer,dishwasher,oven,generic|}"
@@ -1418,8 +1408,8 @@
           ]
         },
         {
-          "title": "Robotporszívó (vacuum)",
-          "markdownDescription": "**Robotporszívó** (`vacuum`)\n\n- `activity` Állapot: enum\n- `fan_speed` Szívóerő: enum ✎\n- `mode` Üzemmód: enum ✎\n- `error` Hiba: text\n- akció: `start`\n- akció: `pause`\n- akció: `stop`\n- akció: `return_home`\n- akció: `clean_spot`\n- akció: `locate`",
+          "title": "Robot vacuum (vacuum)",
+          "markdownDescription": "**Robot vacuum** (`vacuum`)\n\n- `activity` State: enum\n- `fan_speed` Suction: enum ✎\n- `mode` Mode: enum ✎\n- `error` Error: text\n- action: `start`\n- action: `pause`\n- action: `stop`\n- action: `return_home`\n- action: `clean_spot`\n- action: `locate`",
           "type": "object",
           "required": [
             "type"
@@ -1428,13 +1418,13 @@
           "properties": {
             "type": {
               "const": "vacuum",
-              "description": "Robotporszívó (Robot vacuum)"
+              "description": "Robot vacuum"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -1442,15 +1432,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -1459,7 +1449,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -1467,12 +1457,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1513,7 +1503,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "fan_speeds": {
               "type": "array",
@@ -1522,7 +1512,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: fan_speeds"
+              "description": "List: fan_speeds"
             },
             "modes": {
               "type": "array",
@@ -1531,7 +1521,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: modes"
+              "description": "List: modes"
             },
             "supported": {
               "type": "array",
@@ -1540,7 +1530,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: supported"
+              "description": "List: supported"
             },
             "note": {
               "description": "note"
@@ -1548,8 +1538,7 @@
           },
           "defaultSnippets": [
             {
-              "label": "Robotporszívó (vacuum)",
-              "description": "Robot vacuum",
+              "label": "Robot vacuum (vacuum)",
               "body": {
                 "type": "vacuum"
               }
@@ -1557,8 +1546,8 @@
           ]
         },
         {
-          "title": "Kamera (camera)",
-          "markdownDescription": "**Kamera** (`camera`)\n\n- `on` Bekapcsolva: bool ✎\n- `state` Állapot: enum\n- `privacy` Magánszféra mód: bool ✎\n- `motion_detection` Mozgásérzékelés: bool ✎\n- `recording` Rögzítés a vezérlőn: enum ✎\n- `recording_trigger` Mire induljon a felvétel: enum ✎\n- `record_after` Felvétel az utolsó mozgás után: number 5…300 s ✎\n- `last_event_at` Utolsó esemény: number 0… s\n- `rotation` Kép elforgatása: enum ✎\n- `mirror` Tükrözés: bool ✎\n- `preload` Előtöltés (azonnal induló élőkép): bool ✎\n- akció: `snapshot`\n- akció: `snapshot_at`\n- akció: `record`\n- akció: `refresh`\n- akció: `wake`\n- akció: `sleep`\n- akció: `save_clips`",
+          "title": "Camera (camera)",
+          "markdownDescription": "**Camera** (`camera`)\n\n- `on` On: bool ✎\n- `state` State: enum\n- `privacy` Privacy mode: bool ✎\n- `motion_detection` Motion detection: bool ✎\n- `recording` Recording on the controller: enum ✎\n- `recording_trigger` What starts a recording: enum ✎\n- `record_after` Recording after the last motion: number 5…300 s ✎\n- `last_event_at` Last event: number 0… s\n- `rotation` Picture rotation: enum ✎\n- `mirror` Mirrored: bool ✎\n- `preload` Preload (the live video starts at once): bool ✎\n- action: `snapshot`\n- action: `snapshot_at`\n- action: `record`\n- action: `refresh`\n- action: `wake`\n- action: `sleep`\n- action: `save_clips`",
           "type": "object",
           "required": [
             "type"
@@ -1567,13 +1556,13 @@
           "properties": {
             "type": {
               "const": "camera",
-              "description": "Kamera (Camera)"
+              "description": "Camera"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -1581,15 +1570,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -1598,7 +1587,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -1606,12 +1595,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1652,7 +1641,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "supported": {
               "type": "array",
@@ -1661,7 +1650,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: supported"
+              "description": "List: supported"
             },
             "streams": {
               "description": "streams"
@@ -1676,7 +1665,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: events"
+              "description": "List: events"
             },
             "note": {
               "description": "note"
@@ -1687,13 +1676,12 @@
                 "doorbell",
                 "generic"
               ],
-              "description": "Milyen eszköz (a felület ikonja és szövege ebből)."
+              "description": "What kind of device it is (the UI's icon and text come from it)."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Kamera (camera)",
-              "description": "Camera",
+              "label": "Camera (camera)",
               "body": {
                 "type": "camera",
                 "device_class": "${1|camera,doorbell,generic|}"
@@ -1702,8 +1690,8 @@
           ]
         },
         {
-          "title": "Forgatás és nagyítás (ptz)",
-          "markdownDescription": "**Forgatás és nagyítás** (`ptz`)\n\n- `preset` Preset: enum\n- `pan` pan: number -1…1\n- `tilt` Lamella: number -1…1\n- `zoom` zoom: number 0…1\n- `patrol` Járőrözés: bool ✎\n- `tracking` Mozgáskövetés: bool ✎\n- akció: `move`\n- akció: `stop`\n- akció: `home`\n- akció: `goto_preset`\n- akció: `save_preset`\n- akció: `delete_preset`\n- akció: `calibrate`",
+          "title": "Pan, tilt and zoom (ptz)",
+          "markdownDescription": "**Pan, tilt and zoom** (`ptz`)\n\n- `preset` Preset: enum\n- `pan` pan: number -1…1\n- `tilt` Slats: number -1…1\n- `zoom` zoom: number 0…1\n- `patrol` Patrol: bool ✎\n- `tracking` Motion tracking: bool ✎\n- action: `move`\n- action: `stop`\n- action: `home`\n- action: `goto_preset`\n- action: `save_preset`\n- action: `delete_preset`\n- action: `calibrate`",
           "type": "object",
           "required": [
             "type"
@@ -1712,13 +1700,13 @@
           "properties": {
             "type": {
               "const": "ptz",
-              "description": "Forgatás és nagyítás (Pan, tilt and zoom)"
+              "description": "Pan, tilt and zoom"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -1726,15 +1714,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -1743,7 +1731,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -1751,12 +1739,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1797,7 +1785,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "supported": {
               "type": "array",
@@ -1806,7 +1794,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: supported"
+              "description": "List: supported"
             },
             "presets": {
               "type": "array",
@@ -1815,7 +1803,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: presets"
+              "description": "List: presets"
             },
             "preset_titles": {
               "description": "preset_titles"
@@ -1826,8 +1814,7 @@
           },
           "defaultSnippets": [
             {
-              "label": "Forgatás és nagyítás (ptz)",
-              "description": "Pan, tilt and zoom",
+              "label": "Pan, tilt and zoom (ptz)",
               "body": {
                 "type": "ptz"
               }
@@ -1835,8 +1822,8 @@
           ]
         },
         {
-          "title": "Állapot (binary)",
-          "markdownDescription": "**Állapot** (`binary`)\n\n- `value` Érték: bool",
+          "title": "State (binary)",
+          "markdownDescription": "**State** (`binary`)\n\n- `value` Value: bool",
           "type": "object",
           "required": [
             "type"
@@ -1845,13 +1832,13 @@
           "properties": {
             "type": {
               "const": "binary",
-              "description": "Állapot (State)"
+              "description": "State"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -1859,15 +1846,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -1876,7 +1863,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -1884,12 +1871,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -1930,7 +1917,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "installer": {
               "description": "installer"
@@ -1938,7 +1925,7 @@
             "label": {
               "type": "string",
               "minLength": 1,
-              "description": "A funkció neve, ahogy a felhasználó látja (pl. „Gyerekzár”)."
+              "description": "The feature's name as the user sees it (e.g. \"Child lock\")."
             },
             "access": {
               "type": "array",
@@ -1950,7 +1937,7 @@
                   "poll"
                 ]
               },
-              "description": "read: olvasható; write: a felhasználó állíthatja; poll: csak lekérdezésre frissül."
+              "description": "read: readable; write: the user can set it; poll: refreshed only when asked."
             },
             "min": {
               "type": "number"
@@ -1968,26 +1955,25 @@
             },
             "live": {
               "type": "boolean",
-              "description": "Húzás közben is küldi (csúszka)."
+              "description": "Sent while dragging too (a slider)."
             },
             "tile": {
               "type": "boolean",
-              "description": "A kártyán (widgeten) is látszik, ha az eszköz kártyája kér ilyet (pl. a porszívó hangereje)."
+              "description": "Shown on the card (widget) too when the device's card asks for one (e.g. a vacuum's volume)."
             },
             "group": {
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "description": "A teljes nézet saját panelje, amelyben a beállítás látszik (pl. „Motion detection”); a magyarja a strings labels-ében."
+              "description": "The full view's own panel the setting is shown in (e.g. \"Motion detection\"); its Hungarian is in the strings' \"labels\"."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Állapot (binary)",
-              "description": "State",
+              "label": "State (binary)",
               "body": {
                 "type": "binary",
-                "label": "${1:Név}",
+                "label": "${1:Name}",
                 "access": [
                   "read",
                   "write"
@@ -1997,8 +1983,8 @@
           ]
         },
         {
-          "title": "Érték (number)",
-          "markdownDescription": "**Érték** (`number`)\n\n- `value` Érték: number",
+          "title": "Value (number)",
+          "markdownDescription": "**Value** (`number`)\n\n- `value` Value: number",
           "type": "object",
           "required": [
             "type"
@@ -2007,13 +1993,13 @@
           "properties": {
             "type": {
               "const": "number",
-              "description": "Érték (Value)"
+              "description": "Value"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -2021,15 +2007,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -2038,7 +2024,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -2046,12 +2032,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -2092,7 +2078,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "installer": {
               "description": "installer"
@@ -2100,7 +2086,7 @@
             "label": {
               "type": "string",
               "minLength": 1,
-              "description": "A funkció neve, ahogy a felhasználó látja (pl. „Gyerekzár”)."
+              "description": "The feature's name as the user sees it (e.g. \"Child lock\")."
             },
             "access": {
               "type": "array",
@@ -2112,7 +2098,7 @@
                   "poll"
                 ]
               },
-              "description": "read: olvasható; write: a felhasználó állíthatja; poll: csak lekérdezésre frissül."
+              "description": "read: readable; write: the user can set it; poll: refreshed only when asked."
             },
             "min": {
               "type": "number"
@@ -2130,26 +2116,25 @@
             },
             "live": {
               "type": "boolean",
-              "description": "Húzás közben is küldi (csúszka)."
+              "description": "Sent while dragging too (a slider)."
             },
             "tile": {
               "type": "boolean",
-              "description": "A kártyán (widgeten) is látszik, ha az eszköz kártyája kér ilyet (pl. a porszívó hangereje)."
+              "description": "Shown on the card (widget) too when the device's card asks for one (e.g. a vacuum's volume)."
             },
             "group": {
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "description": "A teljes nézet saját panelje, amelyben a beállítás látszik (pl. „Motion detection”); a magyarja a strings labels-ében."
+              "description": "The full view's own panel the setting is shown in (e.g. \"Motion detection\"); its Hungarian is in the strings' \"labels\"."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Érték (number)",
-              "description": "Value",
+              "label": "Value (number)",
               "body": {
                 "type": "number",
-                "label": "${1:Név}",
+                "label": "${1:Name}",
                 "access": [
                   "read",
                   "write"
@@ -2163,8 +2148,8 @@
           ]
         },
         {
-          "title": "Választás (enum)",
-          "markdownDescription": "**Választás** (`enum`)\n\n- `value` Érték: enum",
+          "title": "Choice (enum)",
+          "markdownDescription": "**Choice** (`enum`)\n\n- `value` Value: enum",
           "type": "object",
           "required": [
             "type"
@@ -2173,13 +2158,13 @@
           "properties": {
             "type": {
               "const": "enum",
-              "description": "Választás (Choice)"
+              "description": "Choice"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -2187,15 +2172,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -2204,7 +2189,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -2212,12 +2197,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -2258,7 +2243,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "values": {
               "type": "array",
@@ -2267,7 +2252,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Lista: values"
+              "description": "List: values"
             },
             "titles": {
               "description": "titles"
@@ -2278,7 +2263,7 @@
             "label": {
               "type": "string",
               "minLength": 1,
-              "description": "A funkció neve, ahogy a felhasználó látja (pl. „Gyerekzár”)."
+              "description": "The feature's name as the user sees it (e.g. \"Child lock\")."
             },
             "access": {
               "type": "array",
@@ -2290,7 +2275,7 @@
                   "poll"
                 ]
               },
-              "description": "read: olvasható; write: a felhasználó állíthatja; poll: csak lekérdezésre frissül."
+              "description": "read: readable; write: the user can set it; poll: refreshed only when asked."
             },
             "min": {
               "type": "number"
@@ -2308,26 +2293,25 @@
             },
             "live": {
               "type": "boolean",
-              "description": "Húzás közben is küldi (csúszka)."
+              "description": "Sent while dragging too (a slider)."
             },
             "tile": {
               "type": "boolean",
-              "description": "A kártyán (widgeten) is látszik, ha az eszköz kártyája kér ilyet (pl. a porszívó hangereje)."
+              "description": "Shown on the card (widget) too when the device's card asks for one (e.g. a vacuum's volume)."
             },
             "group": {
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "description": "A teljes nézet saját panelje, amelyben a beállítás látszik (pl. „Motion detection”); a magyarja a strings labels-ében."
+              "description": "The full view's own panel the setting is shown in (e.g. \"Motion detection\"); its Hungarian is in the strings' \"labels\"."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Választás (enum)",
-              "description": "Choice",
+              "label": "Choice (enum)",
               "body": {
                 "type": "enum",
-                "label": "${1:Név}",
+                "label": "${1:Name}",
                 "access": [
                   "read",
                   "write"
@@ -2341,8 +2325,8 @@
           ]
         },
         {
-          "title": "Szöveg (text)",
-          "markdownDescription": "**Szöveg** (`text`)\n\n- `value` Érték: text",
+          "title": "Text (text)",
+          "markdownDescription": "**Text** (`text`)\n\n- `value` Value: text",
           "type": "object",
           "required": [
             "type"
@@ -2351,13 +2335,13 @@
           "properties": {
             "type": {
               "const": "text",
-              "description": "Szöveg (Text)"
+              "description": "Text"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -2365,15 +2349,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -2382,7 +2366,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -2390,12 +2374,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -2436,7 +2420,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "installer": {
               "description": "installer"
@@ -2447,7 +2431,7 @@
             "label": {
               "type": "string",
               "minLength": 1,
-              "description": "A funkció neve, ahogy a felhasználó látja (pl. „Gyerekzár”)."
+              "description": "The feature's name as the user sees it (e.g. \"Child lock\")."
             },
             "access": {
               "type": "array",
@@ -2459,7 +2443,7 @@
                   "poll"
                 ]
               },
-              "description": "read: olvasható; write: a felhasználó állíthatja; poll: csak lekérdezésre frissül."
+              "description": "read: readable; write: the user can set it; poll: refreshed only when asked."
             },
             "min": {
               "type": "number"
@@ -2477,26 +2461,25 @@
             },
             "live": {
               "type": "boolean",
-              "description": "Húzás közben is küldi (csúszka)."
+              "description": "Sent while dragging too (a slider)."
             },
             "tile": {
               "type": "boolean",
-              "description": "A kártyán (widgeten) is látszik, ha az eszköz kártyája kér ilyet (pl. a porszívó hangereje)."
+              "description": "Shown on the card (widget) too when the device's card asks for one (e.g. a vacuum's volume)."
             },
             "group": {
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "description": "A teljes nézet saját panelje, amelyben a beállítás látszik (pl. „Motion detection”); a magyarja a strings labels-ében."
+              "description": "The full view's own panel the setting is shown in (e.g. \"Motion detection\"); its Hungarian is in the strings' \"labels\"."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Szöveg (text)",
-              "description": "Text",
+              "label": "Text (text)",
               "body": {
                 "type": "text",
-                "label": "${1:Név}",
+                "label": "${1:Name}",
                 "access": [
                   "read",
                   "write"
@@ -2506,8 +2489,8 @@
           ]
         },
         {
-          "title": "Gomb (button)",
-          "markdownDescription": "**Gomb** (`button`)\n\n- `available` available: bool\n- akció: `press`",
+          "title": "Button (button)",
+          "markdownDescription": "**Button** (`button`)\n\n- `available` available: bool\n- action: `press`",
           "type": "object",
           "required": [
             "type"
@@ -2516,13 +2499,13 @@
           "properties": {
             "type": {
               "const": "button",
-              "description": "Gomb (Button)"
+              "description": "Button"
             },
             "instance": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1024,
-              "description": "Ha ugyanaz a funkció kétszer van a csatornán: 1, 2, …"
+              "description": "When the same feature is on the channel twice: 1, 2, …"
             },
             "category": {
               "enum": [
@@ -2530,15 +2513,15 @@
                 "config",
                 "diagnostic"
               ],
-              "description": "main: a csempén; config: beállítás; diagnostic: hibakereséshez."
+              "description": "main: on the tile; config: a setting; diagnostic: for troubleshooting."
             },
             "assumed": {
               "type": "boolean",
-              "description": "Az eszköz nem jelzi vissza ezt az állapotot (pl. infra, egyes BLE-eszközök)."
+              "description": "The device does not report this state back (e.g. infrared, some BLE devices)."
             },
             "driver": {
               "type": "object",
-              "description": "A bekötés saját leképezése (pl. Tuya-adatpontok); a központ nem látja."
+              "description": "The driver's own mapping (e.g. Tuya data points); the central does not see it."
             },
             "needs": {
               "type": "array",
@@ -2547,7 +2530,7 @@
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
               "uniqueItems": true,
-              "description": "Az eszköz saját térképe szerint: ezek a tulajdonságok kellenek, különben a funkció kimarad."
+              "description": "By the device's own map: these properties are needed, otherwise the feature is left out."
             },
             "spec_options": {
               "type": "object",
@@ -2555,12 +2538,12 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
               },
-              "description": "Az eszköz saját értékeiből álló opció, pl. {\"modes\": \"mode\"}."
+              "description": "An option made of the device's own values, e.g. {\"modes\": \"mode\"}."
             },
             "spec_range": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-              "description": "Ennek a tulajdonságnak a tartománya és lépése az eszköz specifikációjából."
+              "description": "This property's range and step come from the device's specification."
             },
             "ai": {
               "type": "object",
@@ -2601,7 +2584,7 @@
                   "maxLength": 40
                 }
               },
-              "description": "Mit tehet vele egy AI (a katalógus alapértelmezése helyett), indoklással: pl. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
+              "description": "What an AI may do with it (instead of the catalogue's default), with the reason: e.g. {\"write\": \"deny\", \"off\": \"allow\", \"reason\": \"safety\"}."
             },
             "confirm": {
               "description": "confirm"
@@ -2612,7 +2595,7 @@
             "label": {
               "type": "string",
               "minLength": 1,
-              "description": "A funkció neve, ahogy a felhasználó látja (pl. „Gyerekzár”)."
+              "description": "The feature's name as the user sees it (e.g. \"Child lock\")."
             },
             "access": {
               "type": "array",
@@ -2624,7 +2607,7 @@
                   "poll"
                 ]
               },
-              "description": "read: olvasható; write: a felhasználó állíthatja; poll: csak lekérdezésre frissül."
+              "description": "read: readable; write: the user can set it; poll: refreshed only when asked."
             },
             "min": {
               "type": "number"
@@ -2642,26 +2625,25 @@
             },
             "live": {
               "type": "boolean",
-              "description": "Húzás közben is küldi (csúszka)."
+              "description": "Sent while dragging too (a slider)."
             },
             "tile": {
               "type": "boolean",
-              "description": "A kártyán (widgeten) is látszik, ha az eszköz kártyája kér ilyet (pl. a porszívó hangereje)."
+              "description": "Shown on the card (widget) too when the device's card asks for one (e.g. a vacuum's volume)."
             },
             "group": {
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "description": "A teljes nézet saját panelje, amelyben a beállítás látszik (pl. „Motion detection”); a magyarja a strings labels-ében."
+              "description": "The full view's own panel the setting is shown in (e.g. \"Motion detection\"); its Hungarian is in the strings' \"labels\"."
             }
           },
           "defaultSnippets": [
             {
-              "label": "Gomb (button)",
-              "description": "Button",
+              "label": "Button (button)",
               "body": {
                 "type": "button",
-                "label": "${1:Név}"
+                "label": "${1:Name}"
               }
             }
           ]
@@ -2671,7 +2653,7 @@
     "channels": {
       "type": "array",
       "minItems": 1,
-      "description": "Az eszköz csatornái (egy relé, egy lámpa…); egycsatornás eszköznél egy elem.",
+      "description": "The device's channels (a relay, a lamp…); one item for a one-channel device.",
       "items": {
         "type": "object",
         "required": [
@@ -2683,11 +2665,11 @@
           "channel": {
             "type": "integer",
             "minimum": 1,
-            "description": "A csatorna száma, 1-től, egyedi."
+            "description": "The channel's number, from 1, unique."
           },
           "label": {
             "type": "string",
-            "description": "A gyártó neve a csatornára (pl. „L1”)."
+            "description": "The maker's name for the channel (e.g. \"L1\")."
           },
           "capabilities": {
             "type": "array",
@@ -2695,13 +2677,13 @@
             "items": {
               "$ref": "#/definitions/capability"
             },
-            "description": "A csatorna funkciói a funkciókatalógusból (drivers/_core/catalog.json)."
+            "description": "The channel's features from the feature catalogue (drivers/_core/catalog.json)."
           }
         }
       },
       "defaultSnippets": [
         {
-          "label": "Egy csatorna",
+          "label": "One channel",
           "body": [
             {
               "channel": 1,
@@ -2722,7 +2704,7 @@
     },
     "templates": {
       "type": "object",
-      "description": "Közös csatorna-elrendezések; egy modell a uses-szal hivatkozik rájuk.",
+      "description": "Shared channel layouts; a model refers to one with \"uses\".",
       "additionalProperties": {
         "$ref": "#/definitions/channels"
       }
@@ -2730,7 +2712,7 @@
     "models": {
       "type": "array",
       "minItems": 1,
-      "description": "A támogatott modellek.",
+      "description": "The supported models.",
       "items": {
         "type": "object",
         "required": [
@@ -2754,17 +2736,17 @@
           "match": {
             "type": "object",
             "minProperties": 1,
-            "description": "Mi alapján ismerjük fel (pl. {\"model\": \"…\"}, {\"product\": \"…\"})."
+            "description": "What it is recognised by (e.g. {\"model\": \"…\"}, {\"product\": \"…\"})."
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 120,
-            "description": "A modell neve a felületen."
+            "description": "The model's name in the UI."
           },
           "uses": {
             "type": "string",
-            "description": "Egy sablon neve a templates közül."
+            "description": "A template's name, one of \"templates\"."
           },
           "difficulty": {
             "type": "object",
@@ -2773,7 +2755,7 @@
               "note"
             ],
             "additionalProperties": false,
-            "description": "Mennyire nehéz a felhasználónak bekötni: easy (magától megtalálja, egy kattintás), medium (ügyeskedni kell, pl. kulcsot szerezni), hard (technikai tudás, párosítási nehézségek). A note angolul, a magyarja a strings.hu.json labels-ében.",
+            "description": "How hard it is for the user to connect: easy (found by itself, one click), medium (takes some doing, e.g. getting a key), hard (technical knowledge, pairing troubles). The note is in English, its Hungarian in strings.hu.json \"labels\".",
             "properties": {
               "level": {
                 "enum": [
@@ -2793,7 +2775,7 @@
             "type": "integer",
             "minimum": 10,
             "maximum": 604800,
-            "description": "Milyen gyakran jelent a modell (másodperc). A csak mérő eszköz kártyája ebből mondja meg, friss-e a mérése: ha az utolsó jelentés háromszor ennyinél régebbi, figyelmeztet. Ha nincs megadva: 600 (10 perc). Alvó, elemes eszköznél (pl. H&T) az ébredései közti idő."
+            "description": "How often the model reports (seconds). A sensor-only device's card tells from it whether its reading is fresh: it warns when the last report is older than three times this. When not given: 600 (10 minutes). For a sleeping, battery device (e.g. H&T) the time between its wake-ups."
           },
           "setup": {
             "type": "string",
@@ -2806,7 +2788,7 @@
           },
           "quirks": {
             "type": "array",
-            "description": "Ismert hibák, firmware-tartománnyal.",
+            "description": "Known faults, with a firmware range.",
             "items": {
               "type": "object",
               "required": [
@@ -2821,11 +2803,11 @@
                 },
                 "firmware": {
                   "type": "string",
-                  "description": "Tartomány, pl. \"<1.4\" vagy \">=1.2,<1.5\"."
+                  "description": "A range, e.g. \"<1.4\" or \">=1.2,<1.5\"."
                 },
                 "assumed": {
                   "type": "boolean",
-                  "description": "Ezzel a firmware-rel az állapot feltételezett."
+                  "description": "With this firmware the state is assumed."
                 },
                 "description": {
                   "type": "string"
@@ -2836,12 +2818,12 @@
         },
         "defaultSnippets": [
           {
-            "label": "Új modell",
+            "label": "New model",
             "body": {
               "match": {
                 "model": "${1:model}"
               },
-              "name": "${2:Név}",
+              "name": "${2:Name}",
               "channels": [
                 {
                   "channel": 1,

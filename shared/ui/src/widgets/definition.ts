@@ -174,8 +174,8 @@ export function applyOrder<T>(items: T[], order: readonly string[] | undefined, 
 }
 
 /** What kind of device this one is, in words ("Smart plug (Tuya)", "Simulated switch"). */
-/** What kind of device this is: the package's own word for it, else its driver's name ("Shelly relé"), else the
- * package's general label ("Lámpa"). */
+/** What kind of device this is: the package's own word for it, else its driver's name ("Shelly relay"), else the
+ * package's general label ("Lamp"). */
 export function kindLabelOf(definition: AnyDeviceDefinition, device: Device): Localized {
   const own = (definition.kindLabelOf as ((device: Device) => Localized) | undefined)?.(device);
   if (own) return own;

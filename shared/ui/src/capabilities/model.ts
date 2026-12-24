@@ -26,7 +26,7 @@ export interface ChannelV1 {
   name?: string;
   room?: string;
   label?: string;
-  /** An admin's free words on the channel ("Nappali", "Karácsony"). */
+  /** An admin's free words on the channel ("Living room", "Christmas"). */
   tags?: string[];
   /** The signed-in user's level for this channel (the central sets it). */
   access?: 'view' | 'control' | null;

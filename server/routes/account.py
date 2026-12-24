@@ -17,7 +17,7 @@ def login(req, app):
         raise ValueError("Invalid credentials")
     key = email.strip().lower()
     if not app.login_allowed(req.client_ip(), key):
-        return req.send(429, {"error": "Túl sok sikertelen próbálkozás, próbáld újra 15 perc múlva.",
+        return req.send(429, {"error": "Too many failed attempts, try again in 15 minutes.",
                               "code": "too_many_attempts"})
     user = app.accounts.authenticate(email, password)
     req.event_user = user
@@ -42,11 +42,11 @@ def login(req, app):
 def pair(req, app):
     """A new machine pairs with its one-time code (from the home network only, not through the relay)."""
     if req.remote_address or not app.login_allowed(req.client_ip(), "pairing"):
-        return req.send(429 if not req.remote_address else 403, {"error": "Túl sok próbálkozás.", "code": "too_many_attempts"})
+        return req.send(429 if not req.remote_address else 403, {"error": "Too many attempts.", "code": "too_many_attempts"})
     edge_id = app.pairing.redeem(req.data.get("code"))
     if edge_id is None or edge_id not in app.edge_ids:
         app.login_failed(req.client_ip(), "pairing")
-        return req.send(400, {"error": "A párosító kód érvénytelen vagy lejárt.", "code": "invalid_code"})
+        return req.send(400, {"error": "The pairing code is invalid or has expired.", "code": "invalid_code"})
     with app.lock:
         token = app.credentials["edge_tokens"][edge_id]
         name_row = app.db.execute("SELECT name FROM controller_names WHERE id = ?", (edge_id,)).fetchone()
@@ -62,7 +62,7 @@ def password_forgot(req, app):
     email = req.data.get("email") if isinstance(req.data.get("email"), str) else ""
     key = "reset:" + email.strip().lower()[:254]
     if not app.login_allowed(req.client_ip(), key):
-        return req.send(429, {"error": "Túl sok kérés, próbáld újra 15 perc múlva.", "code": "too_many_attempts"})
+        return req.send(429, {"error": "Too many requests, try again in 15 minutes.", "code": "too_many_attempts"})
     app.login_failed(req.client_ip(), key)
     req.event_user = app.accounts.request_password_reset(email, req.data.get("language"))
     return req.send(200, {"ok": True})
@@ -71,7 +71,7 @@ def password_forgot(req, app):
 @post("/api/password/reset", access="public")
 def password_reset(req, app):
     if not app.login_allowed(req.client_ip(), "reset-link"):
-        return req.send(429, {"error": "Túl sok próbálkozás, próbáld újra 15 perc múlva.", "code": "too_many_attempts"})
+        return req.send(429, {"error": "Too many attempts, try again in 15 minutes.", "code": "too_many_attempts"})
     try:
         user = app.accounts.reset_password(req.data.get("token"), req.data.get("password"))
     except ApiFailure as failure:

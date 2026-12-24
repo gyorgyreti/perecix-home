@@ -169,7 +169,7 @@ central is its own authorization server (`/.well-known/oauth-authorization-serve
 `/oauth/token`, `/oauth/register`). Only known AI apps' return addresses are taken (`KNOWN_APPS`: Claude's
 callback; a loopback address for a program on the user's computer), by dynamic registration or by a client ID
 metadata document on the maker's own site; PKCE S256 only. `/oauth/authorize` keeps the request for ten minutes and
-sends the browser to the consent page (`#/ai-engedely/<id>`), where the signed-in user sees the app, where it
+sends the browser to the consent page (`#/ai-access/<id>`), where the signed-in user sees the app, where it
 returns and the rights (the wizard's choice is offered), and allows it or not. The one-time code (five minutes)
 becomes an access token (one hour) and a refresh token (30 days, rotated; an old one used again ends the
 connection). The connection itself is an AI token (`options.via = "oauth"`): listed and disconnected like the

@@ -18,8 +18,8 @@ from drivers.cast.driver import CastDriver  # noqa: E402
 from drivers.cast.mock import MockCast  # noqa: E402
 
 FIXTURE = json.loads((ROOT / "drivers" / "cast" / "fixtures" / "messages.json").read_text(encoding="utf-8"))
-MEMBERS = [{"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "name": "Nappali", "volume": 40},
-           {"id": "1a2b3c4d5e6f708192a3b4c5d6e7f809", "name": "Konyha", "volume": 25}]
+MEMBERS = [{"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "name": "Living room", "volume": 40},
+           {"id": "1a2b3c4d5e6f708192a3b4c5d6e7f809", "name": "Kitchen", "volume": 25}]
 
 
 def until(check, seconds=5):
@@ -55,7 +55,7 @@ class CastProtocolTest(unittest.TestCase):
         self.assertFalse(tv)
         self.assertEqual([(item["id"], item["port"], item["class"]) for item in devices], [
             ("0f1e2d3c4b5a69788796a5b4c3d2e1f0", 8009, "speaker"), ("aa11bb22cc33dd44ee55ff6677889900", 32187, "group")])
-        self.assertEqual(devices[0]["name"], "Nappali hangszóró")
+        self.assertEqual(devices[0]["name"], "Living room speaker")
         records.append(("192.168.1.30", "_androidtvremote2._tcp.local", "PTR", "TV._androidtvremote2._tcp.local"))
         self.assertTrue(protocol.from_mdns(records)[1], "an Android TV is the other driver's")
 
@@ -65,13 +65,13 @@ class CastProtocolTest(unittest.TestCase):
                          (35, False, "Spotify", "web-5", True))
         media = protocol.media_status(FIXTURE["media_status"])
         self.assertEqual((media["playback"], media["title"], media["artist"], media["album"], media["duration"]),
-                         ("playing", "Esti jazz", "Demo rádió", "Hangolódás", 214.5))
+                         ("playing", "Evening jazz", "Demo radio", "Tuning in", 214.5))
         self.assertEqual(media["image"], "https://example.invalid/cover.jpg")
         self.assertTrue({"pause", "seek", "next", "previous"} <= set(media["supported"]))
         self.assertEqual(protocol.media_status({"status": []})["playback"], "idle")
         members = protocol.multizone_status(FIXTURE["multizone_status"])
         self.assertEqual([(item["name"], item["volume"], item["muted"]) for item in members],
-                         [("Nappali hangszóró", 40, False), ("Konyha hangszóró", 25, True)])
+                         [("Living room speaker", 40, False), ("Kitchen speaker", 25, True)])
 
     def test_classes_and_loads(self):
         self.assertEqual(protocol.device_class("Google Cast Group", "0"), "group")
@@ -89,7 +89,7 @@ class CastDriverTest(unittest.TestCase):
         self.driver = CastDriver()
         self.updates = []
         self.driver.on_update = self.updates.append
-        self.device = {"id": "d-cast", "name": "Nappali hangszóró", "ip": self.mock.address, "class": "speaker"}
+        self.device = {"id": "d-cast", "name": "Living room speaker", "ip": self.mock.address, "class": "speaker"}
         self.driver.setup(self.device)
         self.assertTrue(until(lambda: self.media().get("title")), "the link opened and the media status came")
 
@@ -110,7 +110,7 @@ class CastDriverTest(unittest.TestCase):
         self.assertEqual(item.device_class, "speaker")
         self.assertEqual((item.state["on"], item.state["volume"], item.state["playback"], item.state["title"],
                           item.state["artist"], item.state["app"]),
-                         (True, 35, "playing", "Esti jazz", "Demo rádió", "Media player"))
+                         (True, 35, "playing", "Evening jazz", "Demo radio", "Media player"))
         self.assertIn("next", item.options["supported"])
         self.assertTrue(self.updates, "the device's push reached the controller")
 
@@ -129,9 +129,9 @@ class CastDriverTest(unittest.TestCase):
         self.run_command({"action": "play", "args": {}})
         self.assertEqual(self.media()["playback"], "playing")
         self.run_command({"action": "next", "args": {}})
-        self.assertEqual(self.media()["title"], "Reggeli kávé")
+        self.assertEqual(self.media()["title"], "Morning coffee")
         self.run_command({"action": "previous", "args": {}})
-        self.assertEqual(self.media()["title"], "Esti jazz")
+        self.assertEqual(self.media()["title"], "Evening jazz")
         self.run_command({"action": "pause", "args": {}})
         self.run_command({"action": "seek", "args": {"position": 100}})
         self.assertEqual(self.media()["position"], 100.0)
@@ -158,9 +158,9 @@ class CastDriverTest(unittest.TestCase):
             other.forget("d-twin")
 
     def test_playing_a_url_and_stopping(self):
-        self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "Rádió"}})
+        self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "Radio"}})
         state = self.media()
-        self.assertEqual((state["title"], state["playback"], state["duration"]), ("Rádió", "playing", None))
+        self.assertEqual((state["title"], state["playback"], state["duration"]), ("Radio", "playing", None))
         self.assertNotIn("next", self.driver.read_state(self.device).channels[0].capabilities[0].options["supported"])
         with self.assertRaises(DriverError) as caught:
             self.run_command({"action": "next", "args": {}})
@@ -173,12 +173,12 @@ class CastDriverTest(unittest.TestCase):
 
     def test_a_title_and_a_picture_with_the_address(self):
         """CAST-16: play_media takes a picture (its address) too; left out (as saved before), it plays without one."""
-        self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "Rádió",
+        self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "Radio",
                                                             "image": "https://radio.invalid/logo.png"}})
         state = self.media()
-        self.assertEqual((state["title"], state["image"]), ("Rádió", "https://radio.invalid/logo.png"))
-        self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/other", "title": "Másik"}})
-        self.assertEqual((self.media()["title"], self.media()["image"]), ("Másik", None))
+        self.assertEqual((state["title"], state["image"]), ("Radio", "https://radio.invalid/logo.png"))
+        self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/other", "title": "Another"}})
+        self.assertEqual((self.media()["title"], self.media()["image"]), ("Another", None))
         with self.assertRaises(DriverError) as caught:
             self.run_command({"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "",
                                                                 "image": "javascript:alert(1)"}})
@@ -211,8 +211,8 @@ class CastDriverTest(unittest.TestCase):
         clips.clear()
         clip_id = "0123456789abcdef0123456789abcdef"
         clips.put(clip_id, b"RIFF....WAVEfmt fake")
-        self.run_command({"action": "play_media", "args": {"url": "clip:" + clip_id, "title": "Kész a vacsora"}})
-        self.assertEqual((self.media()["title"], self.media()["playback"]), ("Kész a vacsora", "playing"))
+        self.run_command({"action": "play_media", "args": {"url": "clip:" + clip_id, "title": "Dinner is ready"}})
+        self.assertEqual((self.media()["title"], self.media()["playback"]), ("Dinner is ready", "playing"))
         url = self.mock.media["url"]
         self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/clip/%s\.wav$" % clip_id)
         with urllib.request.urlopen(url, timeout=5) as answer:
@@ -269,7 +269,7 @@ class CastTvTest(unittest.TestCase):
     def test_a_tv_in_standby_is_woken_and_shows_it(self):
         mock = MockCast(kind="tv", playing=False)
         driver = CastDriver()
-        device = {"id": "d-tv", "name": "Nappali TV", "ip": mock.address, "class": "tv"}
+        device = {"id": "d-tv", "name": "Living room TV", "ip": mock.address, "class": "tv"}
         try:
             driver.setup(device)
             self.assertTrue(until(lambda: driver.read_state(device).online))
@@ -296,7 +296,7 @@ class CastCecTest(unittest.TestCase):
         controller (remember) and the Chromecast is on again while something runs on it."""
         mock = MockCast(kind="tv", playing=True)
         driver = CastDriver()
-        device = {"id": "d-tv", "name": "Nappali TV", "ip": mock.address, "class": "tv"}
+        device = {"id": "d-tv", "name": "Living room TV", "ip": mock.address, "class": "tv"}
         state = lambda: driver.read_state(device).channels[0]  # noqa: E731
         try:
             driver.setup(device)
@@ -333,10 +333,10 @@ class CastGroupTest(unittest.TestCase):
         driver = CastDriver()
         updates = []
         driver.on_update = updates.append
-        group = {"id": "d-group", "name": "Egész ház", "ip": group_mock.address, "class": "group"}
-        speaker = {"id": "d-nappali", "name": "Nappali", "ip": speaker_mock.address, "class": "speaker",
+        group = {"id": "d-group", "name": "Whole house", "ip": group_mock.address, "class": "group"}
+        speaker = {"id": "d-nappali", "name": "Living room", "ip": speaker_mock.address, "class": "speaker",
                    "address": MEMBERS[0]["id"]}
-        other = {"id": "d-other", "name": "Fürdő", "ip": speaker_mock.address, "class": "speaker",
+        other = {"id": "d-other", "name": "Bathroom", "ip": speaker_mock.address, "class": "speaker",
                  "address": "ffffffffffffffffffffffffffffffff"}
         media = lambda device: driver.read_state(device).channels[0].capabilities[0].state  # noqa: E731
         try:
@@ -344,7 +344,7 @@ class CastGroupTest(unittest.TestCase):
             self.assertTrue(until(lambda: driver.read_state(speaker).online))
             self.assertFalse(media(speaker)["on"], "nothing plays on it")
             driver.setup(group)
-            self.assertTrue(until(lambda: media(speaker)["title"] == "Esti jazz"), "its group plays: shown on it")
+            self.assertTrue(until(lambda: media(speaker)["title"] == "Evening jazz"), "its group plays: shown on it")
             state = media(speaker)
             self.assertEqual((state["on"], state["playback"], state["volume"]), (True, "playing", 30))
             driver.setup(other)
@@ -377,14 +377,14 @@ class CastGroupTest(unittest.TestCase):
     def test_members_are_channels_with_their_own_volume(self):
         mock = MockCast(kind="group", playing=True, members=MEMBERS)
         driver = CastDriver()
-        device = {"id": "d-group", "name": "Egész ház", "ip": mock.address, "class": "group"}
+        device = {"id": "d-group", "name": "Whole house", "ip": mock.address, "class": "group"}
         try:
             driver.setup(device)
             self.assertTrue(until(lambda: len(driver.read_state(device).channels) == 3))
             model = driver.read_state(device)
             self.assertEqual(model.channels[0].capabilities[0].device_class, "group")
             self.assertEqual([(channel.index, channel.name, channel.capabilities[0].state["volume"])
-                              for channel in model.channels[1:]], [(2, "Nappali", 40), (3, "Konyha", 25)])
+                              for channel in model.channels[1:]], [(2, "Living room", 40), (3, "Kitchen", 25)])
             driver.execute(device, Address("d-group", 3, "media"), {"set": {"volume": 70}})
             self.assertEqual(mock.members[1]["volume"], 70)
             self.assertEqual(driver.read_state(device).channels[2].capabilities[0].state["volume"], 70)

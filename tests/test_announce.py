@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SPEAKER = {"id": "speaker", "name": "Konyha", "kind": "media_player", "on": False, "online": True, "driver": "cast",
+SPEAKER = {"id": "speaker", "name": "Kitchen", "kind": "media_player", "on": False, "online": True, "driver": "cast",
            "channels": [{"index": 1, "capabilities": [{"type": "media", "device_class": "speaker", "state": {"on": False}}]}]}
 
 
@@ -31,14 +31,14 @@ class AnnounceTest(unittest.TestCase):
     def test_an_announcement_goes_to_the_controller_as_a_clip(self):
         from tests.central_harness import Central
         with Central([SPEAKER]) as central:
-            status, body = central.call("/api/command", play("Kész a vacsora"))
+            status, body = central.call("/api/command", play("Dinner is ready"))
             self.assertEqual((status, body.get("code")), (409, "controller_outdated"), "no self-report: an old one")
             report(central, "0.109.0")
-            self.assertEqual(central.call("/api/command", play("Kész a vacsora"))[1].get("code"), "controller_outdated")
+            self.assertEqual(central.call("/api/command", play("Dinner is ready"))[1].get("code"), "controller_outdated")
             report(central, "0.110.0")
             self.assertEqual(central.call("/api/command", play(""))[0], 400)
             self.assertEqual(central.call("/api/command", play("a" * 191))[0], 400)
-            status, body = central.call("/api/command", play("Kész a vacsora"))
+            status, body = central.call("/api/command", play("Dinner is ready"))
             if sys.platform != "darwin":  # no Piper plugin and no machine voice here: said so
                 self.assertEqual((status, body.get("code")), (409, "announce_no_voice"))
                 return
@@ -53,7 +53,7 @@ class AnnounceTest(unittest.TestCase):
                     break
                 time.sleep(0.1)
             args = central.commands[0]["params"]["args"]
-            self.assertEqual(args, {"url": "clip:" + clip["clip"], "title": "Kész a vacsora"})
+            self.assertEqual(args, {"url": "clip:" + clip["clip"], "title": "Dinner is ready"})
 
 
 if __name__ == "__main__":

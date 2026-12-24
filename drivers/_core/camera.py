@@ -1,4 +1,4 @@
-"""What every camera driver shares (docs: "Kamera – induló funkciókészlet"): the camera event registry, the kept
+"""What every camera driver shares (docs/driver-standard.md, the cameras' starting feature set): the camera event registry, the kept
 George-side settings, the event pictures kept on the controller, and a drawn scene for the simulated cameras.
 
 A camera driver never sends pictures through the device model: its state says what the camera can do (the `camera`

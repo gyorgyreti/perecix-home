@@ -49,7 +49,7 @@ SIMILAR = {
     "perec": ["Vettem egy perecet a pékségben.", "A perec ma nagyon finom.", "Ki kér még perecet?", "Van itt perec."],
     "persze": ["Persze, mindjárt megyek.", "Hát persze, hogy tudom.", "Igen, persze, jöhetsz.", "Hé, persze, gyere csak."],
     "perc": ["Öt perc múlva ott vagyok.", "Várj egy percet!", "Hé, két perc és kész.", "Tíz perc alatt odaérünk."],
-    "hé + más": ["Hé, Peti, gyere ide!", "Hé, gyerekek, kész az ebéd!", "Hé, Feri, figyelj csak!", "Hé, te ott!"]}
+    "hey + other": ["Hé, Peti, gyere ide!", "Hé, gyerekek, kész az ebéd!", "Hé, Feri, figyelj csak!", "Hé, te ott!"]}
 
 
 def to_rate(audio, rate):

@@ -85,7 +85,7 @@ export interface PropertyControlProps {
   valueLabel?: (value: string) => string;
   /** The device cannot report this state: on/off becomes two buttons. */
   assumed?: boolean;
-  /** The control's name for screen readers (default: the label), e.g. "Lámpa kapcsoló". */
+  /** The control's name for screen readers (default: the label), e.g. "Lamp switch". */
   ariaLabel?: string;
   disabled?: boolean;
   onSet: SetValues;
@@ -99,7 +99,7 @@ export function formatValue(spec: PropertySpec, value: PropertyValue | undefined
   if (spec.type === 'bool') return value ? t('on') : t('off');
   if (spec.type === 'enum' && typeof value === 'string') return valueLabel ? valueLabel(value) : value;
   if (spec.type === 'number' && typeof value === 'number' && spec.unit === 's' && value >= 60) {
-    // A duration (an uptime, a recording's time after motion): its two largest parts, "3 nap 4 ó", "1 p 30 mp"
+    // A duration (an uptime, a recording's time after motion): its two largest parts, "3 d 4 h", "1 min 30 s"
     // ("3 d 4 h", "1 min 30 s" in English).
     const [day, hour, minute, second] = uiLocale().startsWith('hu') ? ['nap', 'ó', 'p', 'mp'] : ['d', 'h', 'min', 's'];
     const parts = [[Math.floor(value / 86400), day], [Math.floor(value % 86400 / 3600), hour], [Math.floor(value % 3600 / 60), minute],

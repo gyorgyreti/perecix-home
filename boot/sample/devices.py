@@ -63,7 +63,7 @@ def cast_information(cast_id):
     """The speaker's name and id over HTTP, which Home Assistant asks first."""
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            body = json.dumps({"name": "Konyha", "device_info": {
+            body = json.dumps({"name": "Kitchen", "device_info": {
                 "ssdp_udn": cast_id, "manufacturer": "Google Inc.", "model_name": "Google Nest Mini",
                 "capabilities": {"audio_supported": True, "display_supported": False, "multizone_supported": False}}}).encode()
             self.send_response(200)
@@ -81,7 +81,7 @@ def main():
         mock = MockShelly(kind=sys.argv[2] if len(sys.argv) > 2 else "PlusPlugS")
         mock.device.config.setdefault("sys", {"device": {"name": None, "mac": mock.device.device_info["mac"]}, "sleep": None,
                                               "cfg_rev": 1, "location": {"tz": "Europe/Budapest"}})
-        mock.device.config.setdefault("wifi", {"sta": {"ssid": "minta", "enable": True}, "ap": {"enable": False}})
+        mock.device.config.setdefault("wifi", {"sta": {"ssid": "sample", "enable": True}, "ap": {"enable": False}})
         for key in mock.device.status:
             mock.device.config.setdefault(key, {"id": 0, "name": None} if ":" in key else {})
         answer = mock.device.respond
@@ -97,7 +97,7 @@ def main():
         forward(80, lambda first: push if b"upgrade: websocket" in first.lower() else mock.port)
     elif kind == "hue":
         from drivers.hue.mock import MockHueBridge
-        mock = MockHueBridge(username="minta-kulcs")
+        mock = MockHueBridge(username="sample-key")
         complete_hue(mock.device.resources)
         forward(443, lambda first: mock.port)
     elif kind == "cast":

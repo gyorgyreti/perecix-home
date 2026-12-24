@@ -100,6 +100,8 @@ def _hungarian(strings, manifest, models):
         if english and not strings.get(key) and not bare_name:
             problems.append("strings.hu.json: %s is missing (the Hungarian of the manifest's %s)"
                             % (key, "name" if key == "title" else key))
+    for label in sorted(set(manifest.get("channels") or {}) ^ set(strings.get("channels") or {})):
+        problems.append("channels: %r needs its name both in the manifest (English) and in strings.hu.json (Hungarian)" % label)
     notes = [(manifest.get("difficulty") or {}).get("note")]
     layouts = list((models.get("templates") or {}).values())
     for model in models.get("models") or []:

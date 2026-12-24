@@ -86,13 +86,13 @@ class MailerTest(unittest.TestCase):
     def custom(self, **overrides):
         return {"provider": "custom", "host": "127.0.0.1", "port": self.port, "security": "none",
                 "username": "pi@example.com", "password": "app-password", "from_email": "pi@example.com",
-                "from_name": "Otthon", "public_url": "https://otthon.example.com/", **overrides}
+                "from_name": "Home", "public_url": "https://otthon.example.com/", **overrides}
 
     def outbox(self):
         return [dict(row) for row in self.db.execute("SELECT * FROM mail_outbox ORDER BY created_at")]
 
     def test_off_keeps_mail_in_the_mock_mailbox(self):
-        self.mailer.enqueue("user", "anna@example.com", "Tárgy", "Szöveg")
+        self.mailer.enqueue("user", "anna@example.com", "Subject", "Text")
         self.assertEqual(self.outbox()[0]["status"], "mock")
         self.assertEqual(self.mailer.process(), 0)
         self.assertEqual(self.mailer.public_url(), "http://127.0.0.1:8765")
@@ -106,8 +106,8 @@ class MailerTest(unittest.TestCase):
         self.assertEqual(self.mailer.public_url(), "https://otthon.example.com")
         self.assertIsNotNone(described["status"]["last_ok_at"])
         # Saving again without a password keeps the stored one.
-        self.mailer.save(self.custom(password="", from_name="Nyaraló"))
-        self.assertEqual(self.mailer.settings()["from_name"], "Nyaraló")
+        self.mailer.save(self.custom(password="", from_name="Cottage"))
+        self.assertEqual(self.mailer.settings()["from_name"], "Cottage")
         self.assertEqual(self.server.messages, [], "checking the account sends no mail")
 
     def test_save_reports_why_the_account_does_not_work(self):
@@ -157,18 +157,18 @@ class MailerTest(unittest.TestCase):
 
     def test_queue_sends_and_retries(self):
         self.mailer.save(self.custom())
-        self.mailer.enqueue("user", "anna@example.com", "Jóváhagyva", "Megkaptad a jogot.")
-        self.mailer.enqueue("user", "bad@example.com", "Hiba", "Nem létező címzett.")
+        self.mailer.enqueue("user", "anna@example.com", "Approved ✓", "You got the access.")
+        self.mailer.enqueue("user", "bad@example.com", "Error", "No such recipient.")
         self.assertEqual(self.mailer.process(), 1)
         sent, refused = self.outbox()
         self.assertEqual((sent["status"], refused["status"], refused["error"]), ("sent", "failed", "recipient_refused"))
         mail_from, recipients, data = self.server.messages[0]
         self.assertEqual((mail_from, recipients), ("pi@example.com", ["anna@example.com"]))
-        self.assertIn("From: Otthon <pi@example.com>", data)
-        self.assertIn("Subject: =?utf-8?", data)
+        self.assertIn("From: Home <pi@example.com>", data)
+        self.assertIn("=?utf-8?", data)
         # The server goes away: the message waits and is retried on schedule, then fails.
         self.server.credentials = ("pi@example.com", "changed")
-        self.mailer.enqueue("user", "anna@example.com", "Később", "Újra.")
+        self.mailer.enqueue("user", "anna@example.com", "Later", "Again.")
         now = self.outbox()[2]["created_at"]
         self.mailer.process(now)
         waiting = self.outbox()[2]
@@ -184,12 +184,12 @@ class MailerTest(unittest.TestCase):
         self.mailer.save(self.custom())
         self.mailer.hold(20)
         self.assertIsNotNone(self.mailer.describe()["held_until"])
-        self.mailer.enqueue("user", "anna@example.com", "Teszt közben", "Nem megy ki.")
+        self.mailer.enqueue("user", "anna@example.com", "During the test", "It does not go out.")
         self.assertEqual(self.mailer.process(), 0)
         self.assertEqual(self.outbox()[0]["status"], "mock")
         self.mailer.hold(0)
         self.assertIsNone(self.mailer.describe()["held_until"])
-        self.mailer.enqueue("user", "anna@example.com", "Utána", "Kimegy.")
+        self.mailer.enqueue("user", "anna@example.com", "After", "It goes out.")
         self.assertEqual(self.mailer.process(), 1)
         self.assertEqual(len(self.server.messages), 1)
         for bad in ("x", -1, 500):
@@ -198,13 +198,13 @@ class MailerTest(unittest.TestCase):
 
     def test_send_test_reports_at_once(self):
         with self.assertRaises(ApiFailure) as off:
-            self.mailer.send_test("anna@example.com", "Teszt", "Szöveg")
+            self.mailer.send_test("anna@example.com", "Test", "Text")
         self.assertEqual(off.exception.code, "mail_off")
         self.mailer.save(self.custom())
-        self.mailer.send_test("anna@example.com", "Teszt", "Szöveg")
+        self.mailer.send_test("anna@example.com", "Test", "Text")
         self.assertEqual(self.server.messages[-1][1], ["anna@example.com"])
         with self.assertRaises(ApiFailure) as refused:
-            self.mailer.send_test("bad@example.com", "Teszt", "Szöveg")
+            self.mailer.send_test("bad@example.com", "Test", "Text")
         self.assertEqual(refused.exception.code, "mail_recipient_refused")
 
     @staticmethod

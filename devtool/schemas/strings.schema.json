@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Perecix Home driver: strings.hu.json",
-  "description": "A bekötés szövegei a felületen, a felhasználó nyelvén.",
+  "description": "The driver's texts in the UI, in Hungarian.",
   "type": "object",
   "required": [
     "name"
@@ -11,11 +11,11 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "description": "Az eszköz fajtája a felületen (pl. „Okosaljzat”)."
+      "description": "The kind of device in the UI (in Hungarian, as every text here)."
     },
     "pairing": {
       "type": "object",
-      "description": "A párosítási lépések szövege (a manifest pairing listájából).",
+      "description": "The texts of the pairing steps (of the manifest's pairing list).",
       "propertyNames": {
         "enum": [
           "confirm_device",
@@ -32,7 +32,7 @@
     },
     "errors": {
       "type": "object",
-      "description": "Mit mondjon a felület egy hibakódra. Az unreachable kötelező.",
+      "description": "What the UI says for an error code. \"unreachable\" is required.",
       "required": [
         "unreachable"
       ],
@@ -62,7 +62,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "Az animációk magyar neve (a light effects listájának azonosítóiból)."
+      "description": "The animations' Hungarian names (by the ids of the light's effects list)."
     },
     "apps": {
       "type": "object",
@@ -70,7 +70,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "Az alkalmazások magyar neve (a media apps listájának azonosítóiból)."
+      "description": "The apps' Hungarian names (by the ids of the media's apps list)."
     },
     "values": {
       "type": "object",
@@ -78,7 +78,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "A választások (enum) értékeinek magyar neve: azonosító → név (pl. \"low_pressure\": \"Alacsony nyomás\")."
+      "description": "The Hungarian names of the choices' (enum) values: id → name (e.g. for \"low_pressure\")."
     },
     "channels": {
       "type": "object",
@@ -86,7 +86,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "A csatornák neve a gyártó jelölése szerint (pl. \"th:2\" → „2. hő- és páramérő”)."
+      "description": "The channels' names by the maker's label (e.g. for \"th:2\")."
     },
     "classes": {
       "type": "object",
@@ -94,7 +94,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "Az eszközfajták (device_class) magyar neve."
+      "description": "The Hungarian names of the device classes (device_class)."
     },
     "setup": {
       "type": "object",
@@ -102,32 +102,32 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "A models.json „setup” szövegének magyarja, modellnév szerint (mit kell tenni a felvételhez)."
+      "description": "The Hungarian of models.json's \"setup\" text, by model name (what to do to add it)."
     },
     "title": {
       "type": "string",
       "minLength": 1,
-      "description": "A manifest „name” magyarja (a meghajtó neve a felületen)."
+      "description": "The Hungarian of the manifest's \"name\" (the driver's name in the UI)."
     },
     "description": {
       "type": "string",
       "minLength": 1,
-      "description": "A manifest „description” magyarja."
+      "description": "The Hungarian of the manifest's \"description\"."
     },
     "account": {
       "type": "string",
       "minLength": 1,
-      "description": "A manifest „account” magyarja (a gyártói fiók neve, pl. „TP-Link-fiók”)."
+      "description": "The Hungarian of the manifest's \"account\" (the maker's account, e.g. a TP-Link ID)."
     },
     "address_hint": {
       "type": "string",
       "minLength": 1,
-      "description": "A manifest „address_hint” magyarja (mit kell beírni címnek)."
+      "description": "The Hungarian of the manifest's \"address_hint\" (what to type as the address)."
     },
     "account_help": {
       "type": "string",
       "minLength": 1,
-      "description": "A manifest „account_help” szövegének magyarja (akinek még nincs fiókja); a linkek felirata a labels-ben."
+      "description": "The Hungarian of the manifest's \"account_help\" text (for those with no account yet); the links' labels are in \"labels\"."
     },
     "models": {
       "type": "object",
@@ -135,7 +135,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "A models.json modellneveinek magyarja: angol név → magyar név."
+      "description": "The Hungarian of models.json's model names: English name → Hungarian name."
     },
     "labels": {
       "type": "object",
@@ -143,7 +143,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "A meghajtó saját angol feliratainak és csatornaneveinek magyarja; {n} helyőrzővel is (\"Input {n}\" → \"Bemenet {n}\")."
+      "description": "The Hungarian of the driver's own English labels and channel names; with a {n} placeholder too (\"Input {n}\")."
     }
   }
 }

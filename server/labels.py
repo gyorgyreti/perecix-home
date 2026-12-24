@@ -1,14 +1,14 @@
 """Tags and channel names: an admin's words on the devices (central only).
 
-A tag is a free word that groups devices across controllers: a place ("Nappali"), an occasion ("Karácsony"), a
-situation ("Üres ház"). A device has any number of them; a multi-channel device has them per channel.
+A tag is a free word that groups devices across controllers: a place ("Living room"), an occasion ("Christmas"), a
+situation ("Empty house"). A device has any number of them; a multi-channel device has them per channel.
 """
 
 MAX_TAGS, MAX_TAG_LENGTH = 20, 40
 
 
 def clean_tags(tags):
-    """Free words for grouping ("Nappali", "Karácsony", "Üres ház"): trimmed, 1–40 characters, at most 20, the same
+    """Free words for grouping ("Living room", "Christmas", "Empty house"): trimmed, 1–40 characters, at most 20, the same
     word once whatever its case (the first spelling stays)."""
     if not isinstance(tags, list) or len(tags) > MAX_TAGS:
         raise ValueError("Invalid tags")
@@ -27,7 +27,7 @@ MAX_ALIASES, MAX_ALIAS_LENGTH = 10, 40
 
 
 def clean_aliases(aliases):
-    """Other names a channel is called by in the assistant ("tévé", "TV", "televízió"): the same rules as tags."""
+    """Other names a channel is called by in the assistant ("telly", "TV", "television"): the same rules as tags."""
     if not isinstance(aliases, list) or len(aliases) > MAX_ALIASES:
         raise ValueError("Invalid aliases")
     if any(not isinstance(alias, str) or len(alias.strip()) > MAX_ALIAS_LENGTH for alias in aliases):

@@ -35,7 +35,7 @@ NAME_PREFIXES = ("Blimp", "mamaRoo")  # the mamaRoo 4 advertises "Blimp1.0"; the
 POWER, MOTION, SOUND, PATTERN, TRACK, SPEED, VOLUME, TIMER = 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0A
 WRITE, REPORT, UNKNOWN_MOTION_DATA = 0x43, 0x53, 0x44
 # The ids of the patterns and tracks (their names are the UI's; the order is the swing's own numbering).
-# The motions and sounds by their place on the swing ("Mozgás 1", "Hang 1"): their names and order are not the same
+# The motions and sounds by their place on the swing ("Motion 1", "Sound 1"): their names and order are not the same
 # on every swing, so they are not named.
 PATTERNS = ["motion_1", "motion_2", "motion_3", "motion_4", "motion_5"]
 TRACKS = ["track_1", "track_2", "track_3", "track_4", "track_5", "track_6"]

@@ -33,21 +33,21 @@ def device(name, entry_id, identifiers=(), area=None, **more):
 
 def registries():
     return {
-        "core.config": {"location_name": "Minta\n otthon"},
-        "core.area_registry": {"areas": [{"id": "konyha", "name": "Konyha"}, {"id": "nappali", "name": "Nappali"}]},
+        "core.config": {"location_name": "Sample\n home"},
+        "core.area_registry": {"areas": [{"id": "kitchen", "name": "Kitchen"}, {"id": "living_room", "name": "Living room"}]},
         "core.config_entries": {"entries": [
-            entry("s", "shelly", {"host": "192.0.2.10", "username": "admin", "password": "titkos"}),
-            entry("h", "hue", {"host": "192.0.2.11", "api_key": "hue-kulcs"}, unique_id=BRIDGE),
+            entry("s", "shelly", {"host": "192.0.2.10", "username": "admin", "password": "secret"}),
+            entry("h", "hue", {"host": "192.0.2.11", "api_key": "hue-key"}, unique_id=BRIDGE),
             entry("c", "cast", {"known_hosts": ["192.0.2.12"]}),
-            entry("z", "zha", {}), entry("t", "tuya", {}), entry("sun", "sun", {}), entry("x", "valami_uj", {}),
-            entry("bad", "shelly", {"host": "http://rossz cim/"}), entry("off", "shelly", {"host": "192.0.2.13"}, disabled_by="user")]},
+            entry("z", "zha", {}), entry("t", "tuya", {}), entry("sun", "sun", {}), entry("x", "something_new", {}),
+            entry("bad", "shelly", {"host": "http://bad address/"}), entry("off", "shelly", {"host": "192.0.2.13"}, disabled_by="user")]},
         "core.device_registry": {"devices": [
-            device("shellyplus", "s", [("shelly", "A8032AB1C2F5")], "konyha", name_by_user="Konyhai kapcsoló"),
+            device("shellyplus", "s", [("shelly", "A8032AB1C2F5")], "kitchen", name_by_user="Kitchen switch"),
             device("Hue Bridge", "h", [("hue", BRIDGE)]),
-            device("Lámpa", "h", [("hue", "3f1c")], "nappali", via_device_id="bridge"),
-            device("Hangszóró", "c", [("cast", "aaaaaaaa-0000-4000-8000-000000000001")], "nappali", model="Google Nest Mini"),
-            device("Érzékelő", "z", via_device_id="stick"), device("Dugó", "t"), device("Nap", "sun", entry_type="service"),
-            device("Új dolog", "x"), device("Rossz", "bad"), device("Kikapcsolt", "off"), device("Árva", "nincs")]},
+            device("Lamp", "h", [("hue", "3f1c")], "living_room", via_device_id="bridge"),
+            device("Speaker", "c", [("cast", "aaaaaaaa-0000-4000-8000-000000000001")], "living_room", model="Google Nest Mini"),
+            device("Sensor", "z", via_device_id="stick"), device("Plug", "t"), device("Sun", "sun", entry_type="service"),
+            device("New thing", "x"), device("Bad", "bad"), device("Disabled", "off"), device("Orphan", "missing")]},
     }
 
 
@@ -75,27 +75,27 @@ class ReadBackupTest(unittest.TestCase):
         self.devices = {item["name"]: item for item in self.home["devices"]}
 
     def test_rooms_and_devices_with_what_is_needed_to_add_them(self):
-        self.assertEqual((self.home["name"], self.home["rooms"]), ("Minta otthon", ["Konyha", "Nappali"]))
+        self.assertEqual((self.home["name"], self.home["rooms"]), ("Sample home", ["Kitchen", "Living room"]))
         self.assertEqual({name: item["way"] for name, item in self.devices.items() if "way" in item}, {
-            "Konyhai kapcsoló": {"driver": "shelly", "host": "192.0.2.10", "key": "titkos"},
-            "Hue Bridge": {"driver": "hue", "host": "192.0.2.11", "address": BRIDGE, "key": "hue-kulcs"},
-            "Hangszóró": {"driver": "cast", "address": "aaaaaaaa000040008000000000000001", "host": "192.0.2.12",
+            "Kitchen switch": {"driver": "shelly", "host": "192.0.2.10", "key": "secret"},
+            "Hue Bridge": {"driver": "hue", "host": "192.0.2.11", "address": BRIDGE, "key": "hue-key"},
+            "Speaker": {"driver": "cast", "address": "aaaaaaaa000040008000000000000001", "host": "192.0.2.12",
                           "model": "Google Nest Mini"}})
-        self.assertEqual(self.devices["Konyhai kapcsoló"]["room"], "Konyha")
+        self.assertEqual(self.devices["Kitchen switch"]["room"], "Kitchen")
 
     def test_the_others_say_why_and_what_is_no_device_is_left_out(self):
         self.assertEqual({name: item["reason"] for name, item in self.devices.items() if "reason" in item}, {
-            "Érzékelő": "radio", "Dugó": "maker_account", "Új dolog": "not_in_ph", "Rossz": "not_in_ph"})
+            "Sensor": "radio", "Plug": "maker_account", "New thing": "not_in_ph", "Bad": "not_in_ph"})
 
     def test_the_browser_gets_no_key_and_nobody_else_gets_the_home(self):
         now = [0]
         imports = ha_import.Imports(now=lambda: now[0])
         told = imports.read("anna", io.BytesIO(backup()))
-        self.assertNotIn("titkos", json.dumps(told))
-        self.assertNotIn("hue-kulcs", json.dumps(told))
-        index = [item["name"] for item in told["devices"]].index("Konyhai kapcsoló")
-        needs_user = [item["name"] for item in told["devices"]].index("Dugó")
-        self.assertEqual(imports.device("anna", told["id"], index)["way"]["key"], "titkos")
+        self.assertNotIn("secret", json.dumps(told))
+        self.assertNotIn("hue-key", json.dumps(told))
+        index = [item["name"] for item in told["devices"]].index("Kitchen switch")
+        needs_user = [item["name"] for item in told["devices"]].index("Plug")
+        self.assertEqual(imports.device("anna", told["id"], index)["way"]["key"], "secret")
         for wrong in (("bela", told["id"], index), ("anna", "mas", index), ("anna", None, index), ("anna", told["id"], -1),
                       ("anna", told["id"], True), ("anna", told["id"], 99), ("anna", told["id"], needs_user)):
             self.assertIsNone(imports.device(*wrong), wrong)
@@ -111,8 +111,8 @@ class ReadBackupTest(unittest.TestCase):
             self.assertIsNone(imports.waiting("anna", folder))
             path.write_text(json.dumps(registries()), "utf-8")
             told = imports.waiting("anna", folder)
-            self.assertEqual(told["rooms"], ["Konyha", "Nappali"])
-            self.assertNotIn("titkos", json.dumps(told))
+            self.assertEqual(told["rooms"], ["Kitchen", "Living room"])
+            self.assertNotIn("secret", json.dumps(told))
             imports.end("bela", told["id"])
             self.assertTrue(path.exists())
             imports.end("anna", told["id"])
@@ -120,7 +120,7 @@ class ReadBackupTest(unittest.TestCase):
 
     def test_a_file_that_is_no_open_backup_says_what_is_wrong(self):
         good = backup()
-        for code, raw in (("not_a_backup", b""), ("not_a_backup", b"valami" * 1000), ("not_a_backup", tar([("a.txt", b"a")])),
+        for code, raw in (("not_a_backup", b""), ("not_a_backup", b"something" * 1000), ("not_a_backup", tar([("a.txt", b"a")])),
                           ("not_a_backup", good[:2000]), ("encrypted_backup", backup(about={"protected": True})),
                           ("encrypted_backup", backup(inner=b"SecureTar" + bytes(range(256)) * 40)),
                           ("no_home_in_backup", tar([("backup.json", b"{}")])),
@@ -151,11 +151,11 @@ class AdoptTest(unittest.TestCase):
         shelly = MockShelly(password=True)
         self.addCleanup(shelly.close)
         with self.assertRaises(DeviceError) as failure:
-            self.adopt(driver="shelly", host=shelly.address, name="Konyha", key="rossz")
+            self.adopt(driver="shelly", host=shelly.address, name="Kitchen", key="rossz")
         self.assertEqual(failure.exception.code, "auth_failed")
-        record = self.adopt(driver="shelly", host=shelly.address, name="Konyha", key="test-password")["record"]
-        self.assertEqual((record["driver"], record["name"], record["key"]), ("shelly", "Konyha", "test-password"))
-        again = self.adopt(driver="shelly", host=shelly.address, name="Konyha", key="test-password")["record"]
+        record = self.adopt(driver="shelly", host=shelly.address, name="Kitchen", key="test-password")["record"]
+        self.assertEqual((record["driver"], record["name"], record["key"]), ("shelly", "Kitchen", "test-password"))
+        again = self.adopt(driver="shelly", host=shelly.address, name="Kitchen", key="test-password")["record"]
         self.assertEqual(again["id"], record["id"])
 
     def test_a_hue_bridge_is_added_with_the_key_it_knows(self):

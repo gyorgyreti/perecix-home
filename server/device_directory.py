@@ -21,30 +21,30 @@ from server import screens
 from server.errors import ApiFailure
 
 MESSAGES = {
-    "wrong_key": "A kulcs nem illik az eszközhöz.",
-    "unreachable": "Az eszköz nem válaszolt ennek a vezérlőnek.",
-    "not_visible": "Ez a vezérlő most nem látja az eszközt a hálózaton.",
-    "key_required": "Ehhez az eszközhöz meg kell adni a helyi kulcsát.",
-    "invalid_key": "A helyi kulcs 16 karakter.",
-    "already_added": "Ez az eszköz már fel van véve.",
-    "driver_unavailable": "Ezen a vezérlőn nincs telepítve az eszköz meghajtója.",
-    "no_keys": "A fájlban nem találtam eszközkulcsot.",
-    "invalid_file": "Ez nem a várt eszközlista (devices.json).",
-    "invalid_name": "A név 1–80 karakter legyen.",
-    "invalid_credentials": "Az Access ID vagy az Access Secret formája nem jó.",
-    "cloud_auth": "A Tuya nem fogadta el az Access ID-t vagy a Secretet (vagy más az adatközpont).",
-    "cloud_expired": "A Tuya-projekt felhős próbaideje lejárt; az iot.tuya.com-on hosszabbítható.",
-    "cloud_unreachable": "A vezérlő nem érte el a Tuya felhőt.",
-    "cloud_timeout": "A Tuya felhő nem válaszolt időben.",
-    "cloud_no_devices": "A projekthez nincs eszköz kötve: kösd össze az alkalmazás fiókodat a projekttel.",
-    "unknown_device": "Az eszköz nem található.",
-    "invalid_record": "Az eszköz adatai sérültek.",
-    "pairing_required": "Ezt az eszközt párosítással lehet csatlakoztatni.",
-    "unknown_driver": "Ennek a meghajtónak nincs szimulációja ezen a vezérlőn.",
-    "unknown_model": "Ez a modell nem szerepel a meghajtó modelltáblájában.",
-    "pairing_failed": "A párosítás nem sikerült. Kezdd újra: a TV új kódot mutat.",
-    "pairing_expired": "A párosítás lejárt. Kezdd újra: a TV új kódot mutat.",
-    "bad_code": "Ez nem a TV-n látható kód.",
+    "wrong_key": "The key does not fit the device.",
+    "unreachable": "The device did not answer this controller.",
+    "not_visible": "This controller does not see the device on the network right now.",
+    "key_required": "This device needs its local key.",
+    "invalid_key": "The local key is 16 characters.",
+    "already_added": "This device has been added already.",
+    "driver_unavailable": "The device's driver is not installed on this controller.",
+    "no_keys": "No device key was found in the file.",
+    "invalid_file": "This is not the expected device list (devices.json).",
+    "invalid_name": "The name must be 1–80 characters.",
+    "invalid_credentials": "The Access ID or the Access Secret is not in the right form.",
+    "cloud_auth": "Tuya did not accept the Access ID or the Secret (or it is another data center).",
+    "cloud_expired": "The Tuya project's cloud trial has expired; it can be extended on iot.tuya.com.",
+    "cloud_unreachable": "The controller did not reach the Tuya cloud.",
+    "cloud_timeout": "The Tuya cloud did not answer in time.",
+    "cloud_no_devices": "The project has no devices linked: link your app account to the project.",
+    "unknown_device": "The device was not found.",
+    "invalid_record": "The device's data is damaged.",
+    "pairing_required": "This device is connected by pairing.",
+    "unknown_driver": "This driver has no simulation on this controller.",
+    "unknown_model": "This model is not in the driver's model table.",
+    "pairing_failed": "Pairing failed. Start again: the TV shows a new code.",
+    "pairing_expired": "The pairing has expired. Start again: the TV shows a new code.",
+    "bad_code": "This is not the code on the TV.",
 }
 HANDOFF_RETRY_SECONDS = 30
 HISTORY_PAGE = 1000
@@ -71,12 +71,12 @@ class DeviceDirectory:
                 device_id TEXT PRIMARY KEY, target TEXT NOT NULL, record TEXT, updated_at REAL NOT NULL)""")
             # The home's key store: device keys any controller got (cloud, file), encrypted. A controller that sees
             # the device can then connect it, whichever controller got the key.
-            # A channel's own name and tags (an admin's; tags are free words, e.g. "Nappali", "Karácsony", "Üres ház").
+            # A channel's own name and tags (an admin's; tags are free words, e.g. "Living room", "Christmas", "Empty house").
             # A single-channel device has its tags on channel 1.
             self.db.execute("""CREATE TABLE IF NOT EXISTS channel_settings (
                 target TEXT NOT NULL, device_id TEXT NOT NULL, channel INTEGER NOT NULL, name TEXT,
                 tags TEXT NOT NULL DEFAULT '[]', PRIMARY KEY (target, device_id, channel))""")
-            # Aliases (added later): other names the assistant knows the channel by ("tévé", "TV").
+            # Aliases (added later): other names the assistant knows the channel by ("telly", "TV").
             if "aliases" not in {row[1] for row in self.db.execute("PRAGMA table_info(channel_settings)")}:
                 self.db.execute("ALTER TABLE channel_settings ADD COLUMN aliases TEXT NOT NULL DEFAULT '[]'")
             # A multi-channel device whose channels are shown as tiles of their own (an admin's choice).
@@ -92,11 +92,11 @@ class DeviceDirectory:
         reply, failure = self.ask_edge(target, {"type": "devices_request", "op": op, **fields}, timeout)
         if failure:
             status, body = failure
-            raise ApiFailure(status, body.get("code", "unavailable"), body.get("error", "A vezérlő nem érhető el."))
+            raise ApiFailure(status, body.get("code", "unavailable"), body.get("error", "The controller cannot be reached."))
         if not reply.get("ok"):
             code = reply.get("error") or "unavailable"
             status = reply.get("status") if reply.get("status") in (400, 404, 409, 501) else 502
-            raise ApiFailure(status, code, MESSAGES.get(code, "A vezérlő elutasította a kérést."),
+            raise ApiFailure(status, code, MESSAGES.get(code, "The controller refused the request."),
                              hint=clean_hint(reply.get("hint")))
         return reply.get("data") or {}
 
@@ -137,9 +137,9 @@ class DeviceDirectory:
     def _controller(self, target, online=True):
         controller = self.controllers().get(target)
         if controller is None:
-            raise ApiFailure(404, "unknown_controller", "A vezérlő nem található.")
+            raise ApiFailure(404, "unknown_controller", "The controller was not found.")
         if online and not controller["online"]:
-            raise ApiFailure(409, "controller_offline", "A vezérlő offline.")
+            raise ApiFailure(409, "controller_offline", "The controller is offline.")
         return controller
 
     def _managed(self, target, device_id):
@@ -216,7 +216,7 @@ class DeviceDirectory:
             running["event"].wait(10 + listen)
             if "result" in running:
                 return running["result"]
-            raise running.get("error") or ApiFailure(504, "controller_timeout", "A vezérlő nem válaszolt időben.")
+            raise running.get("error") or ApiFailure(504, "controller_timeout", "The controller did not answer in time.")
         try:
             running["result"] = self._ask(target, "discover", timeout=8 + listen, listen=listen)
             return running["result"]
@@ -553,11 +553,11 @@ class DeviceDirectory:
     def hand_over(self, source, device_id, dest, keep_access=True):
         self._managed(source, device_id)
         if type(keep_access) is not bool or not isinstance(dest, str) or dest == source:
-            raise ApiFailure(400, "invalid_request", "Válassz egy másik vezérlőt.")
+            raise ApiFailure(400, "invalid_request", "Choose another controller.")
         self._controller(dest)
         with self.lock:
             if device_id in self.holding:
-                raise ApiFailure(409, "handover_running", "Az átadás már folyamatban van.")
+                raise ApiFailure(409, "handover_running", "The handover is already in progress.")
             self.holding.add(device_id)
         moved = False
         try:

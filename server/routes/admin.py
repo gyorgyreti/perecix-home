@@ -129,11 +129,11 @@ def standby(req, app):
     if not app.valid_id(target) or type(wanted) is not bool:
         raise ValueError("Invalid standby setting")
     if target == app.central_edge_id and not wanted:
-        raise ApiFailure(409, "already_central", "A mostani központ nem vehető ki a tartalékok közül.")
+        raise ApiFailure(409, "already_central", "The current central cannot be taken out of the standbys.")
     with app.lock, app.db:
         updated = app.db.execute("UPDATE cluster_nodes SET standby = ? WHERE id = ?", (int(wanted), target))
     if updated.rowcount == 0:
-        return req.send(404, {"error": "A vezérlő nem található", "code": "unknown_controller"})
+        return req.send(404, {"error": "The controller was not found.", "code": "unknown_controller"})
     if not wanted:
         app.replica_acks.pop(target, None)
         app.replica_state["sent"].pop(target, None)

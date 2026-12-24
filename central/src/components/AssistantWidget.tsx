@@ -375,7 +375,7 @@ export function AssistantWidget({ api, userId, onNavigate, onOpenChange, wokeAt 
   }
 
   function goTo(controller: string, deviceId: string) {
-    onNavigate(`#/eszkoz/${encodeURIComponent(controller)}/${encodeURIComponent(deviceId)}`);
+    onNavigate(`#/device/${encodeURIComponent(controller)}/${encodeURIComponent(deviceId)}`);
     if (phone) setOpen(false);
   }
 

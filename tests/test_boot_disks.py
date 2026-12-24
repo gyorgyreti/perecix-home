@@ -101,12 +101,12 @@ class DisksTest(unittest.TestCase):
         loop = shell("losetup -f --show d").strip()
         self.addCleanup(shell, "losetup -d " + loop)
         drive = switch.Drive("stick", loop)
-        with unittest.mock.patch.object(switch, "carried", lambda path, system: {"rooms": ["Konyha"], "entries": [], "left_out": []}):
+        with unittest.mock.patch.object(switch, "carried", lambda path, system: {"rooms": ["Kitchen"], "entries": [], "left_out": []}):
             name = drive.save(self.code)
             drive.change("ha.img", "ha")
         self.assertIsNone(drive.not_given)
         with disk.opened(loop, disk.data_partition(disk.partitions(loop), "ha")) as folder:
-            self.assertEqual(json.loads((folder / disk.HA_FOLDER / "perecix_import.json").read_text())["rooms"], ["Konyha"])
+            self.assertEqual(json.loads((folder / disk.HA_FOLDER / "perecix_import.json").read_text())["rooms"], ["Kitchen"])
         self.assertEqual((drive.state()["step"], drive.kept.exists(), drive.cut()), ("done", False, None))
         drive.restore(name, self.code, bring=False)
         after = Path("d").read_bytes()
@@ -131,7 +131,7 @@ class DisksTest(unittest.TestCase):
         self.ph("d")
         self.ha("ha.img", 70)
         drive = switch.Drive("stick", "d")
-        with unittest.mock.patch.object(switch, "carried", lambda path, system: {"rooms": ["Konyha"], "entries": [], "left_out": []}):
+        with unittest.mock.patch.object(switch, "carried", lambda path, system: {"rooms": ["Kitchen"], "entries": [], "left_out": []}):
             drive.save(self.code)
             self.cut_in(drive, "ha.img", "ha")
         drive.change("ha.img", "ha")

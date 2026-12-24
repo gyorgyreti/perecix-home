@@ -11,6 +11,6 @@ s=$(date +%s)
 chroot /m setpriv --reuid=perecix --regid=perecix --clear-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service sh -c 'export PYTHONDONTWRITEBYTECODE=1; cd /opt/perecix-home/app && ../venv/bin/python -m tools.home_machine /var/lib/perecix-home && exec sh boot/image/run.sh' > /tmp/log 2>&1 &
 for i in $(seq 40); do curl -s -m 3 http://127.0.0.1/api/setup && break; sleep 1; done; echo " after $(( $(date +%s) - s )) s"
 J='Content-Type: application/json'; O='Origin: http://127.0.0.1'
-curl -s -w ' %{http_code}\n' -c /tmp/c -H "$J" -H "$O" -d '{"email":"elso@example.com","password":"egy-hosszu-jelszo","language":"hu","timezone":"Europe/Budapest"}' http://127.0.0.1/api/setup
+curl -s -w ' %{http_code}\n' -c /tmp/c -H "$J" -H "$O" -d '{"email":"first@example.com","password":"a-long-password","language":"hu","timezone":"Europe/Budapest"}' http://127.0.0.1/api/setup
 sleep 6
 curl -s -b /tmp/c http://127.0.0.1/api/state | python3 -c 'import json,sys; s=json.load(sys.stdin); ok=[e["online"] for e in s["edges"]]==[True]; print("the controller is online:", ok); sys.exit(not ok)'

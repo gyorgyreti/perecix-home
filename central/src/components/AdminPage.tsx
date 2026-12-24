@@ -24,13 +24,13 @@ export type AdminRoute = { view: 'requests' } | { view: 'users' } | { view: 'mai
 type AdminTab = Exclude<AdminRoute['view'], 'user'>;
 
 export const ADMIN_ROUTE = '#/admin';
-export const ADMIN_USERS_ROUTE = '#/admin/felhasznalok';
+export const ADMIN_USERS_ROUTE = '#/admin/users';
 export const ADMIN_MAIL_ROUTE = '#/admin/email';
-export const ADMIN_REMOTE_ROUTE = '#/admin/tavoli-eleres';
-export const ADMIN_EVENTS_ROUTE = '#/admin/esemenynaplo';
+export const ADMIN_REMOTE_ROUTE = '#/admin/remote-access';
+export const ADMIN_EVENTS_ROUTE = '#/admin/event-log';
 export const ADMIN_AI_ROUTE = '#/admin/ai';
-export const ADMIN_PLUGINS_ROUTE = '#/admin/bovitmenyek';
-export const ADMIN_SATELLITES_ROUTE = '#/admin/hangszatellitek';
+export const ADMIN_PLUGINS_ROUTE = '#/admin/plugins';
+export const ADMIN_SATELLITES_ROUTE = '#/admin/voice-satellites';
 export const ADMIN_UPDATE_ROUTE = '#/admin/update';
 const TAB_ROUTES: Record<AdminTab, string> = { requests: ADMIN_ROUTE, users: ADMIN_USERS_ROUTE, mail: ADMIN_MAIL_ROUTE, remote: ADMIN_REMOTE_ROUTE, events: ADMIN_EVENTS_ROUTE, ai: ADMIN_AI_ROUTE, plugins: ADMIN_PLUGINS_ROUTE, satellites: ADMIN_SATELLITES_ROUTE, update: ADMIN_UPDATE_ROUTE };
 
@@ -38,7 +38,7 @@ export function adminUserHash(userId: string) {
   return `${ADMIN_USERS_ROUTE}/${encodeURIComponent(userId)}`;
 }
 
-/** "#/admin", "#/admin/felhasznalok" or "#/admin/felhasznalok/<user id>". */
+/** "#/admin", "#/admin/users" or "#/admin/users/<user id>". */
 export function readAdminRoute(hash: string): AdminRoute | undefined {
   if (hash === ADMIN_ROUTE) return { view: 'requests' };
   if (hash === ADMIN_USERS_ROUTE) return { view: 'users' };

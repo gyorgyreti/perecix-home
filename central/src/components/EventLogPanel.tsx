@@ -1,6 +1,6 @@
 import { uiLocale } from '@george-home/shared-ui';
 /**
- * The event log for admins (Admin → Eseménynapló): who did what and when – device commands and settings,
+ * The event log for admins (Admin → Event log): who did what and when – device commands and settings,
  * automations, accounts and sign-ins, the admin's changes. Filters by kind, by who, by period and failed only;
  * newest first, older ones on request. What a request carried is shown in a few words (no secret is ever kept).
  */
@@ -110,7 +110,7 @@ function value(item: unknown, t: T): string {
   return String(item);
 }
 
-/** A request's fields in a few words: "be", "fényerő 40%", "name: Pult", "rossz jelszó". */
+/** A request's fields in a few words: "on", "brightness 40%", "name: Counter", "wrong password". */
 function empty(item: unknown) {
   return item === undefined || (Array.isArray(item) && item.length === 0)
     || (!!item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length === 0);

@@ -24,9 +24,9 @@ const ICONS: Record<string, ReactElement> = {
 /** Where a notification leads when opened. */
 export function notificationTarget(entry: AppNotification): string | undefined {
   switch (entry.kind) {
-    case 'user_registered': return entry.data.user_id ? `#/admin/felhasznalok/${encodeURIComponent(entry.data.user_id)}` : '#/admin/felhasznalok';
+    case 'user_registered': return entry.data.user_id ? `#/admin/users/${encodeURIComponent(entry.data.user_id)}` : '#/admin/users';
     case 'access_requested': return '#/admin';
-    case 'access_rejected': return '#/beallitasok';
+    case 'access_rejected': return '#/settings';
     case 'role_changed': return entry.data.role === 'admin' ? '#/admin' : '';
     case 'access_approved':
     case 'automation':

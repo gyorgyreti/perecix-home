@@ -21,7 +21,7 @@ from controller.shared import correct_clock, set_timezone  # noqa: E402
 from tests.test_integration import central_up, port, wait_for  # noqa: E402
 from tools import boot_env, home_machine  # noqa: E402
 
-ACCOUNT = {"email": "elso@example.com", "password": "egy-hosszu-jelszo", "language": "hu", "timezone": "Europe/Budapest"}
+ACCOUNT = {"email": "first@example.com", "password": "a-long-password", "language": "hu", "timezone": "Europe/Budapest"}
 
 
 def call(base, path, data=None):

@@ -102,7 +102,7 @@ function usePosition(player: Player | null) {
   return duration ? Math.min(moved, duration) : moved;
 }
 
-/** "Esti jazz", "Demo rádió · Médialejátszó" – or what the device does when nothing plays. */
+/** "Evening jazz", "Demo radio · Media player" – or what the device does when nothing plays. */
 function useDescription(view: View, player: Player | null) {
   const t = useMessages(messages);
   if (!player) return { title: t('noData'), subtitle: null };

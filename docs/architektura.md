@@ -156,7 +156,7 @@ A felület egy React 18 + MUI 6 + TypeScript egyoldalas alkalmazás, npm workspa
 
 Fő elemek:
 
-- **Nézetek:** az áttekintés kártyás vagy térképes; a választást a felhasználó beállításai között tárolja a központ (`overview_view`). Az útvonalak hash alapúak: `#/eszkoz/…`, `#/vezerlo/…`, `#/beallitasok`, `#/admin/tavoli-eleres`.
+- **Nézetek:** az áttekintés kártyás vagy térképes; a választást a felhasználó beállításai között tárolja a központ (`overview_view`). Az útvonalak hash alapúak: `#/device/…`, `#/controller/…`, `#/settings`, `#/admin/remote-access`.
 - **Eszközdefiníciók:** a widget és a teljes nézet a csomag definíciójából épül, így egy új eszköztípus a felület többi részéhez való hozzányúlás nélkül bővíthető.
 - **Optimista vezérlés:** a kapcsoló azonnal vált, „Folyamatban” jelzéssel; a végleges állapotot a vezérlő visszaigazolása adja.
 - **Hálózati térkép:** Cytoscape.js rajzolja a vonalakat és a csoportokat, külön betöltött csomagban. A csomópontok React-elemek a vászon fölött. Minden vezérlő mögött saját kódból, determinisztikusan generált alaprajz van, a felhő mögött égbolt.

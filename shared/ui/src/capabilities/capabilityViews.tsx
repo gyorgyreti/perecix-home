@@ -48,7 +48,7 @@ export interface CapabilityViewProps {
   valueLabels?: Record<string, string>;
   /** Its power can be switched on while it is disabled for the rest (a TV in deep standby, woken over Cast). */
   wakeable?: boolean;
-  /** Its device charges its battery (a vacuum, a camera): "Akkumulátor", not a sensor's "Elem". */
+  /** Its device charges its battery (a vacuum, a camera): its battery is rechargeable, not a sensor's cell. */
   rechargeable?: boolean;
   /** A camera's pictures, bound to its device by the platform (see cameraViews.tsx). */
   camera?: CameraAccess;
@@ -74,7 +74,7 @@ export function propertyLabel(t: T, name: string) {
   return key in capabilityMessages.hu ? t(key) : name;
 }
 
-/** Whether a device's battery is charged ("Akkumulátor"): a vacuum's, a camera's, a home battery's beside an
+/** Whether a device's battery is charged (a rechargeable battery): a vacuum's, a camera's, a home battery's beside an
  * inverter's power meters. Else it is a cell ("Elem"): a cell-powered sensor never measures power. */
 export function hasRechargeableBattery(channels: { capabilities: { type: string }[] }[]) {
   return channels.some(channel => channel.capabilities.some(item =>
@@ -110,7 +110,7 @@ function AssumedNote({ item, t }: { item: CapabilityV1; t: T }) {
   return item.assumed ? <Typography variant="caption" color="text.secondary">{t('assumed')}</Typography> : null;
 }
 
-/** The small tile's on/off switch, named "<name> kapcsoló" for screen readers. */
+/** The small tile's on/off switch, named "<name> switch" for screen readers. */
 function SmallSwitch({ name, on, disabled, onSet }: { name: string; on: PropertyValue | undefined; disabled?: boolean;
   onSet: SetValues }) {
   const pt = useMessages(platformMessages);
@@ -347,7 +347,7 @@ function PowerMeterView(view: CapabilityViewProps) {
   return <Readings view={view} specs={view.size === 'full' ? specs : specs.slice(0, 1)} t={t} />;
 }
 
-// A yes/no sensor says what it means ("Nyitva", "Nincs mozgás"), not on / off: [its word when true, when false].
+// A yes/no sensor says what it means ("Open", "No motion"), not on / off: [its word when true, when false].
 const SENSOR_WORDS: Record<string, [CapabilityMessageKey, CapabilityMessageKey]> = {
   'sensor:contact': ['sensorOpen', 'sensorClosed'], 'sensor:motion': ['sensorMotion', 'sensorStill'],
   'sensor:occupancy': ['sensorOccupied', 'sensorEmpty'],
@@ -355,7 +355,7 @@ const SENSOR_WORDS: Record<string, [CapabilityMessageKey, CapabilityMessageKey]>
   'sensor:leak': ['sensorLeak', 'sensorDry'], 'sensor:battery_low': ['sensorBatteryLow', 'sensorBatteryOk'],
 };
 
-/** A value of a capability as its view says it ("Füst!", "Rendben", "Ki", "94%", a choice's own name). */
+/** A value of a capability as its view says it ("Smoke!", "OK", "Off", "94%", a choice's own name). */
 export function capabilityValueText(t: T, item: Pick<CapabilityV1, 'type' | 'options'>, value: PropertyValue | undefined,
   valueLabels?: Record<string, string>) {
   const words = SENSOR_WORDS[item.type];
@@ -495,7 +495,7 @@ function VacuumView(view: CapabilityViewProps) {
         <Typography variant="h4" component="p" sx={{ fontSize: { xs: '1.6rem', sm: '2rem' } }}
           color={activity === 'error' ? 'error.main' : 'text.primary'}>
           {word}{activity === 'error' && typeof item.state.error === 'string'
-            ? ` · ${item.state.error.split(', ').map(part => view.valueLabels?.[part] ?? part).join(', ')}` : ''}
+            ? ` · ${item.state.error.split(', ').map(part => view.valueLabels?.[part] ?? humanize(part)).join(', ')}` : ''}
         </Typography>
         <Stack direction="row" gap={1} flexWrap="wrap" useFlexGap>
           {shown.map(({ action, icon, label }, index) => {
@@ -529,7 +529,7 @@ function VacuumView(view: CapabilityViewProps) {
         color={activity === 'error' ? 'error.main' : 'text.primary'}>
         {word}{activity === 'error' && typeof item.state.error === 'string'
           // The device's own fault names, each in the UI's language (the driver's "values").
-          ? ` · ${item.state.error.split(', ').map(part => view.valueLabels?.[part] ?? part).join(', ')}` : ''}
+          ? ` · ${item.state.error.split(', ').map(part => view.valueLabels?.[part] ?? humanize(part)).join(', ')}` : ''}
       </Typography>
       <Stack direction="row" gap={size === 'small' ? 0.25 : 0.5} flexWrap="wrap">
         {shown.map(({ action, icon, label }) => (
@@ -571,7 +571,7 @@ export function VacuumTile({ vacuum, battery, choices, extras = [], size, disabl
   ].filter(entry => can(entry.action));
   const buttons = size === 'small' ? all.filter(entry => entry.action !== 'stop' && entry.action !== 'locate') : all;
   const word = t(`vacuum.${activity}` as CapabilityMessageKey) + (activity === 'error' && typeof state.error === 'string'
-    ? ` · ${state.error.split(', ').map(part => valueLabels?.[part] ?? part).join(', ')}` : '');
+    ? ` · ${state.error.split(', ').map(part => valueLabels?.[part] ?? humanize(part)).join(', ')}` : '');
   const fanSpeed = property(vacuum, 'fan_speed');
   const valueLabel = (value: string) => valueLabels?.[value] ?? humanize(value);
   const batteryShown = level !== null && (

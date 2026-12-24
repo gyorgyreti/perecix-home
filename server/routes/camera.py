@@ -40,7 +40,7 @@ def camera_target(app, user, source):
     if not app.valid_id(target) or not app.valid_id(device_id):
         raise ApiFailure(400, "invalid_request", "Invalid camera request")
     if not app.device_visible(user, target, device_of(device_id)):
-        raise ApiFailure(404, "unknown_device", "Az eszköz nem található")
+        raise ApiFailure(404, "unknown_device", "The device was not found.")
     return target, device_id
 
 
@@ -51,7 +51,7 @@ def picture(req, app, user, path, query):
     if not app.valid_id(target) or not app.valid_id(device_id):
         return req.send(400, {"error": "Invalid camera request", "code": "invalid_request"})
     if not app.device_visible(user, target, device_of(device_id)):
-        return req.send(404, {"error": "Az eszköz nem található", "code": "unknown_device"})
+        return req.send(404, {"error": "The device was not found.", "code": "unknown_device"})
     if path.endswith("/events"):
         return req.send(200, {"pictures": app.directory.camera(target, device_id, "events").get("pictures") or []})
     event = first(query, "id") if path.endswith("/event") else None
@@ -61,7 +61,7 @@ def picture(req, app, user, path, query):
     answer = app.directory.camera(target, device_id, "event_picture" if event else "snapshot", event,
                                   **({"width": int(width)} if width.isdigit() and 0 < int(width) <= 4000 else {}))
     if answer.get("type") not in ("image/jpeg", "image/png") or not isinstance(answer.get("data"), str):
-        return req.send(502, {"error": "A kamera nem adott képet.", "code": "protocol_error"})
+        return req.send(502, {"error": "The camera gave no picture.", "code": "protocol_error"})
     if event is None:
         app.note_camera_view(user, target, device_id, req.client_ip(), _source(req))
     try:
@@ -96,15 +96,15 @@ def live(req, app):
         app.camera_streams[session] = stream
     try:
         if ws is None:
-            return req.send(503, {"error": "A vezérlő offline.", "code": "controller_offline"})
+            return req.send(503, {"error": "The controller is offline.", "code": "controller_offline"})
         ws.send(json.dumps({"type": "camera_live", "op": "start", "session": session, "device_id": device_id,
                             **({"from": start} if start is not None else {})}))
         try:
             item = stream["queue"].get(timeout=15)
         except queue.Empty:
-            return req.send(504, {"error": "A kamera nem adott képet időben.", "code": "timeout"})
+            return req.send(504, {"error": "The camera gave no picture in time.", "code": "timeout"})
         if item[0] == "end":
-            return req.send(409, {"error": "A kamera élőképe nem érhető el.", "code": item[1] or "unavailable"})
+            return req.send(409, {"error": "The camera's live picture is not available.", "code": item[1] or "unavailable"})
         app.note_camera_view(req.user, target, device_id, req.client_ip(), _source(req))
         req.send_response(200)
         req.send_header("Content-Type", "video/mp4")

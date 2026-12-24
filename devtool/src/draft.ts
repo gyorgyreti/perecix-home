@@ -3,7 +3,7 @@
  * manifest.json and models.json (the driver standard's layout) and the simulated device the controller view shows.
  * Every feature comes from the capability catalogue (drivers/_core/catalog.json); nothing is listed by hand.
  */
-import { catalog, sampleState, type CapabilityV1, type Device, type Localized } from '@george-home/shared-ui';
+import { catalog, sampleState, uiLocale, type CapabilityV1, type Device, type Localized } from '@george-home/shared-ui';
 
 export type Transport = 'wifi' | 'lan' | 'ble' | 'zigbee' | 'thread' | 'zwave' | 'cloud' | 'bridge' | 'serial';
 export type DeviceType = 'light' | 'plug' | 'relay' | 'sensor' | 'climate' | 'cover' | 'media' | 'appliance' | 'other';
@@ -39,7 +39,7 @@ export function customReady(custom: CustomFeature) {
 
 const valueList = (text: string) => text.split(',').map(value => value.trim()).filter(Boolean);
 
-/** A value's id from its name: no accents, lower case, _ between words ("Alacsony nyomás" -> "alacsony_nyomas"). */
+/** A value's id from its name: no accents, lower case, _ between words ("Low pressure" -> "low_pressure"). */
 export function valueId(name: string) {
   return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9.:-]+/g, '_')
     .replace(/^_+|_+$/g, '').slice(0, 64) || 'value';
@@ -184,7 +184,7 @@ export function manifestOf(draft: Draft) {
 export function modelsOf(draft: Draft) {
   if (draft.dynamic) {
     return {
-      description: 'A csatornák számát az eszköz mondja meg: minden további csatorna olyan, mint az utolsó itt leírt.',
+      description: 'The device tells how many channels it has: every further one is like the last one described here.',
       models: [{
         match: { model: draft.model || draft.name || 'unknown' },
         name: draft.name || 'My device',
@@ -204,7 +204,7 @@ export function modelsOf(draft: Draft) {
 
 /** The new device as a controller would report it: one channel, a plausible state for every capability. */
 export function simulatedDevice(draft: Draft): Device {
-  const name = draft.name || 'Új eszköz';
+  const name = draft.name || (uiLocale().startsWith('hu') ? 'Új eszköz' : 'New device');
   const capabilities: CapabilityV1[] = capabilityEntries(draft).map(entry => {
     const { type, device_class: deviceClass, instance, ...options } = entry as { type: string; device_class?: string; instance?: number };
     const item: CapabilityV1 = { type, category: 'main', state: {}, ...(instance ? { instance } : {}),

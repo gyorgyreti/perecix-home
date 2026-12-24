@@ -271,5 +271,5 @@ def camera_keys(device_id, channels):
 
 
 def with_demo(simulations, device_id, channels):
-    """A simulated device's "Szimuláció" list, with the made-up recordings for a camera."""
+    """A simulated device's "Simulation" list, with the made-up recordings for a camera."""
     return simulations + ([DEMO_RECORDINGS] if camera_keys(device_id, channels) else [])

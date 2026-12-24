@@ -165,7 +165,7 @@ def main():
         except urllib.error.HTTPError as error:
             check(error.code == 403, "a forged tunnel header on the local port: 403")
         stranger = Remote(hostname, remote["public_port"], context)
-        codes = [stranger.call(a, "/api/login", {"email": "nincs@example.invalid", "password": "rossz"})[0] for _ in range(6)]
+        codes = [stranger.call(a, "/api/login", {"email": "nobody@example.invalid", "password": "wrong"})[0] for _ in range(6)]
         check(codes[:5] == [401] * 5 and codes[5] == 429, "the 6th wrong password in a row: 429 (%s)" % codes)
         usage = local.call(first_port, "/api/admin/remote/usage")
         shares = {item["name"]: item for item in usage["relays"]}
@@ -184,20 +184,20 @@ def main():
             page = browser.new_context(ignore_https_errors=True, viewport={"width": 1280, "height": 900}).new_page()
             page.goto(info["url"] + "/")
             page.get_by_role("textbox", name="Email", exact=True).fill(USER)
-            page.get_by_role("textbox", name="Jelszó", exact=True).fill(PASSWORD)
-            page.get_by_role("button", name="Bejelentkezés").click()
-            expect(page.get_by_role("heading", name="Áttekintés", exact=True)).to_be_visible(timeout=15000)
+            page.get_by_role("textbox", name="Password", exact=True).fill(PASSWORD)
+            page.get_by_role("button", name="Sign in").click()
+            expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible(timeout=15000)
             page.wait_for_timeout(2500)
-            expect(page.get_by_text("Megszakadt a kapcsolat a központtal")).to_have_count(0)
+            expect(page.get_by_text("Connection to the central lost")).to_have_count(0)
             step("   browser: %s works (sign-in, overview, live connection)" % info["url"])
-            page.goto(info["url"] + "/#/admin/tavoli-eleres")
+            page.goto(info["url"] + "/#/admin/remote-access")
             card = page.get_by_test_id("remote-usage")
-            expect(card.get_by_text("Ebben a hónapban", exact=True)).to_be_visible(timeout=15000)
+            expect(card.get_by_text("This month", exact=True)).to_be_visible(timeout=15000)
             expect(card.get_by_text("relay-a")).to_be_visible()
             page.screenshot(path=str(folder / "remote-usage.png"), full_page=True)
             step("   browser: the traffic card shows (%s)" % (folder / "remote-usage.png"))
             page.goto(info["url"] + "/")
-            expect(page.get_by_role("heading", name="Áttekintés", exact=True)).to_be_visible(timeout=15000)
+            expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible(timeout=15000)
 
         step("2. Killing relay A ...")
         processes[list(relays)[0]].kill()
@@ -222,8 +222,8 @@ def main():
         check(True, "%s serves %s after %.1f s, same session" % (state["cluster"]["central"], hostname,
                                                                 time.monotonic() - killed))
         if browser_check:
-            expect(page.get_by_role("alert").filter(has_text="Elérhetetlen vezérlő")).to_be_visible(timeout=30000)
-            expect(page.get_by_text("Megszakadt a kapcsolat a központtal")).to_have_count(0, timeout=15000)
+            expect(page.get_by_role("alert").filter(has_text="Unreachable controller")).to_be_visible(timeout=30000)
+            expect(page.get_by_text("Connection to the central lost")).to_have_count(0, timeout=15000)
             page.screenshot(path=str(folder / "remote-after-takeover.png"))
             step("   browser: same address back by itself, the alert shows (%s)" % (folder / "remote-after-takeover.png"))
 

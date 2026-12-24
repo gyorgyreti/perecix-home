@@ -19,16 +19,16 @@ from server import mcp  # noqa: E402
 from tests.central_harness import Central  # noqa: E402
 from tests.test_integration import wait_for  # noqa: E402
 
-LAMP = {"id": "lamp", "name": "Nappali lámpa", "kind": "lamp", "on": False, "brightness": 50, "online": True,
+LAMP = {"id": "lamp", "name": "Café lamp", "kind": "lamp", "on": False, "brightness": 50, "online": True,
         "ip": "192.168.77.12"}
-PLUG = {"id": "plug", "name": "Erkély aljzat", "kind": "switch", "on": False, "online": True, "simulated": True, "channels": [
-    {"index": 1, "name": "Erkély aljzat", "tags": ["Erkély"],
+PLUG = {"id": "plug", "name": "Balcony socket", "kind": "switch", "on": False, "online": True, "simulated": True, "channels": [
+    {"index": 1, "name": "Balcony socket", "tags": ["Balcony"],
      "capabilities": [{"type": "switch", "device_class": "outlet", "state": {"on": False}}]}]}
 LAMP_SIMULATED_NOTE = "nothing real was switched"
-SWING = {"id": "swing", "name": "Babahinta", "kind": "baby_swing", "on": True, "online": True, "channels": [
-    {"index": 1, "name": "Babahinta", "tags": ["Gyerekszoba"], "capabilities": [{"type": "swing", "state": {"on": True}}]}]}
-CAMERA = {"id": "cam", "name": "Bejárat kamera", "kind": "camera", "online": True, "channels": [
-    {"index": 1, "name": "Bejárat kamera", "capabilities": [
+SWING = {"id": "swing", "name": "Baby swing", "kind": "baby_swing", "on": True, "online": True, "channels": [
+    {"index": 1, "name": "Baby swing", "tags": ["Children's room"], "capabilities": [{"type": "swing", "state": {"on": True}}]}]}
+CAMERA = {"id": "cam", "name": "Entrance camera", "kind": "camera", "online": True, "channels": [
+    {"index": 1, "name": "Entrance camera", "capabilities": [
         {"type": "camera", "state": {"on": True}},
         {"type": "ptz", "options": {"supported": ["relative", "pan", "tilt"], "presets": [], "preset_titles": {}},
          "state": {"preset": None, "pan": None, "tilt": None, "zoom": None, "patrol": None, "tracking": None}}]}]}
@@ -57,7 +57,7 @@ class McpTest(unittest.TestCase):
         with Central(DEVICES) as central:
             ai = central.ai_token()
             self.assertTrue(wait_for(lambda: tool(central, ai, "list_devices")["structuredContent"]["total"] == 4))
-            for device_id, tag in (("plug", "Erkély"), ("swing", "Gyerekszoba")):  # places, as an admin gives them
+            for device_id, tag in (("plug", "Balcony"), ("swing", "Children's room")):  # places, as an admin gives them
                 central.call("/api/devices/labels", {"target": "one", "device_id": device_id,
                                                      "channels": [{"channel": 1, "name": None, "tags": [tag]}]})
             self.direct(central, ai)
@@ -83,18 +83,18 @@ class McpTest(unittest.TestCase):
         self.assertEqual(central.call("/api/v1/mcp", method="GET", token=ai)[0], 405)  # no server stream
 
         home = tool(central, ai, "get_home")["structuredContent"]
-        self.assertEqual((home["devices"], sorted(home["places"])), (4, ["Erkély", "Gyerekszoba"]))
+        self.assertEqual((home["devices"], sorted(home["places"])), (4, ["Balcony", "Children's room"]))
         self.assertIn("time_zone", home)
-        found = tool(central, ai, "list_devices", query="lampa")["structuredContent"]  # accents left out
-        self.assertEqual([item["name"] for item in found["devices"]], ["Nappali lámpa"])
+        found = tool(central, ai, "list_devices", query="cafe")["structuredContent"]  # accents left out
+        self.assertEqual([item["name"] for item in found["devices"]], ["Café lamp"])
         lamp = found["devices"][0]
         self.assertEqual(lamp["functions"][0]["ai"]["write"], "allow")
         self.assertNotIn("192.168", json.dumps(found))
-        self.assertEqual(tool(central, ai, "list_devices", place="erkély")["structuredContent"]["total"], 1)
-        self.assertEqual(tool(central, ai, "list_devices", kind="swing")["structuredContent"]["devices"][0]["name"], "Babahinta")
+        self.assertEqual(tool(central, ai, "list_devices", place="balcony")["structuredContent"]["total"], 1)
+        self.assertEqual(tool(central, ai, "list_devices", kind="swing")["structuredContent"]["devices"][0]["name"], "Baby swing")
         self.assertTrue(tool(central, ai, "list_devices", page=0)["isError"])
         device = tool(central, ai, "get_device", device_id=lamp["id"])["structuredContent"]["device"]
-        self.assertEqual(device["name"], "Nappali lámpa")
+        self.assertEqual(device["name"], "Café lamp")
         self.assertTrue(tool(central, ai, "get_device", device_id="nope")["isError"])
 
         sent = tool(central, ai, "control_device", device_id=lamp["id"], capability="light", set={"on": True})
@@ -109,7 +109,7 @@ class McpTest(unittest.TestCase):
         self.assertTrue(tool(central, ai, "control_device", device_id=lamp["id"], capability="light",
                              set={"brightness": 400})["isError"])  # out of range: the catalogue's check
 
-        plug = tool(central, ai, "list_devices", place="Erkély")["structuredContent"]["devices"][0]["id"]
+        plug = tool(central, ai, "list_devices", place="Balcony")["structuredContent"]["devices"][0]["id"]
         waiting = tool(central, ai, "control_device", device_id=plug, capability="switch", set={"on": True})["structuredContent"]
         self.assertEqual(waiting["status"], "waiting_for_approval")
         request_id = waiting["request_id"]
@@ -129,8 +129,8 @@ class McpTest(unittest.TestCase):
         self.assertEqual(rpc(central, control, "tools/list")[1]["code"], "ai_token_required")
 
     def read_only(self, central):
-        asking = central.ai_token("Csak kérdez", read_only=True)
-        lamp = tool(central, asking, "list_devices", query="lámpa")["structuredContent"]["devices"][0]["id"]
+        asking = central.ai_token("Only asks", read_only=True)
+        lamp = tool(central, asking, "list_devices", query="lamp")["structuredContent"]["devices"][0]["id"]
         refused = tool(central, asking, "control_device", device_id=lamp, capability="light", set={"on": False})
         self.assertEqual(refused["structuredContent"]["error"], "ai_read_only")
         self.assertFalse(tool(central, asking, "get_device", device_id=lamp)["isError"])
@@ -140,7 +140,7 @@ class McpTest(unittest.TestCase):
         camera = tool(central, ai, "list_devices", kind="camera")["structuredContent"]["devices"][0]["id"]
         refused = tool(central, ai, "get_camera_picture", device_id=camera)["structuredContent"]
         self.assertEqual((refused["error"], refused["rule"]["why"]), ("ai_denied", "connection"))
-        seeing = central.ai_token("Lát", camera=True)
+        seeing = central.ai_token("Sees", camera=True)
         refused = tool(central, seeing, "get_camera_picture", device_id=camera)["structuredContent"]
         self.assertEqual(refused["rule"]["why"], "level")  # by default an AI may not see a camera's picture
         central.call("/api/ai/policy", {"target": "one", "device_id": "cam", "channel": 1, "capability": "camera#1:picture",
@@ -151,13 +151,13 @@ class McpTest(unittest.TestCase):
         self.assertTrue(picture["content"][0]["data"].startswith("iVBOR"))
         self.assertTrue(tool(central, ai, "get_camera_picture", device_id=camera)["isError"])  # still not without its say
         # A simulated device (a driver's mock): the AI is told in the list and in every command's answer.
-        plug = next(item for item in tool(central, ai, "list_devices")["structuredContent"]["devices"] if item["name"] == "Erkély aljzat")
+        plug = next(item for item in tool(central, ai, "list_devices")["structuredContent"]["devices"] if item["name"] == "Balcony socket")
         self.assertTrue(plug["simulated"])
         told = tool(central, ai, "control_device", device_id=plug["id"], capability="switch", set={"on": True})["structuredContent"]
         self.assertTrue(told["simulated"])
         self.assertIn(LAMP_SIMULATED_NOTE, told["note"])
         self.assertNotIn("real", tool(central, ai, "get_device", device_id=plug["id"])["structuredContent"]["device"])
-        lamp = next(item for item in tool(central, ai, "list_devices")["structuredContent"]["devices"] if item["name"] == "Nappali lámpa")
+        lamp = next(item for item in tool(central, ai, "list_devices")["structuredContent"]["devices"] if item["name"] == "Café lamp")
         self.assertNotIn("simulated", lamp)
         # Turning it: get_device tells how (a camera moving in steps takes the relative mode only), and a wrong
         # call says what is missing.
@@ -191,7 +191,7 @@ class McpTest(unittest.TestCase):
             path.write_bytes(script)
             lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
                      {"jsonrpc": "2.0", "method": "notifications/initialized"},
-                     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "list_devices", "arguments": {"query": "lámpa"}}}]
+                     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "list_devices", "arguments": {"query": "lamp"}}}]
             for token, expected in ((ai, None), ("gh_" + "x" * 43, "did not accept")):
                 done = subprocess.run([node, str(path)], input="\n".join(json.dumps(line) for line in lines) + "\n",
                                       capture_output=True, text=True, timeout=30,
@@ -200,7 +200,7 @@ class McpTest(unittest.TestCase):
                 self.assertEqual(sorted(answers), [1, 2], done.stderr)  # the notification got no answer
                 if expected is None:
                     self.assertEqual(answers[1]["result"]["serverInfo"]["name"], "george-home")
-                    self.assertEqual(answers[2]["result"]["structuredContent"]["devices"][0]["name"], "Nappali lámpa")
+                    self.assertEqual(answers[2]["result"]["structuredContent"]["devices"][0]["name"], "Café lamp")
                 else:
                     self.assertIn(expected, answers[2]["error"]["message"])
             unreachable = subprocess.run([node, str(path)], input=json.dumps(lines[0]) + "\n", capture_output=True, text=True,
@@ -217,11 +217,11 @@ class ProposalTest(unittest.TestCase):
         with Central(DEVICES) as central:
             ai = central.ai_token()
             self.assertTrue(wait_for(lambda: tool(central, ai, "list_devices")["structuredContent"]["total"] == 4))
-            found = tool(central, ai, "list_devices", query="lampa")["structuredContent"]["devices"][0]
+            found = tool(central, ai, "list_devices", query="cafe")["structuredContent"]["devices"][0]
             lamp = found["id"]
             self.assertTrue(found["controller"])  # where it is, for people
             self.assertEqual(tool(central, ai, "list_devices", place=found["controller"])["structuredContent"]["total"], 4)
-            both = tool(central, ai, "list_devices", query="%s lampa" % found["controller"])["structuredContent"]["devices"]
+            both = tool(central, ai, "list_devices", query="%s cafe" % found["controller"])["structuredContent"]["devices"]
             self.assertEqual([item["id"] for item in both], [lamp])  # every word: the controller's and the name's
             swing = tool(central, ai, "list_devices", kind="swing")["structuredContent"]["devices"][0]["id"]
             plug = tool(central, ai, "list_devices", kind="switch")["structuredContent"]["devices"][0]["id"]
@@ -232,7 +232,7 @@ class ProposalTest(unittest.TestCase):
             wrong = tool(central, ai, "propose_automation", name="Este", trigger={"type": "time", "at": "25:00", "days": list(range(7))},
                          actions=[{"type": "device", "device_id": lamp, "state": {"on": False}}])
             self.assertEqual((wrong["isError"], wrong["structuredContent"]["error"]), (True, "invalid_time"))
-            proposed = tool(central, ai, "propose_automation", name="Este lámpa le",
+            proposed = tool(central, ai, "propose_automation", name="Evening lamp off",
                             trigger={"type": "time", "at": "22:00", "days": list(range(7))},
                             actions=[{"type": "device", "device_id": lamp, "state": {"on": False}}])["structuredContent"]
             self.assertEqual(proposed["status"], "waiting_for_approval")
@@ -244,13 +244,13 @@ class ProposalTest(unittest.TestCase):
             done = central.call("/api/ai/approvals/decide", {"id": proposed["request_id"], "approve": True})[1]["approval"]
             self.assertEqual(done["status"], "executed")
             saved = central.call("/api/automations")[1]["automations"]
-            self.assertEqual((saved[0]["name"], saved[0]["ai_source"], saved[0]["trigger"]["at"]), ("Este lámpa le", "Claude", "22:00"))
+            self.assertEqual((saved[0]["name"], saved[0]["ai_source"], saved[0]["trigger"]["at"]), ("Evening lamp off", "Claude", "22:00"))
             automation_id = saved[0]["id"]
 
             # The AI reads it with v1 ids, proposes a change; the user edits it before saving.
             seen = tool(central, ai, "get_automation", automation_id=automation_id)["structuredContent"]["automation"]
             self.assertEqual(seen["actions"][0]["device_id"], lamp)
-            changed = tool(central, ai, "propose_automation", automation_id=automation_id, name="Este lámpa le",
+            changed = tool(central, ai, "propose_automation", automation_id=automation_id, name="Evening lamp off",
                            trigger={"type": "time", "at": "23:00", "days": [0, 1, 2, 3, 4]}, actions=seen["actions"])["structuredContent"]
             edited = central.call("/api/ai/approvals")[1]["pending"][0]["summary"]["draft"]
             edited["trigger"]["at"] = "23:30"
@@ -274,7 +274,7 @@ class ProposalTest(unittest.TestCase):
             # Refused: a device denied to an AI, a read-only connection, the admins' switch off.
             denied = tool(central, ai, "propose_scene", name="Hinta", actions=[{"type": "device", "device_id": swing, "state": {"on": True}}])
             self.assertEqual(denied["structuredContent"]["error"], "ai_denied")
-            asking = central.ai_token("Csak kérdez", read_only=True)
+            asking = central.ai_token("Only asks", read_only=True)
             self.assertEqual(tool(central, asking, "propose_scene", name="X", actions=[])["structuredContent"]["error"], "ai_read_only")
             self.assertEqual(central.call("/api/ai/options", {"propose": False})[0], 200)
             off = tool(central, ai, "propose_scene", name="Mozi", actions=[{"type": "device", "device_id": lamp, "state": {"on": False}}])

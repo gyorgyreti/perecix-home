@@ -99,7 +99,7 @@ class MockProxy(MockDevice):
         self.mac = mac_text(int.from_bytes(b"\x24\x6f" + digest[:4], "big"))  # an Espressif-like address
         self.limit = 3
         self.nearby = {}            # address -> StripNearby, in range
-        self.away = {}              # out of range (Szimuláció)
+        self.away = {}              # out of range (Simulation)
         strip = StripNearby(mac_text(int.from_bytes(b"\xbe\x16" + digest[4:8], "big")))
         self.nearby[strip.address] = strip
         self.connected = {}         # address -> {"notify": set(handles), "cccd": {handle: bytes}}

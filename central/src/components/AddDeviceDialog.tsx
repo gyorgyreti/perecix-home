@@ -812,7 +812,7 @@ function easyFirst(items: DiscoveredDevice[]) {
   return items.map((item, index) => ({ item, index })).sort((a, b) => rank(a.item) - rank(b.item) || a.index - b.index).map(entry => entry.item);
 }
 
-/** A row whose button is the long one ("Csatlakoztatás lépésenként", a handover): it keeps more room on the right. */
+/** A row whose button is the long one ("Connect step by step", a handover): it keeps more room on the right. */
 function wideAction(item: DiscoveredDevice) {
   return !item.device_id && !item.pairing && item.supported && (!item.key_known || !!item.managed_by);
 }

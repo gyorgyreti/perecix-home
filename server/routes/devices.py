@@ -24,7 +24,7 @@ from server.routes import first, get, post
 ANALYTICS_RANGES = ("24h", "7d", "30d")
 APP_ICON = re.compile(r"https://[^\s\"'<>]{1,300}")  # an own app button's picture (as Home Assistant's app list)
 APP_ID = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+|[a-z][a-z0-9+.-]{1,20}:\S{1,280}")
-NO_CONTROLLER = {"error": "A vezérlő nem található", "code": "unknown_controller"}
+NO_CONTROLLER = {"error": "The controller was not found.", "code": "unknown_controller"}
 
 
 # ---- the state, commands, live values -------------------------------------------------------------------------------
@@ -168,7 +168,7 @@ def analytics(req, app):
     if failure:
         return req.send(*failure)
     if not reply.get("ok"):
-        return req.send(404, {"error": "Az eszköz nem található", "code": reply.get("error", "unavailable")})
+        return req.send(404, {"error": "The device was not found.", "code": reply.get("error", "unavailable")})
     return req.send(200, reply["data"])
 
 
@@ -387,7 +387,7 @@ def device_name(req, app):
         raise ValueError("Invalid device settings")
     with app.lock, app.db:
         if not _known_device(app, target, device_id):
-            return req.send(404, {"error": "Az eszköz nem található"})
+            return req.send(404, {"error": "The device was not found."})
         app.db.execute("""INSERT INTO device_settings (target, device_id, name) VALUES (?, ?, ?)
             ON CONFLICT(target, device_id) DO UPDATE SET name = excluded.name""", (target, device_id, name))
     app.changed()
@@ -406,7 +406,7 @@ def device_labels(req, app):
     device = next((item for edge in app.controllers_state()["edges"] if edge["id"] == target for item in edge["devices"]
                    if item["id"] == device_id), None)
     if device is None:
-        return req.send(404, {"error": "Az eszköz nem található", "code": "unknown_device"})
+        return req.send(404, {"error": "The device was not found.", "code": "unknown_device"})
     known = {channel["index"] for channel in device["channels"]} if isinstance(device.get("channels"), list) else {1}
     rows = []
     for item in channels:
@@ -453,7 +453,7 @@ def device_apps(req, app):
               **({"icon": item["icon"].strip()} if item.get("icon") else {})} for item in apps]
     with app.lock, app.db:
         if not _known_device(app, target, device_id):
-            return req.send(404, {"error": "Az eszköz nem található"})
+            return req.send(404, {"error": "The device was not found."})
         app.db.execute("""INSERT INTO device_apps (target, device_id, apps) VALUES (?, ?, ?)
             ON CONFLICT(target, device_id) DO UPDATE SET apps = excluded.apps""", (target, device_id, json.dumps(clean)))
     app.changed()
@@ -475,7 +475,7 @@ def device_camera_layout(req, app):
     device = next((item for edge in app.controllers_state()["edges"] if edge["id"] == target for item in edge["devices"]
                    if item["id"] == device_id), None)
     if device is None:
-        return req.send(404, {"error": "Az eszköz nem található", "code": "unknown_device"})
+        return req.send(404, {"error": "The device was not found.", "code": "unknown_device"})
     lenses = {channel["index"] for channel in device.get("channels") or [] if isinstance(channel, dict)
               and any(isinstance(item, dict) and item.get("type") == "camera" for item in channel.get("capabilities") or [])}
     clean = None if layout is None else clean_layout(layout, lenses)
@@ -502,7 +502,7 @@ def delete_device(req, app):
         return req.send(200, app.directory.remove(target, req.data["device_id"]))
     with app.lock:
         known = target in app.edge_ids
-    return req.send(404, {"error": "A vezérlő nem található." if not known else "Az eszköz nem található."})
+    return req.send(404, {"error": "The controller was not found." if not known else "The device was not found."})
 
 
 # ---- controllers ----------------------------------------------------------------------------------------------------
@@ -577,9 +577,9 @@ def rename_controller(req, app):
     if not isinstance(controller_id, str):
         raise ValueError("Invalid controller ID")
     if controller_id in app.fixed_edge_ids and controller_id not in app.real_edge_ids:
-        return req.send(403, {"error": "A rögzített mock vezérlő nem nevezhető át.", "code": "fixed"})
+        return req.send(403, {"error": "The fixed mock controller cannot be renamed.", "code": "fixed"})
     if controller_id not in app.edge_ids:
-        return req.send(404, {"error": "A vezérlő nem található"})
+        return req.send(404, {"error": "The controller was not found."})
     with app.lock, app.db:
         app.db.execute("""INSERT INTO controller_names (id, name) VALUES (?, ?)
             ON CONFLICT(id) DO UPDATE SET name = excluded.name""", (controller_id, name))
@@ -597,15 +597,15 @@ def delete_controller(req, app):
         raise ValueError("Invalid target")
     with app.lock:
         if controller_id not in app.edge_ids:
-            return req.send(404, {"error": "A vezérlő nem található."})
+            return req.send(404, {"error": "The controller was not found."})
         if controller_id in app.fixed_edge_ids:
-            return req.send(403, {"error": "A rögzített mock vezérlő nem törölhető.", "code": "fixed"})
+            return req.send(403, {"error": "The fixed mock controller cannot be deleted.", "code": "fixed"})
         created = app.db.execute("SELECT 1 FROM simulated_controllers WHERE id = ?", (controller_id,)).fetchone()
         managed = app.db.execute("SELECT COUNT(*) FROM real_devices WHERE target = ?", (controller_id,)).fetchone()[0]
     if not created:
-        return req.send(403, {"error": "Ez a vezérlő nem törölhető.", "code": "fixed"})
+        return req.send(403, {"error": "This controller cannot be deleted.", "code": "fixed"})
     if managed:
-        return req.send(409, {"error": "A vezérlő még kezel eszközöket: előbb add át vagy távolítsd el őket.",
+        return req.send(409, {"error": "The controller still has devices: hand them over or remove them first.",
                               "code": "has_devices"})
     with app.lock:
         with app.db:

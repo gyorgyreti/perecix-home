@@ -170,7 +170,7 @@ a központ a saját engedélyező szervere (`/.well-known/oauth-authorization-se
 `/oauth/token`, `/oauth/register`). Csak ismert AI-appok visszatérési címét fogadja el (`KNOWN_APPS`: a Claude
 visszahívási címe; helyi cím a felhasználó gépén futó programnak), dinamikus regisztrációval vagy a gyártó saját
 oldalán lévő kliensleíróval (client ID metadata document); csak PKCE S256. A `/oauth/authorize` a kérést tíz percig
-tartja, és a böngészőt az engedélyező oldalra küldi (`#/ai-engedely/<id>`): a belépett felhasználó látja az appot,
+tartja, és a böngészőt az engedélyező oldalra küldi (`#/ai-access/<id>`): a belépett felhasználó látja az appot,
 hová tér vissza és a jogokat (a varázsló választása az ajánlott), és engedélyezi vagy nem. Az egyszer használható kód
 (öt perc) hozzáférési tokenre (egy óra) és megújító tokenre (30 nap, minden használatkor új; egy régi újra
 használva megszünteti a kapcsolatot) cserélhető. Maga a kapcsolat egy AI-token (`options.via = "oauth"`): a többivel

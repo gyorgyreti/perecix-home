@@ -79,7 +79,7 @@
     "wifi": {
      "sta_ip": "192.168.0.80",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -162,14 +162,14 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
    "config": {
     "cover:0": {
      "id": 0,
-     "name": "Nappali redőny"
+     "name": "Living room blind"
     },
     "input:0": {
      "id": 0,
@@ -224,7 +224,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -277,14 +277,14 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
    "config": {
     "light:0": {
      "id": 0,
-     "name": "Nappali mennyezet"
+     "name": "Living room ceiling"
     },
     "input:0": {
      "id": 0,
@@ -343,7 +343,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -420,7 +420,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -476,7 +476,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -524,7 +524,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -532,7 +532,7 @@
     "input:0": {
      "id": 0,
      "type": "switch",
-     "name": "Ajtó"
+     "name": "Door"
     },
     "input:1": {
      "id": 1,
@@ -620,7 +620,7 @@
      "last_update_ts": 1764000000
     },
     "text:200": {
-     "value": "Szia",
+     "value": "Hello",
      "source": "init",
      "last_update_ts": 1764000000
     },
@@ -638,7 +638,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     },
     "boolean:202": {
@@ -666,17 +666,17 @@
     },
     "script:1": {
      "id": 1,
-     "name": "Éjszakai lekapcsolás",
+     "name": "Night switch-off",
      "enable": true
     },
     "script:2": {
      "id": 2,
-     "name": "Szellőztetés",
+     "name": "Ventilating",
      "enable": false
     },
     "boolean:200": {
      "id": 200,
-     "name": "Vendégmód",
+     "name": "Guest mode",
      "persisted": true,
      "meta": {
       "ui": {
@@ -686,7 +686,7 @@
     },
     "boolean:201": {
      "id": 201,
-     "name": "Ajtó nyitva",
+     "name": "Door open",
      "meta": {
       "ui": {
        "view": "label"
@@ -695,7 +695,7 @@
     },
     "number:200": {
      "id": 200,
-     "name": "Célhőmérséklet",
+     "name": "Target temperature",
      "min": 15,
      "max": 30,
      "meta": {
@@ -708,7 +708,7 @@
     },
     "number:201": {
      "id": 201,
-     "name": "Késleltetés",
+     "name": "Delay",
      "min": 0,
      "max": 3600,
      "meta": {
@@ -720,7 +720,7 @@
     },
     "text:200": {
      "id": 200,
-     "name": "Üzenet",
+     "name": "Message",
      "max_len": 100,
      "meta": {
       "ui": {
@@ -730,11 +730,11 @@
     },
     "enum:200": {
      "id": 200,
-     "name": "Üzemmód",
+     "name": "Mode",
      "options": [
       "eco",
       "comfort",
-      "Távol"
+      "Café"
      ],
      "meta": {
       "ui": {
@@ -744,7 +744,7 @@
     },
     "button:200": {
      "id": 200,
-     "name": "Csengő"
+     "name": "Doorbell"
     },
     "boolean:202": {
      "id": 202,
@@ -800,7 +800,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -867,7 +867,7 @@
     "wifi": {
      "sta_ip": "192.168.0.81",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61
     }
    },
@@ -921,7 +921,7 @@
     "wifi": {
      "sta_ip": "192.168.0.82",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -60
     }
    },
@@ -979,7 +979,7 @@
     "wifi": {
      "sta_ip": "192.168.0.82",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -60
     }
    },
@@ -1068,24 +1068,24 @@
     "wifi": {
      "sta_ip": "192.168.0.82",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -60
     }
    },
    "config": {
     "bthomedevice:200": {
      "id": 200,
-     "name": "Hálószoba H&T",
+     "name": "Bedroom H&T",
      "addr": "7c:c6:b6:00:00:01"
     },
     "bthomedevice:201": {
      "id": 201,
-     "name": "BLU gomb",
+     "name": "BLU button",
      "addr": "7c:c6:b6:00:00:02"
     },
     "bthomedevice:202": {
      "id": 202,
-     "name": "Bejárati ajtó",
+     "name": "Front door",
      "addr": "7c:c6:b6:00:00:03"
     },
     "bthomesensor:200": {
@@ -1118,7 +1118,7 @@
     },
     "blutrv:200": {
      "id": 200,
-     "name": "Nappali radiátor"
+     "name": "Living room radiator"
     }
    }
   },
@@ -1135,7 +1135,7 @@
    "status": {
     "wifi_sta": {
      "connected": true,
-     "ssid": "Otthon",
+     "ssid": "Home",
      "ip": "192.168.0.90",
      "rssi": -63
     },
@@ -1213,7 +1213,7 @@
     "mode": "relay",
     "relays": [
      {
-      "name": "Konyha"
+      "name": "Kitchen"
      },
      {
       "name": null
@@ -1234,7 +1234,7 @@
    "status": {
     "wifi_sta": {
      "connected": true,
-     "ssid": "Otthon",
+     "ssid": "Home",
      "ip": "192.168.0.90",
      "rssi": -63
     },
@@ -1299,7 +1299,7 @@
     "mode": "roller",
     "rollers": [
      {
-      "name": "Nappali redőny",
+      "name": "Living room blind",
       "positioning": true
      }
     ]
@@ -1318,7 +1318,7 @@
    "status": {
     "wifi_sta": {
      "connected": true,
-     "ssid": "Otthon",
+     "ssid": "Home",
      "ip": "192.168.0.90",
      "rssi": -63
     },
@@ -1394,7 +1394,7 @@
    "status": {
     "wifi_sta": {
      "connected": true,
-     "ssid": "Otthon",
+     "ssid": "Home",
      "ip": "192.168.0.90",
      "rssi": -63
     },
@@ -1444,7 +1444,7 @@
    "status": {
     "wifi_sta": {
      "connected": true,
-     "ssid": "Otthon",
+     "ssid": "Home",
      "ip": "192.168.0.90",
      "rssi": -63
     },
@@ -1507,7 +1507,7 @@
    "status": {
     "wifi_sta": {
      "connected": true,
-     "ssid": "Otthon",
+     "ssid": "Home",
      "ip": "192.168.0.90",
      "rssi": -63
     },
@@ -1546,10 +1546,10 @@
     "name": null,
     "inputs": [
      {
-      "name": "Előszoba"
+      "name": "Hall"
      },
      {
-      "name": "Garázs"
+      "name": "Garage"
      },
      {
       "name": null
@@ -1711,7 +1711,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -1823,7 +1823,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -1957,7 +1957,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -2030,7 +2030,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -2054,7 +2054,7 @@
     "input:1": {
      "id": 1,
      "type": "analog",
-     "name": "Esővíztartály",
+     "name": "Rainwater tank",
      "enable": true,
      "xpercent": {
       "expr": "x*10",
@@ -2064,7 +2064,7 @@
     "input:2": {
      "id": 2,
      "type": "count",
-     "name": "Vízóra",
+     "name": "Water meter",
      "enable": true,
      "xcounts": {
       "expr": "x/1000",
@@ -2077,7 +2077,7 @@
     },
     "voltmeter:100": {
      "id": 100,
-     "name": "Kút nyomása",
+     "name": "Well pressure",
      "xvoltage": {
       "expr": "x/2",
       "unit": "bar"
@@ -2142,7 +2142,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -2154,7 +2154,7 @@
     },
     "em1:0": {
      "id": 0,
-     "name": "Fogyasztás"
+     "name": "Consumption"
     },
     "em1:1": {
      "id": 1,
@@ -2206,7 +2206,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -2256,7 +2256,7 @@
     "wifi": {
      "sta_ip": "192.168.0.83",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -58
     }
    },
@@ -2267,7 +2267,7 @@
     },
     "presencezone:200": {
      "id": 200,
-     "name": "Szoba",
+     "name": "Room",
      "enable": true
     },
     "presencezone:201": {
@@ -2354,7 +2354,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -2545,7 +2545,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -2718,7 +2718,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -2888,7 +2888,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -3041,7 +3041,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -3225,7 +3225,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -3297,7 +3297,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -3347,7 +3347,7 @@
     "wifi": {
      "sta_ip": "192.168.0.84",
      "status": "got ip",
-     "ssid": "Otthon",
+     "ssid": "Home",
      "rssi": -61,
      "bssid": "02:00:00:00:00:01"
     }
@@ -3358,11 +3358,11 @@
     },
     "ircode:0": {
      "id": 0,
-     "name": "TV be / ki"
+     "name": "TV on / off"
     },
     "ircode:1": {
      "id": 1,
-     "name": "Klíma 22 °C"
+     "name": "AC 22 °C"
     }
    }
   }

@@ -255,36 +255,36 @@ def _main_kinds(channels):
             if not isinstance(item, dict) or item.get("category", "main") != "main":
                 continue
             kind = str(item.get("type") or "")
-            found.add("mér" if kind.startswith("sensor") or kind == "power_meter"
-                      else "gombeseményt ad" if kind == "event" else "állapotot jelez" if kind in ("binary", "text", "number", "enum")
+            found.add("measures" if kind.startswith("sensor") or kind == "power_meter"
+                      else "sends button events" if kind == "event" else "reports a state" if kind in ("binary", "text", "number", "enum")
                       else None)
-    return [word for word in ("mér", "állapotot jelez", "gombeseményt ad") if word in found]
+    return [word for word in ("measures", "reports a state", "sends button events") if word in found]
 
 
 def scene_reason(channels):
-    """Why a scene has nothing to set on a device ("nem értelmezhető"): what it does instead, in short."""
+    """Why a scene has nothing to set on a device ("not applicable"): what it does instead, in short."""
     words = _main_kinds(_channels({"channels": channels}))
-    return "nincs mit kapcsolni rajta" + (", csak " + " és ".join(words) if words else "")
+    return "nothing to switch on it" + (", it only " + " and ".join(words) if words else "")
 
 
 def scene_support(kind, channels):
-    """Whether a device of this kind and channel model can be in a scene: "van" (its main state, or any main setting
-    or button through a "setting" row: a cover's position, a vacuum's start), "nem értelmezhető" (nothing to set: a
-    sensor, a button; scene_reason tells why). ("nincs" is no longer given: every writable main capability can be
+    """Whether a device of this kind and channel model can be in a scene: "yes" (its main state, or any main setting
+    or button through a "setting" row: a cover's position, a vacuum's start), "not applicable" (nothing to set: a
+    sensor, a button; scene_reason tells why). ("no" is no longer given: every writable main capability can be
     set by a scene, AUT-H4.)"""
     channels = sorted(_channels({"channels": channels}), key=lambda channel: channel["index"])
-    return "van" if _writable(channels, main_only=True) else "nem értelmezhető"
+    return "yes" if _writable(channels, main_only=True) else "not applicable"
 
 
 def automation_support(kind, channels):
-    """Whether everything of a device of this kind and channel model reaches automations (the KÉSZ-lista's point
+    """Whether everything of a device of this kind and channel model reaches automations (the done list's point
     4): every writable property and action as an action (a device action or a setting), every main reading and
-    every channel's main state as a trigger, every event as a trigger -> ("van" | "nincs" | "nem értelmezhető",
-    [what is missing, e.g. "media.launch", "2: switch.on (feltétel)"])."""
+    every channel's main state as a trigger, every event as a trigger -> ("yes" | "no" | "not applicable",
+    [what is missing, e.g. "media.launch", "2: switch.on (condition)"])."""
     catalog = default_catalog()
     channels = sorted(_channels({"channels": channels}), key=lambda channel: channel["index"])
     if not channels:
-        return "nem értelmezhető", []
+        return "not applicable", []
     settable = {(item["channel"], item["capability"], item["instance"], item["property"] or item["action"])
                 for item in settable_features({"channels": channels})}
     watchable = {(item["channel"], item["capability"], item["instance"])
@@ -317,13 +317,13 @@ def automation_support(kind, channels):
                 continue
             base = instance.type.split(":")[0]
             if instance.type == "event":
-                anything = True  # every event starts automations ("Gombnyomás")
+                anything = True  # every event starts automations ("Button press")
             elif base in UNWATCHED:
                 continue
             else:
                 anything = anything or base in ("sensor", "power_meter", "binary")
                 if (channel["index"], instance.type, instance.instance) not in watchable:
-                    missing.append("%s%s (feltétel)" % (where, instance.type))
+                    missing.append("%s%s (condition)" % (where, instance.type))
     if not anything:
-        return "nem értelmezhető", []
-    return ("nincs" if missing else "van"), missing
+        return "not applicable", []
+    return ("no" if missing else "yes"), missing

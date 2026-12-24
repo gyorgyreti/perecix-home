@@ -17,7 +17,7 @@ from drivers.tuya.driver import TuyaDriver  # noqa: E402
 from drivers.tuya.mock import PLAIN_PLUG, MockTuyaConnection, MockTuyaDevice  # noqa: E402
 
 FOLDER = ROOT / "drivers" / "tuya"
-DEVICE = {"id": "d-plug", "name": "Karácsonyfa", "address": "bf0123456789abcdefgh", "ip": "192.168.0.50",
+DEVICE = {"id": "d-plug", "name": "Christmas tree", "address": "bf0123456789abcdefgh", "ip": "192.168.0.50",
           "key": "0123456789abcdef", "version": "3.3", "product": "keyjup78v54myhan"}
 SWITCH = Address("d-plug", 1, "switch")
 

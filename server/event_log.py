@@ -1,4 +1,4 @@
-"""The event log (Eseménynapló): who did what and when – device commands, settings, accounts, the admin's changes,
+"""The event log: who did what and when – device commands, settings, accounts, the admin's changes,
 automations started by their trigger, sign-ins (also the failed ones).
 
 An event is recorded where the central handles a change (central.py: every successful write of the routes in
@@ -122,7 +122,7 @@ class EventLog:
 
     def record(self, kind, action, actor=None, source="ui", ok=True, ip=None, target=None, target_name=None,
                device_id=None, device_name=None, details=None):
-        """One event. `actor`: the user ({"id", "name"}), or a name ("Esti lámpák" automation), or None (system)."""
+        """One event. `actor`: the user ({"id", "name"}), or a name ("Evening lights" automation), or None (system)."""
         if isinstance(actor, dict):
             actor_id, actor_name = actor.get("id"), actor.get("name") or actor.get("email") or actor.get("id")
         else:

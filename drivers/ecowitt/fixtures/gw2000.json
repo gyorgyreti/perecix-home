@@ -102,7 +102,7 @@
     "ch_aisle": [
       {
         "channel": "1",
-        "name": "Hálószoba",
+        "name": "Bedroom",
         "temp": "20.4",
         "unit": "C",
         "humidity": "52%"
@@ -135,7 +135,7 @@
     "ch_leak": [
       {
         "channel": "1",
-        "name": "Mosógép",
+        "name": "Washing machine",
         "status": "Normal"
       }
     ],
@@ -203,7 +203,7 @@
     "ch_leaf": [
       {
         "channel": "1",
-        "name": "Rózsa",
+        "name": "Rose",
         "humidity": "12%"
       }
     ]

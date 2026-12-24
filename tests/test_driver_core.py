@@ -207,7 +207,7 @@ class SchemaTest(unittest.TestCase):
 class LegacyTest(unittest.TestCase):
     LAMP = {"id": "d-led", "name": "LED", "kind": "lamp", "driver": "triones", "on": True, "online": True,
             "brightness": 60, "color": "#ff0000", "effect": None, "effect_speed": 50}
-    PLUG = {"id": "d-plug", "name": "Aljzat", "kind": "switch", "driver": "tuya", "on": False, "online": True,
+    PLUG = {"id": "d-plug", "name": "Socket", "kind": "switch", "driver": "tuya", "on": False, "online": True,
             "meter": {"power_w": 12.5, "voltage_v": 231.0, "current_ma": 54}}
     TV = {"id": "d-tv", "name": "TV", "kind": "tv", "driver": "androidtv", "on": True, "volume": 12, "muted": False,
           "app": "youtube", "input": None, "state_source": "reported"}
@@ -486,7 +486,7 @@ class CheckCommandTest(unittest.TestCase):
 class ChannelModelTest(unittest.TestCase):
     """A device that brings its own channels (e.g. a 2-relay Shelly) through the shared rules."""
     DEVICE = {"id": "d-2pm", "kind": "switch", "driver": "shelly", "on": True, "online": True, "channels": [
-        {"index": 1, "name": "Lámpa", "capabilities": [{"type": "switch", "category": "main", "state": {"on": True}},
+        {"index": 1, "name": "Lamp", "capabilities": [{"type": "switch", "category": "main", "state": {"on": True}},
                                                        {"type": "power_meter", "category": "main", "state": {"power": 4.2}}]},
         {"index": 2, "capabilities": [{"type": "switch", "category": "main", "state": {"on": False}}]}]}
 
@@ -494,7 +494,7 @@ class ChannelModelTest(unittest.TestCase):
         model = legacy.describe(self.DEVICE)
         self.assertEqual([(channel.index, [item.type for item in channel.capabilities]) for channel in model.channels],
                          [(1, ["switch", "power_meter"]), (2, ["switch"])])
-        self.assertEqual(model.channels[0].name, "Lámpa")
+        self.assertEqual(model.channels[0].name, "Lamp")
 
     def test_any_channel_gets_a_capability_command(self):
         command = legacy.to_command(self.DEVICE, Address("d-2pm", 2, "switch"), {"on": True})

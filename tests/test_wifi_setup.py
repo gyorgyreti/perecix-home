@@ -21,8 +21,8 @@ sys.path.insert(0, str(ROOT))
 from boot.wifi import radio, server, setup  # noqa: E402
 
 BUILT = ROOT / "boot" / "wifi" / "page" / "dist"
-HOME = {"ssid": "Otthon", "signal": 80, "secured": True, "supported": True, "sae": False}
-CHOICE = {"ssid": "Otthon", "password": "jo-jelszo", "country": "HU", "hidden": False}
+HOME = {"ssid": "Home", "signal": 80, "secured": True, "supported": True, "sae": False}
+CHOICE = {"ssid": "Home", "password": "good-password", "country": "HU", "hidden": False}
 
 
 class Radio:
@@ -101,8 +101,8 @@ class RunTest(unittest.TestCase):
     def test_a_wrong_password_opens_it_again_with_the_reason_and_the_right_one_ends_it(self):
         machine = Radio(answers=["wrong_password", None])
         self.assertEqual(self.run_setup(machine), "joined")
-        self.assertEqual(machine.did, ["on"] + ["scan", "open", "close", "join Otthon"] * 2)
-        self.assertEqual(Page.seen, [(None, None), ("wrong_password", "Otthon")])
+        self.assertEqual(machine.did, ["on"] + ["scan", "open", "close", "join Home"] * 2)
+        self.assertEqual(Page.seen, [(None, None), ("wrong_password", "Home")])
 
     def test_it_never_opens_when_the_home_is_somebodys_or_has_a_network(self):
         self.users(1)
@@ -139,14 +139,14 @@ class RunTest(unittest.TestCase):
 
 class NetworkManagerTest(unittest.TestCase):
     def test_the_list_of_networks(self):
-        found = radio.networks_in("Otthon:60:WPA2\nOtthon:82:WPA2 WPA3\nA\\:B \\\\ c:40:WPA3\n:90:WPA2\nCég:70:WPA2 802.1X\n"
-                                  "Vendég:30:\nPerecix-1A2B:99:\nRégi:20:WEP\n", "Perecix-1A2B")
+        found = radio.networks_in("Home:60:WPA2\nHome:82:WPA2 WPA3\nA\\:B \\\\ c:40:WPA3\n:90:WPA2\nCompany:70:WPA2 802.1X\n"
+                                  "Guest:30:\nPerecix-1A2B:99:\nOld:20:WEP\n", "Perecix-1A2B")
         self.assertEqual([(item["ssid"], item["signal"], item["secured"], item["supported"], item["sae"]) for item in found], [
-            ("Otthon", 82, True, True, False), ("Cég", 70, True, False, False), ("A:B \\ c", 40, True, True, True),
-            ("Vendég", 30, False, True, False), ("Régi", 20, True, False, False)])
+            ("Home", 82, True, True, False), ("Company", 70, True, False, False), ("A:B \\ c", 40, True, True, True),
+            ("Guest", 30, False, True, False), ("Old", 20, True, False, False)])
 
     def test_an_open_network_never_takes_the_place_of_a_protected_one(self):
-        for listing in ("Otthon:40:WPA2\nOtthon:99:\n", "Otthon:99:\nOtthon:40:WPA2\n"):
+        for listing in ("Home:40:WPA2\nHome:99:\n", "Home:99:\nHome:40:WPA2\n"):
             self.assertEqual([(item["secured"], item["signal"]) for item in radio.networks_in(listing)], [(True, 40)])
 
     def test_why_it_was_not_joined(self):
@@ -189,7 +189,7 @@ class PageTest(unittest.TestCase):
         good = partial(dict, CHOICE)
         self.assertEqual(server.clean_choice(good(extra=1), ["HU"]), CHOICE)
         self.assertEqual(server.clean_choice(good(password=""), ["HU"])["password"], "")
-        for wrong in (good(ssid=""), good(ssid="á" * 17), good(ssid="a\nb"), good(ssid=1), good(password="rovid"), good(password="x" * 64),
+        for wrong in (good(ssid=""), good(ssid="á" * 17), good(ssid="a\nb"), good(ssid=1), good(password="short"), good(password="x" * 64),
                       good(password="ékezetes1"), good(country="XX"), good(country=None)):
             with self.assertRaises(ValueError):
                 server.clean_choice(wrong, ["HU"])
@@ -201,7 +201,7 @@ class PageTest(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/api/state", timeout=5) as answer:
             state = json.load(answer)
         said = subprocess.run(["node", "--input-type=module", "-e", script, state["key"]], capture_output=True, text=True, check=True).stdout
-        self.assertNotIn("jo-jelszo", said)
+        self.assertNotIn("good-password", said)
         with self.assertRaises(ValueError):
             server.Sealing().open(json.loads(said))
         self.assertEqual(self.post(json.loads(said)), 202)

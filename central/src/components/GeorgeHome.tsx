@@ -62,25 +62,25 @@ interface GeorgeHomeProps {
 // The network map (with its graph library) loads only when someone opens it.
 const NetworkMap = lazy(() => import('./NetworkMap'));
 
-const DEVICE_ROUTE = '#/eszkoz/';
-const CONTROLLER_ROUTE = '#/vezerlo/';
-const SETTINGS_ROUTE = '#/beallitasok';
-const REGISTER_ROUTE = '#/regisztracio';
+const DEVICE_ROUTE = '#/device/';
+const CONTROLLER_ROUTE = '#/controller/';
+const SETTINGS_ROUTE = '#/settings';
+const REGISTER_ROUTE = '#/register';
 /** An AI app's sign-in (the central's /oauth/authorize sends the browser here). */
-const AI_SIGN_IN_ROUTE = '#/ai-engedely/';
+const AI_SIGN_IN_ROUTE = '#/ai-access/';
 const LANGUAGE_KEY = 'george-home-language';
 
 type Route = { page: 'device'; target: string; deviceId: string; tab: FullViewTab } | { page: 'controller'; target: string } | { page: 'settings' }
   | { page: 'admin'; admin: AdminRoute } | { page: 'automation'; view: AutomationView } | { page: 'screens'; screens: ScreensRoute } | { page: 'api'; device?: string } | { page: 'aiSignIn'; id: string } | undefined;
 
 /** Address part of the full view's tabs; the control tab has none. */
-const TAB_PATHS: Record<FullViewTab, string> = { control: '', analytics: 'analitika', settings: 'beallitasok' };
+const TAB_PATHS: Record<FullViewTab, string> = { control: '', analytics: 'analytics', settings: 'settings' };
 
 function deviceHash(target: string, deviceId: string, tab: FullViewTab = 'control') {
   return `${DEVICE_ROUTE}${encodeURIComponent(target)}/${encodeURIComponent(deviceId)}${TAB_PATHS[tab] ? `/${TAB_PATHS[tab]}` : ''}`;
 }
 
-/** "#/eszkoz/<target>/<device id>[/analitika|/beallitasok]" or "#/beallitasok"; anything else is the overview. */
+/** "#/device/<target>/<device id>[/analytics|/settings]" or "#/settings"; anything else is the overview. */
 function readRoute(): Route {
   if (location.hash === SETTINGS_ROUTE) return { page: 'settings' };
   if (location.hash.startsWith(AI_SIGN_IN_ROUTE)) return { page: 'aiSignIn', id: decodeURIComponent(location.hash.slice(AI_SIGN_IN_ROUTE.length)) };
@@ -153,14 +153,14 @@ type Group = Controller & { target: string };
 type DeleteRequest = { kind: 'controller'; id: string; name: string } | { kind: 'device'; target: string; id: string; name: string };
 type OrderOverride = { location_order?: string[]; device_order: Record<string, string[]> };
 
-/** The dev stack's own machine (DEV, `edge-dev`): its built-in Hungarian name in the UI's language. A name the
+/** The dev stack's own machine (DEV, `edge-dev`): its built-in English name in the UI's language. A name the
  * admin gave it is kept as given. */
 const DEV_MACHINE = { id: 'edge-dev', hu: 'Fejlesztői gép', en: 'Dev machine' };
 function devMachineName<T>(state: T, language: string): T {
   const edges = (state as { edges?: { id: string; name?: string }[] } | undefined)?.edges;
-  if (language === 'hu' || !Array.isArray(edges)) return state;
-  return { ...state, edges: edges.map(edge => edge.id === DEV_MACHINE.id && edge.name === DEV_MACHINE.hu
-    ? { ...edge, name: DEV_MACHINE.en } : edge) } as T;
+  if (language !== 'hu' || !Array.isArray(edges)) return state;
+  return { ...state, edges: edges.map(edge => edge.id === DEV_MACHINE.id && edge.name === DEV_MACHINE.en
+    ? { ...edge, name: DEV_MACHINE.hu } : edge) } as T;
 }
 
 export function GeorgeHome({ dataSource }: GeorgeHomeProps) {

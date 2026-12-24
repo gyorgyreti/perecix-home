@@ -17,15 +17,15 @@ import { ScreenView } from './ScreenView';
 import { BackgroundPicker, backgroundOf, useScreens, useTypeText, type RenderTile, type ScreenDeviceOption } from './screenParts';
 
 export const SCREENS_ROUTE = '#/screens';
-export const screenEditHash = (id: string) => `#/screens/${encodeURIComponent(id)}/szerkesztes`;
+export const screenEditHash = (id: string) => `#/screens/${encodeURIComponent(id)}/edit`;
 export const screenViewHash = (id: string) => `#/screen/${encodeURIComponent(id)}`;
 
-/** "#/screens", "#/screens/<id>/szerkesztes" or "#/screen/<id>" (the kiosk view, for a bookmark). */
+/** "#/screens", "#/screens/<id>/edit" or "#/screen/<id>" (the kiosk view, for a bookmark). */
 export type ScreensRoute = { view: 'list' } | { view: 'edit'; id: string } | { view: 'show'; id: string };
 
 export function readScreensRoute(hash: string): ScreensRoute | undefined {
   if (hash === SCREENS_ROUTE) return { view: 'list' };
-  const edit = /^#\/screens\/([^/]+)\/szerkesztes$/.exec(hash);
+  const edit = /^#\/screens\/([^/]+)\/edit$/.exec(hash);
   if (edit) return { view: 'edit', id: decodeURIComponent(edit[1]) };
   const show = /^#\/screen\/([^/]+)$/.exec(hash);
   if (show) return { view: 'show', id: decodeURIComponent(show[1]) };

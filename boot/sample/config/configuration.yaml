@@ -1,7 +1,7 @@
 # The invented home of the test Home Assistant (boot/README.md): no real device, address or person.
 default_config:
 homeassistant:
-  name: Minta otthon
+  name: Sample home
   latitude: 47.0
   longitude: 19.0
   elevation: 100
@@ -11,7 +11,7 @@ homeassistant:
   language: hu
 demo:
 input_boolean:
-  vendegek:
-    name: Vendégek vannak
+  guests:
+    name: Guests are here
 automation: !include automations.yaml
 scene: !include scenes.yaml
