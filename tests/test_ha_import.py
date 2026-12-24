@@ -120,7 +120,7 @@ class ReadBackupTest(unittest.TestCase):
 
     def test_a_file_that_is_no_open_backup_says_what_is_wrong(self):
         good = backup()
-        for code, raw in (("not_a_backup", b""), ("not_a_backup", b"valami" * 1000), ("not_a_backup", tar([("a.txt", b"a")])),
+        for code, raw in (("not_a_backup", b""), ("not_a_backup", b"something" * 1000), ("not_a_backup", tar([("a.txt", b"a")])),
                           ("not_a_backup", good[:2000]), ("encrypted_backup", backup(about={"protected": True})),
                           ("encrypted_backup", backup(inner=b"SecureTar" + bytes(range(256)) * 40)),
                           ("no_home_in_backup", tar([("backup.json", b"{}")])),

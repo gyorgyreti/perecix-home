@@ -85,28 +85,28 @@ mock) and the driver on every model.
 - Each `MOCK_DEVICES` entry is added **from the UI** as a simulated device, and its check function tries each main
   feature once. The UI runs in Hungarian, so look for controls by their Hungarian labels.
 - `--keep` keeps the stack's folder (its logs) for a look; `--slow 400` without `--headless` lets you watch it.
-- **The simulated network** (`--models "Szimulált hálózat"` in the quick smoke): each `SIMNET_DEVICES` entry is put
+- **The simulated network** (`--models "Simulated network"` in the quick smoke): each `SIMNET_DEVICES` entry is put
   on the simulated network from the add-device dialog, shows in "Most látható" with its "Szimulált" mark and its
   difficulty, and is added through its driver's own pairing, by the entry's last field: `key` (the local key it
   shows), `key35` (the same over the real local link, protocol 3.5), `cloud` (the key from the simulated Tuya cloud),
   `password` (refused first, then the device password), `button` (refused until the bridge's button is pressed),
   `code` (the code on the TV's "screen"), `account` (refused first, then the account the manifest names, or a key
   alone). Each is removed at the end. A driver with a new kind of pairing adds an entry, and a branch when none fits.
-- **The assistant and the own AI** (`--models "Asszisztens és AI"` in the quick smoke; always in the full run): on
+- **The assistant and the own AI** (`--models "Assistant and AI"` in the quick smoke; always in the full run): on
   the simulated plug the assistant's window (a nickname given in the UI, typed commands, a suggestion, "did you
   mean", the device link, a phone), the admins' AI access tab, and on the throwaway stack only (it turns on two-step
   sign-in) an AI token's approval card and the own-AI wizard with a simulated MCP request.
-- **The own AI on the phone** (`--models "Saját AI telefonon"` in the quick smoke; always in the full run): the
+- **The own AI on the phone** (`--models "Own AI on the phone"` in the quick smoke; always in the full run): the
   wizard's phone ways (remote access off: why it is needed; on, answered for the page: the address and the steps),
   and an app signing in (OAuth) with a loopback return address: the consent page, the code, the tokens, an MCP
   request, the connection listed as the phone's.
-- **Voice satellites** (`--models "Hangszatellit"` in the quick smoke; always in the full run): two simulated ones are
+- **Voice satellites** (`--models "Voice satellite"` in the quick smoke; always in the full run): two simulated ones are
   added on the page, a sentence is said to one of them, and only that one answers, about its own room; muting, a broken
   connection, removal.
-- **The assistant's voice** (`--models "Asszisztens hangja"` in the quick smoke; always in the full run): with the
+- **The assistant's voice** (`--models "Assistant's voice"` in the quick smoke; always in the full run): with the
   browser's speech simulated, the cloud recognition's consent, a spoken command carried out and marked, an uncertain
   one put in the box with tips, an answer read out, the voice picker.
-- **The own AI in the chat** (`--models "AI a chatben"` in the quick smoke; always in the full run): the assistant's
+- **The own AI in the chat** (`--models "AI in the chat"` in the quick smoke; always in the full run): the assistant's
   "AI" button set up with a simulated local model (an OpenAI-compatible server in the test), the connection checked,
   both modes and their marks, the AI's action under the AI rules, a Claude app's step shown in the chat.
 - `tests/e2e_devtool.py` starts the Dev Tool's dev server (`npm run dev:devtool`, port 5180) when it is not running.

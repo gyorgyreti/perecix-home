@@ -328,6 +328,14 @@
       "maxLength": 240,
       "description": "In English: what to type as the address when the device is added by address (the add dialog shows it under the field; the Hungarian is strings.hu.json \"address_hint\")."
     },
+    "channels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The channels' English names by their label (e.g. \"th\": \"Thermo-hygrometer {n}\" for \"th:2\"); the Hungarian is strings.hu.json \"channels\"."
+    },
     "account_help": {
       "type": "object",
       "required": [

@@ -88,7 +88,7 @@ the links). Change both together.
 - **The drivers' and models' table** (`docs/meghajtok-allapota.md`) is made by `devtool/python/status_table.py --write`
   from the repository; what only a person knows (tried on a real device, footnotes) is in
   `docs/meghajtok-allapota.json`. Make it again whenever a model, a test or a feature changes (a test checks it).
-  Its "Jelenet" and "Automatizmus" columns come from each model's channel model on its mock
+  Its "Scene" and "Automation" columns come from each model's channel model on its mock
   (`automations.scene_support` / `automation_support`); what automations miss is listed under the table.
   **Every device is followed there, the planned ones too:** a device enters the "A következő eszközök" list of
   `docs/eszkozok-es-funkciok.md` when it is planned (the table's "Tervezett eszközök" part comes from it), and moves

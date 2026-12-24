@@ -87,7 +87,7 @@ a meghajtót fedi le minden modellen.
   fő funkciót egyszer kipróbál. A felület magyarul fut, ezért a vezérlőket a magyar feliratukkal keresd.
 - A `--keep` megtartja a stack mappáját (a naplóit) egy pillantásra; a `--slow 400` `--headless` nélkül lassítva
   mutatja.
-- **A szimulált hálózat** (`--models "Szimulált hálózat"` a gyors smoke-ban): minden `SIMNET_DEVICES`-bejegyzést az
+- **A szimulált hálózat** (`--models "Simulated network"` a gyors smoke-ban): minden `SIMNET_DEVICES`-bejegyzést az
   eszközfelvétel ablakából a szimulált hálózatra tesz; az eszköz megjelenik a „Most látható” listában a „Szimulált”
   jelzéssel és a nehézségével, és a meghajtója saját párosításával kerül fel, a bejegyzés utolsó mezője szerint: `key`
   (a helyi kulcs, amit mutat), `key35` (ugyanez a valódi helyi kapcsolaton, 3.5-ös protokollal), `cloud` (a kulcs a
@@ -95,21 +95,21 @@ a meghajtót fedi le minden modellen.
   bridge gombját meg nem nyomják), `code` (a kód a TV „képernyőjén”), `account` (először elutasítja, aztán a
   manifestben megnevezett fiók, vagy csak egy kulcs). A végén mindet törli. Egy új fajta párosítású meghajtó felvesz
   egy bejegyzést, és egy ágat, ha egyik sem illik rá.
-- **Az asszisztens és a saját AI** (`--models "Asszisztens és AI"` a gyors smoke-ban; a teljes futásban mindig): a
+- **Az asszisztens és a saját AI** (`--models "Assistant and AI"` a gyors smoke-ban; a teljes futásban mindig): a
   szimulált aljzaton az asszisztens ablaka (becenév a felületen, begépelt parancsok, javaslat, „erre gondoltál”, link
   az eszközre, telefon), az admin AI-hozzáférés lapja, és csak a saját eldobható környezetben (kétlépcsős belépést
   kapcsol be) egy AI-token jóváhagyó kártyája és a Saját AI varázsló egy szimulált MCP-kéréssel.
-- **A saját AI telefonon** (`--models "Saját AI telefonon"` a gyors smoke-ban; a teljes futásban mindig): a varázsló
+- **A saját AI telefonon** (`--models "Own AI on the phone"` a gyors smoke-ban; a teljes futásban mindig): a varázsló
   telefonos útjai (kikapcsolt távoli elérés: miért kell; bekapcsolt, az oldalnak válaszolva: a cím és a lépések), és
   egy app belépése (OAuth) helyi visszatérési címmel: az engedélyező oldal, a kód, a tokenek, egy MCP-kérés, a
   kapcsolat a listában a telefonosként.
-- **Hangszatellitek** (`--models "Hangszatellit"` a gyors smoke-ban; a teljes futásban mindig): két szimulált szatellit
+- **Hangszatellitek** (`--models "Voice satellite"` a gyors smoke-ban; a teljes futásban mindig): két szimulált szatellit
   kerül fel az oldalon, az egyik mellett elhangzik egy mondat, és csak az felel, a saját szobájáról; némítás, megszakadó
   kapcsolat, törlés.
-- **Az asszisztens hangja** (`--models "Asszisztens hangja"` a gyors smoke-ban; a teljes futásban mindig): a böngésző
+- **Az asszisztens hangja** (`--models "Assistant's voice"` a gyors smoke-ban; a teljes futásban mindig): a böngésző
   beszédét szimulálva a felhős felismerés engedélye, egy kimondott parancs végrehajtva és jelölve, egy bizonytalan a
   szövegdobozba tippekkel, egy válasz felolvasva, a hangválasztó.
-- **A saját AI a chatben** (`--models "AI a chatben"` a gyors smoke-ban; a teljes futásban mindig): az asszisztens
+- **A saját AI a chatben** (`--models "AI in the chat"` a gyors smoke-ban; a teljes futásban mindig): az asszisztens
   „AI” gombja egy szimulált helyi modellel beállítva (OpenAI-kompatibilis szerver a tesztben), a kapcsolat
   ellenőrzése, mindkét mód és a jelölésük, az AI művelete az AI-szabályok szerint, a Claude app lépése a chatben.
 - A `tests/e2e_devtool.py` elindítja a Dev Tool fejlesztői szerverét (`npm run dev:devtool`, 5180-as port), ha nem

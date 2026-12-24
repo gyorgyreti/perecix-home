@@ -5,9 +5,10 @@ entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) 
 
 ## 0.120.1
 
-**English everywhere in the code, and three texts that were Hungarian on the English screens.** Comments, names, developer
-messages, tests and sample data are English now. Users notice three things: errors from the central come in the
-language of the screen, a fault without a translation is readable ("Tip over"), and the addresses in the browser are
+**English everywhere in the code, and four texts that were Hungarian on the English screens.** Comments, names, developer
+messages, tests and sample data are English now. Users notice four things: errors from the central come in the
+language of the screen, a fault without a translation is readable ("Tip over"), an Ecowitt
+station's channels have English names ("Outdoor"), and the addresses in the browser are
 English (`#/devices`); the old Hungarian ones still work. The controllers' protocol does not change.
 
 ## 0.120.0

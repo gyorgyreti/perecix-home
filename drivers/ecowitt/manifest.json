@@ -20,6 +20,19 @@
     "unsupported": "This is not an Ecowitt gateway, or its firmware does not know the local HTTP API yet (GW1000: not supported).",
     "protocol_error": "The gateway gave an unexpected answer."
   },
+  "channels": {
+    "outdoor": "Outdoor",
+    "indoor": "Indoor",
+    "th": "Thermo-hygrometer {n}",
+    "temp": "Thermometer {n}",
+    "soil": "Soil moisture sensor {n}",
+    "pm25": "PM2.5 sensor {n}",
+    "leak": "Leak sensor {n}",
+    "co2": "Air quality (CO₂)",
+    "lightning": "Lightning sensor",
+    "leaf": "Leaf wetness sensor {n}",
+    "piezo": "Piezo rain gauge"
+  },
   "quality": "draft",
   "difficulty": {
     "level": "medium",

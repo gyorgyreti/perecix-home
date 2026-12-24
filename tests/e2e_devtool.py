@@ -33,7 +33,7 @@ TIMEOUT_MS = 20_000
 # Hungarian label of their own (from strings.hu.json).
 HU_LABELS = {"itag": "Hatótávon belül"}
 TRY_MS = 4_000  # how long a control's command may take to be "accepted" before the next is tried
-HEADER_BUTTONS = re.compile(r"^(Full view|Actions|Simulated controller|Back|Close)")
+HEADER_BUTTONS = re.compile(r"^(Full view|Actions|Fold|Unfold|Simulated controller|Back|Close)")
 
 
 def repository_drivers():

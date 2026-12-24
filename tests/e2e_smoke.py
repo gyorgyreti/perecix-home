@@ -5343,7 +5343,7 @@ def check_screens(app):
     report(bool(screen and screen["tiles"] and screen["tiles"][0]["allowed"]), "screen: the Lamp's tile saved")
     page.get_by_role("button", name="Back").first.click()  # saved: no question
     page.get_by_role("button", name="Open E2E panel full screen").click()
-    board = page.get_by_role("region", name="E2E panel screen")
+    board = page.get_by_role("region", name="E2E panel Screen")
     try:
         expect(board.get_by_role("group", name="Lamp")).to_be_visible(timeout=TIMEOUT_MS)
         report(page.get_by_role("banner").count() == 0, "screen in kiosk mode: the Lamp's tile, without a header")

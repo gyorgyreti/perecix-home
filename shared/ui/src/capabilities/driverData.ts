@@ -13,7 +13,7 @@ export interface StringsFile { name?: string; effects?: Record<string, string>; 
   setup?: Record<string, string>; title?: string; description?: string; models?: Record<string, string>;
   labels?: Record<string, string>; account?: string; address_hint?: string; account_help?: string }
 interface ManifestFile { ui?: { extras?: string[] }; quality?: string; errors?: Record<string, string>; difficulty?: Difficulty;
-  account?: string; account_login?: AccountLogin; address_hint?: string;
+  account?: string; account_login?: AccountLogin; address_hint?: string; channels?: Record<string, string>;
   account_help?: { text: string; links?: { label: string; url: string }[] } }
 /** What a driver's account is given with: an e-mail address, a user name, or a key alone (no name). */
 export type AccountLogin = 'email' | 'username' | 'key';
@@ -121,9 +121,11 @@ export function driverName(driver: string | undefined): string | undefined {
   return driver ? stringsOf(driver)?.name : undefined;
 }
 
-/** A driver's own name for a channel by its label ("th:2" -> "Thermo-hygrometer 2"; in Hungarian from strings.hu.json "channels"). */
-export function driverChannelName(driver: string | undefined, label: string | null | undefined): string | undefined {
-  const names = driver && label ? stringsOf(driver)?.channels : undefined;
+/** A driver's own name for a channel by its label ("th:2" -> "Thermo-hygrometer 2"; its manifest's "channels", in
+ * Hungarian its strings.hu.json "channels"). */
+export function driverChannelName(driver: string | undefined, label: string | null | undefined, language: string): string | undefined {
+  const english = driver ? manifests[`${folder(driver)}manifest.json`]?.channels : undefined;
+  const names = driver && label ? (language === 'hu' ? stringsOf(driver)?.channels ?? english : english) : undefined;
   if (!names || !label) return undefined;
   const [kind, number] = label.split(':');
   return (names[label] ?? names[kind])?.replace('{n}', number ?? '');
@@ -131,9 +133,9 @@ export function driverChannelName(driver: string | undefined, label: string | nu
 
 /** A channel's heading from its label when it is one of the driver's own words (in its strings "channels" or
  * "labels", e.g. a meter's "Gas meter"), not a machine id ("switch:0"); else undefined. */
-export function driverChannelHeading(driver: string | undefined, label: string | null | undefined): string | undefined {
+export function driverChannelHeading(driver: string | undefined, label: string | null | undefined, language: string): string | undefined {
   if (!driver || !label) return undefined;
-  const own = driverChannelName(driver, label);
+  const own = driverChannelName(driver, label, language);
   if (own) return own;
   const labels = stringsOf(driver)?.labels;
   return labels && (label in labels || Object.values(labels).includes(label)) ? label : undefined;

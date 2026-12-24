@@ -107,6 +107,7 @@ def manifest_schema():
                               "description": "What the account signs in with: an email address (the maker's cloud account, the default), a user name (the device's own account, e.g. a camera's), or key: one secret key with no user name (e.g. a meter's decryption key)."},
             "address_hint": {"type": "string", "minLength": 1, "maxLength": 240,
                              "description": "In English: what to type as the address when the device is added by address (the add dialog shows it under the field; the Hungarian is strings.hu.json \"address_hint\")."},
+            "channels": dict(NAMES, description="The channels' English names by their label (e.g. \"th\": \"Thermo-hygrometer {n}\" for \"th:2\"); the Hungarian is strings.hu.json \"channels\"."),
             "account_help": {"type": "object", "required": ["text"], "additionalProperties": False,
                              "description": "For those with no account yet: how to make one (the add dialog shows it under the account's fields). In English; the text's Hungarian is strings.hu.json \"account_help\", the links' labels' is in \"labels\".",
                              "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 400},
