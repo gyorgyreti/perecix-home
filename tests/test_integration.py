@@ -271,6 +271,47 @@ class IntegrationTest(unittest.TestCase):
                     central.terminate()
                 central.wait(timeout=5)
 
+    def test_a_home_assistants_scenes_and_automations_over_http(self):
+        """Its backup is read, then its rules are asked for, twice: the running central keeps each once, and answers after."""
+        from test_ha_import import backup, registries
+        with tempfile.TemporaryDirectory() as temp:
+            ports = set()
+            while len(ports) < 3:
+                ports.add(port())
+            central_port, cloud_port, ws_port = ports
+            base = "http://127.0.0.1:%s" % central_port
+            config = {"central_port": central_port, "central_url": base, "cloud_port": cloud_port,
+                      "cloud_url": "http://127.0.0.1:%s" % cloud_port, "websocket_port": ws_port, "edge_ids": ["one"],
+                      "username": "dev", "secrets_file": "secrets.json", "database_file": "state.sqlite3"}
+            salt = bytes.fromhex("0123456789abcdef0123456789abcdef")
+            credentials = {"password_salt": salt.hex(), "edge_tokens": {"one": "token-one"},
+                           "password_hash": hashlib.pbkdf2_hmac("sha256", b"test-password", salt, 600000).hex()}
+            config_path = Path(temp) / "config.json"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            (Path(temp) / "secrets.json").write_text(json.dumps(credentials), encoding="utf-8")
+            central = subprocess.Popen([sys.executable, str(ROOT / "central.py"), "--config", str(config_path)],
+                                       cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            note = {"action": "persistent_notification.create", "data": {"message": "Look"}}
+            rules = [{"id": "1", "alias": "Morning", "triggers": [{"trigger": "time", "at": "07:30:00"}], "actions": [note]},
+                     {"id": "2", "alias": "Lamp", "triggers": [{"trigger": "time", "at": "07:30:00"}],
+                      "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.x"}}]}]
+            try:
+                wait_for(lambda: central_up(base))
+                http(base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
+                sent = urllib.request.Request(base + "/api/home-import", data=backup({**registries(), "core.entity_registry": {"entities": []}}, rules={"automations.yaml": json.dumps(rules)}),
+                                              headers={"Content-Type": "application/x-tar"})
+                with opener.open(sent, timeout=4) as response:
+                    home = json.load(response)
+                self.assertEqual([item["name"] for item in home["rules"]["moves"]], ["Morning"])
+                told = [http(base + "/api/home-import/rules", {"id": home["id"]}) for _ in range(2)]
+                self.assertEqual(([item["name"] for item in told[0]["moved"]], [item["reason"] for item in told[0]["left"]]), (["Morning"], ["device"]))
+                self.assertEqual(told[0], told[1])
+                self.assertEqual([item["name"] for item in http(base + "/api/automations")["automations"]], ["Morning"])
+            finally:
+                if central.poll() is None:
+                    central.terminate()
+                central.wait(timeout=5)
+
     def test_setup_creates_separate_tokens_without_overwriting(self):
         with tempfile.TemporaryDirectory() as temp:
             config = {"username": "dev", "secrets_file": "secrets.json", "edge_ids": ["one", "two"]}

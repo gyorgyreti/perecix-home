@@ -3,7 +3,7 @@
 Home Assistant has no format for another system's data, and its own files (.storage) change with its versions. So
 nothing is written into those: this one-time integration, put beside a new Home Assistant's configuration, asks Home
 Assistant itself to make the rooms and to set the devices up, with the same calls its own pages use. A device that
-cannot be set up is told about, never half made.
+cannot be set up is told about, never half made. The scenes and automations come after them (rules.py).
 
 It reads perecix_import.json (made by boot/migration/to_ha.py), writes what happened to perecix_import_result.json
 and shows it as a notification. Keys are in the first file, so it is deleted at the end.
@@ -23,6 +23,8 @@ from homeassistant.helpers import area_registry, device_registry
 from homeassistant.helpers.start import async_at_started
 from homeassistant.loader import async_get_integration
 
+from . import rules
+
 DOMAIN = "perecix_import"
 PLAN, RESULT = "perecix_import.json", "perecix_import_result.json"
 LINE = "perecix_import:"
@@ -37,14 +39,40 @@ TEXTS = {
                        "set_on_device": "a készülék saját oldalán kell beállítani", "simulated": "szimulált eszköz volt",
                        "add_by_address": "a címével kell felvenni", "found_by_ha": "a Home Assistant magától megtalálja",
                        "not_in_ha": "a Home Assistant alapból nem kezeli"},
-           "failed": "most nem sikerült elérni"},
+           "failed": "most nem sikerült elérni",
+           "rules": "Jelenetek és automatizmusok:", "left": "Ezek a jelenetek és automatizmusok nem jöttek át:",
+           "off": "ki van kapcsolva, ahogy eddig is",
+           "notes": {"notice_page": "az üzenete itt, az értesítések között jelenik meg, a telefonra nem megy ki"},
+           "why": {"device": "%s nem működik itt", "device_gone": "olyan eszközt használ, ami már nem volt meg", "part": "%s használt része itt nem található",
+                   "disabled": "%s figyelt értéke itt ki van kapcsolva", "unit": "%s értéke itt más mértékegységben van",
+                   "tag_in_scene": "a „%s” címke minden eszközét kapcsolja, ezt itt egy jelenet nem tudja",
+                   "scene_part": "%s beállítását itt egy jelenet nem tudja", "setting": "%s beállítását itt másképp kell megadni",
+                   "light_unsaid": "%s fényerejét vagy színét bekapcsolás nélkül állítja, ez itt bekapcsolná",
+                   "loop_limit": "percenkénti korlátja van, ilyen itt nincs", "scene": "a jelenete nem jött át", "wait_until": "egy adott napig vár, ilyen lépés itt nincs",
+                   "template": "a szövegében kapcsos zárójel van, amit itt a rendszer kiszámolna", "recipients": "kiválasztott embereknek szól, itt mindenki látná",
+                   "picture": "kameraképet küld", "controller": "a Perecix Home vezérlőjét figyeli", "trigger": "%s indító feltétele itt nem ugyanezt jelentené",
+                   "label": "a „%s” címke itt máson is rajta van", "own_version": "itt már van belőle egy, az maradt",
+                   "not_loaded": "a Home Assistant nem fogadta el"}},
     "en": {"title": "Your home has moved in", "rooms": "Rooms: %d", "ready": "Working devices:",
            "missing": "These need you to add them:", "none": "none",
            "reasons": {"pair_again": "pair it with the code on its screen", "maker_account": "sign in with its maker's account",
                        "set_on_device": "set it on the device's own page", "simulated": "it was a simulated device",
                        "add_by_address": "add it by its address", "found_by_ha": "Home Assistant finds it by itself",
                        "not_in_ha": "Home Assistant has no built-in support for it"},
-           "failed": "it could not be reached now"},
+           "failed": "it could not be reached now",
+           "rules": "Scenes and automations:", "left": "These scenes and automations did not come over:",
+           "off": "switched off, as it was",
+           "notes": {"notice_page": "its message appears here among the notifications, it does not go to a phone"},
+           "why": {"device": "%s does not work here", "device_gone": "it uses a device that was gone already", "part": "the part of %s it uses is not found here",
+                   "disabled": "the value of %s it watches is disabled here", "unit": "the value of %s has another unit here",
+                   "tag_in_scene": "it switches everything with the tag “%s”, which a scene cannot do here",
+                   "scene_part": "a scene cannot set this on %s here", "setting": "this setting of %s has to be given in another way here",
+                   "light_unsaid": "it sets the brightness or colour of %s without switching it on, which would switch it on here",
+                   "loop_limit": "it has a limit per minute, which is not known here", "scene": "its scene did not come over", "wait_until": "it waits until a given day, there is no such step here",
+                   "template": "its text has braces in it, which would be calculated here", "recipients": "it is for chosen people, everybody would see it here",
+                   "picture": "it sends a camera's picture", "controller": "it watches a controller of Perecix Home", "trigger": "what starts it on %s would not mean the same here",
+                   "label": "the label “%s” is on other things here too", "own_version": "there is one here already, that has stayed",
+                   "not_loaded": "Home Assistant did not accept it"}},
 }
 
 
@@ -66,7 +94,8 @@ async def _run(hass):
         return
     settings = {key: plan[key] for key in ("location_name", "time_zone", "language") if plan.get(key)}
     if settings and not plan.get("returning"):
-        await hass.config.async_update(**settings)
+        place = {key: value for key, value in (plan.get("location") or {}).items() if key in ("latitude", "longitude")}
+        await hass.config.async_update(**settings, **place)
     rooms = area_registry.async_get(hass)
     for name in plan.get("rooms", []):
         rooms.async_get_or_create(name)
@@ -89,6 +118,15 @@ async def _run(hass):
         missing += [{"name": device["name"], "room": device.get("room"), "reason": item["reason"]} for device in item["devices"]]
 
     result = {"rooms": len(plan.get("rooms", [])), "ready": ready, "missing": missing}
+    if plan.get("rules"):
+        working = {number: item["entry_id"] for number, item in enumerate(plan["entries"]) if not any(item is one for one in waiting)}
+        try:
+            result["rules"] = await rules.bring(hass, plan["rules"], working)
+        except Exception as error:  # the devices are in: what comes after them must not hide that
+            LOG.exception("The scenes and automations could not be brought in")
+            result["rules"] = {"ready": [], "missing": [*plan["rules"]["left"], *(
+                {"kind": kind, "name": item["name"], "reason": "not_loaded", "what": type(error).__name__}
+                for kind in ("scene", "automation") for item in plan["rules"][kind + "s"])]}
     await hass.async_add_executor_job(_finish, folder, result)
     persistent_notification.async_create(hass, _message(plan.get("language"), result), _texts(plan)["title"], DOMAIN)
     LOG.warning("Perecix Import is done: %d devices ready, %d left for the user", len(ready), len(missing))
@@ -207,5 +245,14 @@ def _message(language, result):
             device["name"], " (%s)" % device["room"] if device.get("room") else "",
             ": " + texts["reasons"].get(device["reason"], texts["failed"]) if "reason" in device else "")
             for device in devices) or texts["none"]
+    def why(item):
+        said = texts["why"].get(item["reason"], texts["why"]["not_loaded"])
+        return said % (item.get("what") or "?") if "%s" in said else said
+    said = result.get("rules") or {"ready": [], "missing": []}
+    made = ["- %s%s" % (item["name"], "".join(
+        ": " + text for text in ["; ".join([texts["notes"][note] for note in item["notes"]] + ([] if item["enabled"] else [texts["off"]]))] if text))
+        for item in said["ready"]]
+    left = ["- %s: %s" % (item["name"], why(item)) for item in said["missing"]]
     return "\n\n".join([texts["rooms"] % result["rooms"], texts["ready"] + "\n" + lines(result["ready"]),
-                        texts["missing"] + "\n" + lines(result["missing"])])
+                        texts["missing"] + "\n" + lines(result["missing"]),
+                        *([texts["rules"] + "\n" + "\n".join(made)] if made else []), *([texts["left"] + "\n" + "\n".join(left)] if left else [])])

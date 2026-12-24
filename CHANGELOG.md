@@ -3,6 +3,24 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.122.0
+
+**Scenes and automations move between Perecix Home and Home Assistant, in both directions.** With the boot drive, and from a
+Home Assistant's backup.
+
+- One moves only if it means the same in the other system. The rest is listed with the reason, before the move and after it:
+  nothing is dropped silently or moved in part.
+- The devices come first, then the rules that use them. If a device was switched off, both can be tried again; nothing is
+  made twice.
+- What goes to the other system and comes back is the same scene or automation. If it was changed in the meantime, the
+  changed one stays, and this is told.
+- An automation that is switched off stays switched off. A tag becomes a label of the same name, and the other way.
+- For developers: "Scenes and automations" in `docs/dev/boot.md`; `tests/test_rules_move.py`; `python -m tools.boot_env move`
+  and `take` try it with a real Home Assistant. Not tried on a real Raspberry Pi yet.
+
+The controllers' protocol only grew: a capability may tell what its device calls it (`native`). An older controller works as
+before; the scenes and automations of its Shelly and Hue devices move once it has updated itself.
+
 ## 0.121.1
 
 **The documents in English too, and English ids for the simulated controllers.** Nothing changes for users.

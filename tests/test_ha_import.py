@@ -61,10 +61,11 @@ def tar(files, mode="w"):
     return out.getvalue()
 
 
-def backup(found=None, about=None, inner=None):
+def backup(found=None, about=None, inner=None, rules=None):
     if inner is None:
         inner = tar([("data/home-assistant_v2.db", b"x" * 200_000)] + [
-            ("data/.storage/" + name, json.dumps({"version": 1, "data": data}).encode()) for name, data in (found or registries()).items()],
+            ("data/.storage/" + name, json.dumps({"version": 1, "data": data}).encode()) for name, data in (found or registries()).items()] + [
+            ("data/" + name, text.encode()) for name, text in (rules or {}).items()],
             "w:gz")
     return tar([("./backup.json", json.dumps(about or {"protected": False, "compressed": True}).encode()), ("homeassistant.tar.gz", inner)])
 

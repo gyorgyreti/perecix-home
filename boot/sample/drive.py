@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, "/src")
 from boot.drive import backup, disk, switch  # noqa: E402
+from boot.sample.rules import MOVE, STAY  # noqa: E402
 
 DISK, DRIVE = "drive/disk.raw", Path("drive/stick")
 PH, HA = "perecix-home.img", "haos-generic.img"
@@ -71,6 +72,8 @@ def to_ha():
         os.sync()
     seen = drive.look()
     say("on the machine:", seen["system"], seen["version"], json.dumps(seen["goes"], ensure_ascii=False))
+    expect("its scenes and automations are told", sorted(item["name"] for item in seen["goes"]["rules"]["moves"]) == sorted(MOVE)
+           and {item["name"]: item["reason"] for item in seen["goes"]["rules"]["left"]} == STAY)
     expect("it is PH with an invented home", seen["system"] == "ph" and len(seen["goes"]["devices"]) == 4 and "sample-key" not in json.dumps(seen))
     try:
         drive.change(HA, "ha")
@@ -103,6 +106,9 @@ def peek():
         found = None
     if not found:
         sys.exit(3)
+    rules = found["rules"]
+    expect("HA has its scenes and automations", sorted(item["name"] for item in rules["ready"]) == sorted(MOVE)
+           and {item["name"]: item["reason"] for item in rules["missing"]} == STAY)
     say("HA took over:", [(item["name"], item["room"], item["placed"]) for item in found["ready"]], "left:", [item["name"] for item in found["missing"]])
 
 
@@ -111,6 +117,7 @@ def to_ph():
     seen = drive.look()
     say("on the machine:", seen["system"], seen["version"], json.dumps(seen["goes"], ensure_ascii=False))
     expect("the three working devices would go to PH", {item["name"] for item in seen["goes"]["devices"]} >= {"Kitchen switch", "Hue bridge", "Living room speaker"})
+    expect("and its scenes and automations", {item["name"] for item in seen["goes"]["rules"]["moves"]} >= set(MOVE) and not seen["goes"]["rules"]["left"])
     name = drive.save(code)
     say("the backup: %.2f GB" % ((drive.backups / name).stat().st_size / 1e9))
     with open(DRIVE / "ha.hash", "w") as file:

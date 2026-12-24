@@ -8,6 +8,7 @@ import json
 import socket
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "0.0.0.0"
@@ -57,6 +58,8 @@ def complete_hue(resources):
                                     **item.get("product_data", {})}
         elif item["type"] == "zigbee_connectivity":
             item.setdefault("mac_address", "00:17:88:01:00:00:00:%02x" % number)
+        elif item["type"] == "light":
+            item.setdefault("dynamics", {"status": "none", "status_values": ["none"], "speed": 0.0, "speed_valid": False})
 
 
 def cast_information(cast_id):
@@ -91,7 +94,10 @@ def main():
                 return 200, answer(("rpc", "Shelly.GetDeviceInfo", {}))[1]["result"]
             if request[1] in SHELLY_MORE:  # what our driver never asks
                 return 200, {"id": 1, "result": SHELLY_MORE[request[1]]}
-            return answer(request)
+            told = answer(request)
+            if request[1] == "Switch.Set":  # a real device tells its subscribers at once; Home Assistant asks only once a minute
+                threading.Timer(0.2, mock.notify, ("NotifyStatus", {"ts": time.time(), "switch:0": dict(mock.status["switch:0"])})).start()
+            return told
         mock.device.respond = respond
         push = int(mock.start_push().rsplit(":", 1)[1])
         forward(80, lambda first: push if b"upgrade: websocket" in first.lower() else mock.port)

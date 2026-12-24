@@ -1,3 +1,4 @@
+import type { RuleKind, StayingRule } from '../ruleMoves';
 import type { AccessLevel, AccountSummary, CameraLayout, ControllerRun, GeorgeHomeDataSource, LiveValue, NightDimming, PluginReason, Screen, ScreenTile, ScreenTypeId } from '@george-home/shared-ui';
 
 /** A new Screen: its name, type (aspect and grid) and background. */
@@ -650,6 +651,14 @@ export interface ImportedHome {
   rooms: string[];
   /** With a `reason` its user has to add it; without one the central can (by its index here). */
   devices: { name: string; room: string | null; integration: string; reason?: string }[];
+  /** Its scenes and automations: the ones to be tried after the devices, and the ones that surely stay, with the reason. */
+  rules: { moves: { kind: RuleKind; name: string }[]; left: StayingRule[] };
+}
+
+/** What became of them: `notes` are the codes of small differences (ruleMoves.ts). */
+export interface BroughtRules {
+  moved: { kind: RuleKind; name: string; notes: string[]; enabled: boolean }[];
+  left: StayingRule[];
 }
 
 /** look: on the internet; stick: on a USB stick; seen: the last result was read; daily: look by itself or not. */
@@ -698,6 +707,8 @@ export interface CentralApi extends GeorgeHomeDataSource {
   waitingHome?(): Promise<ImportedHome | null>;
   /** One of its devices onto a controller, with its name and its room as a tag. */
   importHomeDevice?(id: string, index: number, target: string): Promise<void>;
+  /** Its scenes and automations, after the devices they use; asked again, nothing is made twice. */
+  bringHomeRules?(id: string): Promise<BroughtRules>;
   endHomeImport?(id: string): Promise<void>;
   /** Calls back on every change of the live connection; returns the unsubscribe function. */
   watchConnection?(onChange: (status: ConnectionStatus) => void): () => void;

@@ -235,6 +235,17 @@ def _hex(rgb):
     return "#%02x%02x%02x" % tuple(int(max(0, min(255, value))) for value in rgb) if isinstance(rgb, list) and len(rgb) == 3 else "#ffffff"
 
 
+def native_of(item, mapping):
+    """A main capability's component as the device calls it: "switch:0", a Gen1 device's "relay_0", an energy meter's
+    phase "em:0 a"; None for what is only a field of one."""
+    if item.category != "main" or "id" not in mapping or mapping.get("field") or mapping.get("setting"):
+        return None
+    if mapping.get("gen1"):
+        return "%s_%s" % (mapping["component"], mapping["id"])
+    phase = mapping.get("phase")
+    return "%s:%s%s" % (mapping["component"], mapping["id"], " " + phase if phase and phase != "total" else "")
+
+
 def channels_from(status, config=None, events=None):
     """Shelly.GetStatus (and GetConfig) -> [(channel number, label, name, [(capability spec, state, mapping)])].
 

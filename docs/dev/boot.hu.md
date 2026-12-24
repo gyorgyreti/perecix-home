@@ -44,12 +44,12 @@ A próba Home Assistant belépése az első indításkor készül, és a `data/b
 | Mappa | Mi van benne |
 |---|---|
 | `boot/docker/` | a műhely: partíciókezelő eszközök, az emulátor |
-| `boot/sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók); `home.py` a kitalált Perecix Home, `devices.py` a szimulált eszközei |
+| `boot/sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók); `home.py` a kitalált Perecix Home, `devices.py` a szimulált eszközei, `rules.py` a jelenetei és automatizmusai |
 | `boot/image/` | a kép elkészítése: `customise.sh`, a szolgáltatás és a hálózati neve (`perecix.local`); `drive.sh`: a boot-pendrive képe (`perecix-boot.local`) |
 | `boot/update/` | a telepített otthon frissítése és a visszaállás ([updates.hu.md](updates.hu.md)) |
 | `boot/wifi/` | az első csatlakozás kábel nélkül: `radio.py` (NetworkManager), `setup.py`, az oldala és az oldal kiszolgálója |
 | `boot/drive/` | a boot-pendrive: `disk.py` (mi van egy lemezen), `backup.py`, `writing.py` (egy rendszer a lemezre), `switch.py` (a váltás és a naplója), `server.py` és az oldala |
-| `boot/migration/` | a `to_ha.py` elkészíti a költözés tervét, a `perecix_import/` a Home Assistantban végrehajtja |
+| `boot/migration/` | a `to_ha.py` elkészíti a költözés tervét, a `rules.py` benne a jeleneteket és az automatizmusokat, a `perecix_import/` a Home Assistantban végrehajtja |
 
 ## Költözés a Home Assistantba
 
@@ -58,8 +58,8 @@ integráció, amely egy új Home Assistant beállításai mellé kerül. A Home 
 állíttatja be az eszközöket, még az első fiók előtt, majd törli magát és az eszközök kulcsait.
 
 Átkerül: az otthon neve, időzónája és nyelve, a szobák, és azok az eszközök, amelyeket a Home Assistant a felhasználója
-nélkül is be tud állítani (`WAYS` és `TOGETHER` a `to_ha.py` fájlban). A többit az okával együtt felsorolja a
-felhasználónak. A fiókok jelszava, a jelenetek és az automatizmusok nem kerülnek át.
+nélkül is be tud állítani (`WAYS` és `TOGETHER` a `to_ha.py` fájlban), meg azok a jelenetek és automatizmusok, amelyek ott is
+ugyanazt jelentik (lásd lejjebb). A többit az okával együtt felsorolja a felhasználónak. A fiókok jelszava nem kerül át.
 
 ## Átvétel a Home Assistantból
 
@@ -69,12 +69,39 @@ Az admin odaadja az otthonnak a Home Assistant saját mentését (`POST /api/hom
 vezérlő mindegyiket kipróbálja, mielőtt megtartja (`adopt` a `controller/real_adding.py` fájlban, `ADOPTED`: a
 meghajtók, amelyekhez tudja).
 
-A szobából címke lesz. A felhasználók, a jelenetek és az automatizmusok nem jönnek át. A titkosított mentést
-visszautasítja, és megmondja, hogyan tölthető le feloldva.
+A szobából címke lesz. Az eszközök után a böngésző a jeleneteket és az automatizmusokat kéri (`/api/home-import/rules`); ha
+újra kéri, semmi nem készül el kétszer. A felhasználók nem jönnek át. A titkosított mentést visszautasítja, és megmondja,
+hogyan tölthető le feloldva.
 
 Annak az otthonnak, amelyet a boot-pendrive tett egy Home Assistant helyére, nem kell fájl: a pendrive az adatai mellé
 teszi a nyilvántartásokat (`ha-home.json`, csak az otthon olvashatja), és a `/api/home-import/waiting` addig ajánlja fel
 őket, amíg át nem vette.
+
+## Jelenetek és automatizmusok
+
+Mindegyik vagy egészben megy át, vagy marad, és a felhasználó megtudja, miért. Ha egy feltétel kimaradna, vagy egy második
+indító elveszne, mást csinálna, mint addig, ezért semmi nem megy át részben. A megmaradó kis eltérést is kiírja (`notes`).
+
+| | Perecix Home-ból Home Assistantba | Home Assistantból Perecix Home-ba |
+|---|---|---|
+| Kód | `boot/migration/rules.py`, utána a Home Assistantban `perecix_import/rules.py` | `server/ha_rules.py` |
+| Honnan olvas | az otthon adatbázisából | `automations.yaml`, `scenes.yaml`, `scripts.yaml` és a nyilvántartások |
+| Hogyan ír | a Home Assistant szerkesztőjének saját fájljaiba, a saját ellenőrzése után | ugyanazokkal az ellenőrzésekkel, mint amikor egy felhasználó ment (`server/automations.py`) |
+
+- **Mi jelenti ugyanazt:** mindkét irányhoz egy helyen van, a `server/ha_features.py` fájlban. A meghajtó megmondja, hogyan
+  hívja az eszköze az adott részt (a képesség `native` mezője), és a Home Assistant entitását ez alapján, az egyedi
+  azonosítójából találja meg, nem a nevéből.
+- **Átmegy:** az idő, a nap, az állapot, a határérték és a gomb mint indító, a napok és az egész órák, a kapcsolás, a fényerő,
+  a szín, a klíma, a hangerő, egy cím lejátszása, a várakozás, a jelenet, az üzenet az adminoknak. A címkéből ugyanolyan nevű
+  címke lesz a másik rendszerben, visszafelé is.
+- **Marad például:** a sablon, a tervrajz (blueprint), a szkript, a több indító, a nem időről szóló feltétel, a lassú átmenet,
+  az egész szoba, és ami olyan eszközt használ, amely nem megy át. Az okok szövege a `central/src/ruleMoves.ts` és a
+  `perecix_import/__init__.py` fájlban van.
+- **Oda és vissza:** mindegyik megtartja a másik rendszerbeli azonosítóját (`origins`), így ugyanazként tér vissza. Ha közben
+  ezen az oldalon módosították, az a változat marad, és a felhasználó ezt megtudja.
+- A Home Assistant fájljai valaki más fájljai: semmi nem fut le belőlük, és egy hibás vagy rosszindulatú fájlból nem lesz szabály.
+
+A `tests/test_rules_move.py` mindkét irányt Home Assistant nélkül ellenőrzi, a `boot_env move` és a `take` pedig egy igazival.
 
 ## Az első csatlakozás wifin
 

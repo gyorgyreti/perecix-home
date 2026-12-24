@@ -500,25 +500,26 @@ def _sensor_items(services):
     for service in sorted(services, key=lambda item: (order.get(item.get("type"), 99),
                                                       ((item.get("metadata") or {}).get("control_id") or 0))):
         kind, on = service.get("type"), service.get("enabled", True)
+        told = {"kind": "none", "rid": service.get("id")}  # only told, nothing to set on it
         if kind in ("motion", "camera_motion"):
             motion = service.get("motion") or {}
             value = bool(motion.get("motion")) if on and motion.get("motion_valid", True) else None
-            items.append(({"type": "sensor:motion", "instance": 1 if kind == "motion" else 2}, {"value": value}, NONE))
+            items.append(({"type": "sensor:motion", "instance": 1 if kind == "motion" else 2}, {"value": value}, told))
             items.append(_enabled(service))
         elif kind == "temperature":
             reading = service.get("temperature") or {}
             value = reading.get("temperature") if on and reading.get("temperature_valid", True) else None
-            items.append(({"type": "sensor:temperature"}, {"value": round(value, 1) if isinstance(value, (int, float)) else None}, NONE))
+            items.append(({"type": "sensor:temperature"}, {"value": round(value, 1) if isinstance(value, (int, float)) else None}, told))
             items.append(_enabled(service))
         elif kind == "light_level":
             reading = service.get("light") or {}
             level = reading.get("light_level") if on and reading.get("light_level_valid", True) else None
             lux = round(10 ** ((level - 1) / 10000), 1) if isinstance(level, (int, float)) and level > 0 else (0 if level == 0 else None)
-            items.append(({"type": "sensor:illuminance"}, {"value": lux}, NONE))
+            items.append(({"type": "sensor:illuminance"}, {"value": lux}, told))
             items.append(_enabled(service))
         elif kind == "contact":
             state = (service.get("contact_report") or {}).get("state")
-            items.append(({"type": "sensor:contact"}, {"value": None if not on or state is None else state == "no_contact"}, NONE))
+            items.append(({"type": "sensor:contact"}, {"value": None if not on or state is None else state == "no_contact"}, told))
             items.append(_enabled(service))
         elif kind == "tamper":
             tampered = any((report or {}).get("state") == "tampered" for report in service.get("tamper_reports") or [])
@@ -530,13 +531,13 @@ def _sensor_items(services):
             events = [event for event in button.get("event_values") or BUTTON_EVENTS if event in BUTTON_EVENTS] or BUTTON_EVENTS
             last = (button.get("button_report") or {}).get("event") or button.get("last_event")
             items.append(({"type": "event", "instance": number, "events": events, "label": "Button %d" % number},
-                          _event_state(service, last if last in events else None), NONE))
+                          _event_state(service, last if last in events else None), told))
         elif kind == "relative_rotary":
             rotary = service.get("relative_rotary") or {}
             report = rotary.get("rotary_report") or rotary.get("last_event") or {}
             direction = (report.get("rotation") or {}).get("direction")
             items.append(({"type": "event", "instance": 10, "events": ROTARY_EVENTS, "label": "Rotary dial"},
-                          _event_state(service, direction if direction in ROTARY_EVENTS else None), NONE))
+                          _event_state(service, direction if direction in ROTARY_EVENTS else None), told))
         elif kind == "device_power":
             power = service.get("power_state") or {}
             if isinstance(power.get("battery_level"), (int, float)):
@@ -628,12 +629,12 @@ def channels(resources, modes=None, transitions=None):
                 motion = found.get("motion") or {}
                 report = motion.get("motion_report") or {}
                 value = report.get("motion", motion.get("motion")) if on and motion.get("motion_valid", True) else None
-                items.append(({"type": "sensor:motion"}, {"value": None if value is None else bool(value)}, NONE))
+                items.append(({"type": "sensor:motion"}, {"value": None if value is None else bool(value)}, {"kind": "none", "rid": found.get("id")}))
             elif found.get("type") == "grouped_light_level":
                 light = found.get("light") or {}
                 level = (light.get("light_level_report") or {}).get("light_level", light.get("light_level")) if on else None
                 lux = round(10 ** ((level - 1) / 10000), 1) if isinstance(level, (int, float)) and level > 0 else (0 if level == 0 else None)
-                items.append(({"type": "sensor:illuminance"}, {"value": lux}, NONE))
+                items.append(({"type": "sensor:illuminance"}, {"value": lux}, {"kind": "none", "rid": found.get("id")}))
         layout.append((GROUP_BASE + number, "Room" if group["type"] == "room" else "Zone", _name(group), items))
     sensors, unnumbered = [], []
     for device in _of(resources, "device"):

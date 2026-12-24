@@ -60,7 +60,7 @@ def _from_channels(device):
     for channel in device["channels"]:
         items = [CapabilityInstance(item["type"], item.get("instance", 1), item.get("device_class"),
                                     item.get("category", "main"), bool(item.get("assumed")), dict(item.get("options") or {}),
-                                    dict(item.get("state") or {})) for item in channel.get("capabilities", [])]
+                                    dict(item.get("state") or {}), item.get("native")) for item in channel.get("capabilities", [])]
         channels.append(Channel(channel["index"], items, name=channel.get("name"), room=channel.get("room"),
                                 label=channel.get("label")))
     return DeviceModel(device["id"], device.get("driver") or "simulated", channels, online=device.get("online"))

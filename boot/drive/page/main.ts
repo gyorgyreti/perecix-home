@@ -1,5 +1,6 @@
 /** The boot drive's page: what is on the machine, changing it for the other system, and the backups. */
 import { sha256 } from '@noble/hashes/sha2.js';
+import { ruleTitle, whyItStays, type RuleKind, type StayingRule } from '../../../central/src/ruleMoves';
 import { el, field } from '../../wifi/page/dom';
 import { seal } from '../../wifi/page/seal';
 
@@ -7,7 +8,7 @@ type System = 'ph' | 'ha';
 interface Backup { file: string; system: System; version: string | null; made: number }
 interface Machine {
   disk: string; disk_size: number; system: System | 'empty' | 'other'; version: string | null; unfinished: { to?: System; backup?: string } | null; backups: Backup[];
-  goes: { rooms: string[]; devices: { name: string; room: string | null }[]; left: { name: string; reason: string }[] };
+  goes: { rooms: string[]; devices: { name: string; room: string | null }[]; left: { name: string; reason: string }[]; rules: { moves: { kind: RuleKind; name: string }[]; left: StayingRule[] } };
 }
 interface Job { action: string; running: boolean; step: string; share: number | null; error: string | null; touched?: boolean; given?: boolean }
 interface State { job: Job | null; disks?: { path: string; size: number; model: string }[]; machine?: Machine | null; images?: System[]; model?: string }
@@ -21,7 +22,7 @@ const texts = {
     noDisk: 'Nem találok lemezt vagy kártyát a gépben a pendrive-on kívül.', whichDisk: 'Melyik lemezzel dolgozzak?', disk: 'Lemez',
     onMachine: 'A gépen most ez van: {system}', empty: 'A gép lemeze üres.', other: 'A gépen olyan rendszer van, amit nem ismerek. Ehhez nem nyúlok.',
     version: 'Verzió: {version}', toHa: 'Váltás erre: HA', toPh: 'Váltás erre: PH', putHa: 'HA telepítése', putPh: 'PH telepítése', noImage: 'Ehhez a géphez nincs {system} a pendrive-on.',
-    comes: 'Ezek átmennek', stays: 'Ezeket utána neked kell felvenni', none: 'Nincs átvihető eszköz.', rooms: 'Szobák: {rooms}',
+    comes: 'Ezek átmennek', stays: 'Ezeket utána neked kell felvenni', rulesCome: 'Jelenetek és automatizmusok, amelyek átmennek', rulesStay: 'Jelenetek és automatizmusok, amelyek nem mennek át', rulesLater: 'Az új rendszer az indulása után megmutatja, melyik ment át.', none: 'Nincs átvihető eszköz.', rooms: 'Szobák: {rooms}',
     before: 'Előbb teljes mentés készül a pendrive-ra, és vissza is olvasom. A gép csak utána változik.', haNet: 'A HA első indulásához kábeles internet kell.',
     codeTitle: 'Írd le ezt a kódot', codeHint: 'Csak ezzel lehet visszaállítani a mentést. Sehol nem tárolom, és később nem tudom újra megmutatni.',
     codeAgain: 'Írd be a leírt kód utolsó négy jelét', codeWrong: 'Ez nem egyezik a kód végével.', start: 'Indulhat', cancel: 'Mégse',
@@ -46,7 +47,7 @@ const texts = {
     noDisk: 'I find no disk or card in the machine besides this drive.', whichDisk: 'Which disk should I work with?', disk: 'Disk',
     onMachine: 'On the machine now: {system}', empty: 'The machine’s disk is empty.', other: 'The machine has a system I do not know. I leave it alone.',
     version: 'Version: {version}', toHa: 'Switch to HA', toPh: 'Switch to PH', putHa: 'Install HA', putPh: 'Install PH', noImage: 'The drive has no {system} for this machine.',
-    comes: 'These go over', stays: 'You add these afterwards', none: 'No device can go over.', rooms: 'Rooms: {rooms}',
+    comes: 'These go over', stays: 'You add these afterwards', rulesCome: 'Scenes and automations that go over', rulesStay: 'Scenes and automations that do not go over', rulesLater: 'Once started, the new system shows which of them went over.', none: 'No device can go over.', rooms: 'Rooms: {rooms}',
     before: 'First a full backup goes onto the drive, and I read it back. The machine changes only after that.', haNet: 'HA needs internet by cable for its first start.',
     codeTitle: 'Write this code down', codeHint: 'Only this can restore the backup. I keep it nowhere and cannot show it again later.',
     codeAgain: 'Type the last four characters of the code you wrote down', codeWrong: 'This is not how the code ends.', start: 'Start', cancel: 'Cancel',
@@ -236,7 +237,9 @@ function machineCard(machine: Machine) {
     ...(known ? [
       ...(machine.goes.rooms.length ? [el('p', {}, t('rooms', { rooms: machine.goes.rooms.join(', ') }))] : []),
       ...(machine.goes.devices.length ? list('comes', machine.goes.devices.map(item => item.room ? `${item.name} (${item.room})` : item.name)) : [quiet(t('none'))]),
-      ...list('stays', machine.goes.left.map(item => `${item.name}: ${reason(item.reason)}`)), quiet(t('before'))] : []),
+      ...list('stays', machine.goes.left.map(item => `${item.name}: ${reason(item.reason)}`)),
+      ...list('rulesCome', machine.goes.rules.moves.map(item => ruleTitle(language, item))), ...(machine.goes.rules.moves.length ? [quiet(t('rulesLater'))] : []),
+      ...list('rulesStay', machine.goes.rules.left.map(item => `${ruleTitle(language, item)}: ${whyItStays(language, item)}`)), quiet(t('before'))] : []),
     ...(machine.system === 'other' && !machine.unfinished ? [] : targets.flatMap(system => state?.images?.includes(system)
       ? [...(system === 'ha' ? [quiet(t('haNet'))] : []), button(t(known ? system === 'ha' ? 'toHa' : 'toPh' : system === 'ha' ? 'putHa' : 'putPh'),
         () => known ? go({ kind: 'code', action: 'switch', system }) : void act('switch', { system }), 'main')]

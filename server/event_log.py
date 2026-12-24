@@ -39,6 +39,7 @@ ROUTES = {
     "/api/controllers/rename": ("device", "rename"),
     "/api/controllers/location": ("device", "controller_location"),
     "/api/controllers/pairing-code": ("device", "pairing_code"),
+    "/api/home-import/rules": ("automation", "ha_import"),
     "/api/scenes": ("automation", "scene_save"),
     "/api/scenes/delete": ("automation", "scene_delete"),
     "/api/scenes/run": ("automation", "scene_run"),
