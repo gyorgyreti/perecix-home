@@ -14,6 +14,9 @@ class CapabilityInstance:
     assumed: bool = False           # the device cannot report this state back (IR, some BLE devices)
     options: dict = field(default_factory=dict)   # e.g. {"color_modes": ["rgb"], "effects": [...]}
     state: dict = field(default_factory=dict)     # property -> value, nothing else
+    # What the device itself calls this part ("switch:0", a Hue light's id): another home system knows it by the same,
+    # so a scene or an automation finds it again there (server/ha_features.py). Never needed to use the device.
+    native: str | None = None
 
     def to_dict(self):
         value = {"type": self.type, "category": self.category, "state": dict(self.state)}
@@ -26,6 +29,8 @@ class CapabilityInstance:
         if self.options:
             value["options"] = {key: list(item) if isinstance(item, (list, tuple)) else item
                                 for key, item in self.options.items()}
+        if self.native:
+            value["native"] = self.native
         return value
 
 

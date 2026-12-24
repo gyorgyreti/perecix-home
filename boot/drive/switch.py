@@ -38,10 +38,11 @@ def carried(path, system):
     with disk.opened(path, disk.data_partition(parts, system)) as folder:
         if system == "ha":
             found = {}
-            for name in ha_import.REGISTRIES:
-                file = folder / disk.HA_FOLDER / ".storage" / name
-                if _inside(folder, file) and file.is_file() and file.stat().st_size <= ha_import.MAX_REGISTRY:
-                    found[name] = json.loads(file.read_text(encoding="utf-8")).get("data")
+            for place in (".storage", ""):
+                for name in ha_import.place_of(place):
+                    file = folder / disk.HA_FOLDER / place / name
+                    if _inside(folder, file) and file.is_file() and file.stat().st_size <= ha_import.MAX_REGISTRY:
+                        found[name] = ha_import.kept(name, file.read_bytes())
             return found if all(isinstance(found.get(name), dict) for name in ha_import.REGISTRIES[1:]) else None
         source = folder / disk.PH_FOLDER
         if not (source / "perecix-home.sqlite3").is_file():
@@ -58,14 +59,17 @@ def carried(path, system):
 
 
 def told(system, content):
-    """The list for the user, without a key: {"rooms", "devices": [{"name", "room"}], "left": [{"name", "reason"}]}."""
+    """The list for the user, without a key: {"rooms", "devices": [{"name", "room"}], "left": [{"name", "reason"}], "rules": {"moves",
+    "left"}}."""
     if content is None:
-        return {"rooms": [], "devices": [], "left": []}
+        return {"rooms": [], "devices": [], "left": [], "rules": {"moves": [], "left": []}}
     if system == "ha":
         home = ha_import.home_of(content)
-        return {"rooms": home["rooms"], "devices": [{"name": item["name"], "room": item["room"]} for item in home["devices"] if "way" in item],
+        return {"rooms": home["rooms"], "rules": ha_import.outlook(home), "devices": [{"name": item["name"], "room": item["room"]} for item in home["devices"] if "way" in item],
                 "left": [{"name": item["name"], "reason": item["reason"]} for item in home["devices"] if "reason" in item]}
-    return {"rooms": content["rooms"], "left": [{"name": item["name"], "reason": item["reason"]} for item in content["left_out"]],
+    rules = content["rules"]
+    return {"rooms": content["rooms"], "rules": {"left": rules["left"], "moves": [
+        {"kind": kind, "name": item["name"]} for kind in ("scene", "automation") for item in rules[kind + "s"]]}, "left": [{"name": item["name"], "reason": item["reason"]} for item in content["left_out"]],
             "devices": [{"name": item["name"], "room": item["room"]} for entry in content["entries"] for item in entry["devices"]]}
 
 

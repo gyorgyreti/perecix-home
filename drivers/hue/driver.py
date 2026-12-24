@@ -67,9 +67,11 @@ class HueDriver(Driver):
         channels = []
         for index, label, own_name, items in self._layout(device, link):
             built = []
-            for spec, state, _ in items:
+            for spec, state, mapping in items:
                 item = capability_from(spec, "hue")
                 item.state = state
+                if item.category == "main" and mapping["kind"] in ("light", "group", "none"):
+                    item.native = mapping.get("rid")
                 built.append(item)
             channels.append(Channel(index, built, name=names.get(str(index)) or own_name or None, label=label))
         model = self.models["models"][0]

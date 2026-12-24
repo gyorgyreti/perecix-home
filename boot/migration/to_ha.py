@@ -3,9 +3,9 @@ new Home Assistant.
 
     python -m boot.migration.to_ha <folder of the home's config.json> <folder of the new HA's configuration>
 
-Moves: the home's name, time zone and language, its rooms, and each device that Home Assistant can set up without its
-user. The others are named with the reason, so the user knows what is left. Passwords of accounts, scenes and automations
-do not move (docs/dev/boot.md). The plan holds the devices' keys: it is readable for its owner only, and the integration
+Moves: the home's name, place, time zone and language, its rooms, each device that Home Assistant can set up without its
+user, and the scenes and automations that mean the same there (rules.py). The others are named with the reason, so the
+user knows what is left. Passwords of accounts do not move (docs/dev/boot.md). The plan holds the devices' keys: it is readable for its owner only, and the integration
 deletes it at the end.
 """
 
@@ -17,8 +17,10 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from boot.migration.rules import Rules
 from controller.real_common import registry_path
 from controller.shared import load_config
+from server.automation_rules import DEFAULT_LOCATION
 
 HERE = Path(__file__).resolve().parent
 FORMAT = 1
@@ -75,21 +77,25 @@ TOGETHER = {
 BY_USER = {"androidtv": "pair_again", "tuya": "maker_account", "ecowitt": "set_on_device", "esphome_proxy": "found_by_ha", "p1": "add_by_address"}
 
 
-def _rows(path, sql):
+def _rows(path, sql, table=None):
+    """The rows of a query; none when the home is older than its `table`."""
     with closing(sqlite3.connect("file:%s?mode=ro" % Path(path).as_posix(), uri=True)) as db:
         db.row_factory = sqlite3.Row
+        if table and not db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone():
+            return []
         return [dict(row) for row in db.execute(sql)]
 
 
 def read_home(config_path):
-    """The home's rooms and devices as the user sees them: each with its own name and room."""
+    """The home's rooms, devices (each with its own name and room), scenes and automations as the user sees them."""
     config = load_config(config_path)
     folder = Path(config_path).resolve().parent / config.get("data_dir", ".")
     central = folder / config["database_file"]
     # A place is a tag here, on a device's channels. HA has one area for a device: its first tag, of its first channel
     # that has one. Which tag is a room and which is not (e.g. "Christmas") nobody has told, so the others are left.
-    rooms = {}
-    for row in _rows(central, "SELECT target, device_id, tags FROM channel_settings ORDER BY channel"):
+    rooms, tags = {}, {}
+    for row in _rows(central, "SELECT target, device_id, channel, tags FROM channel_settings ORDER BY channel"):
+        tags[row["target"], row["device_id"], row["channel"]] = json.loads(row["tags"] or "[]")
         for tag in json.loads(row["tags"] or "[]")[:1]:
             rooms.setdefault((row["target"], row["device_id"]), tag)
     settings = {(row["target"], row["device_id"]): row for row in _rows(central, "SELECT * FROM device_settings")}
@@ -97,19 +103,35 @@ def read_home(config_path):
     languages = _rows(central, "SELECT value FROM user_preferences JOIN users ON users.id = user_id "
                                "WHERE key = 'language' AND role = 'admin' ORDER BY users.created_at LIMIT 1")
     zone = folder / "timezone"
+    # What each device can do is in its controller's last report.
+    reported = {(row["id"], device.get("id")): device.get("channels") for row in _rows(central, "SELECT id, devices FROM edges")
+                for device in json.loads(row["devices"] or "[]")}
     devices = []
     for edge_id in config["edge_ids"]:
         path = registry_path(config_path, config, edge_id)
         for row in _rows(path, "SELECT * FROM devices ORDER BY added_at") if Path(path).exists() else []:
             given = settings.get((edge_id, row["id"]), {})
-            devices.append({**row, "name": given.get("name") or row["name"], "room": rooms.get((edge_id, row["id"]))})
-    return {"location_name": names.get(config.get("central_edge_id")), "rooms": sorted({device["room"] for device in devices if device["room"]}), "devices": devices,
+            devices.append({**row, "target": edge_id, "name": given.get("name") or row["name"], "room": rooms.get((edge_id, row["id"])),
+                            "channels": reported.get((edge_id, row["id"])) or []})
+    admins = {row["id"] for row in _rows(central, "SELECT id FROM users WHERE role = 'admin'")}
+    scenes = [{"id": row["id"], "name": row["name"], "actions": json.loads(row["actions"])}
+              for row in _rows(central, "SELECT * FROM scenes ORDER BY created_at, id", "scenes")]
+    automations = [{"id": row["id"], "name": row["name"], "enabled": bool(row["enabled"]), "trigger": json.loads(row["trigger"]),
+                    "actions": json.loads(row["actions"]), "loop_limit": row.get("loop_limit"), "owner_is_admin": row.get("owner_id") in admins}
+                   for row in _rows(central, "SELECT * FROM automations ORDER BY created_at, id", "automations")]
+    origins = _rows(central, "SELECT value FROM central_settings WHERE key = 'ha_origins'", "central_settings")
+    place = _rows(central, "SELECT value FROM central_settings WHERE key = 'location'", "central_settings")
+    # Without a place of its own the home counts the sun of the default one: its automations go on by that.
+    sun = any(item["trigger"]["type"] == "sun" for item in automations)
+    return {"scenes": scenes, "automations": automations, "tags": tags, "origins": json.loads(origins[0]["value"]) if origins else {},
+            "location": json.loads(place[0]["value"]) if place else dict(DEFAULT_LOCATION) if sun else None,
+            "location_name": names.get(config.get("central_edge_id")), "rooms": sorted({device["room"] for device in devices if device["room"]}), "devices": devices,
             "language": json.loads(languages[0]["value"]) if languages else "en",
             "time_zone": zone.read_text(encoding="utf-8").strip() if zone.exists() else None}
 
 
 def plan(home):
-    entries, left_out, together = [], [], {}
+    entries, left_out, together, places = [], [], {}, {}
     for device in home["devices"]:
         named = {"name": device["name"], "room": device["room"]}
         if device["simulated"]:
@@ -120,13 +142,15 @@ def plan(home):
             # A bridge's entry holds its lamps too, so the bridge itself is told by its id.
             own = {"identifier": device["address"]} if device["driver"] == "hue" else {}
             entries.append({**WAYS[device["driver"]](device), "devices": [{**named, **own}]})
+            places[device["target"], device["id"]] = len(entries) - 1, None
         else:
             left_out.append({**named, "reason": BY_USER.get(device["driver"], "not_in_ha")})
     for driver, devices in together.items():
         entries.append({**TOGETHER[driver](devices), "devices": [
             {"name": device["name"], "room": device["room"], "identifier": device["address"]} for device in devices]})
-    return {"format": FORMAT, **{key: home[key] for key in ("location_name", "time_zone", "language", "rooms")},
-            "entries": entries, "left_out": left_out}
+        places.update({(device["target"], device["id"]): (len(entries) - 1, device["address"]) for device in devices})
+    return {"format": FORMAT, **{key: home[key] for key in ("location_name", "location", "time_zone", "language", "rooms")},
+            "entries": entries, "left_out": left_out, "rules": Rules(home, places).all()}
 
 
 def write(import_plan, folder, returning=False):
@@ -161,8 +185,9 @@ def main():
     args = parser.parse_args()
     made = plan(read_home(Path(args.home) / "config.json"))
     write(made, args.target)
-    print("%d rooms, %d devices to set up, %d left to the user" % (
-        len(made["rooms"]), sum(len(entry["devices"]) for entry in made["entries"]), len(made["left_out"])))
+    print("%d rooms, %d devices to set up, %d left to the user, %d scenes and automations to make, %d left" % (
+        len(made["rooms"]), sum(len(entry["devices"]) for entry in made["entries"]), len(made["left_out"]),
+        len(made["rules"]["scenes"]) + len(made["rules"]["automations"]), len(made["rules"]["left"])))
 
 
 if __name__ == "__main__":

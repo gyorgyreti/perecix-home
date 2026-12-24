@@ -286,7 +286,7 @@ class PageTest(unittest.TestCase):
 
             def look(self):
                 return {"system": outer.system, "version": "1", "disk_size": 1, "backups": [], "unfinished": None,
-                        "goes": {"rooms": [], "devices": [], "left": []}}
+                        "goes": {"rooms": [], "devices": [], "left": [], "rules": {"moves": [], "left": []}}}
 
             def cut(self):
                 return None

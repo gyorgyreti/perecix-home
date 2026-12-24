@@ -1,14 +1,17 @@
 import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import { Alert, Button, CircularProgress, LinearProgress, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
 import { useRef, useState } from 'react';
-import type { CentralApi, ImportedHome } from '../data/api';
+import { useI18n } from '@george-home/shared-ui';
+import type { BroughtRules, CentralApi, ImportedHome } from '../data/api';
 import type { accountMessages } from '../accountMessages';
+import { ruleNotes, ruleTitle, whyItStays } from '../ruleMoves';
 import { useAccountText } from './accountUi';
 
 type Progress = 'working' | 'done' | { failure: string };
 
-/** The rooms and the devices of a Home Assistant's own backup: what comes over, what its user has to add, then each
- * device in turn. One that fails (e.g. it is switched off) can be tried again. */
+/** The rooms, the devices, the scenes and the automations of a Home Assistant's own backup: what comes over, what its user
+ * has to add, then each device in turn, and after them the rules that use them. What fails (e.g. a device is switched off)
+ * can be tried again. */
 export function HomeImport({ api, target, waiting, onBack, onDone }: {
   api: CentralApi; target: string;
   /** Read already: the boot drive brought it, no file is asked for. */
@@ -16,23 +19,31 @@ export function HomeImport({ api, target, waiting, onBack, onDone }: {
   onBack: () => void; onDone: () => void;
 }) {
   const { t, error: describe } = useAccountText();
+  const locale = useI18n().locale.startsWith('hu') ? 'hu' : 'en';
   const file = useRef<HTMLInputElement>(null);
   const [share, setShare] = useState<number>();
   const [home, setHome] = useState<ImportedHome | undefined>(waiting);
   const [failure, setFailure] = useState<unknown>();
   const [progress, setProgress] = useState<Record<number, Progress>>({});
   const [running, setRunning] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [brought, setBrought] = useState<BroughtRules>();
 
   const devices = (home?.devices ?? []).map((device, index) => ({ ...device, index }));
   const coming = devices.filter(device => !device.reason);
   const staying = devices.filter(device => device.reason);
   const added = coming.filter(device => progress[device.index] === 'done').length;
-  const tried = coming.length > 0 && !running && coming.every(device => progress[device.index]);
+  const hasRules = home !== undefined && home.rules.moves.length + home.rules.left.length > 0;
+  const possible = home !== undefined && coming.length + home.rules.moves.length > 0;
+  const tried = started && !running;
+  const complete = added === coming.length && (brought !== undefined || !hasRules);
 
   async function read(chosen: File) {
     setFailure(undefined);
     setHome(undefined);
     setProgress({});
+    setStarted(false);
+    setBrought(undefined);
     setShare(0);
     try {
       setHome(await api.readHomeBackup!(chosen, setShare));
@@ -45,6 +56,8 @@ export function HomeImport({ api, target, waiting, onBack, onDone }: {
 
   async function take() {
     if (!home) return;
+    setFailure(undefined);
+    setStarted(true);
     setRunning(true);
     for (const device of coming.filter(item => progress[item.index] !== 'done')) {
       setProgress(state => ({ ...state, [device.index]: 'working' }));
@@ -56,6 +69,13 @@ export function HomeImport({ api, target, waiting, onBack, onDone }: {
       }
       setProgress(state => ({ ...state, [device.index]: result }));
     }
+    if (hasRules) {
+      try {
+        setBrought(await api.bringHomeRules!(home.id));
+      } catch (reason) {
+        setFailure(reason);
+      }
+    }
     setRunning(false);
   }
 
@@ -65,6 +85,8 @@ export function HomeImport({ api, target, waiting, onBack, onDone }: {
     onDone();
   }
 
+  const comingRules = brought?.moved ?? home?.rules.moves.map(rule => ({ ...rule, notes: [], enabled: true })) ?? [];
+  const stayingRules = brought?.left ?? home?.rules.left ?? [];
   const reason = (code: string) => t(`haReason_${code}` as keyof typeof accountMessages.hu);
 
   return (
@@ -85,7 +107,7 @@ export function HomeImport({ api, target, waiting, onBack, onDone }: {
       {home && (
         <>
           <Typography>{t('haFound', { name: home.name ?? t('haUnnamed'), devices: coming.length, left: staying.length })}</Typography>
-          {coming.length === 0 && <Alert severity="info">{t('haNothing')}</Alert>}
+          {!possible && <Alert severity="info">{t('haNothing')}</Alert>}
           {coming.length > 0 && (
             <List dense disablePadding aria-label={t('haComes')} subheader={<Typography variant="subtitle2">{t('haComes')}</Typography>}>
               {coming.map(device => {
@@ -107,18 +129,34 @@ export function HomeImport({ api, target, waiting, onBack, onDone }: {
               ))}
             </List>
           )}
+          {comingRules.length > 0 && (
+            <List dense disablePadding aria-label={t('haRulesCome')} subheader={<Typography variant="subtitle2">{t('haRulesCome')}</Typography>}>
+              {comingRules.map((rule, index) => (
+                <ListItem key={index} disableGutters secondaryAction={brought && <CheckCircleOutlined color="success" titleAccess={t('haAdded')} />}>
+                  <ListItemText primary={ruleTitle(locale, rule)} secondary={ruleNotes(locale, rule) || undefined} />
+                </ListItem>
+              ))}
+            </List>
+          )}
+          {stayingRules.length > 0 && (
+            <List dense disablePadding aria-label={t('haRulesStay')} subheader={<Typography variant="subtitle2">{t('haRulesStay')}</Typography>}>
+              {stayingRules.map((rule, index) => (
+                <ListItem key={index} disableGutters><ListItemText primary={ruleTitle(locale, rule)} secondary={whyItStays(locale, rule)} /></ListItem>
+              ))}
+            </List>
+          )}
           {coming.length > 0 && !tried && <Typography variant="body2" color="text.secondary">{t('haRoomTags')}</Typography>}
-          {tried && <Alert severity={added === coming.length ? 'success' : 'warning'}>
-            {added === coming.length ? `${t('haDone', { count: added })} ${t('haBothOff')}` : t('haSome', { count: added, left: coming.length - added })}
+          {tried && <Alert severity={complete ? 'success' : 'warning'}>
+            {complete ? `${t('haDone', { count: added })} ${t('haBothOff')}` : added === coming.length ? t('haRulesFailed') : t('haSome', { count: added, left: coming.length - added })}
           </Alert>}
         </>
       )}
-      {home && coming.length > 0 && added < coming.length && (
+      {possible && !complete && (
         <Button variant="contained" size="large" disabled={running} onClick={() => void take()}>
           {running ? t('haAdding') : tried ? t('haAgain') : t('haStart')}
         </Button>
       )}
-      {home && tried && <Button variant={added === coming.length ? 'contained' : 'outlined'} size="large" onClick={finish}>{t('haFinish')}</Button>}
+      {home && tried && <Button variant={complete ? 'contained' : 'outlined'} size="large" onClick={finish}>{t('haFinish')}</Button>}
       {!tried && (
         <Button variant={home ? 'text' : 'contained'} size="large" disabled={share !== undefined || running} onClick={() => file.current?.click()}>
           {home ? t('haAnother') : t('haChoose')}

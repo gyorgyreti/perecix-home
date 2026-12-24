@@ -5,6 +5,9 @@ import json
 import sys
 import time
 
+sys.path.insert(0, "/src")
+from boot.sample.rules import MOVE  # noqa: E402
+
 ORIGIN = {"Origin": "http://127.0.0.1"}
 
 
@@ -28,12 +31,20 @@ print("the backup:", status, home["name"], home["rooms"], "keys told to the brow
 target = call("GET", "/api/state", cookie=cookie)[1]["edges"][0]["id"]
 for index, device in enumerate(home["devices"]):
     print(device["name"], call("POST", "/api/home-import/device", {"id": home["id"], "index": index, "target": target}, cookie)[:2])
+rules = call("POST", "/api/home-import/rules", {"id": home["id"]}, cookie)[1]
+kept = call("GET", "/api/automations", cookie=cookie)[1]
+print("scenes and automations:", [item["name"] for item in rules["moved"]], {item["name"]: item["reason"] for item in rules["left"]})
+again = call("POST", "/api/home-import/rules", {"id": home["id"]}, cookie)[1]
 time.sleep(5)
 devices = call("GET", "/api/state", cookie=cookie)[1]["edges"][0]["devices"]
 for device in devices:
     print("in the home: %s %s, online: %s" % (device["name"], device.get("tags"), device.get("online")))
 good = (protected[0], protected[1].get("code"), nobody) == (400, "encrypted_backup", 401) and "sample-key" not in json.dumps(home) \
     and {device["name"]: device["tags"] for device in devices} \
-    == {"Kitchen switch": ["Kitchen"], "Hue bridge": [], "Living room speaker": ["Living room"]}
+    == {"Kitchen switch": ["Kitchen"], "Hue bridge": [], "Living room speaker": ["Living room"]} \
+    and sorted(item["name"] for item in rules["moved"]) == sorted([*MOVE, "Lamp puts it off"]) and again == rules \
+    and {item["name"]: item["reason"] for item in rules["left"]} == {"Only when dark": "condition", "Slow light": "transition"} \
+    and sorted(item["name"] for item in kept["scenes"] + kept["automations"]) == sorted(item["name"] for item in rules["moved"]) \
+    and [item["name"] for item in kept["automations"] if not item["enabled"]] == ["Hall light"]
 print("as expected:", good, protected[:2], nobody)
 sys.exit(not good)

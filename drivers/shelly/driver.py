@@ -171,6 +171,7 @@ class ShellyDriver(Driver):
             for spec, state, mapping in items:
                 item = capability_from(spec, "shelly")
                 item.state = state
+                item.native = protocol.native_of(item, mapping)
                 if spec["type"] == "event":
                     known = events.get("%s:%d" % (mapping["component"], mapping["id"])) or {}
                     item.state = {"event": known.get("event"), "count": known.get("count", 0), "at": known.get("at")}

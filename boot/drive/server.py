@@ -169,7 +169,7 @@ class Desk:
                 except (OSError, ValueError, KeyError) as problem:
                     self.log("the disk could not be read: %s" % problem)
                     here = {"disk": drive.disk, "system": "other", "version": None, "backups": drive.list(), "unfinished": None,
-                            "goes": {"rooms": [], "devices": [], "left": []}, "disk_size": disk.size_of(drive.disk)}
+                            "goes": {"rooms": [], "devices": [], "left": [], "rules": {"moves": [], "left": []}}, "disk_size": disk.size_of(drive.disk)}
             self.seen = {"disks": found, "machine": here, "model": self.model,
                          "images": [system for system in switch.NAMES if image_for(self.folder, system, self.model)]}
         return {"job": job, **self.seen}

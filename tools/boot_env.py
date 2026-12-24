@@ -32,6 +32,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from boot.sample import rules as sample_rules
+
 ROOT = Path(__file__).resolve().parent.parent
 BOOT = ROOT / "boot"
 STATE = ROOT / "data" / "boot"  # not in git
@@ -539,13 +541,20 @@ def move(args=None):
             print("moved    %s (%s)%s" % (device["name"], device["room"], "" if device["placed"] else ", but not found in it"))
         for device in result["missing"]:
             print("left     %s: %s" % (device["name"], device["reason"]))
+        for item in result["rules"]["ready"]:
+            print("moved    %s %s%s" % (item["kind"], item["name"], "" if item["enabled"] else ", switched off"))
+        for item in result["rules"]["missing"]:
+            print("left     %s %s: %s %s" % (item["kind"], item["name"], item["reason"], item["what"] or ""))
         with urllib.request.urlopen("http://127.0.0.1:%d/api/onboarding" % NEW_HA_PORT, timeout=10) as page:
             untouched = not any(step["done"] for step in json.load(page))
         time.sleep(1)
         left = docker("exec", NEW_HA, "sh", "-c", "grep -l perecix_import /config/configuration.yaml; "
                       "ls -d /config/perecix_import.json /config/custom_components/perecix_import 2>/dev/null", check=False, quiet=True).stdout.split()
         print("The first page still waits for the user: %s; left behind of the move: %s" % (untouched, ", ".join(left) or "nothing"))
-        return len(result["ready"]) == len(DEVICES) and all(device["placed"] for device in result["ready"]) and untouched and not left
+        rules = sorted(item["name"] for item in result["rules"]["ready"]) == sorted(sample_rules.MOVE) \
+            and {item["name"]: item["reason"] for item in result["rules"]["missing"]} == sample_rules.STAY
+        print("Every scene and automation is where it should be:", rules)
+        return len(result["ready"]) == len(DEVICES) and all(device["placed"] for device in result["ready"]) and untouched and not left and rules
     finally:
         if not getattr(args, "keep", False):
             docker("rm", "-f", NEW_HA, *("perecix-boot-device-" + name for name in DEVICES), check=False, quiet=True)
@@ -561,7 +570,10 @@ def take(_args=None):
     try:
         if not move(keep):
             return False
-        docker("exec", "-i", NEW_HA, "python3", "-", input=(BOOT / "sample" / "backup.py").read_text(encoding="utf-8"), quiet=True)
+        used = docker("exec", "-i", NEW_HA, "python3", "-", input=(BOOT / "sample" / "backup.py").read_text(encoding="utf-8"), check=False, quiet=True)
+        if used.returncode:
+            print("What came over does not work in Home Assistant, or it made no backup:\n" + used.stdout[-2000:])
+            return False
         with tempfile.TemporaryDirectory() as folder:
             for name in ("open", "protected"):
                 docker("cp", "%s:/config/%s.tar" % (NEW_HA, name), folder, quiet=True)
@@ -603,7 +615,9 @@ def drive_to_ha(args, stage):
             return False
     docker("run", "-d", "--name", HAOS_RUNS, "--network", NETWORK, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", RUN_HAOS, quiet=True)
     until = time.monotonic() + (getattr(args, "seconds", None) or 3600)
-    while stage("peek"):
+    while looked := stage("peek"):
+        if looked != 3:  # it took something over, but not what it should have
+            return False
         if time.monotonic() > until or not docker("ps", "-q", "--filter", "name=" + HAOS_RUNS, quiet=True).stdout.strip():
             print("HA took nothing over: haos.log in the volume " + WORK)
             return False
@@ -618,9 +632,12 @@ def drive_to_ha(args, stage):
     return True
 
 
+PACKAGES = "PYTHONPATH=$(python3 -B /src/boot/sample/packages.py); export PYTHONPATH; "
+
+
 def disks(_args=None):
     """tests/test_boot_disks.py, which needs Linux and root."""
-    return workshop("cd /src && exec python3 -B -m unittest tests.test_boot_disks", "--privileged", "--network", "none", "-v", "%s:/src:ro" % ROOT,
+    return workshop(PACKAGES + "cd /src && exec python3 -B -m unittest tests.test_boot_disks", "--privileged", "--network", "none", "-v", "%s:/src:ro" % ROOT,
                     check=False).returncode == 0
 
 
@@ -628,7 +645,7 @@ def drive(args=None):
     """PH -> HA -> PH and both ways back with the boot drive's own code, on a virtual disk; HA really starts from it, which
     takes over half an hour in the emulator. `--resume` goes on from the disk that HA has left."""
     def stage(name, *more):
-        return workshop("exec python3 /src/boot/sample/drive.py " + name, "--privileged", "-v", "%s:/src:ro" % ROOT, "-e", "PYTHONDONTWRITEBYTECODE=1",
+        return workshop(PACKAGES + "exec python3 /src/boot/sample/drive.py " + name, "--privileged", "-v", "%s:/src:ro" % ROOT, "-e", "PYTHONDONTWRITEBYTECODE=1",
                         *more, check=False).returncode
 
     workshop(GET_HAOS, "-e", "URL=" + HAOS_URL, "-e", "SHA=" + HAOS_SHA256)

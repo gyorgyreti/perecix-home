@@ -45,6 +45,8 @@ class Catalog:
         if item.category not in CATEGORIES or type(item.instance) is not int or item.instance < 1 \
                 or type(item.assumed) is not bool or not isinstance(item.options, dict):
             raise DriverError("invalid_value", "malformed capability instance %s" % item.type)
+        if item.native is not None and not (isinstance(item.native, str) and 0 < len(item.native) <= 80):
+            raise DriverError("invalid_value", "native of %s must be a short text" % item.type)
         allowed = set(spec.get("options", {}))
         if spec.get("generic"):
             allowed |= {"access", "min", "max", "step", "unit", "live", "label", "tile", "group"}

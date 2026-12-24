@@ -15,7 +15,10 @@ import threading
 import time
 from pathlib import Path
 
+from server import ha_rules
+
 REGISTRIES = ("core.config", "core.config_entries", "core.area_registry", "core.device_registry")
+MORE = (*ha_rules.REGISTRIES, *ha_rules.FILES)  # for its scenes and automations; a home without them is a home too
 MAX_REGISTRY = 32 * 1024 * 1024
 MAX_DEVICES, MAX_ROOMS = 1000, 200
 LEFT_BY_DRIVE = "ha-home.json"  # boot/drive/switch.py
@@ -115,13 +118,31 @@ def _inner(stream, mode):
         raise BadBackup("not_a_backup" if mode == "r|gz" else "encrypted_backup") from error
     for member in _members(inner):
         folder, _, name = member.name.removeprefix("./").rpartition("/")
-        if folder == "data/.storage" and name in REGISTRIES and member.isfile() and member.size <= MAX_REGISTRY:
-            found[name] = _json(inner.extractfile(member).read()).get("data")
-            if len(found) == len(REGISTRIES):
+        if name in place_of(folder.removeprefix("data").removeprefix("/")) and folder.partition("/")[0] == "data" \
+                and member.isfile() and member.size <= MAX_REGISTRY:
+            found[name] = kept(name, inner.extractfile(member).read())
+            if len(found) == len(REGISTRIES) + len(MORE):
                 break
     if not all(isinstance(found.get(name), dict) for name in REGISTRIES[1:]):
         raise BadBackup("no_home_in_backup")
     return found
+
+
+def place_of(folder):
+    """The files we read of a folder of Home Assistant's configuration ("" is its own)."""
+    return (*REGISTRIES, *ha_rules.REGISTRIES) if folder == ".storage" else ha_rules.FILES if folder == "" else ()
+
+
+def kept(name, raw):
+    """What we keep of such a file: only what is needed of the big ones; a rules' file that is not one is nothing."""
+    if name in ha_rules.FILES:
+        return raw.decode("utf-8", "replace") if len(raw) <= ha_rules.MAX_FILE else None
+    if name in REGISTRIES:
+        return _json(raw).get("data")
+    try:
+        return ha_rules.slim(name, _json(raw).get("data"))
+    except (BadBackup, TypeError, AttributeError, KeyError):
+        return None
 
 
 def _json(raw):
@@ -195,7 +216,7 @@ def home_of(registries):
             continue
         listed.append((entry, device))
     casts = sum(entry.get("domain") == "cast" for entry, _ in listed)
-    devices, seen = [], set()
+    devices, seen, places = [], set(), {}
     for entry, device in listed[:MAX_DEVICES]:
         domain = str(entry.get("domain"))
         name = _text(device.get("name_by_user")) or _text(device.get("name")) or _text(entry.get("title")) or domain
@@ -204,12 +225,19 @@ def home_of(registries):
         if mark and mark in seen:
             continue
         seen.add(mark)
+        if way:  # a bridge's lamps and a relay's parts are its entry's; a player or an air conditioner is one of many in its entry
+            places[entry.get("entry_id"), device.get("id") if domain in ("cast", "gree") else None] = len(devices)
         reason = None if way else "radio" if domain in RADIO else BY_USER.get(domain, "not_in_ph")
         devices.append({"name": name, "room": areas.get(device.get("area_id")), "integration": domain[:60],
                         **({"way": way} if way else {"reason": reason})})
     config = registries.get("core.config") or {}
     return {"name": _text(config.get("location_name"), 60), "devices": devices,
-            "rooms": sorted({name for name in areas.values() if name})}
+            "rooms": sorted({name for name in areas.values() if name}), "rules": ha_rules.of_home(registries, places)}
+
+
+def outlook(home):
+    """What will surely stay of its scenes and automations, and what will be tried."""
+    return ha_rules.outlook(home["rules"], {index: device["way"]["driver"] for index, device in enumerate(home["devices"]) if "way" in device})
 
 
 def _is_bridge(entry, device):
@@ -233,8 +261,8 @@ class Imports:
             self._forget_old()
             self.kept = {key: item for key, item in self.kept.items() if item["user"] != user_id}  # one each
             key = secrets.token_urlsafe(16)
-            self.kept[key] = {"user": user_id, "until": self.now() + KEPT_SECONDS, "home": home, "path": path}
-        return {"id": key, "name": home["name"], "rooms": home["rooms"], "devices": [
+            self.kept[key] = {"user": user_id, "until": self.now() + KEPT_SECONDS, "home": home, "path": path, "added": {}}
+        return {"id": key, "name": home["name"], "rooms": home["rooms"], "rules": outlook(home), "devices": [
             {"name": device["name"], "room": device["room"], "integration": device["integration"],
              **({"reason": device["reason"]} if "reason" in device else {})} for device in home["devices"]]}
 
@@ -243,7 +271,7 @@ class Imports:
         path = Path(folder) / LEFT_BY_DRIVE
         try:
             registries = _json(path.read_bytes()) if path.stat().st_size <= MAX_REGISTRY else {}
-            home = home_of({name: registries[name] for name in REGISTRIES[1:]} | {"core.config": registries.get("core.config")})
+            home = home_of({name: registries[name] for name in REGISTRIES[1:]} | {name: registries.get(name) for name in ("core.config", *MORE)})
         except (OSError, KeyError, TypeError, BadBackup):
             return None
         return self._keep(user_id, home, path)
@@ -255,6 +283,19 @@ class Imports:
             item = self.kept.get(key) if isinstance(key, str) else None
             devices = item["home"]["devices"] if item and item["user"] == user_id else []
             return devices[index] if type(index) is int and 0 <= index < len(devices) and "way" in devices[index] else None
+
+    def added(self, user_id, key, index, target, device_id):
+        """Where a device of the home got to: its scenes and automations need it."""
+        with self.lock:
+            if key in self.kept and self.kept[key]["user"] == user_id:
+                self.kept[key]["added"][index] = (target, device_id)
+
+    def rules(self, user_id, key):
+        """(the home, its devices added so far: {index: (target, device id)}), or None as in device()."""
+        with self.lock:
+            self._forget_old()
+            item = self.kept.get(key) if isinstance(key, str) else None
+            return (item["home"], dict(item["added"])) if item and item["user"] == user_id else None
 
     def end(self, user_id, key):
         with self.lock:

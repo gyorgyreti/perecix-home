@@ -44,12 +44,12 @@ The test Home Assistant's sign-in is made at its first start and kept in `data/b
 | Folder | What it holds |
 |---|---|
 | `boot/docker/` | the workshop: partition tools, the emulator |
-| `boot/sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users); `home.py` the invented Perecix Home, `devices.py` its simulated devices |
+| `boot/sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users); `home.py` the invented Perecix Home, `devices.py` its simulated devices, `rules.py` its scenes and automations |
 | `boot/image/` | the image's build: `customise.sh`, the service and its network name (`perecix.local`); `drive.sh`: the boot drive's (`perecix-boot.local`) |
 | `boot/update/` | the update of an installed home and the way back ([updates.md](updates.md)) |
 | `boot/wifi/` | the first connection without a cable: `radio.py` (NetworkManager), `setup.py`, its page and the page's server |
 | `boot/drive/` | the boot drive: `disk.py` (what is on a disk), `backup.py`, `writing.py` (a system onto the disk), `switch.py` (the switch and its journal), `server.py` and its page |
-| `boot/migration/` | `to_ha.py` makes the plan of a move, `perecix_import/` carries it out inside Home Assistant |
+| `boot/migration/` | `to_ha.py` makes the plan of a move, `rules.py` its scenes and automations, `perecix_import/` carries it out inside Home Assistant |
 
 ## Moving into Home Assistant
 
@@ -58,8 +58,8 @@ integration put beside a new Home Assistant's configuration. It asks Home Assist
 devices up, before the first account is made, then removes itself and the devices' keys.
 
 Moved: the home's name, time zone and language, the rooms, and the devices Home Assistant can set up without its user
-(`WAYS` and `TOGETHER` in `to_ha.py`). The others are named to the user with the reason. Accounts' passwords, scenes and
-automations are not moved.
+(`WAYS` and `TOGETHER` in `to_ha.py`), and the scenes and automations that mean the same there (below). The others are named
+to the user with the reason. Accounts' passwords are not moved.
 
 ## Taking over from Home Assistant
 
@@ -68,11 +68,35 @@ An admin gives a home a Home Assistant's own backup (`POST /api/home-import`, fr
 list of the rooms and devices, never a key. Then it asks for the devices one by one (`/api/home-import/device`), and the
 controller tries each before it keeps it (`adopt` in `controller/real_adding.py`, `ADOPTED`: the drivers it knows it for).
 
-A room becomes a tag. Users, scenes and automations are not taken over. An encrypted backup is refused with the way to
-download it decrypted.
+A room becomes a tag. After the devices the browser asks for the scenes and automations (`/api/home-import/rules`); asked
+again, nothing is made twice. Users are not taken over. An encrypted backup is refused with the way to download it decrypted.
 
 A home that the boot drive put in the place of a Home Assistant needs no file: the drive leaves the registries beside its
 data (`ha-home.json`, readable by the home only), and `/api/home-import/waiting` offers them until they are taken over.
+
+## Scenes and automations
+
+One moves whole or it stays, and its user is told why. A condition left out or a second trigger forgotten would make it do
+something else than before, so nothing is moved in part. A small difference that remains is told too (`notes`).
+
+| | Perecix Home to Home Assistant | Home Assistant to Perecix Home |
+|---|---|---|
+| Code | `boot/migration/rules.py`, then `perecix_import/rules.py` in Home Assistant | `server/ha_rules.py` |
+| Read from | the home's database | `automations.yaml`, `scenes.yaml`, `scripts.yaml` and the registries |
+| Written by | Home Assistant's own files for its editor, checked by its own validation | the same checks as what a user saves (`server/automations.py`) |
+
+- **What means the same** is in one place for both ways: `server/ha_features.py`. The driver tells what its device calls a
+  part (`native` of a capability), and Home Assistant's entity is found by that in its unique id, not by its name.
+- **Moves:** time, sun, state, limit and button triggers, days and whole hours, switching, brightness, colour, climate, volume,
+  playing an address, waiting, a scene, a message to the admins. A tag becomes a label with the same name, and the other way.
+- **Stays, for example:** a template, a blueprint, a script, more than one trigger, a condition that is not about time, a slow
+  transition, a whole room, a device that does not move. The reasons' texts are in `central/src/ruleMoves.ts` and in
+  `perecix_import/__init__.py`.
+- **There and back:** each keeps the id it had in the other system (`origins`), so it returns as the same one. If it was
+  changed on this side in the meantime, that version stays, and the user is told.
+- A Home Assistant's files are somebody's files: nothing in them is run, and a hostile or broken one makes no rule.
+
+`tests/test_rules_move.py` checks both ways without a Home Assistant; `boot_env move` and `take` with a real one.
 
 ## The first connection by Wi-Fi
 

@@ -13,7 +13,7 @@ from websockets.exceptions import ConnectionClosed
 from controller.real_common import clean_hint
 from drivers._core import legacy
 from drivers._core.errors import DriverError
-from server import api_v1
+from server import api_v1, ha_rules
 from server import screens as screens_module
 from server.accounts import ApiFailure
 from server.camera_layout import clean_layout
@@ -297,6 +297,7 @@ def import_device(req, app):
         raise ApiFailure(404, "unknown_import", "Read the backup again")
     target = req.data.get("target")
     device_id = app.directory.adopt(target, {**device["way"], "name": device["name"]})
+    app.ha_imports.added(req.user["id"], req.data["id"], req.data["index"], target, device_id)
     # A bridge is in no room itself: its lamps are, each in its own.
     if device["room"] and device["way"]["driver"] != "hue":
         _tag_channels(app, target, device_id, device["room"])
@@ -304,16 +305,54 @@ def import_device(req, app):
     return req.send(201, {"device_id": device_id})
 
 
-def _tag_channels(app, target, device_id, tag, seconds=6):
-    """The tag onto every channel of a device just added: its controller tells them with its next report."""
-    until, channels = time.monotonic() + seconds, [1]
-    while time.monotonic() < until:
+@post("/api/home-import/rules", access="admin")
+def import_rules(req, app):
+    """The scenes and automations of the home read, after its devices: {"id"} -> {"moved", "left"} (server/ha_rules.py)."""
+    found = app.ha_imports.rules(req.user["id"], req.data.get("id"))
+    if found is None:
+        raise ApiFailure(404, "unknown_import", "Read the backup again")
+    home, places = found
+    for index, device in enumerate(home["devices"]):
+        if "way" in device and index not in places and (known := app.directory.known(device["way"])):
+            places[index] = known  # it was here before
+    channels = {place: _channels_of(app, *place) for place in places.values()}
+    here = {(edge["id"], item["id"]): item for edge in app.controllers_state()["edges"] for item in edge["devices"]}
+    devices = {index: {"target": place[0], "id": place[1], "kind": here[place].get("kind"), "name": here[place].get("name"),
+                       "driver": home["devices"][index]["way"]["driver"], "channels": channels[place]} for index, place in places.items() if place in here}
+    place = (home["rules"] or {}).get("place") or {}
+    if any(place.values()) and not app.automations.has_location():
+        try:
+            app.automations.set_location(req.user, place)  # sunrise and sunset are where the home is
+        except ApiFailure:
+            pass
+
+    def tag(target, device_id, channel, name):
+        with app.lock, app.db:
+            row = app.db.execute("SELECT tags FROM channel_settings WHERE target = ? AND device_id = ? AND channel = ?", (target, device_id, channel)).fetchone()
+            tags = json.loads(row["tags"]) if row else []
+            if name.casefold() not in [item.casefold() for item in tags]:
+                app.db.execute("""INSERT INTO channel_settings (target, device_id, channel, tags) VALUES (?, ?, ?, ?)
+                    ON CONFLICT(target, device_id, channel) DO UPDATE SET tags = excluded.tags""",
+                               (target, device_id, channel, json.dumps([*tags, name], ensure_ascii=False)))
+    result = ha_rules.bring(home["rules"], ha_rules.Home(app.automations, req.user, devices, tag))
+    app.changed()
+    return req.send(200, result)
+
+
+def _channels_of(app, target, device_id, seconds=6):
+    """A device's channels: one just added tells them with its controller's next report."""
+    until = time.monotonic() + seconds
+    while True:
         found = next((item for edge in app.controllers_state()["edges"] if edge["id"] == target for item in edge["devices"]
                       if item["id"] == device_id), None)
-        if found is not None and (isinstance(found.get("channels"), list) and found["channels"]):
-            channels = [channel["index"] for channel in found["channels"]]
-            break
+        if found is not None and isinstance(found.get("channels"), list) and found["channels"] or time.monotonic() >= until:
+            return (found or {}).get("channels") or []
         time.sleep(0.2)
+
+
+def _tag_channels(app, target, device_id, tag, seconds=6):
+    """The tag onto every channel of a device just added: its controller tells them with its next report."""
+    channels = [channel["index"] for channel in _channels_of(app, target, device_id, seconds)] or [1]
     with app.lock, app.db:
         app.db.executemany("""INSERT INTO channel_settings (target, device_id, channel, tags) VALUES (?, ?, ?, ?)
             ON CONFLICT(target, device_id, channel) DO NOTHING""",

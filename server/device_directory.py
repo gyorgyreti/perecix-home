@@ -134,6 +134,16 @@ class DeviceDirectory:
         except (InvalidToken, ValueError):
             return None
 
+    def known(self, way):
+        """(controller, id) of a device added before, by what another system knows of it (server/ha_import.py), or None."""
+        with self.lock:
+            rows = self.db.execute("SELECT device_id, target FROM real_devices WHERE record IS NOT NULL").fetchall()
+        for row in rows:
+            record = self._record(row["device_id"]) or {}
+            if record.get("driver") == way["driver"] and (record.get("address") == way["address"] if way.get("address") else way.get("host") and record.get("ip") == way["host"]):
+                return row["target"], row["device_id"]
+        return None
+
     def _controller(self, target, online=True):
         controller = self.controllers().get(target)
         if controller is None:

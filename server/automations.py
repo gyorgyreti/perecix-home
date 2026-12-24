@@ -479,6 +479,26 @@ class Automations(Checks, Runs):
             self.watch.pop(automation_id, None)
         self.changed()
 
+    def origins(self):
+        """The scenes and automations that came from a Home Assistant: their id here -> their id there. One that goes back
+        is the same one there, not a second (server/ha_rules.py, boot/migration/rules.py)."""
+        with self.lock:
+            return self._origins()
+
+    def _origins(self):
+        row = self.db.execute("SELECT value FROM central_settings WHERE key = 'ha_origins'").fetchone()
+        return json.loads(row["value"]) if row else {}
+
+    def came_from(self, item_id, origin):
+        with self.lock, self.db:
+            kept = {row["id"] for table in ("scenes", "automations") for row in self.db.execute("SELECT id FROM %s" % table)}
+            known = {key: value for key, value in self._origins().items() if key in kept and value != origin}
+            self.db.execute("INSERT OR REPLACE INTO central_settings (key, value) VALUES ('ha_origins', ?)", (json.dumps({**known, item_id: origin}),))
+
+    def has_location(self):
+        with self.lock:
+            return self.db.execute("SELECT 1 FROM central_settings WHERE key = 'location'").fetchone() is not None
+
     def set_location(self, user, data):
         if not is_admin(user):
             raise ApiFailure(403, "forbidden", "Admin rights required")
