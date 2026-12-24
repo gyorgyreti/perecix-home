@@ -81,7 +81,7 @@ energiamenedzsert és az **SCharger** autótöltőt is, külön eszközként (`e
 ## Nyitott kérdések
 
 - **Valódi inverteren nincs kipróbálva** (draft).
-- 0.95.0 óta a HA teljes köre megvan (`docs/eszkozok-es-funkciok.md` 17. pont, HW-01–HW-30). Valódi eszközön még
+- 0.95.0 óta a HA teljes köre megvan (`docs/devices-and-features.hu.md` 17. pont, HW-01–HW-30). Valódi eszközön még
   igazolandó (feltevések):
   - az inverter a 0-s egységen is válaszol (a HA is ezzel kezd), így a felvétel az EMMA keresésével nem lassul;
   - a töltő csatlakozója a töltő utáni egységazonosítón van (a HA így köti össze őket);
@@ -105,5 +105,5 @@ képlettel számolt címekkel).
 | button | 4 | 0 |
 
 A SmartLogger (a nagyobb rendszerek adatgyűjtője) külön eszköz: a „Tervezett eszközök” között van
-(`docs/eszkozok-es-funkciok.md`, „A következő eszközök”). A meghajtó modelljeire (SUN2000 egy- és háromfázisú, akkuval
+(`docs/devices-and-features.hu.md`, „A következő eszközök”). A meghajtó modelljeire (SUN2000 egy- és háromfázisú, akkuval
 és anélkül, EMMA, SCharger) új hiány nincs; a 30 HW-sor mind „Igen”. Valódi eszközön még nem futott.

@@ -1,5 +1,7 @@
 # Eszközök és funkciók
 
+[English version](devices-and-features.md)
+
 Állapot: 2026-11-29 (0.67.0). Ez a fájl eszközönként felsorolja, mit tud a Home Assistant
 (HA) az adott eszközzel, és ebből mit tud már a Perecix Home. A szabály (CLAUDE.md): **egy eszköz támogatása csak akkor
 „teljes”, ha a HA minden funkcióját lefedi** (ahol van értelme, többet is); ami ennél kevesebb, az nem kész. Új eszköz
@@ -10,7 +12,7 @@ bekötése előtt először ide kerül a HA-összevetés.
   a háttérben), **és szimuláltan is felvehető és kipróbálható** (a vezérlőn „Szimulált eszköz hozzáadása”: a funkciót
   tudó modell vagy üzemmód szimulált eszközként felvehető, és a funkció a felületen működik rajta). *Nem* = hiányzik,
   csak félig van meg, vagy csak a háttérben működik. Mikor kész egy egész eszköz: a KÉSZ-lista
-  (`docs/driver-standard.md`).
+  (`docs/driver-standard.hu.md`).
 - **Valódi eszközön (státusz, nem feltétel):** soronként jelezzük, hogy a felületről valódi vezérlőn, valódi eszközzel
   ki van-e próbálva („valódi eszközön kész” / „valódi eszközön még nincs kipróbálva”). Sok eszköz nincs kéznél, ezért
   ettől egy funkció még lehet *Igen*.
@@ -1024,7 +1026,7 @@ kamerán** végigmegy.
 ## 20. A következő eszközök (a támogatási sorrend szerint)
 
 Mindegyiknél a munka előtt ide kerül a HA-összevetés
-(funkciótábla azonosítókkal), és csak akkor kész, ha minden sora *Igen*. A `docs/meghajtok-allapota.md` „Tervezett
+(funkciótábla azonosítókkal), és csak akkor kész, ha minden sora *Igen*. A `docs/driver-status.md` „Tervezett
 eszközök” táblája ebből a listából készül.
 
 1. Energia: Huawei SmartLogger és SmartGuard (a nagyobb rendszerek adatgyűjtője és back-up doboza)

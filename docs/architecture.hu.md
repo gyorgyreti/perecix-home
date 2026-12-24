@@ -1,5 +1,7 @@
 # Perecix Home – architektúra
 
+[English version](architecture.md)
+
 Nov 23, 2026
 
 ## Áttekintés
@@ -16,7 +18,7 @@ Tervezési elvek:
 
 ## Rendszerkép
 
-![rendszerkép · központ, vezérlők, felhő, külső szolgáltatások](images/architektura-rendszerkep.png)
+![rendszerkép · központ, vezérlők, felhő, külső szolgáltatások](images/system-overview.png)
 
 Minden Pi ugyanazt a csomópont-szoftvert futtatja (`node.py`): a saját vezérlőjét, és ha nála van a szerep, a központot is. A böngésző otthon a helyi címen, kívülről a `https://<otthon>.<domain>` címen éri el a központot; a kívülről jövő forgalom a relayen át, titkosítva jut a Pi-ig. A tartalékok kb. másodpercenként másolatot kapnak a központ adatbázisáról. A központ maga csak a gyártói felhőhöz, a push-szerverekhez, a felhasználó levélszerveréhez és a relayekhez fordul ki.
 
@@ -95,7 +97,7 @@ Kívülről a `https://<otthon>.<domain>` cím éri el az otthont, routerbeáll�
 
 ## Adatfolyamok
 
-![egy eszközparancs útja · böngésző, központ, vezérlő](images/architektura-parancs-utja.png)
+![egy eszközparancs útja · böngésző, központ, vezérlő](images/command-path.png)
 
 A központ a parancsot csak sorba állítja; sikeres csak a vezérlő visszaigazolása után lesz. Ha 10 másodpercen belül nem jön eredmény, a parancs `expired` lesz, a felület pedig a visszaigazolt állapotra áll vissza. Eszközönként egyszerre egy parancs lehet folyamatban.
 

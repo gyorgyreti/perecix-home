@@ -28,7 +28,7 @@
 
 ## Terv a teljes (HA-szintű) támogatáshoz (2026-11-29)
 
-A funkciólista: `docs/eszkozok-es-funkciok.md` 2. pont (SHELLY-01…28). Szakaszok, mindegyik végén működő, tesztelt
+A funkciólista: `docs/devices-and-features.hu.md` 2. pont (SHELLY-01…28). Szakaszok, mindegyik végén működő, tesztelt
 állapot:
 
 1. **Komponens-alapú modell (Gen2/3/4) – kész (0.66.0).** A csatornák az eszköz saját komponenseiből épülnek (`Shelly.GetStatus`

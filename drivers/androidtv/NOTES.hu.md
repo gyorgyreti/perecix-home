@@ -46,7 +46,7 @@ Protokoll-ismeret, kódmásolás nélkül. RemoteMessage mezők: 1 configure, 2 
 
 Mérce: a HA `androidtv_remote` integrációja (media_player, remote, a párosítás, az alkalmazáslista opció) és mellette
 a régebbi, ADB-s `androidtv` integráció (más protokoll). Egy modell van (Android TV / Google TV). Valódi eszközt nem
-kapcsoltunk; a sorok azonosítói a `docs/eszkozok-es-funkciok.md` Android TV részében vannak.
+kapcsoltunk; a sorok azonosítói a `docs/devices-and-features.hu.md` Android TV részében vannak.
 
 | Terület (HA) | Nálunk | Sor |
 |---|---|---|

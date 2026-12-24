@@ -73,7 +73,7 @@ vagy állítsd be a `PYTHONPATH=tests`-et.
 | `test_simulated_devices.py` | minden meghajtó szimulált eszközként kínálva, a modelljeivel |
 | `test_pairing.py` | a meghajtómappa eljut a vezérlőkre |
 | `test_e2e_coverage.py` | minden models.json minden modelljének van bejegyzése a `tests/e2e_smoke.py` `MOCK_DEVICES`-ában |
-| `test_status_table.py` | a `docs/meghajtok-allapota.md` az, amit a `status_table.py` készít, és minden meghajtónak van része a funkciólistában |
+| `test_status_table.py` | a `docs/driver-status.md` az, amit a `status_table.py` készít, és minden meghajtónak van része a funkciólistában |
 
 A saját `tests/test_<id>_driver.py`-d a protokollt, a valódi kapcsolatot (a mock köré tett helyi szerver ellen) és
 a meghajtót fedi le minden modellen.

@@ -72,7 +72,7 @@ python -m tools.new_driver check acme
 | `test_simulated_devices.py` | every driver is offered as a simulated device with its models |
 | `test_pairing.py` | the driver folder is shipped to the controllers |
 | `test_e2e_coverage.py` | every model of every models.json has an entry in `tests/e2e_smoke.py` `MOCK_DEVICES` |
-| `test_status_table.py` | `docs/meghajtok-allapota.md` is what `status_table.py` makes, and every driver has a feature-list section |
+| `test_status_table.py` | `docs/driver-status.md` is what `status_table.py` makes, and every driver has a feature-list section |
 
 Your own `tests/test_<id>_driver.py` covers the protocol, the real connection (against a local server around the
 mock) and the driver on every model.

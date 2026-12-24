@@ -35,7 +35,7 @@
 
 Mérce: a HA `cast` integrációja (pychromecast; media_player hangszórónként, kijelzőnként, TV-nként és csoportonként,
 a `cast.show_lovelace_view` szolgáltatás, az opciók). Modellek nálunk: hangszóró, Chromecast (TV), Nest Hub
-(kijelző), hangszórócsoport. Valódi eszközt nem kapcsoltunk; a sorok a `docs/eszkozok-es-funkciok.md` Cast részében.
+(kijelző), hangszórócsoport. Valódi eszközt nem kapcsoltunk; a sorok a `docs/devices-and-features.hu.md` Cast részében.
 
 | Terület (HA) | Modellek | Nálunk | Sor |
 |---|---|---|---|

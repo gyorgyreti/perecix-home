@@ -53,7 +53,7 @@
 
 Mérce: a HA `hue` integrációjának v2 része (dev ág, 2026-12-09: sensor, binary_sensor, select, light, hue_event,
 services.yaml; protokoll-ismeretként). Egy modell (Hue bridge v2 a lámpáival, érzékelőivel, gombjaival). Valódi
-eszközt nem kapcsoltunk; a sorok a `docs/eszkozok-es-funkciok.md` Hue részében.
+eszközt nem kapcsoltunk; a sorok a `docs/devices-and-features.hu.md` Hue részében.
 
 | Terület (HA v2) | Nálunk | Sor |
 |---|---|---|

@@ -1,11 +1,13 @@
 # Perecix Home – működés részletesen
 
+[English version](how-it-works.md)
+
 A korábbi, hosszú magyar README (0.88.0-ig): a felület, a vezérlők és a központ működése részletesen. A rövid
 áttekintés: [README.hu.md](../README.hu.md); fejlesztőknek: [CONTRIBUTING.hu.md](../CONTRIBUTING.hu.md).
 
 Böngészőből használható otthonvezérlő: központ és vezérlők a saját gépeken (Raspberry Pi, Mac, Linux), helyi
 eszközvezérlés felhő nélkül, távoli elérés relayen át. Az eszközönkénti állapot:
-[docs/meghajtok-allapota.md](meghajtok-allapota.md).
+[docs/driver-status.md](driver-status.md).
 
 ## Frontend workspace
 

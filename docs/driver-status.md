@@ -1,9 +1,9 @@
 # Drivers and models: where they stand
 
 This file is made by `devtool/python/status_table.py --write` (do not edit it by hand): the models, the tests and
-the quality levels come from the repository, the readiness from the features in `docs/eszkozok-es-funkciok.md`; what
+the quality levels come from the repository, the readiness from the features in `docs/devices-and-features.md`; what
 only a person knows (tried on a real device, footnotes, e2e checks not run yet) from
-`docs/meghajtok-allapota.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the
+`docs/driver-status.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the
 KÉSZ list in `docs/driver-standard.md`.
 
 ## Columns
@@ -28,7 +28,7 @@ KÉSZ list in `docs/driver-standard.md`.
 - **Real device:** tried from the UI, on a real controller, with a real device (a status, not a condition): *yes*,
   *partly*, *in progress* (being tried now), *no*.
 - **Quality:** the `quality` level of `manifest.json` (by driver).
-- **What is left:** where the readiness is not 100%, the rows of the feature list (`docs/eszkozok-es-funkciok.md`) not
+- **What is left:** where the readiness is not 100%, the rows of the feature list (`docs/devices-and-features.md`) not
   done yet (id and name, to refer to). Our own ideas are not here either.
 
 ## Table
@@ -216,7 +216,7 @@ Nothing is missing.
 ## Planned devices (no driver yet)
 
 Every device is followed in this document, the planned ones too, in the order they will be supported (from the
-"A következő eszközök" list of `docs/eszkozok-es-funkciok.md`). When one is done, it moves into the table above
+"A következő eszközök" list of `docs/devices-and-features.md`). When one is done, it moves into the table above
 with its models.
 
 | Order | Device | Readiness | State |

@@ -3,7 +3,7 @@
 [Magyar változat](architecture.hu.md)
 
 An overview for developers: the parts, the path of a command and of a state, where a driver fits, and where the
-code is. The longer Hungarian description is in [docs/architektura.md](../architektura.md) (partly older).
+code is. The longer Hungarian description is in [docs/architecture.md](../architecture.md) (partly older).
 
 ## The parts
 

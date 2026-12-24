@@ -3,7 +3,7 @@
 [English version](architecture.md)
 
 Áttekintés fejlesztőknek: a részek, egy parancs és egy állapot útja, hol a helye egy meghajtónak, és hol van a kód.
-A hosszabb magyar leírás a [docs/architektura.md](../architektura.md)-ben van (részben régebbi).
+A hosszabb magyar leírás a [docs/architecture.hu.md](../architecture.hu.md)-ben van (részben régebbi).
 
 ## A részek
 

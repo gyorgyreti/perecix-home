@@ -179,7 +179,7 @@ nincs** (bronze-hoz kell).
 
 Mérce: a Home Assistant `tplink` integrációja (python-kasa modulok; entitáskulcsok: sensor, binary_sensor, switch,
 number, select, button, light, fan, climate, camera, siren, vacuum). Valódi eszköz nincs kéznél, csak a protokoll és
-a mock. A sorok azonosítói a `docs/eszkozok-es-funkciok.md` 11. részében vannak.
+a mock. A sorok azonosítói a `docs/devices-and-features.hu.md` 11. részében vannak.
 
 | Terület (HA kulcs) | Modellek nálunk | Nálunk | Sor |
 |---|---|---|---|

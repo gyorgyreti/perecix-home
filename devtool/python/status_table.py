@@ -1,10 +1,10 @@
-"""docs/meghajtok-allapota.md, made from the repository: one row per model of every driver (drivers/*/models.json),
-its readiness (from docs/eszkozok-es-funkciok.md), whether its mock, app e2e (tests/e2e_smoke.py MOCK_DEVICES) and
+"""docs/driver-status.md, made from the repository: one row per model of every driver (drivers/*/models.json),
+its readiness (from docs/devices-and-features.md), whether its mock, app e2e (tests/e2e_smoke.py MOCK_DEVICES) and
 Dev Tool e2e (tests/e2e_devtool.py: every model of every driver) exist, and its quality (manifest.json). What only a
-person knows (tried on a real device, its footnotes, the app e2e checks not yet run) is in docs/meghajtok-allapota.json.
+person knows (tried on a real device, its footnotes, the app e2e checks not yet run) is in docs/driver-status.json.
 
     python devtool/python/status_table.py            # prints it
-    python devtool/python/status_table.py --write    # writes docs/meghajtok-allapota.md
+    python devtool/python/status_table.py --write    # writes docs/driver-status.md
 
 tests/test_status_table.py fails when the file is not what this makes (so it never goes stale).
 """
@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET = ROOT / "docs" / "meghajtok-allapota.md"
-MANUAL = ROOT / "docs" / "meghajtok-allapota.json"
-FEATURES = ROOT / "docs" / "eszkozok-es-funkciok.md"
+TARGET = ROOT / "docs" / "driver-status.md"
+MANUAL = ROOT / "docs" / "driver-status.json"
+FEATURES = ROOT / "docs" / "devices-and-features.md"
 # A section of the feature list that is one model's, not its driver's.
 MODEL_SECTIONS = {"Robotporszívók": ("tuya", "AENO RC2S robot vacuum")}
 ROW = re.compile(r"^\| ([A-Z0-9]+-[A-Z]?\d+[a-z]?) \|")
@@ -159,9 +159,9 @@ def make():
         "# Drivers and models: where they stand",
         "",
         "This file is made by `devtool/python/status_table.py --write` (do not edit it by hand): the models, the tests and",
-        "the quality levels come from the repository, the readiness from the features in `docs/eszkozok-es-funkciok.md`; what",
+        "the quality levels come from the repository, the readiness from the features in `docs/devices-and-features.md`; what",
         "only a person knows (tried on a real device, footnotes, e2e checks not run yet) from",
-        "`docs/meghajtok-allapota.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the",
+        "`docs/driver-status.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the",
         "KÉSZ list in `docs/driver-standard.md`.",
         "",
         "## Columns",
@@ -186,7 +186,7 @@ def make():
         "- **Real device:** tried from the UI, on a real controller, with a real device (a status, not a condition): *yes*,",
         "  *partly*, *in progress* (being tried now), *no*.",
         "- **Quality:** the `quality` level of `manifest.json` (by driver).",
-        "- **What is left:** where the readiness is not 100%, the rows of the feature list (`docs/eszkozok-es-funkciok.md`) not",
+        "- **What is left:** where the readiness is not 100%, the rows of the feature list (`docs/devices-and-features.md`) not",
         "  done yet (id and name, to refer to). Our own ideas are not here either.",
         "",
         "## Table",
@@ -225,7 +225,7 @@ def make():
         "## Planned devices (no driver yet)",
         "",
         "Every device is followed in this document, the planned ones too, in the order they will be supported (from the",
-        "\"A következő eszközök\" list of `docs/eszkozok-es-funkciok.md`). When one is done, it moves into the table above",
+        "\"A következő eszközök\" list of `docs/devices-and-features.md`). When one is done, it moves into the table above",
         "with its models.",
         "",
         "| Order | Device | Readiness | State |",

@@ -12,7 +12,7 @@ A felület angol és magyar nyelvű. A projekt fejlesztés alatt áll (0.x).
 **Eszközök ma:** Gree / Cooper&Hunter klímák, Shelly relék és érzékelők, Tuya (helyi) aljzatok, lámpák és
 érzékelők, Triones Bluetooth LED-szalagok, Android TV, Google Cast, Philips Hue, Ecowitt időjárás-állomások, a 4moms
 mamaRoo babahinta, iTag kulcskeresők, TP-Link Tapo / Kasa, valamint ONVIF-kamerák és -kapucsengők. Az egyes
-meghajtók és modellek állapota: [docs/meghajtok-allapota.md](docs/meghajtok-allapota.md) (generált).
+meghajtók és modellek állapota: [docs/driver-status.md](docs/driver-status.md) (generált).
 
 ## Gyors indítás
 
@@ -37,8 +37,8 @@ eszközökkel futnak, így semmihez nem kell valódi hardver.
 - [docs/dev/architecture.hu.md](docs/dev/architecture.hu.md): hogyan illeszkednek a részek
 - [docs/dev/releases.hu.md](docs/dev/releases.hu.md): aláírt kiadások, a kulcsok és a cseréjük
 
-Részletesebben (magyarul): a működés ([docs/mukodes.md](docs/mukodes.md)), a meghajtó-szabvány ([docs/driver-standard.md](docs/driver-standard.md)),
-eszközök és funkciók ([docs/eszkozok-es-funkciok.md](docs/eszkozok-es-funkciok.md)).
+Részletesebben (magyarul): a működés ([docs/how-it-works.hu.md](docs/how-it-works.hu.md)), a meghajtó-szabvány ([docs/driver-standard.hu.md](docs/driver-standard.hu.md)),
+eszközök és funkciók ([docs/devices-and-features.hu.md](docs/devices-and-features.hu.md)).
 
 ## Kapcsolat
 

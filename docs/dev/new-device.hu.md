@@ -55,7 +55,7 @@ ellenőrizve érkezik az `execute()`-ba (típus, tartomány, írási jog), ezér
 
 ## 0. lépés: válaszd ki az eszközt, és olvasd el a szabályokat
 
-- A tervezett eszközök sorrendben a `docs/eszkozok-es-funkciok.md` **„A következő eszközök”** részében vannak. A
+- A tervezett eszközök sorrendben a `docs/devices-and-features.hu.md` **„A következő eszközök”** részében vannak. A
   következőt vedd, hacsak a tulajdonos mást nem mond.
 - Kemény szabályok (a `CLAUDE.md`-ből; a CONTRIBUTING is felsorolja őket):
   - **Helyi elsőként.** Vezérlés az otthoni hálózaton, nem a gyártó felhőjén. A felhő egyszer, csak beállításra
@@ -91,7 +91,7 @@ ellenőrizve érkezik az `execute()`-ba (típus, tartomány, írási jog), ezér
    adatlapja, a protokoll saját leírása (pl. a pontos modell MIoT-specje), a Home Assistant és a többi integráció,
    a hibajegyeik. Az eltérő modell (más értékek, hiányzó szolgáltatás) saját oszlopot vagy táblázatot kap. A táblázat
    a `NOTES.md`-be kerül; a fejlesztés akkor indul, ha a tulajdonos látta.
-5. **Vedd fel a funkciósorokat a `docs/eszkozok-es-funkciok.md`-be.** Ez magyar dokumentum. Új részt adj hozzá
+5. **Vedd fel a funkciósorokat a `docs/devices-and-features.hu.md`-be.** Ez magyar dokumentum. Új részt adj hozzá
    **„A következő eszközök” elé**, és annak a résznek a számát léptesd. Ha az eszköz szerepel a számozott
    listájában, vedd ki onnan. A formátum:
 
@@ -354,7 +354,7 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
 
 ## 11. lépés: a követő dokumentumok
 
-- **Az állapottábla** (`docs/meghajtok-allapota.md`) generált. Minden modell-, teszt- vagy funkciósor-változás
+- **Az állapottábla** (`docs/driver-status.md`) generált. Minden modell-, teszt- vagy funkciósor-változás
   után:
 
   ```bash
@@ -362,7 +362,7 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
   ```
 
   A `tests/test_status_table.py` bukik, amíg elavult, vagy ha a meghajtódnak nincs része a funkciólistában. Amit
-  csak ember tud, az a `docs/meghajtok-allapota.json`-ba kerül, pl. `"real": {"acme": "nem"}` (nem próbálták
+  csak ember tud, az a `docs/driver-status.json`-ba kerül, pl. `"real": {"acme": "nem"}` (nem próbálták
   valódi eszközön; „igen (2026-12-06, P1, fw 1.2)”, ha igen).
 - **A funkciólista:** a részed minden sorát állítsd `Igen`-re vagy `Nem`-re, ahogy valójában áll, és töltsd ki az
   összesítő sort.
@@ -382,12 +382,12 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
 ## A KÉSZ-lista
 
 Egy eszköz akkor **KÉSZ**, ha az alábbi pontok mindegyike teljesül. Ami hiányzik, azt a funkciólistában hiányként
-kell jelezni. Az eredeti a `docs/driver-standard.md` KÉSZ-listája.
+kell jelezni. Az eredeti a `docs/driver-standard.hu.md` KÉSZ-listája.
 
 **Felmérés**
 - [ ] A Home Assistant funkciókészlete az eszközre átnézve (dokumentáció és kód, protokoll-ismeretként).
 - [ ] Az összevetés (gyártó → mások kódja → a hibajegyeik) a `NOTES.md`-ben, a döntésekkel és a furcsaságokkal.
-- [ ] A funkciósorok azonosítóval a `docs/eszkozok-es-funkciok.md`-ben. A HA minden funkciója szerepel; a saját
+- [ ] A funkciósorok azonosítóval a `docs/devices-and-features.hu.md`-ben. A HA minden funkciója szerepel; a saját
       ötletek külön.
 
 **Meghajtó**

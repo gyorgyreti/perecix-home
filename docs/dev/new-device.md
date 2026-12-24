@@ -53,7 +53,7 @@ catalogue (type, range, write access), so you never validate values by hand.
 
 ## Step 0: choose the device and read the rules
 
-- The planned devices are listed, in order, in `docs/eszkozok-es-funkciok.md`, section **"A következő eszközök"**
+- The planned devices are listed, in order, in `docs/devices-and-features.md`, section **"A következő eszközök"**
   ("The next devices"). Take the next one unless the owner says otherwise.
 - Hard rules (from `CLAUDE.md`; they are repeated in CONTRIBUTING):
   - **Local first.** Control over the home network, not the maker's cloud. The cloud may be used once, for setup
@@ -88,7 +88,7 @@ catalogue (type, range, write access), so you never validate values by hand.
    protocol's own description (e.g. the MIoT spec of the exact model), Home Assistant and the other integrations,
    their issue trackers. A model that differs (other values, a missing service) gets its own column or table. The
    table goes into `NOTES.md`; development starts when the owner has seen it.
-5. **Add the feature rows to `docs/eszkozok-es-funkciok.md`.** This is a Hungarian document. Add a new section
+5. **Add the feature rows to `docs/devices-and-features.md`.** This is a Hungarian document. Add a new section
    **before** "A következő eszközök" and renumber that section. Remove the device from its numbered list if it is
    there. The format:
 
@@ -349,14 +349,14 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
 
 ## Step 11: the tracking documents
 
-- **The status table** (`docs/meghajtok-allapota.md`) is generated. After any model, test or feature row change:
+- **The status table** (`docs/driver-status.md`) is generated. After any model, test or feature row change:
 
   ```bash
   python devtool/python/status_table.py --write
   ```
 
   `tests/test_status_table.py` fails while it is stale, or when your driver has no section in the feature list.
-  What only a person knows goes into `docs/meghajtok-allapota.json`, e.g. `"real": {"acme": "nem"}` ("nem" = not
+  What only a person knows goes into `docs/driver-status.json`, e.g. `"real": {"acme": "nem"}` ("nem" = not
   tried on a real device; "igen (2026-12-06, P1, fw 1.2)" when it was).
 - **The feature list:** set each row of your section to `Igen` / `Nem` as it really is, and fill in the summary row.
 - **NOTES.md:** the decisions and quirks you found while writing the code.
@@ -380,7 +380,7 @@ Hungarian original is the KÉSZ list in `docs/driver-standard.md`.
 **Survey**
 - [ ] Home Assistant's feature set for the device is reviewed (docs and code, as protocol knowledge).
 - [ ] The comparison (maker → others' code → their issues) is in `NOTES.md`, with decisions and quirks.
-- [ ] The feature rows with ids are in `docs/eszkozok-es-funkciok.md`. Every HA feature is there; own ideas are
+- [ ] The feature rows with ids are in `docs/devices-and-features.md`. Every HA feature is there; own ideas are
       separate.
 
 **Driver**

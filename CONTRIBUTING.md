@@ -18,7 +18,7 @@ step.
 | [CLAUDE.md](CLAUDE.md) | the working rules agreed with the owner (written for AI assistants; they bind everyone) |
 
 The developer documents above are in English, each with a Hungarian twin (`*.hu.md`). Many internal documents in
-`docs/` are Hungarian only, among them the feature list (`docs/eszkozok-es-funkciok.md`) and the driver standard
+`docs/` are Hungarian only, among them the feature list (`docs/devices-and-features.md`) and the driver standard
 (`docs/driver-standard.md`). The guides explain the parts of them you need.
 
 ## Setup

@@ -1,5 +1,7 @@
 # Perecix Home – Meghajtó-szabvány és eszközmodell
 
+[English version](driver-standard.md)
+
 2026-11-26
 
 Lépésről lépésre, külső fejlesztőknek is: [dev/new-device.hu.md](dev/new-device.hu.md) (angolul: [dev/new-device.md](dev/new-device.md)).
@@ -522,7 +524,7 @@ A vezérlő naplójának vége (titkok nélkül) távolról is elérhető a vez�
 ## KÉSZ-lista: mikor kész egy eszköz (2026-12-03)
 
 Egy eszköz (meghajtó) akkor **KÉSZ**, ha az alábbi pontok mindegyike teljesül. Ami kimarad, azt a funkciólistában
-(`docs/eszkozok-es-funkciok.md`) hiányként kell jelezni; „majdnem kész” nincs.
+(`docs/devices-and-features.hu.md`) hiányként kell jelezni; „majdnem kész” nincs.
 
 **A valódi eszközös próba nem feltétel, hanem státusz.** Sok eszköz nincs kéznél, ezért a KÉSZ nem vár rá. Külön
 jelezzük (lásd lent, „Státuszok”), így mindig látszik, mi bizonyított élőben és mi csak szimuláltan.
@@ -532,7 +534,7 @@ jelezzük (lásd lent, „Státuszok”), így mindig látszik, mi bizonyított 
 - [ ] A Home Assistant funkciókészlete az eszközre átnézve (dokumentáció és kód, csak protokoll-tudásként).
 - [ ] Összevetés a többiekkel (gyártói leírás → a versenytársak kódja → az issue-k) a meghajtó `NOTES.md`-jében,
   a döntésekkel és az ismert hibákkal (quirks).
-- [ ] A funkciólista sorai azonosítóval a `docs/eszkozok-es-funkciok.md`-ben; a HA minden funkciója szerepel benne
+- [ ] A funkciólista sorai azonosítóval a `docs/devices-and-features.hu.md`-ben; a HA minden funkciója szerepel benne
   (ahol van értelme, több is), a saját ötletek külön.
 
 ### 2. Meghajtó

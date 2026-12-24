@@ -18,8 +18,8 @@ lépésről lépésre végigviszi.
 | [CLAUDE.md](CLAUDE.md) | a tulajdonossal egyeztetett munkaszabályok (AI-asszisztenseknek írva; mindenkire vonatkoznak) |
 
 A fenti fejlesztői dokumentumok angolul vannak, mindegyik mellett magyar ikerpárral (`*.hu.md`). A `docs/` sok
-belső dokumentuma csak magyar, köztük a funkciólista (`docs/eszkozok-es-funkciok.md`) és a meghajtó-szabvány
-(`docs/driver-standard.md`). Az útmutatók elmagyarázzák belőlük azt, ami kell.
+belső dokumentuma csak magyar, köztük a funkciólista (`docs/devices-and-features.hu.md`) és a meghajtó-szabvány
+(`docs/driver-standard.hu.md`). Az útmutatók elmagyarázzák belőlük azt, ami kell.
 
 ## Telepítés
 

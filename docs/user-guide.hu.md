@@ -1,5 +1,7 @@
 # Perecix Home – Felhasználói kézikönyv
 
+[English version](user-guide.md)
+
 Nov 23, 2026
 
 ## Mielőtt elkezded
