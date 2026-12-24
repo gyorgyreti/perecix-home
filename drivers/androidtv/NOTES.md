@@ -1,67 +1,69 @@
-# Android TV – összevető jegyzet
+# Android TV – comparison notes
 
-## Források
+[Magyar változat](NOTES.hu.md)
 
-1. **Gyártó (Google):** a távirányító-protokoll (v2) nincs hivatalosan dokumentálva. A Cast-protokoll szerkezete ismert, a Google TV-k az mDNS-hirdetésükben mindkettőt jelzik.
-2. **Home Assistant `androidtv_remote`** (a HA a külső `androidtvremote2` könyvtárra épít). Csak ötlet, a kódot nem vettük át.
-   - Ugyanez a három lépés: felfedezés mDNS-szel, párosítás kóddal a 6467-es porton, majd tartós távirányító-kapcsolat a 6466-oson.
-   - Az alkalmazásokat náluk is linkkel indítják (deep link / `market://launch`).
-3. **A korábbi saját mérések** a KIVI TV-n: a bekapcsolás egy váltógomb, a hangerő a Casten át pontosan állítható, a készenléti állapotot a Cast mondja meg.
+## Sources
 
-## Furcsaságok
+1. **Maker (Google):** the remote control protocol (v2) is not officially documented. The structure of the Cast protocol is known, Google TVs announce both in their mDNS advertisement.
+2. **Home Assistant `androidtv_remote`** (HA builds on the external `androidtvremote2` library). Only an idea, the code was not taken over.
+   - The same three steps: discovery with mDNS, pairing with a code on port 6467, then a lasting remote connection on 6466.
+   - They start apps with a link too (deep link / `market://launch`).
+3. **Our own earlier measurements** on the KIVI TV: power is a toggle button, the volume can be set exactly over Cast, and the standby state is told by Cast.
 
-- **A bekapcsolás váltógomb.** Ezért a meghajtó csak akkor küldi, ha a kért állapot eltér a mostanitól. Ha a távirányító-kapcsolat nem él, a TV a Casten át ébreszthető: egy app elindítása felébreszti.
-- **A virtuális hálózati adapterek elnyelik az mDNS-t** (a PC-n a 192.168.144.1 és a 192.168.130.1). Ezért a keresés minden LAN-címen külön kérdez.
-- **A párosítási kódban elírás esetén a kapcsolat nyitva marad**, így a kód újra beírható.
-- **Ha a TV elfelejti a tanúsítványt** (gyári visszaállítás), a hiba `not_paired`, és újra kell párosítani.
+## Quirks
 
-## Nyitott kérdések
+- **Power is a toggle button.** So the driver sends it only if the state asked for differs from the present one. If the remote connection is not alive, the TV can be woken over Cast: starting an app wakes it.
+- **Virtual network adapters swallow mDNS** (192.168.144.1 and 192.168.130.1 on the PC). So the search asks separately on every LAN address.
+- **After a typing mistake in the pairing code the connection stays open**, so the code can be typed again.
+- **If the TV forgets the certificate** (factory reset), the error is `not_paired`, and it has to be paired again.
 
-- A `fixtures/remote.json` üzenetei a valódi formátumban készültek, de az értékeik kitaláltak. Ezeket a KIVI TV-ről rögzített üzenetekre kell cserélni.
-- Bemenetváltás (HDMI 1–3) és csatornaváltás képességként még nincs kint. Gombként már elérhetők.
+## Open questions
 
-## A távirányító-protokoll további részei (2026-11-29, a HA `androidtv_remote` és az androidtvremote2 alapján)
+- The messages in `fixtures/remote.json` were made in the real format, but their values are made up. They have to be replaced with messages recorded from the KIVI TV.
+- Changing the input (HDMI 1–3) and the channel is not out as a capability yet. They are already available as buttons.
 
-Protokoll-ismeret, kódmásolás nélkül. RemoteMessage mezők: 1 configure, 2 set_active, 3 error, 8 ping_request,
+## Further parts of the remote control protocol (2026-11-29, by HA's `androidtv_remote` and androidtvremote2)
+
+Protocol knowledge, without copying code. RemoteMessage fields: 1 configure, 2 set_active, 3 error, 8 ping_request,
 9 ping_response, 10 key_inject, 20 ime_key_inject, 21 ime_batch_edit, 22 ime_show_request, 30–32 voice, 40 start,
 50 set_volume_level, 51 adjust_volume_level, 90 app_link_launch_request.
 
-- **Gomb, hosszú nyomás:** key_inject {1 key_code, 2 direction}; direction: 1 START_LONG (lenyomás), 2 END_LONG
-  (felengedés), 3 SHORT. Hosszú nyomás = START_LONG, várakozás, END_LONG.
-- **Szövegbevitel:** ime_batch_edit {1 ime_counter, 2 field_counter, 3 edit_info [{1 insert = 1, 2 {1 start, 2 end,
-  3 value}}]}, start = end = a szöveg hossza. A számlálók a TV üzeneteiből: ime_key_inject {1 app_info {1 counter,
-  12 app_package}, 2 text_field_status {1 counter_field, 2 value…}} adja az ime_counter-t és a field_counter-t;
-  ime_show_request {2 text_field_status {1 counter_field}} a field_counter-t; az ime_batch_edit a TV-től tartalékként.
-  A jelenlegi alkalmazás is az ime_key_inject app_package-éből jön (IME funkcióbit kell: 4).
-- **Alkalmazás / link:** app_link_launch_request {1 app_link}: URL-sémával (https://, plex://…) változatlanul, csak
-  csomagnévvel `market://launch?id=<csomag>`.
-- **Csatorna:** a számjegyek egyenként (KEYCODE_0–9), 0,1 s szünettel; Enter nélkül.
-- **Gombkódok:** a teljes Android KEYCODE lista (0–304), pl. ASSIST 219, SETTINGS 176, SEARCH 84, INFO 165,
+- **Button, long press:** key_inject {1 key_code, 2 direction}; direction: 1 START_LONG (press), 2 END_LONG
+  (release), 3 SHORT. A long press = START_LONG, wait, END_LONG.
+- **Text input:** ime_batch_edit {1 ime_counter, 2 field_counter, 3 edit_info [{1 insert = 1, 2 {1 start, 2 end,
+  3 value}}]}, start = end = the length of the text. The counters come from the TV's messages: ime_key_inject {1 app_info {1 counter,
+  12 app_package}, 2 text_field_status {1 counter_field, 2 value…}} gives the ime_counter and the field_counter;
+  ime_show_request {2 text_field_status {1 counter_field}} the field_counter; the ime_batch_edit from the TV as a reserve.
+  The current app comes from ime_key_inject's app_package too (the IME feature bit is needed: 4).
+- **App / link:** app_link_launch_request {1 app_link}: unchanged with a URL scheme (https://, plex://…), with only a
+  package name `market://launch?id=<package>`.
+- **Channel:** the digits one by one (KEYCODE_0–9), with a pause of 0.1 s; without Enter.
+- **Key codes:** the full Android KEYCODE list (0–304), e.g. ASSIST 219, SETTINGS 176, SEARCH 84, INFO 165,
   GUIDE 172, CAPTIONS 175, TV_INPUT 178, PROG_RED…BLUE 183–186, MEDIA_PLAY_PAUSE 85, NEXT 87, PREVIOUS 88,
   MEDIA_AUDIO_TRACK 222, LAST_CHANNEL 229, ALL_APPS 284, F1–F12 131–142, 0–9 = 7–16.
-- **Funkcióbitek:** PING 1, KEY 2, IME 4, VOICE 8, POWER 32, VOLUME 64, APP_LINK 512.
-- **HA alkalmazáslista:** csomagnév → név és ikon (opciókban), a felületen tallózható listaként.
+- **Feature bits:** PING 1, KEY 2, IME 4, VOICE 8, POWER 32, VOLUME 64, APP_LINK 512.
+- **HA's list of apps:** package name → name and icon (in the options), as a list that can be browsed on the UI.
 
-## Képességfelmérés (2026-12-09)
+## Capability survey (2026-12-09)
 
-Mérce: a HA `androidtv_remote` integrációja (media_player, remote, a párosítás, az alkalmazáslista opció) és mellette
-a régebbi, ADB-s `androidtv` integráció (más protokoll). Egy modell van (Android TV / Google TV). Valódi eszközt nem
-kapcsoltunk; a sorok azonosítói a `docs/eszkozok-es-funkciok.md` Android TV részében vannak.
+Measure: HA's `androidtv_remote` integration (media_player, remote, the pairing, the list of apps option) and beside it
+the older `androidtv` integration with ADB (another protocol). There is one model (Android TV / Google TV). We did not
+connect a real device; the ids of the rows are in the Android TV part of `docs/devices-and-features.md`.
 
-| Terület (HA) | Nálunk | Sor |
+| Area (HA) | Ours | Row |
 |---|---|---|
-| zeroconf felfedezés, párosítás kóddal | Igen | ATV-01, 02 |
-| media_player: be/ki, hangerő (szint, lépés), némítás, az aktuális app | Igen | ATV-03–05 |
-| play_media: app, URL, csatorna | Igen | ATV-06–08 |
-| remote.send_command: gombok, `hold_secs` (hosszú nyomás) | Igen | ATV-09, 10, 13 |
-| remote.send_command: `num_repeats`, `delay_secs` (ismétlés) | Igen (`media.repeat`: key, times 1–50, delay 0–10 mp; az első nyomás azonnal, a többi saját szálon, legfeljebb 60 mp; a HA a késleltetést minden parancs után várja, nálunk a nyomások között) | ATV-18 |
-| szövegbevitel (IME) | Igen | ATV-11 |
-| alkalmazáslista névvel és ikonnal (opciók, médiatallózó) | Igen | ATV-12 |
-| eszközadatok a TV-től (gyártó, típus, szoftververzió; a configure válaszából) | Igen (RemoteDeviceInfo: 1 model, 2 vendor, 6 app_version, ahogy az androidtvremote2 olvassa; a HA csak a gyártót és a típust használja; nálunk három diagnosztikai szöveg, a „version” a távirányító-szolgáltatásé, nem a TV rendszeréé) | ATV-17 |
-| reauth: a TV elfelejtette a vezérlőt → újrapárosítás ugyanazon az eszközön | Igen (a beállítások `tv_pair_start` / `tv_pair` művelete; a HA a meglévő bejegyzést frissíti, nálunk új tanúsítvány készül, a régi Remote leáll, az új indul) | ATV-19 |
-| lejátszás vezérlése | Igen | ATV-16 |
-| ADB-s integráció: képernyőkép, ADB-parancsok, pontosabb állapot (lejátszik / szünet / tétlen), forráslista | **Nem** (más protokoll; a TV-n fejlesztői mód kell) | ATV-20 |
-| diagnosztika | Igen (`diagnostics.py`) | – |
+| zeroconf discovery, pairing with a code | Yes | ATV-01, 02 |
+| media_player: on/off, volume (level, step), mute, the current app | Yes | ATV-03–05 |
+| play_media: app, URL, channel | Yes | ATV-06–08 |
+| remote.send_command: buttons, `hold_secs` (long press) | Yes | ATV-09, 10, 13 |
+| remote.send_command: `num_repeats`, `delay_secs` (repeating) | Yes (`media.repeat`: key, times 1–50, delay 0–10 s; the first press at once, the others on a thread of their own, for at most 60 s; HA waits the delay after every command, we between the presses) | ATV-18 |
+| text input (IME) | Yes | ATV-11 |
+| list of apps with name and icon (options, media browser) | Yes | ATV-12 |
+| device data from the TV (maker, model, software version; from the configure answer) | Yes (RemoteDeviceInfo: 1 model, 2 vendor, 6 app_version, as androidtvremote2 reads it; HA uses only the maker and the model; with us three diagnostics texts, the "version" is the remote service's, not the TV system's) | ATV-17 |
+| reauth: the TV forgot the controller → pairing again on the same device | Yes (the `tv_pair_start` / `tv_pair` operation of the settings; HA updates the existing entry, with us a new certificate is made, the old Remote stops, the new one starts) | ATV-19 |
+| playback control | Yes | ATV-16 |
+| integration with ADB: screenshot, ADB commands, more exact state (playing / paused / idle), list of sources | **No** (another protocol; developer mode is needed on the TV) | ATV-20 |
+| diagnostics | Yes (`diagnostics.py`) | – |
 
-Saját ötletek a HA-n túl: ébresztés Casttal (ATV-15, kész); bemenetváltás (HDMI 1–3) képességként, ma gombként
-elérhető (lásd „Nyitott kérdések”).
+Our own ideas beyond HA: waking over Cast (ATV-15, done); changing the input (HDMI 1–3) as a capability, today available as a
+button (see "Open questions").

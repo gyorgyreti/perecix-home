@@ -9,7 +9,7 @@ import uuid
 from contextlib import ExitStack, closing
 from pathlib import Path
 
-RENAMES = {"edge-nappali": "edge-otthon", "edge-halo": "edge-nyaralo"}
+RENAMES = {"edge-nappali": "edge-home", "edge-halo": "edge-holiday-home"}
 
 
 def state_path(directory, edge_id):

@@ -14,7 +14,7 @@
 ### For a new device (docs/dev/new-device.md)
 
 - [ ] Home Assistant's feature set reviewed; the comparison is in the driver's `NOTES.md`
-- [ ] Feature rows in `docs/eszkozok-es-funkciok.md`, each `Igen` / `Nem` / `–` as it really is
+- [ ] Feature rows in `docs/devices-and-features.md`, each `Yes` / `No` / `–` as it really is
 - [ ] `python -m tools.new_driver check <id>`: all ok
 - [ ] Unit test `tests/test_<id>_driver.py`; every model in `MOCK_DEVICES` (`tests/e2e_smoke.py`)
 - [ ] `python tests/e2e_devtool.py --headless --drivers <id> --only live` passes

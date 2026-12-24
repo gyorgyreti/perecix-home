@@ -192,14 +192,14 @@ class SimulatedDevicesTest(unittest.TestCase):
 
     def test_starting_devices_come_once_and_later_ones_at_the_next_start(self):
         from controller import simulated_devices
-        first = [dict(spec) for spec in simulated_devices.seed_for("edge-otthon") if spec.get("since", 1) == 1]
+        first = [dict(spec) for spec in simulated_devices.seed_for("edge-home") if spec.get("since", 1) == 1]
         self.devices.seed(first)
         self.devices.seed(first)  # again: nothing more
         names = sorted(item["name"] for item in self.devices.snapshot())
         self.assertEqual(names, ["Lamp", "Living room TV", "Switch"])
         lamp = next(item["id"] for item in self.devices.snapshot() if item["name"] == "Lamp")
         ok(self.devices.request({"op": "remove", "device_id": lamp}))
-        self.devices.seed(simulated_devices.seed_for("edge-otthon"))  # a newer list: only its new device comes
+        self.devices.seed(simulated_devices.seed_for("edge-home"))  # a newer list: only its new device comes
         names = sorted(item["name"] for item in self.devices.snapshot())
         self.assertEqual(names, ["Baby swing", "Entrance buttons", "Hue Bridge", "Living room AC", "Living room TV", "Living room speaker", "Switch", "Weather station"])
 

@@ -72,7 +72,7 @@ python -m tools.new_driver check acme
 | `test_simulated_devices.py` | every driver is offered as a simulated device with its models |
 | `test_pairing.py` | the driver folder is shipped to the controllers |
 | `test_e2e_coverage.py` | every model of every models.json has an entry in `tests/e2e_smoke.py` `MOCK_DEVICES` |
-| `test_status_table.py` | `docs/meghajtok-allapota.md` is what `status_table.py` makes, and every driver has a feature-list section |
+| `test_status_table.py` | `docs/driver-status.md` is what `status_table.py` makes, and every driver has a feature-list section |
 
 Your own `tests/test_<id>_driver.py` covers the protocol, the real connection (against a local server around the
 mock) and the driver on every model.
@@ -83,7 +83,7 @@ mock) and the driver on every model.
   simulated controllers only) and stops it afterwards. `--url http://127.0.0.1:8795/` runs it against your running
   dev stack instead. That needs `GEORGE_HOME_USER` and `GEORGE_HOME_PASSWORD`.
 - Each `MOCK_DEVICES` entry is added **from the UI** as a simulated device, and its check function tries each main
-  feature once. The UI runs in Hungarian, so look for controls by their Hungarian labels.
+  feature once. The UI runs in English, so look for controls by their English labels.
 - `--keep` keeps the stack's folder (its logs) for a look; `--slow 400` without `--headless` lets you watch it.
 - **The simulated network** (`--models "Simulated network"` in the quick smoke): each `SIMNET_DEVICES` entry is put
   on the simulated network from the add-device dialog, shows in "Most látható" with its "Szimulált" mark and its

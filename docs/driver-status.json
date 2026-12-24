@@ -1,5 +1,5 @@
 {
-  "description": "The hand-kept part of docs/meghajtok-allapota.md (the rest comes from the repository): what was tried on a real device, by \"driver\" or \"driver/model\" (the model wins), its footnotes, and the app e2e checks written but not yet run. Edit this, then: python devtool/python/status_table.py --write",
+  "description": "The hand-kept part of docs/driver-status.md (the rest comes from the repository): what was tried on a real device, by \"driver\" or \"driver/model\" (the model wins), its footnotes, and the app e2e checks written but not yet run. Edit this, then: python devtool/python/status_table.py --write",
   "real": {
     "androidtv": "yes (basic features; ATV-06…14 not yet)",
     "cast": "no",

@@ -3,7 +3,7 @@
 [English version](architecture.md)
 
 Áttekintés fejlesztőknek: a részek, egy parancs és egy állapot útja, hol a helye egy meghajtónak, és hol van a kód.
-A hosszabb magyar leírás a [docs/architektura.md](../architektura.md)-ben van (részben régebbi).
+A hosszabb leírás a [docs/architecture.hu.md](../architecture.hu.md)-ben van (részben régebbi).
 
 ## A részek
 
@@ -97,7 +97,7 @@ böngésző ──HTTP──▶ központ (server/routes/devices.py) ──sor─
 | `devtool/` | a Dev Tool (web) és a Pythonja (`devtool/python/`: váz, Ellenőrzés, szimulátor, állapottábla, sémák) |
 | `tools/` | fejlesztői parancsok: `python -m tools.dev` (a dev-stack), `tools.new_driver`, `tools.setup_dev` |
 | `tests/` | egységtesztek (`test_*.py`), az e2e tesztek (`e2e_smoke.py`, `e2e_devtool.py`), a gyorsteszt (`quick.py`) |
-| `docs/` | dokumentumok; a `docs/dev/` a fejlesztőknek (angolul, magyar ikerpárral), a többi többnyire magyar |
+| `docs/` | dokumentumok; a `docs/dev/` a fejlesztőknek; angolul, mindegyik magyar ikerpárral |
 | `data/` | a dev-stack adatai (nincs a gitben) |
 
 ## Az asszisztens

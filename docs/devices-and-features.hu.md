@@ -1,5 +1,7 @@
 # Eszközök és funkciók
 
+[English version](devices-and-features.md)
+
 Állapot: 2026-11-29 (0.67.0). Ez a fájl eszközönként felsorolja, mit tud a Home Assistant
 (HA) az adott eszközzel, és ebből mit tud már a Perecix Home. A szabály (CLAUDE.md): **egy eszköz támogatása csak akkor
 „teljes”, ha a HA minden funkcióját lefedi** (ahol van értelme, többet is); ami ennél kevesebb, az nem kész. Új eszköz
@@ -10,7 +12,7 @@ bekötése előtt először ide kerül a HA-összevetés.
   a háttérben), **és szimuláltan is felvehető és kipróbálható** (a vezérlőn „Szimulált eszköz hozzáadása”: a funkciót
   tudó modell vagy üzemmód szimulált eszközként felvehető, és a funkció a felületen működik rajta). *Nem* = hiányzik,
   csak félig van meg, vagy csak a háttérben működik. Mikor kész egy egész eszköz: a KÉSZ-lista
-  (`docs/driver-standard.md`).
+  (`docs/driver-standard.hu.md`).
 - **Valódi eszközön (státusz, nem feltétel):** soronként jelezzük, hogy a felületről valódi vezérlőn, valódi eszközzel
   ki van-e próbálva („valódi eszközön kész” / „valódi eszközön még nincs kipróbálva”). Sok eszköz nincs kéznél, ezért
   ettől egy funkció még lehet *Igen*.
@@ -105,7 +107,7 @@ program lett, a ventilátornak automata és 5 fokozata van).
 HA: `shelly` integráció (helyi push: Gen2+ WebSocket, Gen1 CoIoT; Gen1–Gen4).
 
 0.66.0 óta a csatornák az eszköz saját komponenseiből épülnek (mint a HA-ban): minden Gen2/Gen3/Gen4 eszköz külön
-modell nélkül működik. A terv szakaszai a `drivers/shelly/NOTES.md`-ben vannak. Hol látszik a felületen: relé – a
+modell nélkül működik. A terv szakaszai a `drivers/shelly/NOTES.hu.md`-ben vannak. Hol látszik a felületen: relé – a
 meglévő Shelly-kártya; dimmer, RGBW – a fénynézet; redőny – ikonos fel / állj / le, pozíció és lamella; energiamérő –
 nagy számmal az összteljesítmény, alatta a fázisok; bemenetek és vegyes eszközök – csatornánként egy sor; a teljes
 nézetben minden képesség, a diagnosztika és az eszköz saját csatornája (jelerősség, üzemidő, firmware, újraindítás).
@@ -206,7 +208,7 @@ nem sorolja fel).
 | TUYA-33 | Fűtőtest (`qn`) | A HA Tuya-fűtőteste: be/ki, célhőmérséklet, mért hőmérséklet, fokozat, üzemmód, eco, forgás, gyerekzár, kijelző, ionizáló, időzítő, mit csinál, teljesítmény, egység, hibakódok. | Igen, szimuláltan (2026-12-10: a klímapanelen; az eszköz DP-térképe szerint; „Szimuláció”: felborul – kikapcsol, a hiba magyarul) |
 | TUYA-34 | Párátlanító (`cs`) | A HA Tuya-párátlanítója: be/ki, kívánt páratartalom (szám vagy a saját lépcsői), mért páratartalom és hőmérséklet, PM2.5, üzemmód, ventilátor, megtelt víztartály (a hibabitekből), gyerekzár, alvás, UV, szárító fűtés, világítás, ionizáló, leolvasztás, lengés, időzítő, hibakódok. | Igen, szimuláltan (2026-12-10: az eszköz DP-térképe szerint; „Szimuláció”: megtelik a víztartály) |
 | TUYA-35 | Légtisztító (`kj`) | A HA Tuya-légtisztítója: be/ki, PM2.5, üzemmód, ventilátorfokozat (számok vagy szavak), levegőminőség, hőmérséklet, páratartalom, eCO2, TVOC (a saját egységében), szűrő (% és nap), összes idő és megtisztított levegő, szűrőnullázás, ionizáló, gyerekzár, UV, párásítás, világítás, időzítő, hibakódok. | Igen, szimuláltan (2026-12-10: az eszköz DP-térképe szerint; „Szimuláció”: főznek mellette – nő a PM2.5) |
-| TUYA-31 | A HA többi Tuya-kategóriája | Légtisztító, párátlanító, fűtőtest, zár, kamera, vízforraló, mérők stb.: felsorolás és döntés, melyik kell. | Nem (a ~85 kategória felsorolva DP-kkel: `drivers/tuya/NOTES.md`, 2026-12-09; a döntés a tulajdonosé) |
+| TUYA-31 | A HA többi Tuya-kategóriája | Légtisztító, párátlanító, fűtőtest, zár, kamera, vízforraló, mérők stb.: felsorolás és döntés, melyik kell. | Nem (a ~85 kategória felsorolva DP-kkel: `drivers/tuya/NOTES.hu.md`, 2026-12-09; a döntés a tulajdonosé) |
 
 Saját ötlet: Tuya-modellek kategóriánként, a kulcslekéréskor kapott kategóriakódból (TUYA-S1).
 
@@ -443,7 +445,7 @@ automatizmus: a hangot lassan lehalkítja, majd leállítja a mozgást (MAMAROO-
 **HA: nincs beépített integráció.** A jelenlétet (hatótávon belül van-e) a HA általános Bluetooth-követői adják
 (`bluetooth_le_tracker`, `private_ble_device`), a gombot és a csipogtatást egy közösségi (HACS) integráció; az
 ESPHome-ban egy ESP32-n át a gomb érhető el. Itt a mérce ezek összessége, egy eszközben (részletek:
-`drivers/itag/NOTES.md`).
+`drivers/itag/NOTES.hu.md`).
 
 **Protokoll (szabványos Bluetooth-szolgáltatások, a tulajdonos KL01-esén még nincs kipróbálva):** párosítás, kötés
 és kulcs nélkül. Gomb: `FFE0/FFE1` értesítés, csak élő kapcsolaton; csipogás most: Immediate Alert `1802/2A06`
@@ -595,7 +597,7 @@ körnek** (külön tétel a 12. pontban): a csengők (a csengetés eseményét m
 Tapo és az újabb Kasa „smart” JSON-t beszél (`component_nego` szerint, egy `multipleRequest`-ben olvasva), KLAP-on
 (v2: a TP-Link-fiók sha1-ei, v1: md5-jei) vagy a régebbi AES „securePassthrough”-on; a régi Kasa „iot” JSON-t,
 XOR-ral a 9999-es TCP-porton (vagy KLAP-on). A felfedezés UDP 20002 (RSA-kulccsal) és 9999 szórással. Részletek:
-`drivers/tapo/NOTES.md`.
+`drivers/tapo/NOTES.hu.md`.
 
 HA: a `tplink` integráció entitásai ezekre az eszközökre (switch, light, sensor, binary_sensor, number, select,
 button) és a beállítási folyamata (felfedezés, fiók, újrahitelesítés), valamint a diagnosztikája.
@@ -682,7 +684,7 @@ kétirányú hang is. Tervek:
 HA: a közös `camera` entitás (állapot, be/ki, mozgásérzékelés be/ki, `snapshot`, `record`, `play_stream`, kép-proxy,
 MJPEG, HLS/WebRTC a go2rtc-vel, `orientation` és `preload_stream` beállítás) és az `onvif` integráció (WS-Discovery,
 felhasználó/jelszó, csak H.264-profilok, `onvif.ptz` szolgáltatás, PullPoint/webhook események, IR-lámpa, ablaktörlő,
-autofókusz kapcsolók, újraindítás és időbeállítás gomb, diagnosztika). Részletek: `drivers/onvif/NOTES.md`.
+autofókusz kapcsolók, újraindítás és időbeállítás gomb, diagnosztika). Részletek: `drivers/onvif/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -725,7 +727,7 @@ Basic-hitelesítésű kép) és helyi RTSP-szervere (Digest-hitelesítés, H.264
 
 **Kör:** a Midea Wi-Fi-modullal szerelt klímák (0xAC) és párátlanítók (0xA1) – Midea, Comfee, Ariston, Toshiba
 Lifestyle, Electrolux és más márkák – a helyi hálózaton. Mérce: a HA `midea` integrációja és a közösségi `midea_ac`
-(msmart-ng) együtt; protokoll-ismeretként, kódmásolás nélkül. Részletek: `drivers/midea/NOTES.md`.
+(msmart-ng) együtt; protokoll-ismeretként, kódmásolás nélkül. Részletek: `drivers/midea/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -763,7 +765,7 @@ UDP) és helyi felhője (aláírt kérések) igazolja.
 
 **Kör:** a P1 (DSMR) porttal szerelt villanyórák és nemzeti változataik, köztük az E.ON Hungária okosmérői, a rájuk
 kötött gáz-, víz- és hőmérőkkel. Mérce: a HA `dsmr` integrációja (protokoll-ismeretként). Részletek:
-`drivers/p1/NOTES.md`.
+`drivers/p1/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -793,7 +795,7 @@ titkosítottak is) és a valódi kapcsolat tesztjei (TCP, pszeudoterminálos sor
 
 **Kör:** a Fronius Gen24 / Gen24 Plus / Tauro inverterek és a Datamanageres Symo, Primo, Galvo, Eco rendszerek (több
 inverter, Smart Meter, akku, Ohmpilot). Mérce: a HA `fronius` integrációja (protokoll-ismeretként). Részletek:
-`drivers/fronius/NOTES.md`.
+`drivers/fronius/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -826,7 +828,7 @@ valódi kapcsolat tesztjei (HTTP és Modbus TCP a mock helyi szerverére) igazol
 
 **Kör:** a GoodWe ET / EH / BT / BH és ES / EM / BP hibridek, a DT / SDT háromfázisú és az MS / D-NS / XS egyfázisú
 hálózati inverterek, Wi-Fi- vagy LAN-dongle-lel. Mérce: a HA `goodwe` integrációja (protokoll-ismeretként).
-Részletek: `drivers/goodwe/NOTES.md`.
+Részletek: `drivers/goodwe/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -863,7 +865,7 @@ Modbus TCP a mock helyi szerverére) igazolják.
 **Kör:** a Huawei SUN2000 egy- és háromfázisú inverterek a Smart Dongle-jukon át (Modbus TCP) vagy RS485-ön, a
 LUNA2000 akkuval (egységek, pakkok), a DTSU666-H mérővel és az optimalizálókkal; 0.95.0 óta az EMMA energiamenedzser és
 az SCharger autótöltő is (külön eszközként). Mérce: a `huawei_solar` HACS-integráció (protokoll-ismeretként, a `huawei-solar-lib` könyvtárral).
-Részletek: `drivers/huawei/NOTES.md`.
+Részletek: `drivers/huawei/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -908,7 +910,7 @@ EMMA-t; a HA is ezt használja alapnak), és a töltő csatlakozója valóban a 
 **Kör:** a Deye egy- és háromfázisú hibrid inverterek (SG0xLP1, SG0xLP3, SG01HP3) az akkujukkal, a string inverterek és
 a mikroinverterek, a Solarman adatgyűjtőjükön (Wi-Fi- / LAN-stick, a mikroinverteré beépített) át. Mérce: a
 `ha-solarman` HACS-integráció Deye-definíciói (protokoll-ismeretként, a `pysolarmanv5` V5-leírásával). Részletek:
-`drivers/deye/NOTES.md`.
+`drivers/deye/NOTES.hu.md`.
 
 | Azonosító | Funkció | Leírás | Perecix Home |
 |---|---|---|---|
@@ -958,7 +960,7 @@ modellek: C200, C300, C400, C500, C700, C701, CW100/CW400/CW500, 2K/PTZ sorozat)
 tulajdonosnál: **Xiaomi C200** (`chuangmi.camera.046c04`, forgatható) és **Xiaomi CW100 Dual**
 (`chuangmi.camera.075ae1`, kültéri, két lencse, fehér fény). Harmadik: **Xiaomi Mi 360° Camera (1080p)**
 (`chuangmi.camera.026c02`, MJSXJ10CM, Kínában „Smart Camera PTZ Version SE+”, forgatható; 2026-12-09, a valódin
-felmérve: `drivers/xiaomi/NOTES.md`). A régi TUTK-os modellek (2017–2019) későbbre maradnak.
+felmérve: `drivers/xiaomi/NOTES.hu.md`). A régi TUTK-os modellek (2017–2019) későbbre maradnak.
 A többi MISS-es modell „Xiaomi kamera (más modell)”-ként kerül fel: kép, felvétel, beszéd, beállítások nélkül.
 
 **Hogyan:** a vezérlő a Xiaomi-fiókkal belép a felhőbe (jelszó, az első belépéskor e-mailes / SMS-es kód), onnan
@@ -966,7 +968,7 @@ kapja a kamerák listáját és a videókapcsolat kulcsait; a beállításokat a
 olvassa és írja, ha a kamera ott nem válaszol, a felhőn át. A videó a helyi hálózaton jön (MISS/CS2, X25519 +
 ChaCha20), a meghajtó saját kódjával (`drivers/xiaomi/camera.py`), go2rtc nélkül; a kamerakapu
 (`drivers/_core/streams.py`) ebből ad élőképet, HLS-t, felvételt. Felvétel a vezérlőn: a Xiaomi felhős előfizetése
-nem kell. Részletek és az összevetés: `drivers/xiaomi/NOTES.md`.
+nem kell. Részletek és az összevetés: `drivers/xiaomi/NOTES.hu.md`.
 
 **A felhő szerepe (a tulajdonos döntése, 2026-12-08: rendben, mint a Tuya-nál):** a videókapcsolat kulcsait a Xiaomi
 felhője adja; a meghajtó 6 órára megtartja őket, és csak egy új kapcsolat nyitásakor kér újat.
@@ -1024,7 +1026,7 @@ kamerán** végigmegy.
 ## 20. A következő eszközök (a támogatási sorrend szerint)
 
 Mindegyiknél a munka előtt ide kerül a HA-összevetés
-(funkciótábla azonosítókkal), és csak akkor kész, ha minden sora *Igen*. A `docs/meghajtok-allapota.md` „Tervezett
+(funkciótábla azonosítókkal), és csak akkor kész, ha minden sora *Igen*. A `docs/driver-status.md` „Tervezett
 eszközök” táblája ebből a listából készül.
 
 1. Energia: Huawei SmartLogger és SmartGuard (a nagyobb rendszerek adatgyűjtője és back-up doboza)

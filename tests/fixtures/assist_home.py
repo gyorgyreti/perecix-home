@@ -16,7 +16,7 @@ def device(device_id, name, channels, **extra):
 
 def home():
     return {"edges": [
-        {"id": "edge-otthon", "devices": [
+        {"id": "edge-home", "devices": [
             device("d-nappali-lampa", "Nappali lámpa", [light(1, "Nappali lámpa", on=True, tags=["Nappali"])]),
             device("d-allolampa", "Állólámpa", [light(1, "Állólámpa", tags=["Nappali"], color=False)]),
             device("d-konyha-lampa", "Konyhai lámpa", [light(1, "Konyhai lámpa", tags=["Konyha"])]),
@@ -42,7 +42,7 @@ def home():
             device("d-ajto", "Bejárati ajtó", [{"index": 1, "name": "Bejárati ajtó", "capabilities": [
                 {"type": "binary", "device_class": "door", "state": {"value": True}}]}]),
         ]},
-        {"id": "edge-nyaralo", "devices": [
+        {"id": "edge-holiday-home", "devices": [
             device("d-nyaralo-lampa", "Lámpa", [light(1, "Lámpa", tags=["Nyaraló"], access="view")]),
             device("d-nyaralo-lampa2", "Lámpa", [light(1, "Lámpa", tags=["Nyaraló terasz"])]),
             device("d-offline", "Garázs lámpa", [light(1, "Garázs lámpa", tags=["Garázs"])], online=False),

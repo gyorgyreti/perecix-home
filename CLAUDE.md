@@ -29,9 +29,10 @@ controllers start it from their release folder). `controller/` the controller, `
 HTTP routes in `server/routes/`, registered with their access), `drivers/`, `tools/` (`python -m tools.<name>`: `dev`
 starts the dev stack), `data/` the dev data (not in git), `config.example.json` → each developer's own `config.json`.
 
-Developer documents: `CONTRIBUTING.md` and `docs/dev/` (architecture, new-device, driver-reference, testing), in
-English with a Hungarian twin of the same content (`*.hu.md`; `tests/test_docs.py` compares their outlines and checks
-the links). Change both together.
+Developer documents: `CONTRIBUTING.md` and `docs/dev/` (architecture, new-device, driver-reference, testing). Every
+document (these, `docs/*.md`, the drivers' `NOTES.md`) is in English with a Hungarian twin of the same content (`*.hu.md`;
+`tests/test_docs.py` compares their outlines and checks the links). Change both together. Only the generated
+`docs/driver-status.md` has no twin.
 
 ## Working rules (agreed with the owner)
 
@@ -77,7 +78,7 @@ the links). Change both together.
 
 - **A new device, step by step: `docs/dev/new-device.md`** (the skeleton: `python -m tools.new_driver new <id> ...`,
   the Dev Tool's Check: `python -m tools.new_driver check <id>`). Keep the guide true when the process changes.
-- **When a device is done: the KÉSZ-lista in `docs/driver-standard.md`** (HA review, driver, UI in EN+HU,
+- **When a device is done: the DONE list in `docs/driver-standard.md`** (HA review, driver, UI in EN+HU,
   automations and API, simulation and e2e, the Dev Tool web UI, shipping). Check every point before calling a device
   done; anything missing is listed as missing.
 - **Before any device is introduced, its Home Assistant feature set is reviewed first** (the integration's docs and
@@ -86,19 +87,19 @@ the links). Change both together.
   same survey is due for every existing device, after the Xiaomi cameras (owner, 2026-12-09). "Teljes" / "100%" support means: everything Home Assistant offers for that
   device is covered (more where it makes sense), and every feature is visible and settable in the UI (not only in the
   driver, the tests or the simulation). Anything less is not done, even if it works.
-- **The drivers' and models' table** (`docs/meghajtok-allapota.md`) is made by `devtool/python/status_table.py --write`
+- **The drivers' and models' table** (`docs/driver-status.md`) is made by `devtool/python/status_table.py --write`
   from the repository; what only a person knows (tried on a real device, footnotes) is in
-  `docs/meghajtok-allapota.json`. Make it again whenever a model, a test or a feature changes (a test checks it).
+  `docs/driver-status.json`. Make it again whenever a model, a test or a feature changes (a test checks it).
   Its "Scene" and "Automation" columns come from each model's channel model on its mock
   (`automations.scene_support` / `automation_support`); what automations miss is listed under the table.
-  **Every device is followed there, the planned ones too:** a device enters the "A következő eszközök" list of
-  `docs/eszkozok-es-funkciok.md` when it is planned (the table's "Tervezett eszközök" part comes from it), and moves
+  **Every device is followed there, the planned ones too:** a device enters the "The next devices" list of
+  `docs/devices-and-features.md` when it is planned (the table's "Planned devices" part comes from it), and moves
   into the main table with its models when its driver is made.
 - **Tried on a real device is a status, not a condition** (many devices are not at hand): the feature list says per
-  row whether it was tried from the UI on a real controller with a real device; the manifest's `quality` follows it. The feature lists and what is still missing live in `docs/eszkozok-es-funkciok.md` (every row
+  row whether it was tried from the UI on a real controller with a real device; the manifest's `quality` follows it. The feature lists and what is still missing live in `docs/devices-and-features.md` (every row
   has an id to refer to); keep it up to date.
 - **A device feature is only done when it can also be tried simulated:** a simulated device (the driver's mock, added
-  with "Szimulált eszköz hozzáadása" on a controller) that has the feature can be added, and the feature works on it
+  with "Add a simulated device" on a controller) that has the feature can be added, and the feature works on it
   in the UI. Every model/mode a feature needs (e.g. a Shelly 2PM in the cover profile, a dimmer, an i4) is offered as
   a simulated model.
 - **Every simulated device model has an e2e smoke test** (`tests/e2e_smoke.py`): it is added from the UI as a
@@ -106,7 +107,7 @@ the links). Change both together.
   conditioner's mode and louvres, a cover's position, a swing's start and stop).
 
 - Every device gets our **own driver** in the standard layout (`drivers/<id>/`: protocol.py, connection.py, driver.py,
-  mock.py, diagnostics.py, __main__.py, manifest.json, models.json, strings.hu.json, fixtures/, NOTES.md). Other
+  mock.py, diagnostics.py, __main__.py, manifest.json, models.json, strings.hu.json, fixtures/, NOTES.md + NOTES.hu.md). Other
   projects' code (Home Assistant, openHAB, Zigbee2MQTT, Z-Wave JS, ESPHome; local shallow clones in
   `../reference/`) is a source of ideas and protocol knowledge only: never copy it, never depend on it.
   Libraries and tools are another matter: a package (e.g. tinytuya, av) or a program (e.g. go2rtc) may be used as a

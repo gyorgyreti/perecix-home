@@ -16,7 +16,7 @@ from tools import migrate_controllers
 
 ROOT = Path(__file__).resolve().parent.parent
 OLD = ("edge-nappali", "edge-halo")
-NEW = ("edge-otthon", "edge-nyaralo")
+NEW = ("edge-home", "edge-holiday-home")
 
 
 def unused_ports():

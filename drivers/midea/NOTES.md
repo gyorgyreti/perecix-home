@@ -1,5 +1,7 @@
 # Midea family air conditioners and dehumidifiers (`drivers/midea`)
 
+[Magyar változat](NOTES.hu.md)
+
 Midea makes the Wi-Fi modules of many brands: Midea, Comfee, Ariston AC, Toshiba Lifestyle, Electrolux AC, Carrier
 (some), Inventor (some)… They all speak the same local protocol on TCP port 6444 ("M-Smart LAN"). This driver
 covers the two kinds in our plan: **air conditioners (device type 0xAC)** and **dehumidifiers (0xA1)**. The other
@@ -91,7 +93,7 @@ Midea kinds Home Assistant knows (water heaters, washers, fans, …) are separat
   changes the keys, new V3 units cannot be added until we update (added units keep working locally).
 - Midea's newer API v2 units (HA: "partially supported") and the 0xCC commercial units are not covered.
 
-## Képességfelmérés (2026-12-09)
+## Capability survey (2026-12-09)
 
 Sources re-read on 2026-12-09: HA core `midea` (dev: climate, humidifier, switch, select, sensor, binary_sensor,
 button, diagnostics, config_flow; no AC/A1 number or fan entity, no custom service, no options flow) and the
@@ -102,61 +104,61 @@ select, sensor, binary_sensor, number, button; AC only, its options). No real un
 
 | Feature | Protocol | Values | HA core / midea_ac | Ours |
 |---|---|---|---|---|
-| Power, mode | C0 power, mode (B5 narrows) | auto, cool, dry, heat, fan; off | both | Igen |
-| Target temperature | C0 target (+ half degree) | 16–30 °C (B5 min/max), 0.5 or 1 step | both | Igen |
-| Smart dry with target humidity | mode smart dry, target humidity | 30–80 % | midea_ac | Igen (number, in dry mode) |
-| Fan | C0 fan 0–102 | silent…full, auto; custom % | both (midea_ac: number) | Igen (5 bars + auto; % when the unit has custom speed) |
-| Presets | eco, turbo, sleep, freeze protection, comfort, iECO | per mode and capability | both (comfort: core; ieco: midea_ac) | Igen (all six, narrowed by capabilities) |
-| Swing and louvre angles | C0 swing bits; B1 angles | off/vertical/horizontal/both; five angles each way | core: swing + angle selects; midea_ac: angle selects (reversible) | Igen (swing and angle in one choice per direction) |
-| Display | toggle (0x41 special) | on/off | both | Igen |
-| Ioniser / purifier | C0 purifier | on/off | core `anion`; midea_ac purifier on/off **and multi-mode select** | Részben: on/off only (the multi-mode purifier: MIDEA-24) |
-| Aux heating | aux mode | off / aux / aux only | both | Igen |
-| Breeze away / mild / breezeless, direction | B1 | | midea_ac | Igen |
-| Cascade airflow | B1 | | midea_ac | Igen |
-| Flash cool | | | midea_ac | Igen |
-| Fresh air | B1 | levels | (core: no; midea_ac: in its library) | Igen |
-| Rate select (power limit) | B1 | levels | both | Igen |
-| Smart eye, self clean, outdoor silent, sound | B1 | on/off | core | Igen |
-| Self clean start / running | | button, binary | midea_ac | Igen (switch shows and starts it) |
-| Prompt tone | sent with each command | on/off, never reported | core (restore switch), midea_ac option | Igen (kept by the driver) |
-| Follow me + room temperature | 0x41 special | on/off, 0–37 °C | midea_ac services | Igen |
-| °F on the unit | C0 | on/off | midea_ac (follows HA's units) | Igen (switch) |
-| Indoor / outdoor temperature, humidity | C0, group 5 | °C, % | both | Igen |
-| Energy (total, this run), power | group 4 (BCD or binary) | kWh, W | both (midea_ac: format option) | Igen (format detected) |
-| Filter alert, reset | C0, command | | both | Igen |
-| Error code, PMV | C0 | | core (PMV off by default), midea_ac (error code attribute) | Igen |
-| Group 1, 2, 5, 7, 11 diagnostics | 41 21 01 4x | compressor Hz/A/V, coils, discharge, fan rpm, pump, defrost, outdoor power, louvre angles | midea_ac (off by default) | Igen |
-| Compressor power and temperature, evaporator and condenser temperature, water in/out | (core sensor list, presence-gated) | W, °C | core, only if the library reports them | Igen (2026-12-10: group 7 = compressor power, group 1 = discharge, evaporator, condenser; water in/out is not an AC value; MIDEA-25) — was: Nem (MIDEA-25: which AC units and which frame give them is to be checked in midea-local) |
+| Power, mode | C0 power, mode (B5 narrows) | auto, cool, dry, heat, fan; off | both | Yes |
+| Target temperature | C0 target (+ half degree) | 16–30 °C (B5 min/max), 0.5 or 1 step | both | Yes |
+| Smart dry with target humidity | mode smart dry, target humidity | 30–80 % | midea_ac | Yes (number, in dry mode) |
+| Fan | C0 fan 0–102 | silent…full, auto; custom % | both (midea_ac: number) | Yes (5 bars + auto; % when the unit has custom speed) |
+| Presets | eco, turbo, sleep, freeze protection, comfort, iECO | per mode and capability | both (comfort: core; ieco: midea_ac) | Yes (all six, narrowed by capabilities) |
+| Swing and louvre angles | C0 swing bits; B1 angles | off/vertical/horizontal/both; five angles each way | core: swing + angle selects; midea_ac: angle selects (reversible) | Yes (swing and angle in one choice per direction) |
+| Display | toggle (0x41 special) | on/off | both | Yes |
+| Ioniser / purifier | C0 purifier | on/off | core `anion`; midea_ac purifier on/off **and multi-mode select** | Partly: on/off only (the multi-mode purifier: MIDEA-24) |
+| Aux heating | aux mode | off / aux / aux only | both | Yes |
+| Breeze away / mild / breezeless, direction | B1 | | midea_ac | Yes |
+| Cascade airflow | B1 | | midea_ac | Yes |
+| Flash cool | | | midea_ac | Yes |
+| Fresh air | B1 | levels | (core: no; midea_ac: in its library) | Yes |
+| Rate select (power limit) | B1 | levels | both | Yes |
+| Smart eye, self clean, outdoor silent, sound | B1 | on/off | core | Yes |
+| Self clean start / running | | button, binary | midea_ac | Yes (switch shows and starts it) |
+| Prompt tone | sent with each command | on/off, never reported | core (restore switch), midea_ac option | Yes (kept by the driver) |
+| Follow me + room temperature | 0x41 special | on/off, 0–37 °C | midea_ac services | Yes |
+| °F on the unit | C0 | on/off | midea_ac (follows HA's units) | Yes (switch) |
+| Indoor / outdoor temperature, humidity | C0, group 5 | °C, % | both | Yes |
+| Energy (total, this run), power | group 4 (BCD or binary) | kWh, W | both (midea_ac: format option) | Yes (format detected) |
+| Filter alert, reset | C0, command | | both | Yes |
+| Error code, PMV | C0 | | core (PMV off by default), midea_ac (error code attribute) | Yes |
+| Group 1, 2, 5, 7, 11 diagnostics | 41 21 01 4x | compressor Hz/A/V, coils, discharge, fan rpm, pump, defrost, outdoor power, louvre angles | midea_ac (off by default) | Yes |
+| Compressor power and temperature, evaporator and condenser temperature, water in/out | (core sensor list, presence-gated) | W, °C | core, only if the library reports them | Yes (2026-12-10: group 7 = compressor power, group 1 = discharge, evaporator, condenser; water in/out is not an AC value; MIDEA-25) — was: No (MIDEA-25: which AC units and which frame give them is to be checked in midea-local) |
 | Child lock | | | core lists it for many kinds; for AC not certain | – (check with MIDEA-25) |
-| Diagnostics | | raw attributes (token, key redacted) | both | Igen |
+| Diagnostics | | raw attributes (token, key redacted) | both | Yes |
 | Options: temperature step, fan step, reversed horizontal angles, capability overrides, fan-only workaround, update interval | | | midea_ac | – (the unit's capabilities decide; no per-unit tuning offered; MIDEA-S idea if asked) |
 
 ### Midea dehumidifier (0xA1)
 
 | Feature | Protocol | Values | HA core | Ours |
 |---|---|---|---|---|
-| Power, mode | 48 / answer | modes per unit (set, continuous, smart, clothes dry, shoes dry…) | humidifier | Igen |
-| Target humidity | | 35–85 % | humidifier | Igen |
-| Current humidity, temperature | answer | | sensors | Igen |
-| Fan speed | | unit's speeds | select | Igen |
-| Water level setting, tank level, tank full | | | select, sensor, binary | Igen |
-| Pump | | on/off (if it has one) | switch | Igen |
+| Power, mode | 48 / answer | modes per unit (set, continuous, smart, clothes dry, shoes dry…) | humidifier | Yes |
+| Target humidity | | 35–85 % | humidifier | Yes |
+| Current humidity, temperature | answer | | sensors | Yes |
+| Fan speed | | unit's speeds | select | Yes |
+| Water level setting, tank level, tank full | | | select, sensor, binary | Yes |
+| Pump | | on/off (if it has one) | switch | Yes |
 | Pump running | | binary | `water_pump_running` | – (2026-12-10: `water_pump_running` is the AC's condensate pump, group 2 byte 8 bit 4, which we read; the A1 tells only its pump switch and whether it has one, byte 9 bits 3/4, both ours; MIDEA-26) |
-| Child lock, ioniser, swing, prompt tone | | | switches | Igen |
-| Filter alert, reset, error code | | | binary | Igen |
-| Diagnostics | | | yes | Igen |
+| Child lock, ioniser, swing, prompt tone | | | switches | Yes |
+| Filter alert, reset, error code | | | binary | Yes |
+| Diagnostics | | | yes | Yes |
 
 Summary: HA parity except MIDEA-24 (multi-mode purifier), MIDEA-25 (the extra sensors HA core shows when the library
 has them) and MIDEA-26 (the dehumidifier's pump-running state). midea_ac's per-unit tuning options are not offered:
 our driver reads the unit's capabilities instead.
 
-### Utóellenőrzés (2026-12-10)
+### Check afterwards (2026-12-10)
 
-- MIDEA-24 (többfokozatú tisztító): a `midea_ac` `select.py` egy `PurifierMode` felsorolást és
-  `supported_purifier_modes`-t használ, de az msmart-ng fő ágában és az általa rögzített 2026.11.1-es kiadásban
-  (`device.py`, `command.py`) egyik sincs: a tisztító ott be/ki (C0 / 40 payload[9] 0x20; B5 0x021E = 1: van
-  tisztító; a 0x021E tulajdonság nincs a támogatottak közt). Forrás nélkül nem készül; ha egy későbbi kiadás
-  megmutatja a fokozatok kódolását, akkor.
-- MIDEA-25: a 41 21 01 4x csoportok (1: kompresszor Hz / A / V, T1–T4, nyomóoldal; 2: beltéri ventilátor, a
-  kondenzvíz-szivattyú jár; 5: páratartalom, leolvasztás; 7: kültéri egység teljesítménye W) mind megvannak.
-- MIDEA-26: lásd fent.
+- MIDEA-24 (multi-stage purifier): `select.py` of `midea_ac` uses a `PurifierMode` enum and
+  `supported_purifier_modes`, but neither is in msmart-ng's main branch nor in the 2026.11.1 release it pins
+  (`device.py`, `command.py`): the purifier is on/off there (C0 / 40 payload[9] 0x20; B5 0x021E = 1: there is
+  a purifier; the property 0x021E is not among the supported ones). It is not made without a source; if a later release
+  shows how the stages are coded, then.
+- MIDEA-25: the 41 21 01 4x groups (1: compressor Hz / A / V, T1–T4, discharge side; 2: indoor fan, the
+  condensate pump running; 5: humidity, defrosting; 7: the outdoor unit's power in W) are all there.
+- MIDEA-26: see above.

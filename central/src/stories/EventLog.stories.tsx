@@ -8,7 +8,7 @@ import { EventLogPanel } from '../components/EventLogPanel';
 import type { CentralApi, EventEntry, EventFilter } from '../data/api';
 
 const now = Date.UTC(2026, 10, 28, 18, 30) / 1000;
-const base = { ok: true, actor_id: 'u-1', actor: 'Anna', source: 'ui', ip: '192.168.0.23', target: 'edge-otthon',
+const base = { ok: true, actor_id: 'u-1', actor: 'Anna', source: 'ui', ip: '192.168.0.23', target: 'edge-home',
   target_name: 'Home', device_id: null, device_name: null, details: {} };
 const EVENTS: EventEntry[] = [
   { ...base, id: 9, at: now - 40, kind: 'device', action: 'command', device_id: 'd-1', device_name: 'Living room lamp', details: { on: true } },

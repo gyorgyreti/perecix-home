@@ -30,18 +30,18 @@ from server.accounts import (
 from server.mailer import Mailer  # noqa: E402
 
 CATALOG = [
-    {"target": "edge-otthon", "name": "Otthon", "devices": [{"id": "lamp", "name": "Lámpa", "kind": "lamp"},
+    {"target": "edge-home", "name": "Otthon", "devices": [{"id": "lamp", "name": "Lámpa", "kind": "lamp"},
                                                              {"id": "tv", "name": "TV", "kind": "tv"}]},
-    {"target": "edge-nyaralo", "name": "Nyaraló", "devices": [{"id": "lamp", "name": "Lámpa", "kind": "lamp"}]},
+    {"target": "edge-holiday-home", "name": "Nyaraló", "devices": [{"id": "lamp", "name": "Lámpa", "kind": "lamp"}]},
 ]
 
 
 def state():
-    return {"edges": [{"id": "edge-otthon", "name": "Otthon", "devices": [{"id": "lamp"}, {"id": "tv"}],
+    return {"edges": [{"id": "edge-home", "name": "Otthon", "devices": [{"id": "lamp"}, {"id": "tv"}],
                        "system": {"version": "0.1.0-dev", "platform": "Linux aarch64", "started_at": 1,
                                   "cpu_temp_c": 48.2, "disk_free_percent": 71.0}},
-                      {"id": "edge-nyaralo", "name": "Nyaraló", "devices": [{"id": "lamp"}]}],
-            "commands": [{"edge_id": "edge-otthon", "device_id": "lamp"}, {"edge_id": "edge-nyaralo", "device_id": "lamp"}]}
+                      {"id": "edge-holiday-home", "name": "Nyaraló", "devices": [{"id": "lamp"}]}],
+            "commands": [{"edge_id": "edge-home", "device_id": "lamp"}, {"edge_id": "edge-holiday-home", "device_id": "lamp"}]}
 
 
 class AccountsTest(unittest.TestCase):
@@ -106,12 +106,12 @@ class AccountsTest(unittest.TestCase):
             {"index": 1, "tags": [], "capabilities": [{"type": "switch", "state": {"on": True}}]},
             {"index": 2, "tags": ["Konyha"], "capabilities": [{"type": "switch", "state": {"on": False}}]}]}
         plug = {"id": "d-plug", "kind": "switch", "tags": ["karácsony"]}
-        live = {"edges": [{"id": "edge-otthon", "name": "Otthon", "devices": [shelly, plug]}], "commands": []}
+        live = {"edges": [{"id": "edge-home", "name": "Otthon", "devices": [shelly, plug]}], "commands": []}
         CATALOG[0]["devices"].extend([{"id": "d-2pm", "name": "2PM", "kind": "switch"},
                                       {"id": "d-plug", "name": "Aljzat", "kind": "switch"}])
         try:
             self.accounts.set_access(self.admin, {"user_id": user["id"], "grants": [
-                {"target": "edge-otthon", "device_id": "d-2pm#2", "level": "control"},
+                {"target": "edge-home", "device_id": "d-2pm#2", "level": "control"},
                 {"target": "#tag", "device_id": "Karácsony", "level": "view"}]})
             seen = self.accounts.filter_state(json.loads(json.dumps(live)), user)
             devices = {device["id"]: device for device in seen["edges"][0]["devices"]}
@@ -119,15 +119,15 @@ class AccountsTest(unittest.TestCase):
             self.assertEqual(devices["d-2pm"]["tags"], ["Konyha"])
             self.assertEqual((devices["d-2pm"]["access"], devices["d-plug"]["access"]), ("control", "view"))
             self.accounts.labels = lambda target, device_id: {2: ["Konyha"]} if device_id == "d-2pm" else {1: ["Karácsony"]}
-            self.assertEqual(self.accounts.level(user, "edge-otthon", "d-2pm", 2), "control")
-            self.assertIsNone(self.accounts.level(user, "edge-otthon", "d-2pm", 1))
-            self.assertEqual(self.accounts.level(user, "edge-otthon", "d-2pm"), "control", "a device: its best channel")
-            self.assertEqual(self.accounts.level(user, "edge-otthon", "d-plug"), "view")
+            self.assertEqual(self.accounts.level(user, "edge-home", "d-2pm", 2), "control")
+            self.assertIsNone(self.accounts.level(user, "edge-home", "d-2pm", 1))
+            self.assertEqual(self.accounts.level(user, "edge-home", "d-2pm"), "control", "a device: its best channel")
+            self.assertEqual(self.accounts.level(user, "edge-home", "d-plug"), "view")
             with self.assertRaises(ApiFailure):
-                self.accounts.require(user, "edge-otthon", "d-2pm", "control", 1)
+                self.accounts.require(user, "edge-home", "d-2pm", "control", 1)
             with self.assertRaises(ApiFailure):
                 self.accounts.set_access(self.admin, {"user_id": user["id"], "grants": [
-                    {"target": "edge-otthon", "device_id": "d-2pm#x", "level": "view"}]})
+                    {"target": "edge-home", "device_id": "d-2pm#x", "level": "view"}]})
         finally:
             del CATALOG[0]["devices"][2:]
 
@@ -137,16 +137,16 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(empty["edges"], [])
         self.assertEqual(empty["commands"], [])
         self.accounts.set_access(self.admin, {"user_id": user["id"], "grants": [
-            {"target": "edge-otthon", "device_id": "tv", "level": "control"},
-            {"target": "edge-otthon", "device_id": None, "level": "view"}]})
+            {"target": "edge-home", "device_id": "tv", "level": "control"},
+            {"target": "edge-home", "device_id": None, "level": "view"}]})
         visible = self.accounts.filter_state(state(), user)
-        self.assertEqual([edge["id"] for edge in visible["edges"]], ["edge-otthon"])
+        self.assertEqual([edge["id"] for edge in visible["edges"]], ["edge-home"])
         self.assertEqual({device["id"]: device["access"] for device in visible["edges"][0]["devices"]},
                          {"lamp": "view", "tv": "control"})
-        self.assertEqual(visible["commands"], [{"edge_id": "edge-otthon", "device_id": "lamp"}])
+        self.assertEqual(visible["commands"], [{"edge_id": "edge-home", "device_id": "lamp"}])
         with self.assertRaises(ApiFailure):
-            self.accounts.require(user, "edge-otthon", "lamp", "control")
-        self.accounts.require(user, "edge-otthon", "tv", "control")
+            self.accounts.require(user, "edge-home", "lamp", "control")
+        self.accounts.require(user, "edge-home", "tv", "control")
         # The controller's own system data (version, temperature, disk) is for admins only.
         self.assertNotIn("system", visible["edges"][0])
         everything = self.accounts.filter_state(state(), self.admin)
@@ -156,37 +156,37 @@ class AccountsTest(unittest.TestCase):
 
     def test_request_approve_and_reject(self):
         user = self.accounts.register({"email": "anna@example.com", "password": "long-enough"})
-        created = self.accounts.create_requests(user, {"items": [{"target": "edge-otthon"},
-                                                                 {"target": "edge-nyaralo", "device_id": "lamp"}],
+        created = self.accounts.create_requests(user, {"items": [{"target": "edge-home"},
+                                                                 {"target": "edge-holiday-home", "device_id": "lamp"}],
                                                        "level": "control", "message": "Kérem"})
         self.assertEqual([item["device_name"] for item in created], [None, "Lámpa"])
         with self.assertRaises(ApiFailure) as duplicate:
-            self.accounts.create_requests(user, {"items": [{"target": "edge-otthon"}], "level": "view"})
+            self.accounts.create_requests(user, {"items": [{"target": "edge-home"}], "level": "view"})
         self.assertEqual(duplicate.exception.code, "already_requested")
         with self.assertRaises(ApiFailure) as unknown:
-            self.accounts.create_requests(user, {"items": [{"target": "edge-otthon", "device_id": "nope"}], "level": "view"})
+            self.accounts.create_requests(user, {"items": [{"target": "edge-home", "device_id": "nope"}], "level": "view"})
         self.assertEqual(unknown.exception.code, "unknown_device")
         self.assertEqual(self.accounts.account_state(self.admin)["requests_pending"], 2)
         self.accounts.decide(self.admin, {"id": created[0]["id"], "approve": True, "level": "view"})
         self.accounts.decide(self.admin, {"id": created[1]["id"], "approve": False})
         with self.assertRaises(ApiFailure):
             self.accounts.decide(self.admin, {"id": created[1]["id"], "approve": True})
-        self.assertEqual(self.accounts.level(user, "edge-otthon", "lamp"), "view")
-        self.assertIsNone(self.accounts.level(user, "edge-nyaralo", "lamp"))
+        self.assertEqual(self.accounts.level(user, "edge-home", "lamp"), "view")
+        self.assertIsNone(self.accounts.level(user, "edge-holiday-home", "lamp"))
         kinds = [item["kind"] for item in self.notifications(user)["items"]]
         self.assertEqual(sorted(kinds[:2]), ["access_approved", "access_rejected"])
         statuses = {item["id"]: item["status"] for item in self.accounts.own_requests(user)}
         self.assertEqual(statuses, {created[0]["id"]: "approved", created[1]["id"]: "rejected"})
         with self.assertRaises(ApiFailure) as granted:
-            self.accounts.create_requests(user, {"items": [{"target": "edge-otthon", "device_id": "lamp"}], "level": "view"})
+            self.accounts.create_requests(user, {"items": [{"target": "edge-home", "device_id": "lamp"}], "level": "view"})
         self.assertEqual(granted.exception.code, "already_granted")
 
     def test_direct_grant_closes_covered_requests(self):
         user = self.accounts.register({"email": "anna@example.com", "password": "long-enough"})
-        [request] = self.accounts.create_requests(user, {"items": [{"target": "edge-otthon", "device_id": "lamp"}],
+        [request] = self.accounts.create_requests(user, {"items": [{"target": "edge-home", "device_id": "lamp"}],
                                                          "level": "view"})
         self.accounts.set_access(self.admin, {"user_id": user["id"], "grants": [
-            {"target": "edge-otthon", "level": "control"}]})
+            {"target": "edge-home", "level": "control"}]})
         self.assertEqual(self.accounts.own_requests(user)[0]["status"], "approved")
         self.assertEqual(self.accounts.own_requests(user)[0]["id"], request["id"])
 
@@ -197,7 +197,7 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(own.exception.code, "own_role")
         self.accounts.set_role(self.admin, {"user_id": user["id"], "role": "admin"})
         promoted = self.accounts.user(user["id"])
-        self.assertEqual(self.accounts.level(promoted, "edge-nyaralo", "lamp"), "control")
+        self.assertEqual(self.accounts.level(promoted, "edge-holiday-home", "lamp"), "control")
         # The new admin may take the first one's admin rights, but not leave the system without an admin.
         self.accounts.set_role(promoted, {"user_id": self.admin["id"], "role": "user"})
         with self.assertRaises(ApiFailure):
@@ -206,7 +206,7 @@ class AccountsTest(unittest.TestCase):
 
     def test_delete_user(self):
         user = self.accounts.register({"email": "anna@example.com", "password": "long-enough"})
-        self.accounts.create_requests(user, {"items": [{"target": "edge-otthon"}], "level": "view"})
+        self.accounts.create_requests(user, {"items": [{"target": "edge-home"}], "level": "view"})
         with self.assertRaises(ApiFailure) as own:
             self.accounts.delete_user(self.admin, {"user_id": self.admin["id"]})
         self.assertEqual(own.exception.code, "own_account")
@@ -233,7 +233,7 @@ class AccountsTest(unittest.TestCase):
                          ("Test notification", "mock", "dev@george-home.local"))
         self.assertIn("http://127.0.0.1:8765/#/settings", mail["body"])
         title, body, _ = render_notification("access_requested", {
-            "user_name": "Anna", "target": "edge-otthon", "target_name": "Otthon", "device_name": "TV",
+            "user_name": "Anna", "target": "edge-home", "target_name": "Otthon", "device_name": "TV",
             "level": "control", "message": "Kérem"}, "hu")
         self.assertEqual(title, "Hozzáférési kérés: TV (Otthon)")
         self.assertEqual(body, "Anna vezérlési jogot kér ehhez: TV (Otthon). Üzenet: „Kérem”")

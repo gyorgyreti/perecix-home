@@ -3,9 +3,9 @@
   "central_url": "http://127.0.0.1:8765",
   "websocket_port": 8767,
   "edge_ids": [
-    "edge-otthon",
-    "edge-nyaralo",
-    "edge-otthon-2",
+    "edge-home",
+    "edge-holiday-home",
+    "edge-home-2",
     "edge-dev"
   ],
   "central_edge_id": "edge-dev",
@@ -18,19 +18,19 @@
   "cluster": {
     "nodes": [
       {
-        "id": "edge-otthon-2",
+        "id": "edge-home-2",
         "central_port": 8765,
         "websocket_port": 8767,
         "node_port": 8790
       },
       {
-        "id": "edge-otthon",
+        "id": "edge-home",
         "central_port": 8775,
         "websocket_port": 8777,
         "node_port": 8791
       },
       {
-        "id": "edge-nyaralo",
+        "id": "edge-holiday-home",
         "central_port": 8785,
         "websocket_port": 8787,
         "node_port": 8792

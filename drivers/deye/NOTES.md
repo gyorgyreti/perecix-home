@@ -1,91 +1,93 @@
-# Deye inverter – összevető jegyzet
+# Deye inverter – comparison notes
 
-Deye inverterek a helyi hálózaton, a Solarman adatgyűjtőjükön (Wi-Fi- vagy LAN-stick; a mikroinverteré beépített) át:
+[Magyar változat](NOTES.hu.md)
 
-- egyfázisú hibridek (SUN-…K-SG0xLP1),
-- háromfázisú hibridek alacsony (SG0xLP3) és nagy feszültségű (SG01HP3) akkuval,
-- string inverterek (SUN-…K-G0x),
-- mikroinverterek (SUN-M…G3/G4, SUN600/800G3).
+Deye inverters on the local network, through their Solarman data logger (Wi-Fi or LAN stick; built in on the microinverter):
 
-## Források
+- single-phase hybrids (SUN-…K-SG0xLP1),
+- three-phase hybrids with a low (SG0xLP3) and a high voltage (SG01HP3) battery,
+- string inverters (SUN-…K-G0x),
+- microinverters (SUN-M…G3/G4, SUN600/800G3).
 
-1. **Deye Modbus-protokoll** (V104 / V105 / V118, a ha-solarman definícióiban hivatkozva): a regisztertérkép
-   családonként. A 0. regiszter a család; a 32 bites értékek alsó szóval kezdődnek; a hőmérséklet `(nyers − 1000) / 10`.
-2. **Solarman V5** (a `pysolarmanv5` dokumentációja, a `../reference` alatt; csak protokoll-ismeretként olvasva):
-   - a keret: `A5`, hossz, `10 45`, sorszám, a logger sorozatszáma, `02`, időbélyegek, a Modbus RTU keret,
-     ellenőrzőösszeg, `15`;
-   - a válasz `10 15`, 14 bájtos fejléccel;
-   - a logger saját keretei (szívverés, jelentés) közbejöhetnek.
-3. **Home Assistant `ha-solarman`** (HACS-integráció, a `../reference/ha-solarman` másolatban):
-   - a Deye-definíciók: `deye_hybrid.yaml` (egyfázisú), `deye_p3.yaml` (háromfázisú, a `mod` választja az LP3 / HP3
-     skáláit), `deye_string.yaml`, `deye_micro.yaml`;
-   - felfedezés: a „WIFIKIT-214028-READ” kérdés UDP 48899-re, a válasz „ip,mac,sorozatszám”;
-   - frissítés: 60 s, a beállítások 5 perc, az adatok egy része óránként.
-4. **Ismert hibák (issue-k)**:
-   - a string és a mikroinverter éjjel alszik: a logger üres választ ad;
-   - a logger egyszerre néhány kapcsolatot bír; a Solarman felhő is használja;
-   - a régi (LSW-3 előtti) loggerek csak a felhőbe küldenek, helyben nem válaszolnak;
-   - a háromfázisú nagyfeszültségű változat (HP3) egyes teljesítményeit 10 W-ban, az akku feszültségét 0,1 V-ban adja.
+## Sources
 
-## Összevetés és döntések
+1. **Deye Modbus protocol** (V104 / V105 / V118, referred to in ha-solarman's definitions): the register map
+   by family. Register 0 is the family; 32-bit values begin with the low word; the temperature is `(raw − 1000) / 10`.
+2. **Solarman V5** (the documentation of `pysolarmanv5`, under `../reference`; read only as protocol knowledge):
+   - the frame: `A5`, length, `10 45`, sequence number, the logger's serial number, `02`, timestamps, the Modbus RTU frame,
+     checksum, `15`;
+   - the answer `10 15`, with a 14-byte header;
+   - the logger's own frames (heartbeat, report) may come in between.
+3. **Home Assistant `ha-solarman`** (HACS integration, in the `../reference/ha-solarman` copy):
+   - the Deye definitions: `deye_hybrid.yaml` (single-phase), `deye_p3.yaml` (three-phase, `mod` chooses the scales of LP3 /
+     HP3), `deye_string.yaml`, `deye_micro.yaml`;
+   - discovery: the "WIFIKIT-214028-READ" question to UDP 48899, the answer "ip,mac,serial number";
+   - updates: 60 s, the settings 5 minutes, some of the data hourly.
+4. **Known bugs (issues)**:
+   - the string and the microinverter sleep at night: the logger gives an empty answer;
+   - the logger can take a few connections at a time; the Solarman cloud uses it too;
+   - old loggers (before LSW-3) send only to the cloud, and don't answer locally;
+   - the three-phase high voltage version (HP3) gives some of its powers in 10 W, and the battery's voltage in 0.1 V.
 
-| Téma | Home Assistant | Mi |
+## Comparison and decisions
+
+| Subject | Home Assistant | We |
 |---|---|---|
-| Modell | a felhasználó választ definíciót (és `mod`-ot) | **a párosítás felismeri** a 0. regiszterből; az LP3 / HP3 skáláit a meghajtó maga választja |
-| A logger sorozatszáma | a beállításban vagy a felfedezésből | a párosítás megkérdezi a loggertől (UDP), vagy a felhasználó adja meg (ha a logger nem mondja meg), és az eszköz **kulcsaként** őrzi; a felfedezett logger is így kerül fel |
-| Csatornák | egy eszköz, sok entitás | hibrid: 1. inverter, 2. hálózat (fogyasztásmérőként is), 3. akku; string és mikro: csak az inverter |
-| Időzónás programok | programonként 4–5 entitás | **egy szövegsor** a hat programmal (`ÓÓ:PP/W/töltöttség/töltés; …`), a napok `1234567`; a töltés-szó többi bitje megmarad |
-| Bitmezők (időzónás, csúcslevágás) | bitenként írja | ugyanígy, előtte frissen olvassa a regisztert |
-| Akkuszintek | külön számok | a sorrendet ellenőrizzük: lekapcsolás ≤ alacsony ≤ újraindulás |
-| Írás | 0x10-es függvény | ugyanígy, egy regiszterre is |
-| Offline | ismétel | három kihagyott olvasás után offline, a számlálók megmaradnak; az éjjel alvó inverter is így |
-| Regiszterek | YAML-definíció családonként | **egy Python-tábla** (`registers.py`) mezőnként: regiszter(ek), fajta, skála, felirat, csatorna, írható-e, telepítői-e, olvasási ütem; a models.json ebből készül (`models_build.py`), a kiadott példányszámok megmaradnak |
-| Kapcsolat | Solarman V5, Modbus TCP, RTU TCP-n, soros | ugyanez; a Modbus-utak a közös `drivers/_core/modbus.py`-on (a soros port termios-szal, csomag nélkül; Windowson átalakító kell) |
-| Olvasási ütem | értékek, beállítások külön | értékek 30 s, beállítások és pakkok 5 perc, az inverter adatai 1 óra |
-| Akkupakkok | a pakkok száma a 0x2712-ből, pakkonként sok entitás | ugyanígy; pakkonként saját csatorna (11–30), ahányat a BMS jelent |
-| Hálózati védelem (DY-21) | szám / kapcsoló entitások | **telepítői beállítások** (`installer`): mindenki látja, csak admin írja, kérdés után; a szerver automatizmusban és jelenetben is elutasítja mástól |
-| Számolt értékek | template-ek (veszteség, ciklus, SoH, kapacitás) | a meghajtó számolja; a névleges feszültséget (48 V) és ciklusszámot (6000) a vezérlő őrzi (`remember`), mert az inverter nem tudja |
-| MPPT, fázisok | a definíció sorolja fel | az inverter jelentése szerint (az MPPT-k és a fázisok száma egy regiszterében) a nem használt PV-bemenetek és fázisok sorai kimaradnak |
-| Óra | dátum-idő entitás | szövegként (`ÉÉÉÉ-HH-NN ÓÓ:PP:MM`) írható, és egy gomb a vezérlő idejére állítja |
+| Model | the user chooses a definition (and a `mod`) | **pairing recognises it** from register 0; the driver itself chooses the scales of LP3 / HP3 |
+| The logger's serial number | in the setup or from the discovery | pairing asks the logger for it (UDP), or the user gives it (if the logger does not tell it), and it is kept as the device's **key**; a discovered logger is added this way too |
+| Channels | one device, many entities | hybrid: 1. inverter, 2. grid (as an energy meter too), 3. battery; string and micro: only the inverter |
+| Time-of-use programs | 4–5 entities per program | **one line of text** with the six programs (`HH:MM/W/charge/charging; …`), the days `1234567`; the other bits of the charging word stay |
+| Bit fields (time-of-use, peak shaving) | writes them bit by bit | the same, reading the register freshly before it |
+| Battery levels | separate numbers | we check the order: shutdown ≤ low ≤ restart |
+| Writing | function 0x10 | the same, for one register too |
+| Offline | tries again | offline after three missed readings, the counters stay; so is an inverter sleeping at night |
+| Registers | a YAML definition per family | **one Python table** (`registers.py`) by field: register(s), kind, scale, label, channel, whether it can be written, whether it is an installer's, reading rate; models.json is made from it (`models_build.py`), the instance numbers already given out stay |
+| Connection | Solarman V5, Modbus TCP, RTU over TCP, serial | the same; the Modbus ways on the shared `drivers/_core/modbus.py` (the serial port with termios, without a package; on Windows a converter is needed) |
+| Reading rate | values, settings separately | values 30 s, settings and packs 5 minutes, the inverter's data 1 hour |
+| Battery packs | the number of packs from 0x2712, many entities per pack | the same; a channel per pack (11–30), as many as the BMS reports |
+| Grid protection (DY-21) | number / switch entities | **installer settings** (`installer`): everybody sees them, only an admin writes them, after a question; the server refuses them from others in automations and scenes too |
+| Computed values | templates (loss, cycle, SoH, capacity) | the driver computes them; the controller keeps the rated voltage (48 V) and number of cycles (6000) (`remember`), because the inverter does not know them |
+| MPPT, phases | listed by the definition | by the inverter's report (the number of MPPTs and phases is in one of its registers) the rows of unused PV inputs and phases are left out |
+| Clock | date-time entity | can be written as text (`YYYY-MM-DD HH:MM:SS`), and a button sets it to the controller's time |
 
-## Furcsaságok
+## Quirks
 
-- A hálózati teljesítmény + = vételezés; az akkué + = **kisütés** (a Huawei-vel és a GoodWe-vel ellentétes).
-- A GoodWe Wi-Fi-modulja ugyanarra a felfedező kérdésre válaszol; a Solarman loggert a csupa számjegy sorozatszám
-  különbözteti meg (a GoodWe-meghajtó ezeket már nem veszi magáénak).
-- A háromfázisú teljesítmények egy része 32 bites, a felső szó messze van (pl. 0x025C és 0x02BC); egy háztartási
-  inverternél az alsó szó elég (±32 kW), ezért csak azt olvassuk.
-- Bitmezők egy regiszterben: az egyfázisú hibrid 0x0146-osa (0. bit: fogyasztásmérő, 6/7.: AC-csatolás hálózati /
-  fogyasztói oldal, 13.: aggregát bemenet), a háromfázisú 0x0081-ese (0. bit: aggregátos töltés, 8.: akku ébresztése).
-  A HA ezeket egészben írja; mi frissen olvassuk, és csak a saját bitünket változtatjuk.
-- A hálózati csúcslevágás az egyfázisúnál a 0x0118 8. bitje, a háromfázisúnál a **0x00B2 4. bitje** (0.94.x-ig a
-  háromfázisúnál is a 8. bitet írtuk: hiba volt, 0.95.0-ban javítva).
-- A mikroinverter EEPROM-jai a 0x0036-ba írt 1-gyel (vezérlőpanel) vagy 2-vel (kommunikációs panel) állnak
-  alaphelyzetbe: telepítői gomb, kérdéssel.
-- A relék szava (0x0228) egyszerre választás (melyik relék zártak) és bitek (2.: hálózat, 3.: aggregát).
+- The grid power + = taken; the battery's + = **discharging** (the opposite of Huawei and GoodWe).
+- GoodWe's Wi-Fi module answers the same discovery question; the Solarman logger is told apart by the all-digit serial
+  number (the GoodWe driver no longer takes these as its own).
+- Some of the three-phase powers are 32-bit, with the high word far away (e.g. 0x025C and 0x02BC); on a household
+  inverter the low word is enough (±32 kW), so we read only that.
+- Bit fields in one register: 0x0146 of the single-phase hybrid (bit 0: energy meter, 6/7: AC coupling on the grid /
+  load side, 13: generator input), 0x0081 of the three-phase one (bit 0: charging from the generator, 8: waking the battery).
+  HA writes these as a whole; we read them freshly, and change only our own bit.
+- Grid peak shaving is bit 8 of 0x0118 on the single-phase one, and **bit 4 of 0x00B2** on the three-phase one (until 0.94.x we
+  wrote bit 8 on the three-phase one too: it was a bug, fixed in 0.95.0).
+- The microinverter's EEPROMs are reset by writing 1 (control board) or 2 (communication board) to 0x0036:
+  an installer button, with a question.
+- The word of the relays (0x0228) is a choice (which relays are closed) and bits (2: grid, 3: generator) at the same time.
 
-## Nyitott kérdések
+## Open questions
 
-- **Valódi inverteren nincs kipróbálva** (draft).
-- A HA minden Deye-értéke és -beállítása megvan (0.95.0; az összevetés: családonként 0 hiányzó).
-- Ha a logger nem válaszol az UDP-kérdésre (más alhálózat), a sorozatszámát a felhasználó adja meg (0.94.1 óta): a
-  manifest `account` mezője (`account_login: "key"`) egy nem kötelező mező a „Hozzáadás cím alapján” űrlapon és a
-  beállításokban; a meghajtó a sima számjegyeket és a `{"username": "", "password": "<sorozatszám>"}` alakot is
-  elfogadja, és a számjegyeket őrzi. A parancssor (`python -m drivers.deye state 192.168.1.50#2712345678`) is megy.
+- **Not tried on a real inverter** (draft).
+- Every Deye value and setting of HA is there (0.95.0; the comparison: 0 missing per family).
+- If the logger does not answer the UDP question (another subnet), the user gives its serial number (since 0.94.1): the
+  manifest's `account` field (`account_login: "key"`) is an optional field on the "Add by address" form and in the
+  settings; the driver accepts plain digits and the form `{"username": "", "password": "<serial number>"}` too,
+  and keeps the digits. The command line (`python -m drivers.deye state 192.168.1.50#2712345678`) works too.
 
-## Képességfelmérés (2026-12-09)
+## Capability survey (2026-12-09)
 
-Mérce: a `ha-solarman` négy Deye-definíciója (`deye_hybrid.yaml`, `deye_p3.yaml`, `deye_string.yaml`,
-`deye_micro.yaml`, a `../reference/ha-solarman` másolatban). Gépi összevetés: a definíciók minden `registers:`
-sorának legalább egy regisztere szerepel-e a `registers.py` családtábláiban (a programok és az időzónás szó, a
-háromfázisú hibrid 20 pakkja is).
+Measure: the four Deye definitions of `ha-solarman` (`deye_hybrid.yaml`, `deye_p3.yaml`, `deye_string.yaml`,
+`deye_micro.yaml`, in the `../reference/ha-solarman` copy). A comparison by machine: whether at least one register of every `registers:`
+line of the definitions is in the family tables of `registers.py` (the programs and the time-of-use word, and the
+three-phase hybrid's 20 packs too).
 
-| Definíció | Elemek regiszterrel | Nálunk hiányzik |
+| Definition | Items with a register | Missing with us |
 |---|---|---|
-| `deye_hybrid.yaml` (egyfázisú hibrid) | mind | 0 |
-| `deye_p3.yaml` (háromfázisú hibrid, LP3 / HP3) | mind | 0 |
-| `deye_string.yaml` | mind | 0 |
-| `deye_micro.yaml` | mind | 0 (az `EEPROM` (0x0036) nálunk művelet: `EEPROM_ACTIONS`) |
+| `deye_hybrid.yaml` (single-phase hybrid) | all | 0 |
+| `deye_p3.yaml` (three-phase hybrid, LP3 / HP3) | all | 0 |
+| `deye_string.yaml` | all | 0 |
+| `deye_micro.yaml` | all | 0 (`EEPROM` (0x0036) is an action with us: `EEPROM_ACTIONS`) |
 
-A számolt értékek (veszteség, ciklus, SoH, kapacitás) a meghajtóban vannak (lásd „Összevetés és döntések”). Új hiány
-nincs; a 29 DY-sor mind „Igen”. Valódi inverteren még nem futott.
+The computed values (loss, cycle, SoH, capacity) are in the driver (see "Comparison and decisions"). There is no new
+gap; all 29 DY rows are "Yes". It has not run on a real inverter yet.

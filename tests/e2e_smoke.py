@@ -41,14 +41,14 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGS = ROOT / "logs"
 # The central's log: "central" when the central runs on its own, "edge-dev" on a Mac (run_mac.sh: edge-dev is the central).
 CENTRAL_LOG = "central" if (LOGS / "central.log").exists() or not (LOGS / "edge-dev.log").exists() else "edge-dev"
-LOG_NAMES = (CENTRAL_LOG, "edge-nyaralo", "edge-otthon")
+LOG_NAMES = (CENTRAL_LOG, "edge-holiday-home", "edge-home")
 # The simulated controllers' starting devices (simulated_devices.seed_for: the drivers' own mocks):
 # (location title, target id, device name, has brightness).
 DEVICES = (
-    ("Holiday home (mock)", "edge-nyaralo", "Lamp", True),
-    ("Holiday home (mock)", "edge-nyaralo", "Switch", False),
-    ("Home (mock)", "edge-otthon", "Lamp", True),
-    ("Home (mock)", "edge-otthon", "Switch", False),
+    ("Holiday home (mock)", "edge-holiday-home", "Lamp", True),
+    ("Holiday home (mock)", "edge-holiday-home", "Switch", False),
+    ("Home (mock)", "edge-home", "Lamp", True),
+    ("Home (mock)", "edge-home", "Switch", False),
 )
 TIMEOUT_MS = 8000
 SLIDER_DELTA = 10
@@ -320,7 +320,7 @@ def api_settings(app, target, device_id):
 
 
 def tv_state(app):
-    tv = app.api_device("edge-otthon", "Living room TV")
+    tv = app.api_device("edge-home", "Living room TV")
     media = next((item["state"] for channel in tv.get("channels") or [] for item in channel["capabilities"]
                   if item["type"] == "media"), {})
     return media.get("on"), media.get("volume")
@@ -348,19 +348,19 @@ def check_settings(app, devices):
            "switch: the widget's menu opens the Settings tab, with the connection's data (simulated)")
     # Protection: set on the controller (it refuses every switching then), and taken off again.
     page.get_by_role("button", name=re.compile("^Protect")).click()
-    protected = wait_for(lambda: app.api_device("edge-nyaralo", switch.device_name).get("protected") is True, 5)
+    protected = wait_for(lambda: app.api_device("edge-holiday-home", switch.device_name).get("protected") is True, 5)
     report(protected, "protection: the controller stored it (the switch cannot be switched)")
     if protected:
         refused = page.request.post(app.url.rstrip("/") + "/api/command",
-                                    data={"target": "edge-nyaralo", "device_id": switch.device_id, "on": True})
+                                    data={"target": "edge-holiday-home", "device_id": switch.device_id, "on": True})
         report(refused.status == 409, f"the central sends no command to a protected device ({refused.status})")
         page.get_by_role("button", name="Remove protection").click()
-        report(wait_for(lambda: app.api_device("edge-nyaralo", switch.device_name).get("protected") is False, 5),
+        report(wait_for(lambda: app.api_device("edge-holiday-home", switch.device_name).get("protected") is False, 5),
                "protection taken off")
     app.close_full_view()
 
     # The TV: remote keys go to the controller as commands, through the Android TV driver; its state comes back.
-    tv_id = ids[("edge-otthon", "Living room TV")]
+    tv_id = ids[("edge-home", "Living room TV")]
     tile = region(page, "Home (mock)").get_by_role("group", name="Living room TV", exact=True)
     tile.get_by_role("button", name="Full view: Living room TV").click()
     expect(page.get_by_role("region", name="Remote control")).to_be_visible(timeout=TIMEOUT_MS)
@@ -371,7 +371,7 @@ def check_settings(app, devices):
         ok = wait_for(check, 5)
         report(ok, text)
         if ok:
-            expected_edge.append(("edge-otthon", tv_id, "media"))
+            expected_edge.append(("edge-home", tv_id, "media"))
         return ok
 
     if not on:
@@ -387,7 +387,7 @@ def check_settings(app, devices):
 
 # Devices from the drivers' own mocks, added by the admin at the start and removed at the end:
 # (driver, model, name, size).
-MOCK_TARGET, MOCK_LOCATION = "edge-otthon", "Home (mock)"
+MOCK_TARGET, MOCK_LOCATION = "edge-home", "Home (mock)"
 # Every simulated device model gets a smoke test (CLAUDE.md): (driver, model, name, widget size, its check below).
 MOCK_DEVICES = (
     ("tuya", "Tuya Wi-Fi smart plug (generic)", "E2E socket", None, "tuya_plug_settings"),
@@ -4778,7 +4778,7 @@ def remove_e2e_automations(app):
 def check_automations(app):
     page, base = app.page, app.url.rstrip("/")
     remove_e2e_automations(app)
-    original = app.api_device("edge-nyaralo", "Switch")["on"]
+    original = app.api_device("edge-holiday-home", "Switch")["on"]
     wanted = not original
 
     step("scene: made on the admin's UI")
@@ -4802,17 +4802,17 @@ def check_automations(app):
     step("the scene run with its card's Run button")
     card.get_by_role("button", name="Run", exact=True).click()
     expect(page.get_by_text("“e2e scene” done.")).to_be_visible(timeout=TIMEOUT_MS)
-    report(wait_for(lambda: app.api_device("edge-nyaralo", "Switch")["on"] == wanted),
+    report(wait_for(lambda: app.api_device("edge-holiday-home", "Switch")["on"] == wanted),
            "the scene set the switch (the controller confirmed it)")
-    page.request.post(base + "/api/command", data={"target": "edge-nyaralo", "device_id": ids[("edge-nyaralo", "Switch")],
+    page.request.post(base + "/api/command", data={"target": "edge-holiday-home", "device_id": ids[("edge-holiday-home", "Switch")],
                                                    "on": original})
-    report(wait_for(lambda: app.api_device("edge-nyaralo", "Switch")["on"] == original), "switch put back")
+    report(wait_for(lambda: app.api_device("edge-holiday-home", "Switch")["on"] == original), "switch put back")
 
     step("alert: the switch's state, a notification to the admins")
-    current = app.api_device("edge-nyaralo", "Switch")["on"]
+    current = app.api_device("edge-holiday-home", "Switch")["on"]
     created = page.request.post(base + "/api/automations", data={
         "name": "e2e alert", "enabled": True,
-        "trigger": {"type": "device", "target": "edge-nyaralo", "device_id": ids[("edge-nyaralo", "Switch")],
+        "trigger": {"type": "device", "target": "edge-holiday-home", "device_id": ids[("edge-holiday-home", "Switch")],
                     "property": "on", "operator": "eq", "value": current, "for_minutes": 0},
         "actions": [{"type": "notify", "recipients": "admins", "message": "e2e message"}]})
     report(created.ok, f"alert saved for the switch's state ({created.status})")
@@ -4869,8 +4869,8 @@ def check_accounts(app, browser):
         user_id = state["account"]["id"]
         report(state["edges"] == [] and "cloud" not in state and state["account"]["role"] == "user",
                "new user: signed in, sees nothing (empty state)")
-        forbidden = user.request.post(base + "/api/command", data={"target": "edge-otthon",
-                                                                   "device_id": ids[("edge-otthon", "Lamp")], "on": True})
+        forbidden = user.request.post(base + "/api/command", data={"target": "edge-home",
+                                                                   "device_id": ids[("edge-home", "Lamp")], "on": True})
         report(forbidden.status == 403, f"the central refuses a command without a right ({forbidden.status})")
 
         step("asking for access: Home (mock) / Lamp, control")
@@ -4981,7 +4981,7 @@ def check_accounts(app, browser):
                f"the central refuses notifying another user ({refused.status})")
         refused = user.request.post(base + "/api/automations", data={
             "name": "e2e forbidden", "trigger": {"type": "time", "at": "07:00"},
-            "actions": [{"type": "device", "target": "edge-nyaralo", "device_id": ids[("edge-nyaralo", "Switch")],
+            "actions": [{"type": "device", "target": "edge-holiday-home", "device_id": ids[("edge-holiday-home", "Switch")],
                          "state": {"on": True}}]})
         report(refused.status == 400 and refused.json().get("code") == "invalid_device",
                f"the central refuses a device that is not theirs ({refused.status})")
@@ -4991,19 +4991,19 @@ def check_accounts(app, browser):
 
         step("a layout for each user: the user rearranges, the admin's does not change")
         before = admin.request.get(base + "/api/state").json()
-        admin_order = before["preferences"].get("device_order", {}).get("edge-otthon")
-        lamp_key = "edge-otthon/" + ids[("edge-otthon", "Lamp")]
+        admin_order = before["preferences"].get("device_order", {}).get("edge-home")
+        lamp_key = "edge-home/" + ids[("edge-home", "Lamp")]
         admin_size = before.get("layout", {}).get(lamp_key)
-        own_order = [ids[("edge-otthon", "Switch")], ids[("edge-otthon", "Lamp")]]
-        user.request.post(base + "/api/preferences", data={"device_order": {"edge-otthon": own_order}})
-        user.request.post(base + "/api/layout", data={"target": "edge-otthon", "device_id": ids[("edge-otthon", "Lamp")],
+        own_order = [ids[("edge-home", "Switch")], ids[("edge-home", "Lamp")]]
+        user.request.post(base + "/api/preferences", data={"device_order": {"edge-home": own_order}})
+        user.request.post(base + "/api/layout", data={"target": "edge-home", "device_id": ids[("edge-home", "Lamp")],
                                                       "size": "large"})
         mine = user.request.get(base + "/api/state").json()
         after = admin.request.get(base + "/api/state").json()
-        report(mine["preferences"].get("device_order", {}).get("edge-otthon") == own_order
+        report(mine["preferences"].get("device_order", {}).get("edge-home") == own_order
                and mine.get("layout", {}).get(lamp_key) == "large",
                "the user's order and widget size are saved for them")
-        report(after["preferences"].get("device_order", {}).get("edge-otthon") == admin_order
+        report(after["preferences"].get("device_order", {}).get("edge-home") == admin_order
                and after.get("layout", {}).get(lamp_key) == admin_size,
                "the admin's order and widget size are unchanged")
 
@@ -5123,7 +5123,7 @@ def check_ui(app, devices):
 
     # Lamp (an LED strip): medium by default, with the switch and the quick colours (no brightness: that is in the
     # large tile and the full view); small drops the colours; the choice is stored by the central.
-    key = "edge-nyaralo/" + ids[("edge-nyaralo", "Lamp")]
+    key = "edge-holiday-home/" + ids[("edge-holiday-home", "Lamp")]
     slider = lamp.tile.get_by_role("button", name="Colour: #ff0000", exact=True)
     report(slider.count() == 1 and lamp.tile.get_by_role("slider").count() == 0,
            "the lamp's (LED strip) default size is medium: switch and colour buttons, no brightness")
@@ -5160,7 +5160,7 @@ def check_ui(app, devices):
         page.get_by_role("dialog").get_by_role("textbox").fill("Switch")
         page.get_by_role("dialog").get_by_role("button", name="Save").click()
         expect(switch.tile).to_be_visible(timeout=TIMEOUT_MS)
-        report(app.api_device("edge-nyaralo", "Switch")["id"] == ids[("edge-nyaralo", "Switch")],
+        report(app.api_device("edge-holiday-home", "Switch")["id"] == ids[("edge-holiday-home", "Switch")],
                "renaming: the name changes on the widget and in the central, then back")
     except AssertionError as error:
         report(False, f"renaming failed ({str(error).splitlines()[0]})")
@@ -5194,8 +5194,8 @@ def check_ui(app, devices):
     for key_name in ("Space", "ArrowLeft", "Space"):
         page.keyboard.press(key_name)
         page.wait_for_timeout(300)
-    device_order = lambda: app.api_state().get("preferences", {}).get("device_order", {}).get("edge-nyaralo") or []
-    report(wait_for(lambda: device_order()[:1] == [ids[("edge-nyaralo", "Switch")]]),
+    device_order = lambda: app.api_state().get("preferences", {}).get("device_order", {}).get("edge-holiday-home") or []
+    report(wait_for(lambda: device_order()[:1] == [ids[("edge-holiday-home", "Switch")]]),
            f"widget moved with the keyboard: the Holiday home's order {device_order()}")
     page.get_by_role("button", name="Move location: Holiday home (mock)").focus()
     for key_name in ("Space", "ArrowDown", "Space"):
@@ -5206,7 +5206,7 @@ def check_ui(app, devices):
         # Down past Home (the tallest location): right after it, or past the next one too where one follows it
         # (the throwaway stack has the central's location last; the drag lands by the measured positions).
         order = location_order()
-        return "edge-otthon" in order and "edge-nyaralo" in order and order.index("edge-nyaralo") > order.index("edge-otthon")
+        return "edge-home" in order and "edge-holiday-home" in order and order.index("edge-holiday-home") > order.index("edge-home")
     report(wait_for(moved_after_home),
            f"location moved with the keyboard: {location_order()}")
     page.get_by_role("button", name="Done").click()
@@ -5259,12 +5259,12 @@ def check_tags(app):
     field.press("Enter")
     dialog.get_by_role("button", name="Save").click()
     expect(page.locator(".MuiModal-root")).to_have_count(0, timeout=TIMEOUT_MS)
-    report(wait_for(lambda: app.api_device("edge-nyaralo", "Lamp").get("tags") == [tag]),
+    report(wait_for(lambda: app.api_device("edge-holiday-home", "Lamp").get("tags") == [tag]),
            "tag: the lamp got it from the menu's dialog, the central stored it")
-    switch_id = ids[("edge-otthon", "Switch")]
-    originals = {("edge-nyaralo", ids[("edge-nyaralo", "Lamp")]): app.api_device("edge-nyaralo", "Lamp")["on"],
-                 ("edge-otthon", switch_id): app.api_device("edge-otthon", "Switch")["on"]}
-    saved = page.request.post(base + "/api/devices/labels", data={"target": "edge-otthon", "device_id": switch_id,
+    switch_id = ids[("edge-home", "Switch")]
+    originals = {("edge-holiday-home", ids[("edge-holiday-home", "Lamp")]): app.api_device("edge-holiday-home", "Lamp")["on"],
+                 ("edge-home", switch_id): app.api_device("edge-home", "Switch")["on"]}
+    saved = page.request.post(base + "/api/devices/labels", data={"target": "edge-home", "device_id": switch_id,
                                                                  "channels": [{"channel": 1, "tags": ["e2e TAG"]}]})
     report(saved.ok, f"tag: the other controller's switch got it through the API (upper and lower case do not matter) ({saved.status})")
     bar = page.get_by_role("navigation", name="Tags")
@@ -5276,15 +5276,15 @@ def check_tags(app):
         report(shown == 2, f"tag filter: only the tag's 2 devices show, from two controllers ({shown})")
         for on in (False, True):
             bar.get_by_role("button", name="All on" if on else "All off").click()
-            done = wait_for(lambda o=on: app.api_device("edge-nyaralo", "Lamp")["on"] is o
-                            and app.api_device("edge-otthon", "Switch")["on"] is o, TIMEOUT_MS / 1000)
+            done = wait_for(lambda o=on: app.api_device("edge-holiday-home", "Lamp")["on"] is o
+                            and app.api_device("edge-home", "Switch")["on"] is o, TIMEOUT_MS / 1000)
             report(done, f"tag: “All {'on' if on else 'off'}” switched both devices {'on' if on else 'off'}")
         # A scene by tag, then the public API by tag (with a personal token): both switch the tagged devices.
         scene = page.request.post(base + "/api/scenes", data={"name": "e2e tag scene", "shared": True, "actions": [
             {"type": "tag", "tag": tag, "state": {"on": False}}]}).json().get("id")
         ran = page.request.post(base + "/api/scenes/run", data={"id": scene}).json()
-        report(ran.get("ok") and wait_for(lambda: app.api_device("edge-nyaralo", "Lamp")["on"] is False
-                                          and app.api_device("edge-otthon", "Switch")["on"] is False, TIMEOUT_MS / 1000),
+        report(ran.get("ok") and wait_for(lambda: app.api_device("edge-holiday-home", "Lamp")["on"] is False
+                                          and app.api_device("edge-home", "Switch")["on"] is False, TIMEOUT_MS / 1000),
                f"scene for a tag: it switched off both of the tag's devices ({len(ran.get('results', []))} results)")
         page.request.post(base + "/api/scenes/delete", data={"id": scene})
         created = page.request.post(base + "/api/account/tokens/create", data={"name": "e2e tag", "scope": "control"}).json()
@@ -5293,7 +5293,7 @@ def check_tags(app):
         entry = next((item for item in listed.get("tags", []) if item["tag"].casefold() == tag.casefold()), {})
         switched = page.request.post(base + "/api/v1/tags/" + tag.replace(" ", "%20"), headers=headers, data={"on": True}).json()
         report(len(entry.get("devices", [])) == 2 and switched.get("ok") and wait_for(
-            lambda: app.api_device("edge-nyaralo", "Lamp")["on"] is True and app.api_device("edge-otthon", "Switch")["on"] is True,
+            lambda: app.api_device("edge-holiday-home", "Lamp")["on"] is True and app.api_device("edge-home", "Switch")["on"] is True,
             TIMEOUT_MS / 1000), "API v1: the tag's devices listed, and the tag switched on with one call")
         page.request.post(base + "/api/account/tokens/revoke", data={"id": created["record"]["id"]})
         bar.get_by_role("button", name="All", exact=True).click()
@@ -5306,15 +5306,15 @@ def check_tags(app):
             page.request.post(base + "/api/devices/labels", data={"target": target, "device_id": device_id,
                                                                  "channels": [{"channel": 1, "tags": []}]})
             page.request.post(base + "/api/command", data={"target": target, "device_id": device_id, "on": on})
-        wait_for(lambda: app.api_device("edge-nyaralo", "Lamp")["on"] is originals[("edge-nyaralo", ids[("edge-nyaralo", "Lamp")])])
-    report(wait_for(lambda: not app.api_device("edge-nyaralo", "Lamp").get("tags")), "tags removed")
+        wait_for(lambda: app.api_device("edge-holiday-home", "Lamp")["on"] is originals[("edge-holiday-home", ids[("edge-holiday-home", "Lamp")])])
+    report(wait_for(lambda: not app.api_device("edge-holiday-home", "Lamp").get("tags")), "tags removed")
 
 
 def check_weather(app):
     """The weather station (an Ecowitt gateway's mock): readings only, no controls; the full view by channel; its
     history is weather data, kept by the controller."""
     page, base = app.page, app.url.rstrip("/")
-    station = app.api_device("edge-otthon", "Weather station")
+    station = app.api_device("edge-home", "Weather station")
     readings = station.get("readings") or {}
     report(station.get("driver") == "ecowitt" and isinstance(readings.get("temperature_c"), (int, float)),
            f"weather station: Ecowitt mock, readings in the heartbeat ({readings.get('temperature_c')} °C)")
@@ -5335,7 +5335,7 @@ def check_weather(app):
         report(False, "the weather's full view did not open")
     page.get_by_role("button", name="Back", exact=True).click()
     expect(region(page, "Home (mock)")).to_be_visible(timeout=TIMEOUT_MS)
-    response = page.request.get(base + "/api/analytics?" + urlencode({"target": "edge-otthon", "device_id": station["id"],
+    response = page.request.get(base + "/api/analytics?" + urlencode({"target": "edge-home", "device_id": station["id"],
                                                                      "range": "24h"}))
     body = response.json() if response.ok else {}
     report(body.get("kind") == "weather_station" and body.get("stats", {}).get("temperature_avg") is not None,
@@ -5429,7 +5429,7 @@ def check_screens(app):
 def check_speaker(app):
     """The Cast speaker (the driver's TLS mock): what plays on its tile, the doorbell from the full view."""
     page = app.page
-    speaker = app.api_device("edge-otthon", "Living room speaker")
+    speaker = app.api_device("edge-home", "Living room speaker")
     media = ((speaker.get("channels") or [{}])[0].get("capabilities") or [{}])[0].get("state") or {}
     report(speaker.get("driver") == "cast" and speaker.get("kind") == "media_player" and media.get("title"),
            f"speaker: Cast mock, what plays is in the heartbeat ({media.get('title')})")
@@ -5439,7 +5439,7 @@ def check_speaker(app):
     try:
         expect(full).to_be_visible(timeout=TIMEOUT_MS)
         full.get_by_role("button", name="Doorbell", exact=True).click()
-        rang = wait_for(lambda: (((app.api_device("edge-otthon", "Living room speaker").get("channels") or [{}])[0]
+        rang = wait_for(lambda: (((app.api_device("edge-home", "Living room speaker").get("channels") or [{}])[0]
                                   .get("capabilities") or [{}])[0].get("state") or {}).get("title") == "Doorbell", 10)
         report(rang, "speaker: the Chime button plays the controller's own sound")
     except AssertionError:
@@ -5517,7 +5517,7 @@ def main():
         with OwnStack(keep=args.keep, log=step) as stack:
             global LOGS, CENTRAL_LOG, LOG_NAMES
             LOGS, CENTRAL_LOG = stack.logs, "edge-dev"  # each controller's own log; edge-dev runs the central
-            LOG_NAMES = (CENTRAL_LOG, "edge-nyaralo", "edge-otthon")
+            LOG_NAMES = (CENTRAL_LOG, "edge-holiday-home", "edge-home")
             args.url = stack.url
             global OWN_STACK
             OWN_STACK = stack.password
@@ -5648,7 +5648,7 @@ def run(args, user, password):
         time.sleep(0.3)
     report(not missing, f"edge logs: all {len(expected_edge)} steps 'executed'"
            + (f" (missing: {missing[:3]})" if missing else ""))
-    failed = re.findall(r"\] (\S+) -> (.+?) \(\S+\) failed", logs["edge-nyaralo"] + logs["edge-otthon"])
+    failed = re.findall(r"\] (\S+) -> (.+?) \(\S+\) failed", logs["edge-holiday-home"] + logs["edge-home"])
     report(not failed, "edge logs: no 'failed' command" + (f" ({failed})" if failed else ""))
     bad = [n for n, text in logs.items() if "Traceback" in text]
     report(not bad, "no Traceback in the logs" + (f" (van: {', '.join(bad)})" if bad else ""))

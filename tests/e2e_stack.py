@@ -1,5 +1,5 @@
 """A throwaway Perecix Home for the e2e: its own folder, free ports, a fresh database with a test admin, and three
-simulated controllers (edge-dev the central, edge-otthon and edge-nyaralo, the same ids and starting devices as the
+simulated controllers (edge-dev the central, edge-home and edge-holiday-home, the same ids and starting devices as the
 dev stack), started and stopped by the test itself. No real device is touched: no controller is a real one here
 (real_edge_ids is empty), so the owner's protected devices are out of reach, and nothing of the dev stack (its
 database, its password, its logs) is used.
@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CENTRAL = "edge-dev"
-CONTROLLERS = ("edge-dev", "edge-otthon", "edge-nyaralo")
+CONTROLLERS = ("edge-dev", "edge-home", "edge-holiday-home")
 USER = "e2e"
 EMAIL = "e2e@george-home.local"  # the admin the central makes from the secrets file (config admin_email)
 

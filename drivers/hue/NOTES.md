@@ -1,75 +1,77 @@
-# Philips Hue – összevető jegyzet
+# Philips Hue – comparison notes
 
-## Források
+[Magyar változat](NOTES.hu.md)
 
-1. **Gyártó:** a Hue fejlesztői oldalán (developers.meethue.com, regisztrációval) leírt CLIP v2 API: HTTPS a bridge-en, `hue-application-key` fejléc, erőforrások a `/clip/v2/resource/<típus>` alatt, változások a `/eventstream/clip/v2` SSE-folyamon. A párosítás a régi v1-es `POST /api` (`devicetype`, `generateclientkey`), a bridge gombjának megnyomása után 30 másodpercig.
-2. **Home Assistant `hue` + `aiohue`:** v2-es bridge-nél a CLIP v2-t és az eseményfolyamot használja (push), a lámpák a `light` erőforrások; a színt xy-ban küldi, a színhőmérsékletet mirekben. Csak olvastuk.
-2b. **HA a v2-es erőforrásokat így képezi le:** light (effektek, flash = identify / breathe, transition =
-   `dynamics.duration`), grouped_light (szobák, zónák), scene és smart_scene (scene entitások, `dynamic` előhívás),
-   binary_sensor (motion, contact, tamper, entertainment aktív, Zigbee), sensor (temperature, light_level, battery),
-   switch (az érzékelők `enabled`-je, a behavior_instance-ek), event (button, relative_rotary). Mi ugyanezt adjuk
-   (csak olvasva, a protokoll megértéséhez).
-3. **openHAB `hue` binding:** API v2-es módja ugyanígy SSE-t használ; tőle a „kapcsolat megszakadt → mindent újraolvas” mintát vettük.
-4. **diyHue:** a bridge-emuláció válaszainak alakjához (a mock ellenőrzéséhez).
+## Sources
 
-## Döntések
+1. **Maker:** the CLIP v2 API described on Hue's developer site (developers.meethue.com, with registration): HTTPS on the bridge, `hue-application-key` header, resources under `/clip/v2/resource/<type>`, changes on the `/eventstream/clip/v2` SSE stream. Pairing is the old v1 `POST /api` (`devicetype`, `generateclientkey`), for 30 seconds after pressing the bridge's button.
+2. **Home Assistant `hue` + `aiohue`:** with a v2 bridge it uses CLIP v2 and the event stream (push), the lamps are the `light` resources; it sends the colour in xy, the colour temperature in mireds. We only read it.
+2b. **HA maps the v2 resources like this:** light (effects, flash = identify / breathe, transition =
+   `dynamics.duration`), grouped_light (rooms, zones), scene and smart_scene (scene entities, `dynamic` recall),
+   binary_sensor (motion, contact, tamper, entertainment active, Zigbee), sensor (temperature, light_level, battery),
+   switch (`enabled` of the sensors, the behavior_instances), event (button, relative_rotary). We give the same
+   (only read, to understand the protocol).
+3. **openHAB `hue` binding:** its API v2 mode uses SSE in the same way; the "connection broke → read everything again" pattern is from it.
+4. **diyHue:** for the form of the bridge emulation's answers (to check the mock).
 
-- **Egy bridge = egy eszköz, a lámpák csatornák.** A csatorna száma a lámpa v1-es azonosítója (`id_v1: "/lights/3"` → 3), ami a bridge-en állandó; a v2-es UUID nem szám, a csatornamodell pedig számot vár. A „Csatornák külön csempén” kapcsolóval minden lámpa saját csempét kaphat.
-- **Színmódok a lámpa erőforrásából:** `color` → `rgb` (és `color_temp`, ha `color_temperature` is van), csak `color_temperature` → `color_temp`, csak `dimming` → `brightness`, különben `onoff`.
-- **Szín:** a katalógus `#rrggbb`-t vár; xy ↔ sRGB átváltás (D65), a fényerő külön tulajdonság. A gamut-korrekciót a bridge maga elvégzi (a kért xy-t a lámpa gamutjára vágja).
-- **Színhőmérséklet:** kelvin ↔ mirek (10⁶ / K), a lámpa `mirek_schema` határai közé szorítva. Hogy éppen melyik mód aktív: a `mirek_valid` dönt (színbeállítás után hamis), és amit innen utoljára állítottunk.
-- **Push:** az eseményfolyam minden változást hoz (a Hue appét és a fali kapcsolóét is). Ha a folyam elhallgat (90 s) vagy megszakad, újracsatlakozik, és mindent újraolvas.
-- **Az alkalmazáskulcs** a vezérlő eszközrekordjában van (`key`), a böngészőbe és a diagnosztikába nem kerül.
+## Decisions
 
-- **Minden erőforrás egy kéréssel** (`GET /clip/v2/resource`), az eseményfolyam ugyanabba a táblába fut (id szerint).
-- **Csatornák:** lámpa = v1-es száma; szoba/zóna = 1000 + v1-es csoportszáma; érzékelő, kapcsoló = 2000 + a
-  legkisebb v1-es érzékelőszáma (a v1 számot nem kapó eszköz, pl. Secure nyitásérzékelő: 3001–4000, az
-  azonosítójából, ütközéskor a következő szabad); maga a bridge = 3000. A cím (Address) legfeljebb 4096 csatornát és
-  1024 példányt enged, a központ egy eszközt legfeljebb 512 csatornával (korábban 16: egy nagyobb Hue rendszer
-  ezen elbukott volna).
-- **Jelenetek:** szobánként egy „Jelenet” lista (`enum` + `titles`): értéke a jelenet id-je (stabil),
-  `<id>:dynamic` a dinamikus előhívás (`recall.action = dynamic_palette`, ha a jelenetnek van palettája), az okos
-  jelenet id-je (`smart_scene` `recall.action = activate`). HA ugyanezt scene entitásokkal adja.
-- **Gombok:** gombonként `event` (példány = `control_id`, címkéje „Button n”), a Tap dial tekerője a 10. példány.
-  A két olvasás közti nyomásokat a kapcsolat számolja (`_count`, `_at`), hogy egy se vesszen el.
-- **Szobák állapota:** be/ki és fényerő a `grouped_light`-ból; a szín és színhőmérséklet az első világító, azt
-  tudó tagból (a bridge a csoport színét nem adja vissza).
-- **Effektek:** `effects_v2` (sebességgel), ha nincs, a régi `effects`; a napfelkelte/naplemente a
-  `timed_effects` (30 perc). Az azonosítás `identify`, a hosszú villogás `alert: breathe`.
+- **One bridge = one device, the lamps are channels.** A channel's number is the lamp's v1 id (`id_v1: "/lights/3"` → 3), which is permanent on the bridge; the v2 UUID is not a number, and the channel model expects a number. With the "channels on separate tiles" switch every lamp can get its own tile.
+- **Colour modes from the lamp's resource:** `color` → `rgb` (and `color_temp`, if there is `color_temperature` too), only `color_temperature` → `color_temp`, only `dimming` → `brightness`, otherwise `onoff`.
+- **Colour:** the catalog expects `#rrggbb`; xy ↔ sRGB conversion (D65), the brightness is a separate property. The bridge does the gamut correction itself (it cuts the xy asked for to the lamp's gamut).
+- **Colour temperature:** kelvin ↔ mired (10⁶ / K), kept within the limits of the lamp's `mirek_schema`. Which mode is active: `mirek_valid` decides (false after setting a colour), and what was last set from here.
+- **Push:** the event stream brings every change (those of the Hue app and the wall switch too). If the stream goes silent (90 s) or breaks, it reconnects, and reads everything again.
+- **The application key** is in the controller's device record (`key`), it does not get into the browser or the diagnostics.
 
-## Furcsaságok
+- **Every resource with one request** (`GET /clip/v2/resource`), the event stream runs into the same table (by id).
+- **Channels:** lamp = its v1 number; room/zone = 1000 + its v1 group number; sensor, switch = 2000 + the
+  smallest v1 sensor number (a device that gets no v1 number, e.g. the Secure contact sensor: 3001–4000, from its
+  id, at a collision the next free one); the bridge itself = 3000. The address (Address) allows at most 4096 channels and
+  1024 instances, the central a device with at most 512 channels (earlier 16: a larger Hue system
+  would have failed on this).
+- **Scenes:** a "Scene" list per room (`enum` + `titles`): its value is the scene's id (stable),
+  `<id>:dynamic` the dynamic recall (`recall.action = dynamic_palette`, if the scene has a palette), the smart
+  scene's id (`smart_scene` `recall.action = activate`). HA gives the same with scene entities.
+- **Buttons:** an `event` per button (instance = `control_id`, its label "Button n"), the Tap dial's dial is instance 10.
+  The connection counts the presses between two readings (`_count`, `_at`), so that none is lost.
+- **State of the rooms:** on/off and brightness from the `grouped_light`; the colour and colour temperature from the first member that is
+  on and can do it (the bridge does not give back the group's colour).
+- **Effects:** `effects_v2` (with speed), if there is none, the old `effects`; sunrise/sunset is
+  `timed_effects` (30 minutes). Identifying is `identify`, the long flash `alert: breathe`.
 
-- A bridge tanúsítványát a Signify saját CA-ja írja alá (CN = bridge id); a CA-t nem szállítjuk, ezért a tanúsítványt nem ellenőrizzük, a kulcs az azonosítás.
-- A Hue Bridge v1 (kerek, BSB001) a CLIP v2-t nem tudja; azt nem támogatjuk (`modelid` BSB002 = a négyzetes v2).
-- A bridge másodpercenként kb. 10 lámpaparancsot visel el; a húzott szín/fényerő (élő érték) ezért „a legújabb nyer” elven megy.
+## Quirks
 
-## Nyitott kérdések
+- The bridge's certificate is signed by Signify's own CA (CN = bridge id); we don't ship the CA, so we don't check the certificate, the key is the identification.
+- The Hue Bridge v1 (round, BSB001) does not know CLIP v2; it is not supported (`modelid` BSB002 = the square v2).
+- The bridge can take about 10 lamp commands per second; so a dragged colour/brightness (live value) goes by "the newest wins".
 
-- **Vakon készült (`draft`):** valódi bridge-en még nem futott. Ellenőrizendő: az SSE-folyam keep-alive-ja, a `mirek_valid` viselkedése színváltásnál, a gombnyomás utáni időablak.
-- **A V1 (kerek) bridge** nincs: más API (v1, lekérdezés), 2020 óta nem frissül.
-- **Az „Átmenet”** a driver memóriájában van (a vezérlő újraindulásával 0 lesz); HA-ban is parancsonkénti paraméter.
+## Open questions
 
-## Képességfelmérés (2026-12-09)
+- **Made blind (`draft`):** it has not run on a real bridge yet. To be checked: the keep-alive of the SSE stream, how `mirek_valid` behaves at a change of colour, the time window after pressing the button.
+- **The V1 (round) bridge** is not there: another API (v1, polling), not updated since 2020.
+- **"Transition"** is in the driver's memory (0 after the controller restarts); in HA too it is a parameter per command.
 
-Mérce: a HA `hue` integrációjának v2 része (dev ág, 2026-12-09: sensor, binary_sensor, select, light, hue_event,
-services.yaml; protokoll-ismeretként). Egy modell (Hue bridge v2 a lámpáival, érzékelőivel, gombjaival). Valódi
-eszközt nem kapcsoltunk; a sorok a `docs/eszkozok-es-funkciok.md` Hue részében.
+## Capability survey (2026-12-09)
 
-| Terület (HA v2) | Nálunk | Sor |
+Measure: the v2 part of HA's `hue` integration (dev branch, 2026-12-09: sensor, binary_sensor, select, light, hue_event,
+services.yaml; as protocol knowledge). One model (Hue bridge v2 with its lamps, sensors, buttons). We did not connect a real
+device; the rows are in the Hue part of `docs/devices-and-features.md`.
+
+| Area (HA v2) | Ours | Row |
 |---|---|---|
-| light: be/ki, fényerő, XY szín, színhőmérséklet a mirek-tartományban, átmenet, flash (identify / breathe), effektek és időzített effektek | Igen | HUE-03, 04, 06–08 |
-| gradiens lámpa pontonkénti színe (HA: rejtett `Segment n` lámpák, csak szín és átmenet) | Igen (pontonként egy csatorna, `GRADIENT_BASE` 5000 + lámpa·10 + pont; a PUT a teljes `gradient.points` listát küldi, a többi pont színe marad; a `gradient.mode` beállítás) | HUE-21 |
-| szobák, zónák (grouped light) | Igen | HUE-10 |
-| select „aktív jelenet” szobánként és zónánként, okos jelenetek | Igen | HUE-11 |
-| `hue.activate_scene`: `transition`, `dynamic` | Igen | HUE-06, 11 |
-| `hue.activate_scene`: `scene_customization` (`speed` 0–100, `brightness` 1–255) | Igen (a szoba két beállítása; a recall `dimming.brightness`-szel, dinamikus jelenetnél előtte a jelenet `speed` PUT-ja) | HUE-24 |
-| motion, camera_motion, temperature, light_level, contact, tamper | Igen | HUE-12–14 |
-| grouped_motion, grouped_light_level (szobánként / zónánként, ha egynél több érzékelő van) | Igen (a szoba / zóna csatornáján `sensor:motion` és `sensor:illuminance`) | HUE-22 |
-| security_area_motion / convenience_area_motion (MotionAware: mozgás a lámpákból) | Igen (`AREA_BASE` 4001+ területenként; 1. a hétköznapi, 2. a biztonsági mozgás; leállított terület: nincs érték) | HUE-23 |
-| hue_event: gombok (`button_report`), relative_rotary | Igen | HUE-15 |
-| device_power (elem, `battery_state`) | Igen | HUE-16 |
-| zigbee_connectivity: connected / disconnected / connectivity_issue / unidirectional_incoming | Igen (a bináris mellett „Zigbee link” enum a négy állapottal) | HUE-25 |
-| entertainment_configuration (fut-e) | Igen | HUE-18 |
-| opció: „Ignore connectivity status” kiválasztott eszközökre | Igen, felépítésből (a Zigbee-állapot csak diagnosztika; az eszköz elérhetősége a bridge-é) | HUE-26 |
-| behavior_instance (a Hue automatizmusai be/ki), firmware | Igen (a HA forrásában ma nem láttuk, régebbi változatból) | HUE-19 |
-| V1 bridge (lekérdezéses) | Nem | HUE-20 |
+| light: on/off, brightness, XY colour, colour temperature within the mired range, transition, flash (identify / breathe), effects and timed effects | Yes | HUE-03, 04, 06–08 |
+| a gradient lamp's colour per point (HA: hidden `Segment n` lamps, only colour and transition) | Yes (a channel per point, `GRADIENT_BASE` 5000 + lamp·10 + point; the PUT sends the full `gradient.points` list, the colour of the other points stays; the `gradient.mode` setting) | HUE-21 |
+| rooms, zones (grouped light) | Yes | HUE-10 |
+| select "active scene" per room and zone, smart scenes | Yes | HUE-11 |
+| `hue.activate_scene`: `transition`, `dynamic` | Yes | HUE-06, 11 |
+| `hue.activate_scene`: `scene_customization` (`speed` 0–100, `brightness` 1–255) | Yes (two settings of the room; the recall with `dimming.brightness`, for a dynamic scene a PUT of the scene's `speed` before it) | HUE-24 |
+| motion, camera_motion, temperature, light_level, contact, tamper | Yes | HUE-12–14 |
+| grouped_motion, grouped_light_level (per room / zone, if there is more than one sensor) | Yes (`sensor:motion` and `sensor:illuminance` on the channel of the room / zone) | HUE-22 |
+| security_area_motion / convenience_area_motion (MotionAware: motion from the lamps) | Yes (`AREA_BASE` 4001+ per area; 1 is the everyday, 2 the security motion; stopped area: no value) | HUE-23 |
+| hue_event: buttons (`button_report`), relative_rotary | Yes | HUE-15 |
+| device_power (battery, `battery_state`) | Yes | HUE-16 |
+| zigbee_connectivity: connected / disconnected / connectivity_issue / unidirectional_incoming | Yes (beside the binary one a "Zigbee link" enum with the four states) | HUE-25 |
+| entertainment_configuration (whether it runs) | Yes | HUE-18 |
+| option: "Ignore connectivity status" for chosen devices | Yes, by design (the Zigbee state is only diagnostics; whether the device can be reached is the bridge's) | HUE-26 |
+| behavior_instance (Hue's automations on/off), firmware | Yes (not seen in HA's source today, from an older version) | HUE-19 |
+| V1 bridge (polling) | No | HUE-20 |

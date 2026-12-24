@@ -1,133 +1,135 @@
-# Perecix Home – Meghajtó-szabvány és eszközmodell
+# Perecix Home – Driver standard and device model
+
+[Magyar változat](driver-standard.hu.md)
 
 2026-11-26
 
-Lépésről lépésre, külső fejlesztőknek is: [dev/new-device.hu.md](dev/new-device.hu.md) (angolul: [dev/new-device.md](dev/new-device.md)).
+Step by step, for outside developers too: [dev/new-device.md](dev/new-device.md) (in Hungarian: [dev/new-device.hu.md](dev/new-device.hu.md)).
 
-## Cél és alapelvek
+## Goal and principles
 
-Minden eszköz egy egységes, saját meghajtón át kerül a rendszerbe. Ugyanaz a mappaszerkezet, ugyanaz az adatmodell (eszköz → csatorna → képesség), ugyanaz a parancs- és állapotszemantika, ugyanaz a felület. Így a központ, az automatizmusok, a nyilvános API és a hidak egyetlen modellt ismernek, nem harmincféle meghajtót.
+Every device gets into the system through a uniform driver of our own. The same folder structure, the same data model (device → channel → capability), the same meaning of commands and state, the same UI. So the central, the automations, the public API and the bridges know a single model, not thirty kinds of driver.
 
-- **Saját kód.** A versenytársak kódját nem használjuk fel, csak ötletet és protokoll-tudást veszünk belőle.
-- **Forrássorrend minden új integrációnál:**
-  1. a gyártó leírása;
-  2. a versenytársak megoldása (Home Assistant, openHAB, Zigbee2MQTT, Z-Wave JS, ESPHome);
-  3. a hibajegyeik.
+- **Our own code.** We don't use the competitors' code, we only take ideas and protocol knowledge from it.
+- **The order of sources for every new integration:**
+  1. the maker's description;
+  2. how the competitors solve it (Home Assistant, openHAB, Zigbee2MQTT, Z-Wave JS, ESPHome);
+  3. their issues.
 
-  Előtte rövid összevető jegyzet készül.
-- **A modell adat, a protokoll kód.** Egy új modell lehetőleg egy új sor a modelltáblában, nem új kód.
-- **Központi katalógus.** A meghajtó nem talál ki saját képességtípust, csak a katalógusból választ.
-- **Nincs kézi lépés a vezérlőgépen.** Minden függőség a telepítővel vagy az automatikus frissítéssel érkezik.
-- **Átvesszük:**
-  - a deklaratív eszközleírást (openHAB);
-  - a tipizált képességeket és az általános tartaléktípusokat (Zigbee2MQTT);
-  - a strukturált címet és a firmware-hibák leírását (Z-Wave JS);
-  - a színmódokat és a „feltételezett állapotot” (ESPHome);
-  - a stabil azonosítókat (Home Assistant).
-- **Nem vesszük át:**
-  - az óriásfájlokat;
-  - a nevekbe ragasztott címeket;
-  - a kötésenként kitalált típusokat;
-  - a kézi összekötést;
-  - az XML-t.
+  A short comparison is written first.
+- **The model is data, the protocol is code.** A new model is a new row in the model table if possible, not new code.
+- **A central catalog.** A driver does not invent a capability type of its own, it only chooses from the catalog.
+- **No manual step on the controller machine.** Every dependency comes with the installer or the automatic update.
+- **What we take over:**
+  - the declarative device description (openHAB);
+  - typed capabilities and the general fallback types (Zigbee2MQTT);
+  - the structured address and the description of firmware faults (Z-Wave JS);
+  - colour modes and the "assumed state" (ESPHome);
+  - stable ids (Home Assistant).
+- **What we don't:**
+  - giant files;
+  - addresses glued into names;
+  - types invented per binding;
+  - linking by hand;
+  - XML.
 
-  A leírók JSON-ban készülnek.
+  The descriptions are in JSON.
 
-## Adatmodell: eszköz → csatorna → képesség
+## Data model: device → channel → capability
 
-Három szint van, és minden képesség-példánynak stabil, strukturált címe van. A felület eszközközpontú marad. Egycsatornás eszköznél a csatornaszint láthatatlan.
+There are three levels, and every capability instance has a stable, structured address. The UI stays centred on devices. On a device with one channel the channel level is invisible.
 
-| Szint | Mi ez | Mi van rajta | Példa |
+| Level | What it is | What is on it | Example |
 | --- | --- | --- | --- |
-| Eszköz | Egy fizikai dolog: egy IP, egy BLE-cím, egy firmware | gyártó, modell, firmware, kapcsolat, elérhetőség, vezérlő | `d-123` Shelly 2PM |
-| Csatorna | Egy önállóan használt rész | név, szoba, jogosultság, ikon, sorszám (1-től) | 2. csatorna: „Páraelszívó”, Konyha |
-| Képesség | Egy szabványos funkció a katalógusból | tulajdonságok, állapot, előzmény | `switch`, `power_meter` |
+| Device | One physical thing: one IP, one BLE address, one firmware | maker, model, firmware, connection, reachability, controller | `d-123` Shelly 2PM |
+| Channel | A part used on its own | name, room, permission, icon, number (from 1) | channel 2: "Cooker hood", Kitchen |
+| Capability | A standard function from the catalog | properties, state, history | `switch`, `power_meter` |
 
-**A cím szerkezet, nem szöveg:**
+**The address is a structure, not a text:**
 
 ```json
 { "device": "d-123", "channel": 2, "capability": "switch", "property": "on" }
 ```
 
-A szöveges alak csak megjelenítés és URL: `d-123/2/switch` (tulajdonsággal: `d-123/2/switch/on`). Ha egy csatornán ugyanabból a képességből több van, például két hőmérő, akkor `sensor:temperature#2`.
+The text form is only for showing and for URLs: `d-123/2/switch` (with a property: `d-123/2/switch/on`). If a channel has more than one of the same capability, for example two thermometers, then `sensor:temperature#2`.
 
-**Szabályok:**
+**Rules:**
 
-- **A csatorna sorszáma stabil.** A gyártói név (`left`, `l1`, `switch:0`) csak felirat és a meghajtó belső leképezése, a címben soha nem szerepel.
-- **Az eszköz azonosítója a miénk** (`d-…`). A gyártói azonosító (MAC, Tuya-azonosító, HA `unique_id`) csak a meghajtó adata. Ezért egy eszköz háttere (HA-híd → natív meghajtó) címváltozás nélkül cserélhető.
-- **Egy csatorna = egy csempe, ha a felhasználó akarja.** Alapból az eszköz egy csempén látszik. Egy csatorna kiemelhető másik szobába vagy másik csempére.
-- **A mostani eszközök** (Tuya-aljzat, Triones, Android TV, az ál-eszközök) egy csatornát kapnak. A mostani `{on}`, `{brightness}`, `{action}` parancsok az 1. csatorna parancsai lesznek, és egy átmeneti fordítóréteg tartja őket működésben.
+- **A channel's number is stable.** The maker's name (`left`, `l1`, `switch:0`) is only a label and the driver's inner mapping, it is never in the address.
+- **The device's id is ours** (`d-…`). The maker's id (MAC, Tuya id, HA `unique_id`) is only the driver's data. So a device's backend can be changed (HA bridge → native driver) without a change of address.
+- **One channel = one tile, if the user wants it.** By default the device is on one tile. A channel can be lifted out into another room or onto another tile.
+- **The present devices** (Tuya plug, Triones, Android TV, the fake devices) get one channel. The present `{on}`, `{brightness}`, `{action}` commands become the commands of channel 1, and a temporary translation layer keeps them working.
 
-## Képességkatalógus
+## Capability catalog
 
-A katalógus központi, egy JSON-fájl (`capabilities/catalog.json`). A meghajtó csak ebből választhat. Egy képesség tulajdonságokból áll, és minden tulajdonságnak rögzített a típusa, a mértékegysége, a tartománya és a hozzáférése.
+The catalog is central, one JSON file (`capabilities/catalog.json`). A driver can only choose from it. A capability consists of properties, and every property has a fixed type, unit, range and access.
 
-**Első kör** (ami a mostani és a következő eszközökhöz kell):
+**First round** (what the present and the next devices need):
 
-| Képesség | Tulajdonságok | Akciók | Első használó |
+| Capability | Properties | Actions | First user |
 | --- | --- | --- | --- |
-| `switch` | `on` (bool) | – | Tuya-aljzat, Shelly |
-| `light` | `on`, `brightness` (1–100 %), `color_mode`, `color` (#rrggbb), `color_temp` (K), `effect`, `effect_speed` (1–100), `background_color` (az animáció háttere, ha a `background` opció jelzi) | – | Triones |
+| `switch` | `on` (bool) | – | Tuya plug, Shelly |
+| `light` | `on`, `brightness` (1–100 %), `color_mode`, `color` (#rrggbb), `color_temp` (K), `effect`, `effect_speed` (1–100), `background_color` (the animation's background, if the `background` option says so) | – | Triones |
 | `media` | `on`, `volume` (0–100), `muted`, `source`/`app` | `key`, `launch` | Android TV |
-| `power_meter` | `power` (W), `energy` (kWh), `voltage` (V), `current` (A) | – | Tuya-aljzat |
-| `climate` | `mode`, `target_temperature`, `current_temperature`, `fan_mode` | – | klíma, termosztát |
-| `cover` | `position` (0–100), `state` | `open`, `close`, `stop` | redőny |
-| `sensor:<osztály>` | `value` + mértékegység az osztályból | – | hőmérő, páratartalom |
-| `appliance` | `state`, `program`, `remaining` (perc) | `start`, `pause` | mosógép, szárító |
+| `power_meter` | `power` (W), `energy` (kWh), `voltage` (V), `current` (A) | – | Tuya plug |
+| `climate` | `mode`, `target_temperature`, `current_temperature`, `fan_mode` | – | air conditioner, thermostat |
+| `cover` | `position` (0–100), `state` | `open`, `close`, `stop` | cover |
+| `sensor:<class>` | `value` + unit from the class | – | thermometer, humidity |
+| `appliance` | `state`, `program`, `remaining` (minutes) | `start`, `pause` | washing machine, dryer |
 
-**Általános tartalékok** a ritka, gyártóspecifikus dolgokra, hogy vakon is minden beállítás elérhető legyen új képesség nélkül: `binary`, `number` (min/max/lépés/egység), `enum` (értéklista), `text`, `button`.
+**General fallbacks** for rare, maker-specific things, so that every setting can be reached without a new capability, even blind: `binary`, `number` (min/max/step/unit), `enum` (list of values), `text`, `button`.
 
-**Minden tulajdonságon:**
+**On every property:**
 
-- **Hozzáférés:** `read` (az állapotban jelenik meg), `write` (parancs adható), `poll` (kérésre lekérdezhető).
-- **Kategória:**
-  - `main`: a widgeten;
-  - `config`: beállítás, a részletes nézetben;
-  - `diagnostic`: jelerősség, firmware, csak olvasható.
-- **Eszközosztály** a képességen: `switch` → `outlet` / `light` / `fan`, `sensor` → `temperature` / `humidity` / `motion`… Ebből jön az ikon, a hangasszisztensek és a hidak leképezése.
-- **Feltételezett állapot** (`assumed: true`): az eszköz nem tud visszajelezni (infra, egyes BLE-eszközök). A felület ilyenkor két gombot mutat (Be / Ki), nem kapcsolót, és az állapotot halványan jelzi.
+- **Access:** `read` (appears in the state), `write` (can be commanded), `poll` (can be asked for on request).
+- **Category:**
+  - `main`: on the widget;
+  - `config`: a setting, in the full view;
+  - `diagnostic`: signal strength, firmware, read only.
+- **Device class** on the capability: `switch` → `outlet` / `light` / `fan`, `sensor` → `temperature` / `humidity` / `motion`… The icon and the mapping of voice assistants and bridges come from this.
+- **Assumed state** (`assumed: true`): the device can't report back (infrared, some BLE devices). The UI then shows two buttons (On / Off), not a switch, and shows the state faintly.
 
-**Színmódok az elejétől:** `onoff`, `brightness`, `rgb`, `color_temp`, `rgbw`, `rgbww`. A lámpa `supported_color_modes` listát ad, az aktuális mód a `color_mode` tulajdonság. A közös ColorWheel komponens ebből dönti el, mit mutat.
+**Colour modes from the start:** `onoff`, `brightness`, `rgb`, `color_temp`, `rgbw`, `rgbww`. A lamp gives a `supported_color_modes` list, the present mode is the `color_mode` property. The shared ColorWheel component decides from this what to show.
 
-**Futás közben kiderülő képességek:** a meghajtó a csatlakozáskor jelenti, mi létezik ténylegesen. A modelltábla csak a várható készletet adja, a firmware ezt szűkítheti vagy bővítheti.
+**Capabilities found at run time:** when connecting, the driver reports what really exists. The model table only gives the expected set, the firmware can narrow or widen it.
 
-**Katalógusverzió:** a katalógus csak bővülhet (új képesség, új opcionális tulajdonság). Átnevezés vagy törlés csak elavultnak jelöléssel történhet, egy MAJOR verzióig megtartva.
+**Catalog version:** the catalog can only grow (a new capability, a new optional property). Renaming or deleting is possible only by marking it deprecated and keeping it for one MAJOR version.
 
-## Meghajtó felépítése
+## How a driver is built
 
-Minden meghajtó egy mappa, mindig ugyanazokkal a fájlokkal. Két rétegből áll:
+Every driver is a folder, always with the same files. It has two layers:
 
-- a **kapcsolatréteg** szabad: protokoll, kapcsolódás, lekérdezés vagy push, újrapróbálás;
-- a **képességréteg** rögzített: a katalógus szemantikáját beszéli a központ felé.
+- the **connection layer** is free: protocol, connecting, polling or push, retries;
+- the **capability layer** is fixed: it speaks the catalog's meaning towards the central.
 
 ```
 drivers/
-  _core/                    közös: alaposztályok, katalógus, cím, hibakódok, séma-ellenőrzés
+  _core/                    shared: base classes, catalog, address, error codes, schema checks
   triones/
-    manifest.json           ki ez, hogyan található meg, hogyan párosítható, mi kell hozzá
-    models.json             modelltábla: ujjlenyomat → csatornák és képességek, ismert hibák
-    protocol.py             csak a protokoll: bájtok, üzenetek, kódolás (tisztán tesztelhető)
-    connection.py           kapcsolatréteg: kapcsolódás, életciklus, újrapróbálás, élő író
-    driver.py               képességréteg: Driver osztály (felfedezés, párosítás, állapot, parancs)
-    diagnostics.py          diagnosztikai csomag, titkok nélkül
-    mock.py                 az eszköz utánzata protokollszinten (MockDevice + mock-kapcsolat, ld. lent)
-    __main__.py             kipróbáló eszköz: python -m drivers.<id> …
-    strings.hu.json         minden felhasználói szöveg magyarul (párosítási lépések, hibák, értékek, a manifest neve és
-                            leírása: title/description, a modellnevek: models, a kód feliratai: labels, setup)
-    fixtures/               valódi eszközválaszok a tesztekhez
-    NOTES.md                összevető jegyzet: gyártó, versenytársak, furcsaságok
-packages/<driver>/          a felület, ha a közös widgetek nem elégek (pl. TV-távirányító)
+    manifest.json           what it is, how it is found, how it is paired, what it needs
+    models.json             model table: fingerprint → channels and capabilities, known faults
+    protocol.py             the protocol only: bytes, messages, encoding (can be tested purely)
+    connection.py           connection layer: connecting, life cycle, retries, live writer
+    driver.py               capability layer: Driver class (discovery, pairing, state, command)
+    diagnostics.py          diagnostics package, without secrets
+    mock.py                 an imitation of the device at protocol level (MockDevice + mock connection, see below)
+    __main__.py             a tool for trying it: python -m drivers.<id> …
+    strings.hu.json         every user-facing text in Hungarian (pairing steps, errors, values, the manifest's name and
+                            description: title/description, the model names: models, the code's labels: labels, setup)
+    fixtures/               real device answers for the tests
+    NOTES.md                comparison: maker, competitors, quirks (its Hungarian twin, if there is one: NOTES.hu.md)
+packages/<driver>/          the UI, if the shared widgets are not enough (e.g. a TV remote)
 tests/drivers/test_triones.py
 ```
 
-**Két nyelv (EN + HU, kötelező):** a meghajtó saját fájljai (manifest.json, models.json) és a kódja által adott
-nevek, feliratok angolok; a magyarjuk a `strings.hu.json`-ban: `title` és `description` (a manifesté), `models`
-(angol modellnév → magyar), `labels` (a kód feliratai és csatornanevei, `{n}` helyőrzővel is: „Input {n}” →
-„Bemenet {n}”), `values` (választások értékei), `setup` (modellnév szerint). A felület a nyelv szerint mutatja; a
-felhasználó vagy az eszköz által adott neveket nem fordítja. A `test_driver_rules` ellenőrzi, hogy a meghajtó
-fájljaiban és kódjában ne maradjon magyar felhasználói szöveg.
+**Two languages (EN + HU, required):** the driver's own files (manifest.json, models.json) and the names and labels
+given by its code are in English; the Hungarian is in `strings.hu.json`: `title` and `description` (the manifest's),
+`models` (English model name → Hungarian), `labels` (the code's labels and channel names, with an `{n}` placeholder too:
+"Input {n}" → "Bemenet {n}"), `values` (the values of choices), `setup` (by model name). The UI shows them by language;
+it does not translate names given by the user or the device. `test_driver_rules` checks that no Hungarian user-facing
+text is left in the driver's files and code.
 
-**manifest.json** (példa):
+**manifest.json** (example):
 
 ```json
 {
@@ -144,7 +146,7 @@ fájljaiban és kódjában ne maradjon magyar felhasználói szöveg.
 }
 ```
 
-**models.json** (példa):
+**models.json** (example):
 
 ```json
 {
@@ -156,7 +158,7 @@ fájljaiban és kódjában ne maradjon magyar felhasználói szöveg.
   "models": [
     {
       "match": { "local_name": "Triones-*" },
-      "name": "Triones RGB LED-szalag",
+      "name": "Triones RGB LED strip",
       "uses": "rgb_strip",
       "quirks": [{ "firmware": "<1.4", "id": "no_status_reply", "assumed": true }]
     }
@@ -164,126 +166,126 @@ fájljaiban és kódjában ne maradjon magyar felhasználói szöveg.
 }
 ```
 
-A `templates` megfelel a Z-Wave JS `$import` sablonjainak. Egy új Tuya- vagy Zigbee-modell így többnyire egy új sor. A `quirks` firmware-tartománnyal írja le az ismert hibákat, a meghajtó kódjában csak az azonosítójukra hivatkozunk.
+`templates` correspond to the `$import` templates of Z-Wave JS. So a new Tuya or Zigbee model is mostly a new row. `quirks` describes the known faults with a firmware range, the driver's code refers only to their id.
 
-Egy képesség mellé a meghajtó saját leképezése is kerülhet a `driver` kulcs alá. A Tuyánál például az adatpontok száma és skálája: `{"type": "power_meter", "driver": {"dp": {"power": ["19", 10]}}}`. Ezt csak a meghajtó olvassa, a központ nem látja. Így egy eltérő adatpontú termék is csak egy új sor.
+The driver's own mapping can be put beside a capability too, under the `driver` key. For Tuya, for example, the number and the scale of the data points: `{"type": "power_meter", "driver": {"dp": {"power": ["19", 10]}}}`. Only the driver reads this, the central does not see it. So a product with different data points is also just a new row.
 
-**Közös hibakódok** (minden meghajtóban ugyanazok, a szöveg a `strings`-ből jön): `unreachable`, `auth_failed`, `not_paired`, `busy`, `unsupported`, `invalid_value`, `timeout`, `protocol_error`.
+**Shared error codes** (the same in every driver, the text comes from `strings`): `unreachable`, `auth_failed`, `not_paired`, `busy`, `unsupported`, `invalid_value`, `timeout`, `protocol_error`.
 
-## Felfedezés és párosítás
+## Discovery and pairing
 
-A felfedezés közös szolgáltatás a vezérlőn, nem minden meghajtó saját ciklusa. A meghajtók a `manifest.json`-ban mondják meg, mire figyeljen. A párosítás deklaratív lépésekből áll, ezeket egyetlen közös párosító felület rajzolja meg.
+Discovery is a shared service on the controller, not a loop of each driver's own. The drivers say in `manifest.json` what it should watch for. Pairing consists of declarative steps, drawn by a single shared pairing UI.
 
-**Felfedezési források** (egy szolgáltatás figyeli őket, a találatot a megfelelő meghajtónak adja át):
+**Discovery sources** (one service watches them and hands a find to the right driver):
 
-| Forrás | Illesztés a manifestben | Ma kinek kell |
+| Source | Matching in the manifest | Who needs it today |
 | --- | --- | --- |
 | mDNS | `{"mdns": "_androidtvremote2._tcp"}` | Android TV |
-| BLE hirdetés | `{"ble": {"local_name": "Triones*"}}` | Triones |
-| UDP szórás | `{"udp": {"port": 6667}}` | Tuya |
-| Kérdés szórással | `{"udp_scan": {"port": 7000, "message": "{\"t\":\"scan\"}"}}` (30 s-onként; a válaszok a driver `discover`-jéhez) | Gree |
-| Bináris kérdés szórással | `{"udp_scan": {"port": 20002, "query": "driver"}}`: a kérdést a meghajtó `scan_query(port)`-ja adja (pl. fejléc és ellenőrzőösszeg) | TP-Link Tapo / Kasa |
-| DHCP / ARP | `{"dhcp": {"hostname": "shelly*", "mac": "A4CF12*"}}` | Shelly (később) |
-| SSDP | `{"ssdp": {"st": "urn:…"}}` | később |
-| Zigbee / Thread | a koordinátor jelentése | később |
+| BLE advertisement | `{"ble": {"local_name": "Triones*"}}` | Triones |
+| UDP broadcast | `{"udp": {"port": 6667}}` | Tuya |
+| A question by broadcast | `{"udp_scan": {"port": 7000, "message": "{\"t\":\"scan\"}"}}` (every 30 s; the answers go to the driver's `discover`) | Gree |
+| A binary question by broadcast | `{"udp_scan": {"port": 20002, "query": "driver"}}`: the driver's `scan_query(port)` gives the question (e.g. a header and a checksum) | TP-Link Tapo / Kasa |
+| DHCP / ARP | `{"dhcp": {"hostname": "shelly*", "mac": "A4CF12*"}}` | Shelly (later) |
+| SSDP | `{"ssdp": {"st": "urn:…"}}` | later |
+| Zigbee / Thread | the coordinator's report | later |
 
-A meglévő mDNS-javítás átkerül a közös szolgáltatásba: minden LAN-címen külön figyel, a virtuális adaptereket kihagyja.
+The mDNS fix made earlier moves into the shared service: it watches on every LAN address separately, and leaves out virtual adapters.
 
-**Párosítási lépések** (a manifest `pairing` listája, a szöveg a `strings.hu.json`-ból):
+**Pairing steps** (the manifest's `pairing` list, the text from `strings.hu.json`):
 
-| Lépés | Mit csinál a felület | Példa |
+| Step | What the UI does | Example |
 | --- | --- | --- |
-| `confirm_device` | Mutatja a talált eszközt, a felhasználó rábök | Triones |
-| `code` | Kódot kér, amit az eszköz mutat (formátum a manifestben) | Android TV: 6 hexa |
-| `credentials` | Kulcsot vagy jelszót kér, ami a vezérlőn marad, a böngésző soha nem kapja vissza | Tuya helyi kulcs |
-| `press_button` | Utasítás + visszaszámlálás, a meghajtó vár | Hue híd (később) |
-| `choose_channels` | Többcsatornás eszköznél: nevek, szobák csatornánként | Shelly 2PM |
+| `confirm_device` | Shows the device found, the user points at it | Triones |
+| `code` | Asks for a code the device shows (its format is in the manifest) | Android TV: 6 hex digits |
+| `credentials` | Asks for a key or password that stays on the controller, the browser never gets it back | Tuya local key |
+| `press_button` | An instruction + a countdown, the driver waits | Hue bridge (later) |
+| `choose_channels` | For a device with several channels: names, rooms per channel | Shelly 2PM |
 
-A meghajtó a párosításkor egyetlen függvényt ad: `pair_step(step, input) → next | done | error(code)`. A mostani TV-s `pair_start` / `pair_finish` ennek az első példája lesz.
+For pairing the driver gives a single function: `pair_step(step, input) → next | done | error(code)`. The present `pair_start` / `pair_finish` of the TV will be the first example of it.
 
-**Gyártói fiók (`"account"`, 0.79.0):** ha az eszköz csak a gyártó fiókjával enged be (pl. `"account": "TP-Link ID"`,
-magyarul a strings.hu.json `account`-ja), a `confirm_device` lépés `auth_failed`-del felel, amíg nincs fiók; a
-felület ekkor a fiók e-mail-címét és jelszavát kéri, és a meghajtó a rekord kulcsaként kapja (JSON: `username`,
-`password`). Csak a vezérlőn marad, soha nem látszik. Ha a fiók jelszava megváltozik, az eszköz `auth_failed`
-problémát jelez, és a beállításaiban („Fiók cseréje”) adható meg az új: a vezérlő a meghajtó párosításával
-kipróbálja, és csak akkor cseréli.
+**Maker's account (`"account"`, 0.79.0):** if the device lets us in only with the maker's account (e.g. `"account": "TP-Link ID"`,
+in Hungarian `account` in strings.hu.json), the `confirm_device` step answers `auth_failed` while there is no account; the
+UI then asks for the account's email address and password, and the driver gets it as the record's key (JSON: `username`,
+`password`). It stays only on the controller and is never shown. If the account's password changes, the device reports an
+`auth_failed` problem, and the new one can be given in its settings (changing the account): the controller tries it with the
+driver's pairing, and replaces it only then.
 
-**Titkok:** a kulcsok és a tanúsítványok a vezérlőn, a repón kívül maradnak (`~/george-home-<driver>/`). A diagnosztikában, a naplóban és az API-ban soha nem jelennek meg.
+**Secrets:** the keys and certificates stay on the controller, outside the repository (`~/george-home-<driver>/`). They never appear in the diagnostics, the log or the API.
 
-### Nehézségi szint (`difficulty`)
+### Level of difficulty (`difficulty`)
 
-Minden meghajtó manifestje megmondja, mennyire nehéz egy felhasználónak bekötni az eszközét. Egy modell a
-models.json-ban felülírhatja. Cél: a felhasználó **előre** lássa, mely eszközeit kötheti be maga, és hol számítson
-nehézségre, ne a folyamat közben jöjjön rá.
+Every driver's manifest says how hard it is for a user to connect the device. A model can override it in models.json.
+The goal: the user should see **beforehand** which of their devices they can connect themselves and where to expect
+difficulties, and not find out on the way.
 
 ```json
 "difficulty": {"level": "medium", "note": "Needs the device's local key: a free Tuya developer account ... gives it."}
 ```
 
-| Szint | Jelentése | Példa |
+| Level | Meaning | Example |
 |---|---|---|
-| `easy` – Egyszerű (mérőóra, mutató a zöldön) | magától megtalálja, egy kattintás, gombnyomás vagy a képernyőn megjelenő kód | Triones, mamaRoo, Shelly, Hue, Android TV |
-| `medium` – Haladó (mutató a narancson) | kell valami a felhasználótól (kulcs, IP-cím) | Tuya (helyi kulcs), Ecowitt (IP-cím) |
-| `hard` – Nehéz (mutató a pirosan) | technikai tudás, fejlesztői fiók, párosítási csapdák | AENO RC2S |
+| `easy` – Easy (a gauge, the needle on green) | found by itself, one click, a button press or a code shown on the screen | Triones, mamaRoo, Shelly, Hue, Android TV |
+| `medium` – Medium (the needle on orange) | something is needed from the user (a key, an IP address) | Tuya (local key), Ecowitt (IP address) |
+| `hard` – Hard (the needle on red) | technical knowledge, a developer account, pairing traps | AENO RC2S |
 
-A `note` angolul van, a magyarja a strings.hu.json `labels`-ében (szabályteszt figyeli). A felület a felvételi
-listában ikont mutat (mérőóra zöld, narancs és piros szakasszal, a mutató a szintnél; rámutatva a szint neve és az indoklás), a „medium” és „hard” bekötés elején figyelmeztető sávot.
+The `note` is in English, its Hungarian is in `labels` in strings.hu.json (a rule test watches it). In the list of devices to
+add the UI shows an icon (a gauge with a green, an orange and a red section, the needle at the level; pointing at it shows the level's name and the reason), and at the start of connecting a "medium" or "hard" one a warning bar.
 
-### Jelentési gyakoriság (`report_interval`)
+### How often it reports (`report_interval`)
 
-A models.json egy modellje megadhatja, milyen gyakran szokott jelenteni, másodpercben (10 – 604 800). A csak mérő
-eszközök (érzékelők, nyomógombok) kártyája ebből mondja meg, friss-e a mérés: a fejlécben egy pont és az utolsó
-jelentés óta eltelt idő („2 p”), narancsban, ha az háromszor régebbi a vártnál (lemerült elem, hatótáv). Ha nincs
-megadva: **600** (10 perc). Alvó, elemes eszköznél az ébredései közti idő (pl. Shelly Plus H&T: 7200).
+A model in models.json can say how often it usually reports, in seconds (10 – 604,800). The card of devices that only
+measure (sensors, push buttons) tells from this whether the reading is fresh: a dot in the header and the time since the last
+report ("2 m"), in orange if that is three times older than expected (flat battery, range). If it is not given:
+**600** (10 minutes). For a sleeping, battery device it is the time between its wakings (e.g. Shelly Plus H&T: 7200).
 
-A vezérlő minden sikeres olvasáskor feljegyzi az időt (`reported_at`, percre kerekítve); egy alvó eszköz drivere a
-`DeviceModel.reported_at`-ban az utolsó ébredését adja meg.
+The controller notes the time at every successful read (`reported_at`, rounded to minutes); the driver of a sleeping device
+gives its last waking in `DeviceModel.reported_at`.
 
-## C3: komponensek
+## C3: components
 
 ```mermaid
 flowchart TB
-  client["Böngésző, mobilapp, külső vezérlő"]
-  subgraph central["Központ (central.py) – egy gépen, most a PC"]
-    api["HTTP API<br/>/api és /api/v1, WebSocket<br/>munkamenet, személyes token"]
-    validate["Ellenőrzés<br/>katalógus szerint: típus,<br/>tartomány, védett, offline"]
-    registry["Eszköznyilvántartás<br/>eszköz → csatorna → képesség<br/>cím, név, szoba, jog, előzmény"]
-    automation["Automatizmusok, jelenetek<br/>címekre hivatkoznak"]
-    catalog["Képességkatalógus<br/>catalog.json, csak bővülhet"]
-    release["Kiadás és frissítés<br/>updates.py: update_offer / update_chunk"]
+  client["Browser, mobile app, outside controller"]
+  subgraph central["Central (central.py) – on one machine, now the PC"]
+    api["HTTP API<br/>/api and /api/v1, WebSocket<br/>session, personal token"]
+    validate["Validation<br/>by the catalog: type,<br/>range, protected, offline"]
+    registry["Device registry<br/>device → channel → capability<br/>address, name, room, right, history"]
+    automation["Automations, scenes<br/>refer to addresses"]
+    catalog["Capability catalog<br/>catalog.json, can only grow"]
+    release["Release and update<br/>updates.py: update_offer / update_chunk"]
     api --> validate --> registry
     catalog --> validate
   end
-  subgraph edge["Vezérlő (edge.py) – minden gépen, ahol eszköz van"]
-    link["Központi kapcsolat<br/>parancs, élő érték, állapot,<br/>szívverés, frissítés"]
-    host["Meghajtó-futtató<br/>betölti a manifesteket,<br/>cím szerint irányít"]
-    discovery["Felfedezés<br/>mDNS, BLE, UDP, DHCP"]
-    live["Élő író<br/>eszközönként egy, a legújabb nyer"]
-    drivers["Meghajtók<br/>tuya, triones, androidtv<br/>mind saját mockkal; később ha_bridge"]
-    updater["Frissítő<br/>updater.py: 3 próba, majd visszaállás"]
+  subgraph edge["Controller (edge.py) – on every machine with devices"]
+    link["Connection to the central<br/>command, live value, state,<br/>heartbeat, update"]
+    host["Driver host<br/>loads the manifests,<br/>routes by address"]
+    discovery["Discovery<br/>mDNS, BLE, UDP, DHCP"]
+    live["Live writer<br/>one per device, the newest wins"]
+    drivers["Drivers<br/>tuya, triones, androidtv<br/>each with its own mock; later ha_bridge"]
+    updater["Updater<br/>updater.py: 3 tries, then going back"]
     link --> host
     discovery --> host
     host --> drivers
     link --> live --> drivers
   end
-  client -- "HTTPS: felület és API v1" --> central
-  central -- "rögzített TLS: parancs, élő érték, állapot, frissítés" --> edge
-  drivers -- "saját protokollkód" --> tuya["Tuya-aljzatok (Wi-Fi)"]
-  drivers --> triones["Triones LED-szalag (BLE)"]
+  client -- "HTTPS: UI and API v1" --> central
+  central -- "pinned TLS: command, live value, state, update" --> edge
+  drivers -- "our own protocol code" --> tuya["Tuya plugs (Wi-Fi)"]
+  drivers --> triones["Triones LED strip (BLE)"]
   drivers --> tv["Android TV (LAN, TLS)"]
-  drivers --> ha["Home Assistant (WebSocket, később)"]
+  drivers --> ha["Home Assistant (WebSocket, later)"]
 ```
 
-A központ címekkel dolgozik, a vezérlő meghajtó-futtatója fordítja őket a meghajtók protokolljára. Az automatizmusok és az API ugyanazon az ellenőrzésen mennek át, a katalógust mindkét oldal ugyanúgy ismeri.
+The central works with addresses, the controller's driver host translates them to the drivers' protocol. The automations and the API go through the same validation, and both sides know the catalog in the same way.
 
-## C4: a meghajtó-interfész kódszinten
+## C4: the driver interface at code level
 
 ```mermaid
 classDiagram
   class DriverHost {
     load_manifests()
     route(address)
-    LiveWriter eszközönként
+    LiveWriter per device
   }
   class Catalog {
     validate(address, value) ok | DriverError
@@ -340,376 +342,374 @@ classDiagram
   TrionesConnection --> protocol_py
 ```
 
-Egy új meghajtó két osztályt ír: egy `Driver` és egy `Connection` leszármazottat, plusz a tiszta `protocol.py`-t. A többi adat: manifest, modelltábla, szövegek. A `DriverHost` cím szerint hívja a meghajtót, az értéket előtte a `Catalog` ellenőrzi, ezért a meghajtóban nincs kézi értékellenőrzés.
+A new driver writes two classes: a subclass of `Driver` and one of `Connection`, plus the pure `protocol.py`. The rest is data: manifest, model table, texts. `DriverHost` calls the driver by address, and `Catalog` checks the value before that, so there is no hand-written value check in the driver.
 
-## Parancsok, élő vezérlés, állapotfolyam
+## Commands, live control, state stream
 
-Három út van, mindhárom ugyanazzal a címmel.
+There are three ways, all with the same address.
 
-- **A parancs** megerősített: van válasz, van hibakód.
-- **Az élő érték** „előre lőve” megy: nincs válasz, a legújabb nyer.
-- **Az állapotfolyam** a meghajtótól érkező változásokat viszi.
+- **A command** is confirmed: there is an answer, there is an error code.
+- **A live value** is fired ahead: no answer, the newest wins.
+- **The state stream** carries the changes coming from the driver.
 
-| Út | Formája | Mikor | Ma |
+| Way | Form | When | Today |
 | --- | --- | --- | --- |
-| Parancs | `{address, set: {brightness: 40}}` vagy `{address, action: "launch", args: {app: "youtube"}}` | gomb, kapcsoló, csúszka elengedése | `{on}`, `{brightness}`, `{action}` |
-| Élő érték | `{address, live: {color: "#ff8800"}}` | húzás közben (80 ms-onként), kattintás után 2 s-ig | `POST /api/devices/live` |
-| Állapot | `{address, state: {…}, ts}` | a meghajtó jelenti (push vagy lekérdezés) | szívverés + `device` üzenet |
+| Command | `{address, set: {brightness: 40}}` or `{address, action: "launch", args: {app: "youtube"}}` | a button, a switch, letting a slider go | `{on}`, `{brightness}`, `{action}` |
+| Live value | `{address, live: {color: "#ff8800"}}` | during a drag (every 80 ms), up to 2 s after a click | `POST /api/devices/live` |
+| State | `{address, state: {…}, ts}` | the driver reports it (push or polling) | heartbeat + `device` message |
 
-**Szabályok:**
+**Rules:**
 
-1. **A parancs a katalógus szerint ellenőrzött** (típus, tartomány, `write` hozzáférés). Ez egy helyen történik a központban, és még egyszer a vezérlőn. A mostani, képességenként kézzel írt ellenőrzések (szín, effekt, sebesség) ebbe olvadnak.
-2. **Az élő út csak `live: true` tulajdonságokra** működik (`brightness`, `color`, `color_temp`, `effect`, `effect_speed`, `volume`, `position`).
-   - A vezérlőn eszközönként egy író fut, csak a legújabb értékkel.
-   - A meghajtó `live_write(address, value)` függvénye nem vár válaszra.
-3. **A felület a közös `useLiveControl` / `useHeld` párost használja**, minden folyamatos vezérlőnél (ez már így működik).
-4. **Védett eszköz és offline eszköz:** minden úton ugyanaz a központi ellenőrzés fut, képességtől függetlenül. Ez a mostani TV-s if/elif hiba tanulsága.
-5. **Az állapot értéke a képesség tulajdonságai,** semmi más. A meghajtó belső adata (DP-számok, nyers bájtok) a diagnosztikába kerül, nem az állapotba.
+1. **A command is checked by the catalog** (type, range, `write` access). This happens in one place in the central, and once more on the controller. The present checks written by hand per capability (colour, effect, speed) merge into this.
+2. **The live way works only for `live: true` properties** (`brightness`, `color`, `color_temp`, `effect`, `effect_speed`, `volume`, `position`).
+   - On the controller one writer runs per device, with the newest value only.
+   - The driver's `live_write(address, value)` function does not wait for an answer.
+3. **The UI uses the shared `useLiveControl` / `useHeld` pair** for every continuous control (it works this way already).
+4. **Protected and offline devices:** the same central check runs on every way, whatever the capability. This is the lesson of the earlier if/elif fault of the TV.
+5. **The value of the state is the capability's properties,** nothing else. The driver's inner data (DP numbers, raw bytes) goes into the diagnostics, not into the state.
 
-## Felület
+## User interface
 
-Minden képességnek van React-komponense, de három rétegben. Így egy vakon írt meghajtónak is van felülete, és ugyanaz a képesség mindenhol ugyanúgy néz ki. A komponensek a meghajtóról semmit nem tudnak, csak a képességet ismerik.
+Every capability has a React component, but in three layers. So a driver written blind has a UI too, and the same capability looks the same everywhere. The components know nothing about the driver, only the capability.
 
-| Réteg | Mi ez | Példa |
+| Layer | What it is | Example |
 | --- | --- | --- |
-| 1. Tulajdonság-vezérlők | Tulajdonságtípusonként egyszer megírva, csak a katalógus metaadataiból (min/max/lépés/egység, `live`, hozzáférés). Bármely tulajdonságot meg tud jeleníteni, ez a háló a ritka beállításokhoz. | bool → kapcsoló (feltételezett állapotnál két gomb), number → csúszka, enum → szegmentált gomb vagy legördülő, color → ColorWheel |
-| 2. Képesség-komponensek | Egy a katalógus minden típusára, az 1. réteg elemeiből. Méretek: kis, közepes, nagy csempe + részletes nézet. | `LightControl` (a színmódokból dönt), `SwitchControl`, `MediaControl`, `ClimateControl`, `CoverControl`, `SensorValue`, `PowerMeter`, `ApplianceStatus` |
-| 3. Eszköznézet | Automatikusan áll össze csatornánként. A `main` kategória a csempére kerül, a `config` és a `diagnostic` a részletes nézetbe. | Többcsatornás csempe: csatornánként egy sor, vagy csatornánként külön csempe |
+| 1. Property controls | Written once per property type, only from the catalog's metadata (min/max/step/unit, `live`, access). They can show any property; this is the net for rare settings. | bool → switch (two buttons for an assumed state), number → slider, enum → segmented button or dropdown, color → ColorWheel |
+| 2. Capability components | One for every type in the catalog, from the elements of layer 1. Sizes: small, medium, large tile + full view. | `LightControl` (decides from the colour modes), `SwitchControl`, `MediaControl`, `ClimateControl`, `CoverControl`, `SensorValue`, `PowerMeter`, `ApplianceStatus` |
+| 3. Device view | Put together automatically by channel. The `main` category goes on the tile, `config` and `diagnostic` into the full view. | A tile with several channels: a row per channel, or a separate tile per channel |
 
-**Szabályok:**
+**Rules:**
 
-- **Tiszta komponens:** állapot be, `send` / `sendLive` ki, hálózati hívás nélkül. A `useLiveControl` / `useHeld` be van építve.
-- **Az ikon és a szöveg** az eszközosztályból és a katalógus szövegeiből jön. A `switch`/`outlet` és a `switch`/`light` más ikont kap.
-- **Képességtípus szerinti regiszter** (`light`, `media`…) a mostani `lamp:triones` / `tv:androidtv` kulcsok helyett. A mostani `packages/led-strip` lesz a `LightControl`.
-- **Meghajtóspecifikus felület csak kiegészítés.**
-  - A manifestben: `"ui": {"extras": ["android-tv-remote"]}`.
-  - Egy kijelölt helyre kerül a képesség-komponens alatt, nem helyette.
-  - A TV be/ki kapcsolója és hangereje ugyanaz a `MediaControl`, alatta a távirányító és az app-csempék.
+- **A pure component:** state in, `send` / `sendLive` out, without a network call. `useLiveControl` / `useHeld` are built in.
+- **The icon and the text** come from the device class and the catalog's texts. `switch`/`outlet` and `switch`/`light` get different icons.
+- **A registry by capability type** (`light`, `media`…) instead of the present `lamp:triones` / `tv:androidtv` keys. The present `packages/led-strip` becomes `LightControl`.
+- **A driver-specific UI is only an extra.**
+  - In the manifest: `"ui": {"extras": ["android-tv-remote"]}`.
+  - It goes in a marked place below the capability component, not instead of it.
+  - The TV's on/off switch and volume are the same `MediaControl`, below it the remote and the app tiles.
 
-**Storybook** (csak fejlesztői eszköz, nem kerül a telepítőbe):
+**Storybook** (a development tool only, not in the installer):
 
-- `.storybook/` a `shared/ui` mellett. A képesség-storyk a komponensek mellett vannak (`LightControl.stories.tsx`), a kiegészítőké a `packages/<driver>` mappában.
-- **Driver-storyk, automatikusan.**
-  - Egy Storybook-indexelő a `manifest.json`-ból és a `models.json`-ból generálja őket, kézzel senki nem ír ilyet.
-  - Szerkezet: `Drivers / <meghajtó> / <modell>`.
-  - Minden modellhez: a csempék minden méretben, a részletes nézet, a kiegészítők, a párosítás lépései, a hibaállapotok (offline, `auth_failed`, feltételezett állapot).
-- **Adat egy helyről:** a kezdőállapotok a meghajtó `fixtures` mappájából jönnek. A kattintásokat egy közös, böngészőbeli állapotkezelő alkalmazza a katalógus szemantikája szerint, nem meghajtónként megírva.
-- **Kiegészítők:**
-  - vezérlőpanel;
-  - interakciós tesztek (pl. színkerék húzása: élő érték, majd elengedéskor megerősítés);
-  - világos/sötét téma, telefonszélesség;
-  - akadálymentességi ellenőrzés;
-  - helyi képernyőképes összevetés minden meghajtó minden modelljére.
+- `.storybook/` beside `shared/ui`. The capability stories are beside the components (`LightControl.stories.tsx`), those of the extras in the `packages/<driver>` folder.
+- **Driver stories, automatically.**
+  - A Storybook indexer generates them from `manifest.json` and `models.json`, nobody writes one by hand.
+  - Structure: `Drivers / <driver> / <model>`.
+  - For every model: the tiles in every size, the full view, the extras, the pairing steps, the error states (offline, `auth_failed`, assumed state).
+- **Data from one place:** the starting states come from the driver's `fixtures` folder. The clicks are applied by a shared state handler in the browser, by the catalog's meaning, not written per driver.
+- **Add-ons:**
+  - a control panel;
+  - interaction tests (e.g. dragging the colour wheel: live values, then a confirmation on letting go);
+  - light/dark theme, phone width;
+  - accessibility check;
+  - local screenshot comparison for every model of every driver.
 
-**Terv, nem része az első körnek: élő mód mockszerverrel.**
+**A plan, not part of the first round: live mode with a mock server.**
 
-- Egy „Mock backend” kapcsoló a Storybook eszköztárában.
-- Egy helyi Python-mockszerverhez (demóotthon) csatlakozik, amely a valódi meghajtókódot futtatja a `mock.py`-val, a valódi API v1-en és eseményfolyamon.
-- Így a felület a protokollkódon át, késleltetéssel, kapcsolatvesztéssel és hibás firmware-rel is kipróbálható.
-- Ugyanez lehet később az e2e és a bemutató mód háttere.
+- A "Mock backend" switch in Storybook's toolbar.
+- It connects to a local Python mock server (a demo home) that runs the real driver code with `mock.py`, on the real API v1 and event stream.
+- So the UI can be tried through the protocol code, with delays, lost connections and faulty firmware too.
+- Later the same can be the backend of the e2e and the demo mode.
 
-## Nyilvános API v1 (vázlat)
+## Public API v1 (sketch)
 
-Az API a központ webes felületén érhető el. Ugyanazt a modellt és ugyanazokat a jogosultságokat használja, mint a saját felületünk, így egy külső mobilapp vagy vezérlő pontosan annyit lát és tehet, amennyit a felhasználója.
+The API can be reached on the central's web UI. It uses the same model and the same permissions as our own UI, so an outside mobile app or controller sees and does exactly as much as its user.
 
-| Művelet | Végpont | Törzs / válasz |
+| Operation | Endpoint | Body / answer |
 | --- | --- | --- |
-| Eszközök, csatornák, képességek, állapot | `GET /api/v1/devices` | lista, a cím mezőkkel |
-| Egy eszköz | `GET /api/v1/devices/d-123` | csatornák + képességek + állapot |
-| Katalógus | `GET /api/v1/capabilities` | a `catalog.json` |
-| Parancs | `POST /api/v1/devices/d-123/2/switch` | `{"on": true}` → `200 {state}` vagy hibakód |
-| Akció | `POST /api/v1/devices/d-9/1/media/launch` | `{"app": "youtube"}` |
-| Élő érték | `POST /api/v1/devices/d-7/1/light/live` | `{"color": "#ff8800"}` → `202` |
-| Eseményfolyam | `GET /api/v1/events` (WebSocket) | `{type: "state", address, state, ts}`, `online`, `added`, `removed` |
-| Szobák, jelenetek | `GET /api/v1/rooms`, `POST /api/v1/scenes/s-4/run` | később |
+| Devices, channels, capabilities, state | `GET /api/v1/devices` | a list, with the address fields |
+| One device | `GET /api/v1/devices/d-123` | channels + capabilities + state |
+| Catalog | `GET /api/v1/capabilities` | `catalog.json` |
+| Command | `POST /api/v1/devices/d-123/2/switch` | `{"on": true}` → `200 {state}` or an error code |
+| Action | `POST /api/v1/devices/d-9/1/media/launch` | `{"app": "youtube"}` |
+| Live value | `POST /api/v1/devices/d-7/1/light/live` | `{"color": "#ff8800"}` → `202` |
+| Event stream | `GET /api/v1/events` (WebSocket) | `{type: "state", address, state, ts}`, `online`, `added`, `removed` |
+| Rooms, scenes | `GET /api/v1/rooms`, `POST /api/v1/scenes/s-4/run` | later |
 
-**Hozzáférés:**
+**Access:**
 
-- **Személyes token** (0.25.0, `Authorization: Bearer gh_…`), amelyet a felhasználó a beállításokban hoz létre és von vissza. Csak hash-ként tároljuk, a jogosultsága a felhasználóé vagy szűkebb (csak olvasás, csak egyes szobák).
-- **OAuth később**, külső alkalmazásokhoz.
-- **A védett eszköz** (pl. a PC aljzata) az API-n át sem kapcsolható.
+- **A personal token** (0.25.0, `Authorization: Bearer gh_…`), which the user creates and withdraws in the settings. We store it only as a hash; its rights are the user's or narrower (read only, only some rooms).
+- **OAuth later**, for outside applications.
+- **A protected device** (e.g. the PC's plug) can't be switched through the API either.
 
-**Leírás és verziózás:**
+**Description and versions:**
 
-- **OpenAPI-leírás:** `GET /api/v1/openapi.json`, ebből külső fejlesztő klienst generálhat.
-- **A v1 csak bővülhet** (új mező, új végpont). Ami törne, az v2-be kerül, és a v1 egy MAJOR verzióig tovább él. Az ESPHome-mintára a régi mezők elavultnak jelölve maradnak.
+- **OpenAPI description:** `GET /api/v1/openapi.json`, from which an outside developer can generate a client.
+- **v1 can only grow** (a new field, a new endpoint). What would break goes into v2, and v1 lives on for one MAJOR version. As in ESPHome, old fields stay, marked deprecated.
 
-**Mi lesz a mostani `/api/devices` végpontokkal:** a saját felület fokozatosan átáll a v1-re. A régiek addig maradnak, amíg egyetlen hívójuk sincs.
+**What happens to the present `/api/devices` endpoints:** our own UI moves over to v1 gradually. The old ones stay until nobody calls them.
 
-## Hidak más rendszerek felé
+## Bridges to other systems
 
-A híd egy meghajtó a többi között. Egy másik rendszer nyilvános API-jával beszél, a kódját nem használja. Az első a **Home Assistant híd**: egy már HA-s házban az ott regisztrált eszközök azonnal használhatók nálunk.
+A bridge is a driver among the others. It talks to another system's public API and does not use its code. The first is the **Home Assistant bridge**: in a house that already has HA, the devices registered there can be used with us at once.
 
 **HA → Perecix Home (import):**
 
-1. **Csatlakozás** a HA WebSocket API-jához egy hosszú élettartamú tokennel. A tokent a felhasználó a HA felületén hozza létre, és a vezérlőn marad.
-2. **Lekérés:** eszközregiszter, entitásregiszter, állapotok. Utána feliratkozás a `state_changed` eseményekre.
-3. **Leképezés:**
-   - HA eszköz → a mi eszközünk;
-   - HA domain → képesség (`light` színmódokkal, `switch`, `climate`, `cover`, `media_player`, `sensor` + `device_class`);
-   - `number` / `select` / `text` / `binary_sensor` → a tartaléktípusok.
-4. **A csatornák visszaépítése**, ebben a sorrendben:
-   1. a HA aleszközei (pl. Shelly) pontosan;
-   2. a névvégződések (`_0`/`_1`, `l1`/`l2`) javaslatként;
-   3. a felhasználó áthúzással javíthat az importáló felületen.
-5. **Parancs:** `call_service` (`light.turn_on` stb.). Az élő út ugyanezen megy, a legújabb érték nyer.
-6. **Azonosítás:** a HA entitásregiszterének belső azonosítójához kötünk, nem az `entity_id`-hoz, mert az átnevezéskor változik.
+1. **Connecting** to HA's WebSocket API with a long-lived token. The user creates the token on HA's UI, and it stays on the controller.
+2. **Asking for:** the device registry, the entity registry, the states. Then subscribing to the `state_changed` events.
+3. **Mapping:**
+   - HA device → our device;
+   - HA domain → capability (`light` with colour modes, `switch`, `climate`, `cover`, `media_player`, `sensor` + `device_class`);
+   - `number` / `select` / `text` / `binary_sensor` → the fallback types.
+4. **Building the channels back**, in this order:
+   1. exactly, from HA's sub-devices (e.g. Shelly);
+   2. the endings of names (`_0`/`_1`, `l1`/`l2`) as a suggestion;
+   3. the user can correct it by dragging on the import UI.
+5. **Command:** `call_service` (`light.turn_on` etc.). The live way goes the same way, the newest value wins.
+6. **Identification:** we bind to the inner id of HA's entity registry, not to `entity_id`, because that changes on renaming.
 
-**Fokozatos átállás:**
+**Moving over gradually:**
 
-- A cím a miénk (`d-123/2/switch`), ezért egy eszköz háttere átkapcsolható HA-hídról natív meghajtóra.
-- A név, a szoba, az automatizmusok, a jogosultságok és az előzmény megmarad.
-- A meghajtó a képességeket egyeztetve ajánlja fel az átállást („Ehhez az eszközhöz már van saját meghajtónk”).
+- The address is ours (`d-123/2/switch`), so a device's backend can be switched from the HA bridge to a native driver.
+- The name, the room, the automations, the permissions and the history stay.
+- Matching the capabilities, the driver offers the move ("We have our own driver for this device").
 
-**Korlátok:** a HA-nak futnia kell, amíg a híd használatban van. Egy plusz ugrás jelenik meg, ez az élő úton mérendő.
+**Limits:** HA has to run as long as the bridge is used. It adds one more hop, which has to be measured on the live way.
 
-**Perecix Home → más rendszer (később):** MQTT discovery (ezt a HA, az openHAB és sok más rendszer is érti), HomeKit- és Matter-híd. Mind a képességkatalógusból képez le, ezért nem kell minden hidat eszközönként megírni.
+**Perecix Home → another system (later):** MQTT discovery (understood by HA, openHAB and many other systems), HomeKit and Matter bridges. All of them map from the capability catalog, so no bridge has to be written device by device.
 
-## Diagnosztika, minőségi szint, tesztelés
+## Diagnostics, quality level, testing
 
-Minden meghajtónak van diagnosztikai csomagja, minőségi szintje és mockja. A minőségi szint a felületen is látszik, így egy vakon megírt meghajtó nem tűnik ugyanolyan biztosnak, mint egy valódi eszközön kipróbált.
+Every driver has a diagnostics package, a quality level and a mock. The quality level is visible on the UI too, so a driver written blind does not look as certain as one tried on a real device.
 
-**Diagnosztika** (`diagnostics.py`, a vezérlő részletes nézetéből letölthető):
+**Diagnostics** (`diagnostics.py`, can be downloaded from the controller's full view):
 
-- modell, firmware, kapcsolat, utolsó hibák a közös kódokkal;
-- nyers állapot (DP-k, bájtok), az aktív `quirks`;
-- titkok nélkül: a kulcsokat, tokeneket és tanúsítványokat egy közös kitakaró függvény cseréli le.
+- model, firmware, connection, the last errors with the shared codes;
+- raw state (DPs, bytes), the active `quirks`;
+- without secrets: a shared masking function replaces keys, tokens and certificates.
 
-Ebből lesz a hibabejelentés csatolmánya, és akár új `fixtures` minta is.
+This becomes the attachment of a bug report, and possibly a new `fixtures` sample too.
 
-A vezérlő naplójának vége (titkok nélkül) távolról is elérhető a vezérlő részletes nézetéből. A 0.14.0 után a Mac LED-szalagjánál ez hiányzott a hibakereséshez.
+The end of the controller's log (without secrets) can be reached remotely too, from the controller's full view. After 0.14.0 this was missing when we looked for a fault with the Mac's LED strip.
 
-**Minőségi szint** (saját, a HA quality scale ötletéből, egyszerűsítve):
+**Quality level** (our own, from the idea of HA's quality scale, simplified):
 
-| Szint | Feltétel |
+| Level | Condition |
 | --- | --- |
-| `draft` | Protokoll a leírásból, a mockos tesztek zöldek, valódi eszközön még nem futott. A felületen „kísérleti” jelzéssel látszik. |
-| `bronze` | Valódi eszközön működik az alapképesség, van `NOTES.md` és valódi `fixtures`. |
-| `silver` | Kapcsolatvesztés után magától helyreáll, minden hibakód lefedett, van diagnosztika, nincs kézi lépés a vezérlőn. |
-| `gold` | Felfedezés, teljes párosítási folyamat, élő vezérlés, ahol értelmes, és minden ismert modell a táblában. |
+| `draft` | The protocol is from a description, the mock tests are green, it has not run on a real device yet. Marked "experimental" on the UI. |
+| `bronze` | The basic capability works on a real device, there is a `NOTES.md` and real `fixtures`. |
+| `silver` | It recovers by itself after a lost connection, every error code is covered, there are diagnostics, there is no manual step on the controller. |
+| `gold` | Discovery, a full pairing flow, live control where it makes sense, and every known model in the table. |
 
-**Tesztelés eszköz nélkül**:
+**Testing without a device**:
 
-- minden meghajtó saját `mock.py`-ja (közös mock-alapra épülve, TCP, UDP, BLE, mDNS), amely a `fixtures` válaszait játssza vissza;
-- egy általános teszt minden meghajtóra lefut:
-  - a manifest és a modelltábla érvényes a sémán;
-  - minden képesség a katalógusból való;
-  - minden szöveg megvan a `strings`-ben;
-  - a diagnosztika nem szivárogtat titkot;
-  - a mappa `.py` és `.json` fájljait a központ magától szállítja a vezérlőknek (`pairing.driver_files`, 0.51.0 óta nem kézi lista);
-  - a vezérlő a kézzel be nem kötött mappákat magától betölti (`drivers/_core/registry.py`, 0.56.0): az eszközfajta a modelltáblából jön, az eszköz a „Hozzáadás cím alapján” résznél vehető fel (az első párosítási lépés `{"address", "ip"}` adatot kap), szimulálva pedig a saját `mock.py`-jával fut. Egy betöltéskor hibás bekötést a vezérlő kihagy és naplóz;
-- a versenytársak tesztjeiben rögzített valódi válaszok mint minta (adat, nem kód).
+- every driver's own `mock.py` (built on the shared mock base, TCP, UDP, BLE, mDNS), which plays back the answers in `fixtures`;
+- a general test runs on every driver:
+  - the manifest and the model table are valid by the schema;
+  - every capability is from the catalog;
+  - every text is there in `strings`;
+  - the diagnostics leak no secret;
+  - the central ships the folder's `.py` and `.json` files to the controllers by itself (`pairing.driver_files`, not a hand-kept list since 0.51.0);
+  - the controller loads the folders not wired in by hand by itself (`drivers/_core/registry.py`, 0.56.0): the kind of device comes from the model table, the device can be added at "add by address" (the first pairing step gets `{"address", "ip"}`), and simulated it runs with its own `mock.py`. A driver that fails to load is left out by the controller and logged;
+- real answers recorded in the competitors' tests as samples (data, not code).
 
-**Döntés: minden meghajtó kap egy mockot** (`mock.py`), külön `simulated` meghajtó nincs.
+**Decision: every driver gets a mock** (`mock.py`), there is no separate `simulated` driver.
 
-- **Hogyan működik:**
-  - a `Connection` helyére egy `MockConnection` áll;
-  - mögötte egy memóriabeli eszközmodell, amely a meghajtó saját `protocol.py`-jával kódol és dekódol, és a `fixtures` válaszaival felel;
-  - a meghajtó kódja ugyanaz marad.
-- **Egy alak minden meghajtónak** (`drivers/_core/mock.py`, `parts()`): a szerkesztő, az Ellenőrzés, a vezérlő szimulált eszközei és az általános teszt ugyanígy futtatja.
-  - Pontosan egy `MockDevice`-alosztály: az eszköz memóriában. Argumentum nélkül egy hihető eszköz; a `for_record(record)` a tárolt szimulált eszköz modelljét adja (pl. a Shelly appja, a Cast osztálya), a `record_fields()` azt, amit a párosítás eltárolt volna (pl. a Hue alkalmazáskulcsa).
-  - Legfeljebb egy mock-kapcsolat, `Mock<a valódi kapcsolat neve>` (pl. `MockShellyConnection` a `ShellyConnection` helyett), `(target, device)` paraméterekkel: a `target` az, amit a meghajtó `connection_factory`-ja kap (rekord, cím vagy ip). A valódi kapcsolat minden metódusa megvan rajta, ugyanazokkal a paraméterekkel; ezt az általános teszt ellenőrzi. Ha a meghajtó csak `request()`-et hív, nem kell saját: a sima `MockConnection` kiszolgálja.
-  - A mock-kapcsolat nem indít szálat, és a `connect()`-ből nem hív `notify()`-t (a meghajtó ott a zárát tartja). A böngészőben (Pyodide) se szál, se socket nincs.
-  - A valódi hálózati kód (`connection.py`) tesztjeihez a `mock.py`-ban szerver is lehet (HTTP, HTTPS, TLS) ugyanazon `MockDevice` körül, burokként; a hálózati moduljait csak létrehozáskor tölti be.
-  - Felhős meghajtónál a `MockDevice` a felhő API-ját utánozza (a valódi végpontok válaszaival), a felhőre jellemző hibákkal együtt: lejárt vagy visszavont token, kvóta és sebességkorlát, a felhő kiesése, késve érkező állapot. Egyirányú átvitelnél (IR) a mock rögzíti, mit küldött a meghajtó, de állapotot nem jelent vissza.
-- **Mire jó:**
-  - fejlesztés és e2e eszköz nélkül;
-  - a mostani szimulált lámpák és aljzatok kiváltása (a Tuya- és Triones-mock példányai lesznek);
-  - bemutató mód („demóotthon”).
-- **Beállítható hibák:** késleltetés, kapcsolatvesztés, a `quirks` szerinti hibás firmware, feltételezett állapot.
-- **Szabály:** mock nélkül nincs meghajtó, már `draft` szinten sem. Az általános meghajtóteszt minden meghajtót elindít a saját mockján (`tests/test_driver_rules.py`), és a szerkesztő Ellenőrzésének mockos lépése a repó minden meghajtóján zöld.
+- **How it works:**
+  - a `MockConnection` takes the place of `Connection`;
+  - behind it an in-memory device model, which encodes and decodes with the driver's own `protocol.py` and answers with the answers in `fixtures`;
+  - the driver's code stays the same.
+- **One shape for every driver** (`drivers/_core/mock.py`, `parts()`): the editor, the Check, the controller's simulated devices and the general test all run it the same way.
+  - Exactly one `MockDevice` subclass: the device in memory. Without arguments a believable device; `for_record(record)` gives the model of the stored simulated device (e.g. a Shelly's app, a Cast's class), `record_fields()` what the pairing would have stored (e.g. Hue's application key).
+  - At most one mock connection, `Mock<the real connection's name>` (e.g. `MockShellyConnection` instead of `ShellyConnection`), with `(target, device)` parameters: `target` is what the driver's `connection_factory` gets (a record, an address or an ip). It has every method of the real connection with the same parameters; the general test checks this. If the driver only calls `request()`, it needs none of its own: the plain `MockConnection` serves it.
+  - The mock connection starts no thread, and does not call `notify()` from `connect()` (the driver holds its lock there). In the browser (Pyodide) there are neither threads nor sockets.
+  - For the tests of the real network code (`connection.py`), `mock.py` can have a server too (HTTP, HTTPS, TLS) around the same `MockDevice`, as a shell; it loads its network modules only when it is created.
+  - For a cloud driver `MockDevice` imitates the cloud's API (with the real endpoints' answers), together with the faults typical of a cloud: an expired or withdrawn token, quota and rate limits, an outage of the cloud, a state arriving late. For one-way transmission (IR) the mock records what the driver sent, but reports no state back.
+- **What it is good for:**
+  - development and e2e without a device;
+  - replacing the present simulated lamps and plugs (they become instances of the Tuya and Triones mocks);
+  - a demo mode ("demo home").
+- **Faults that can be set:** delay, lost connection, faulty firmware by the `quirks`, assumed state.
+- **Rule:** no driver without a mock, not even at `draft` level. The general driver test starts every driver on its own mock (`tests/test_driver_rules.py`), and the mock step of the editor's Check is green on every driver of the repository.
 
-## KÉSZ-lista: mikor kész egy eszköz (2026-12-03)
+## DONE list: when a device is done (2026-12-03)
 
-Egy eszköz (meghajtó) akkor **KÉSZ**, ha az alábbi pontok mindegyike teljesül. Ami kimarad, azt a funkciólistában
-(`docs/eszkozok-es-funkciok.md`) hiányként kell jelezni; „majdnem kész” nincs.
+A device (driver) is **DONE** when every one of the points below holds. What is left out has to be marked as missing in the
+feature list (`docs/devices-and-features.md`); there is no "almost done".
 
-**A valódi eszközös próba nem feltétel, hanem státusz.** Sok eszköz nincs kéznél, ezért a KÉSZ nem vár rá. Külön
-jelezzük (lásd lent, „Státuszok”), így mindig látszik, mi bizonyított élőben és mi csak szimuláltan.
+**Trying it on a real device is not a condition but a status.** Many devices are not at hand, so DONE does not wait for it. It is
+shown separately (see "Statuses" below), so it can always be seen what is proven live and what only simulated.
 
-### 1. Felmérés
+### 1. Survey
 
-- [ ] A Home Assistant funkciókészlete az eszközre átnézve (dokumentáció és kód, csak protokoll-tudásként).
-- [ ] Összevetés a többiekkel (gyártói leírás → a versenytársak kódja → az issue-k) a meghajtó `NOTES.md`-jében,
-  a döntésekkel és az ismert hibákkal (quirks).
-- [ ] A funkciólista sorai azonosítóval a `docs/eszkozok-es-funkciok.md`-ben; a HA minden funkciója szerepel benne
-  (ahol van értelme, több is), a saját ötletek külön.
+- [ ] Home Assistant's feature set for the device looked through (documentation and code, only as protocol knowledge).
+- [ ] Comparison with the others (the maker's description → the competitors' code → the issues) in the driver's `NOTES.md`,
+  with the decisions and the known faults (quirks).
+- [ ] The rows of the feature list with ids in `docs/devices-and-features.md`; every feature of HA is in it
+  (more where it makes sense), our own ideas separately.
 
-### 2. Meghajtó
+### 2. Driver
 
-- [ ] A szabványos mappa: `protocol.py`, `connection.py`, `driver.py`, `mock.py`, `diagnostics.py`, `__main__.py`,
+- [ ] The standard folder: `protocol.py`, `connection.py`, `driver.py`, `mock.py`, `diagnostics.py`, `__main__.py`,
   `manifest.json`, `models.json`, `strings.hu.json`, `fixtures/`, `NOTES.md`.
-- [ ] Minden képesség a katalógusból (`drivers/_core/catalog.json`); ami hiányzik, az a katalógusba kerül (az csak
-  bővülhet), értékellenőrzés nem kézzel.
-- [ ] A közös szóhasználat: ugyanaz a dolog ugyanazzal a névvel, mint a többi meghajtóban (pl. a gombesemények
-  `single_push`, `double_push`, `triple_push`, `long_push`), hogy a felület és az automatizmusok feliratai ráillenek.
-- [ ] A hibák a közös hibakódokkal; a kapcsolat megszakadása után magától helyreáll.
-- [ ] Diagnosztika titkok nélkül.
-- [ ] A manifest: felfedezés, párosítási lépések, `difficulty`, platformok, `requirements` (minden függőség a
-  telepítővel vagy az automatikus frissítéssel érkezik, a vezérlőn nincs kézi lépés), őszinte `quality` szint.
-- [ ] A saját unit tesztje (`tests/test_<id>_driver.py`) és az általános meghajtóteszt zöld.
-- [ ] Kameránál a hangszóró a kamera saját hangjának formátumában kap hangot (kodek, mintavétel, csomaghossz), a
-  talker naplózza a választott formátumot és a kamera visszaigazolását, és egységteszt ellenőrzi a csomagjait
-  (`docs/dev/driver-reference.md`, „A camera's speaker”). A valódi próba csak akkor sikeres, ha valaki a kameránál
-  hallotta.
+- [ ] Every capability from the catalog (`drivers/_core/catalog.json`); what is missing goes into the catalog (which can only
+  grow), and values are not checked by hand.
+- [ ] The shared wording: the same thing by the same name as in the other drivers (e.g. the button events
+  `single_push`, `double_push`, `triple_push`, `long_push`), so that the labels of the UI and the automations fit.
+- [ ] Errors with the shared error codes; it recovers by itself after a lost connection.
+- [ ] Diagnostics without secrets.
+- [ ] The manifest: discovery, pairing steps, `difficulty`, platforms, `requirements` (every dependency comes with the
+  installer or the automatic update, there is no manual step on the controller), an honest `quality` level.
+- [ ] Its own unit test (`tests/test_<id>_driver.py`) and the general driver test are green.
+- [ ] For a camera the speaker gets sound in the format of the camera's own sound (codec, sampling, packet length), the
+  talker logs the chosen format and the camera's confirmation, and a unit test checks its packets
+  (`docs/dev/driver-reference.md`, "A camera's speaker"). The real try is successful only if somebody at the camera
+  heard it.
 
-### 3. Felület (angolul és magyarul)
+### 3. User interface (in English and Hungarian)
 
-- [ ] Minden funkció látszik és állítható a felületen: a kártyán a fő funkciók, a teljes nézetben az összes
-  (beállítások, diagnosztika is). Nem elég, ha csak a meghajtóban vagy a tesztben van meg.
-- [ ] Felvehető a „Hozzáadás” ablakból (felfedezés vagy cím), a saját eszközfajtájával és ikonjával.
-- [ ] Az állapotai megkülönböztethetők: elérhetetlen, kikapcsolt, működő (érzékelőnél a friss jelentés).
-- [ ] Minden felhasználói szöveg megvan angolul (manifest, models.json) és magyarul (`strings.hu.json`): nevek,
-  feliratok, választható értékek, események, hibák, párosítási szövegek.
+- [ ] Every feature can be seen and set on the UI: the main ones on the card, all of them in the full view
+  (settings, diagnostics too). It is not enough if it is only in the driver or the test.
+- [ ] It can be added from the add window (discovery or address), with its own kind of device and icon.
+- [ ] Its states can be told apart: unreachable, off, working (for a sensor the fresh report).
+- [ ] Every user-facing text is there in English (manifest, models.json) and in Hungarian (`strings.hu.json`): names,
+  labels, values to choose from, events, errors, pairing texts.
 
-### 4. Automatizmusok és API
+### 4. Automations and API
 
-- [ ] Minden olvasható állapota automatizmus-feltétel lehet (ami a HA-ban trigger vagy condition).
-- [ ] Minden eseménye (gomb) automatizmust indíthat, felirattal a felületen.
-- [ ] Minden állítható funkciója automatizmus-művelet lehet (ami a HA-ban szolgáltatáshívás), kivéve, amit
-  biztonsági szabály tilt (pl. MAMAROO-B1); ezt a funkciólistában meg kell indokolni.
-- [ ] Az API v1-en (`/api/v1/devices`) olvasható és állítható, a katalógus szerint.
-- [ ] Minden funkciójának van AI-szintje (2026-12-11): a katalógus alapértelmezése illik rá, vagy a models.json
-  `"ai"` opciója indoklással felülírja (pl. babát mozgat: tilos; biztonsági eszköz kikapcsolása: tilos; egy
-  belépési pont nyitása vagy egy érzékeny olvasás, pl. jelenlét, ajtó: kérdezzen). Lásd `docs/dev/driver-reference.md`.
+- [ ] Every readable state can be an automation condition (what is a trigger or a condition in HA).
+- [ ] Every event (button) can start an automation, with a label on the UI.
+- [ ] Every settable feature can be an automation action (what is a service call in HA), except what a safety rule
+  forbids (e.g. MAMAROO-B1); this has to be explained in the feature list.
+- [ ] It can be read and set on API v1 (`/api/v1/devices`), by the catalog.
+- [ ] Every feature has an AI level (2026-12-11): the catalog's default fits it, or the `"ai"` option in models.json
+  overrides it with a reason (e.g. it moves a baby: forbidden; turning off a safety device: forbidden; opening an
+  entry point or a sensitive reading, e.g. presence, a door: ask first). See `docs/dev/driver-reference.md`.
 
-### 5. Szimuláció és e2e
+### 5. Simulation and e2e
 
-- [ ] Minden modell és üzemmód, amelyet egy funkció igényel, szimulált modellként felvehető („Szimulált eszköz
-  hozzáadása”), és minden funkció működik rajta a felületen.
-- [ ] Ami a valóságban kívülről történik (gombnyomás, kivitt kulcs, új IP-cím), az a szimulált eszköz „Szimuláció”
-  részéből kiváltható.
-- [ ] A `models.json` **minden modelljének** van e2e smoke tesztje (`tests/e2e_smoke.py`): a felületről szimulált
-  eszközként felvéve (nem előre betöltve), funkciónként egy ellenőrzéssel.
+- [ ] Every model and mode a feature needs can be added as a simulated model ("add a simulated device"), and every
+  feature works on it in the UI.
+- [ ] What happens from outside in reality (a button press, a key taken away, a new IP address) can be triggered from the
+  "Simulation" part of the simulated device.
+- [ ] **Every model** in `models.json` has an e2e smoke test (`tests/e2e_smoke.py`): added from the UI as a simulated
+  device (not loaded beforehand), with one check per feature.
 
-### 6. Dev Tool (fejlesztői webes felület)
+### 6. Dev Tool (the developers' web UI)
 
-- [ ] A meghajtó megjelenik a Dev Tool élő előnézetében (`#/local`), betölt a böngésző Pythonjában (Pyodide), és a
-  mockján minden funkciója kipróbálható a játszótéren.
-- [ ] A szerkesztő „Ellenőrzés” lépései zöldek rá (`devtool/python/check.py`; a repó meghajtóin
-  `tests/test_devtool.py` is futtatja).
-- [ ] A valódi kapcsolat könyvtárai (pl. `bleak`) csak használatkor töltődnek be, így a böngészőben nem akad el.
-- [ ] **Modellenként** legalább egy Dev Tool-os e2e teszt a teljes (hosszú) e2e-ben: a meghajtó mappája megnyílik a
-  Dev Tool webes felületén (`#/local/<id>`), betölt a böngésző Pythonjában, és a `models.json` minden modelljén
-  legalább egy funkció működik a mockon a játszótéren.
+- [ ] The driver appears in the Dev Tool's live preview (`#/local`), loads in the browser's Python (Pyodide), and every
+  feature can be tried on its mock in the playground.
+- [ ] The steps of the editor's "Check" are green for it (`devtool/python/check.py`; `tests/test_devtool.py` runs it on the
+  repository's drivers too).
+- [ ] The libraries of the real connection (e.g. `bleak`) are loaded only when used, so it does not get stuck in the browser.
+- [ ] **Per model** at least one Dev Tool e2e test in the full (long) e2e: the driver's folder opens on the
+  Dev Tool's web UI (`#/local/<id>`), loads in the browser's Python, and on every model in `models.json`
+  at least one feature works on the mock in the playground.
 
-### 7. Szállítás és dokumentáció
+### 7. Shipping and documentation
 
-- [ ] A vezérlő megkapja (a meghajtómappa magától megy; minden más fájl a `pairing.APP_FILES`-ban), a függőségei a
-  runtime-csomagban (`devtool/python/build_runtime.py`).
-- [ ] `VERSION` és `CHANGELOG.md` a commitnál; a funkciólista és a `NOTES.md` naprakész.
+- [ ] The controller gets it (the driver folder goes by itself; every other file is in `pairing.APP_FILES`), its dependencies are
+  in the runtime package (`devtool/python/build_runtime.py`).
+- [ ] `VERSION` and `CHANGELOG.md` at the commit; the feature list and `NOTES.md` are up to date.
 
-### Státuszok (nem feltételek)
+### Statuses (not conditions)
 
-| Státusz | Hol | Mit jelent |
+| Status | Where | What it means |
 | --- | --- | --- |
-| Valódi eszközön kipróbálva | funkciólista, soronként: „valódi eszközön: igen (dátum, modell, firmware) / még nem” | a funkció egy valódi vezérlőn, valódi eszközzel, a felületről működött |
-| Minőségi szint | `manifest.json` `quality` | `draft` → `gold` (fent); a `bronze`-tól kell hozzá valódi eszköz, ezért egy KÉSZ eszköz lehet `draft` is |
-| Valódi fixture | `fixtures/` | a mintaválaszok valódi eszközről valók-e (a `NOTES.md` írja) |
+| Tried on a real device | feature list, per row: "on a real device: yes (date, model, firmware) / not yet" | the feature worked from the UI on a real controller, with a real device |
+| Quality level | `manifest.json` `quality` | `draft` → `gold` (above); from `bronze` on it needs a real device, so a DONE device can be `draft` too |
+| Real fixture | `fixtures/` | whether the sample answers are from a real device (`NOTES.md` says so) |
 
-## Átállás lépései és verziózás
+## The steps of moving over, and versions
 
-Az átállás hat, egyenként kiadható lépésben történik, összesen 10–11 óra futási időben. Minden lépés után:
+The move is made in six steps, each of which can be released separately, 10–11 hours of running time in all. After every step:
 
-- lefut a teljes tesztcsomag és az e2e;
-- MINOR verzióemelés következik (a 0.x szabály szerint, mert a központ–vezérlő protokoll bővül);
-- az otthoni eszközök végig működnek.
+- the full test suite and the e2e run;
+- a MINOR version rise follows (by the 0.x rule, because the central–controller protocol grows);
+- the devices at home work all the way.
 
-Az `update_offer` / `update_chunk_request` / `update_chunk` üzenetekhez nem nyúlunk.
+The `update_offer` / `update_chunk_request` / `update_chunk` messages are not touched.
 
-1. **Kiindulópont:** a 0.12.2 commitolva (63b0013).
-2. **Alapréteg** (kb. 2 óra), 0.13.0.
-   - `drivers/_core`: katalógus, cím, csatorna, hibakódok, JSON-sémák, általános meghajtóteszt, közös mock-alap.
-   - Egy fordítóréteg a mostani eszközök fölé, így a működés változatlan.
-3. **Triones átírása referenciának** (kb. 1,5 óra), 0.14.0.
-   - Itt dől el, hogy a szabvány jó-e. Ha nem, itt javítjuk.
-4. **Tuya, modelltáblával** (kb. 2 óra), 0.15.0.
-5. **Android TV** (kb. 1,5 óra), 0.16.0.
-   - A közös felfedezési szolgáltatás itt váltja ki a saját mDNS-ciklust.
-6. **Felület a képességmodellből + csak olvasható API v1** (kb. 3 óra), 0.17.0.
-   - A három felületi réteg, a képességtípus szerinti regiszter, a Storybook a statikus driver-storykkal.
+1. **Starting point:** 0.12.2 committed (63b0013).
+2. **Base layer** (about 2 hours), 0.13.0.
+   - `drivers/_core`: catalog, address, channel, error codes, JSON schemas, general driver test, shared mock base.
+   - A translation layer over the present devices, so the behaviour is unchanged.
+3. **Rewriting Triones as the reference** (about 1.5 hours), 0.14.0.
+   - This decides whether the standard is good. If not, it is fixed here.
+4. **Tuya, with a model table** (about 2 hours), 0.15.0.
+5. **Android TV** (about 1.5 hours), 0.16.0.
+   - Here the shared discovery service replaces its own mDNS loop.
+6. **UI from the capability model + read-only API v1** (about 3 hours), 0.17.0.
+   - The three UI layers, the registry by capability type, Storybook with the static driver stories.
    - `GET /api/v1/devices`, `/capabilities`, `/events`.
 
-**A 3. lépés (Triones, 0.14.0) tapasztalatai:**
+**What step 3 (Triones, 0.14.0) taught:**
 
-- A szabvány bevált: protokoll, kapcsolat, képességréteg, mock, adatfájlok külön, a mockos tesztek a valódi meghajtókódot futtatják.
-- A mappaszerkezetbe bekerült a `__main__.py` (kipróbáló eszköz).
-- **A meghajtó-futtató (DriverHost) bevezetése kimaradt a tervből.** Amíg nincs, a vezérlő a csomag által továbbadott régi függvényeken át dolgozik, és a meghajtó maga hívja a katalógus-ellenőrzést. Az 5. lépés (Android TV) után jön egy külön lépés: a futtató, és a vezérlő egyszerre áll át mindhárom meghajtóra.
+- The standard proved good: protocol, connection, capability layer, mock and data files are separate, and the mock tests run the real driver code.
+- `__main__.py` (a tool for trying it) was added to the folder structure.
+- **Introducing the driver host (DriverHost) was left out of the plan.** Until it is there, the controller works through the old functions passed on by the package, and the driver itself calls the catalog check. A separate step comes after step 5 (Android TV): the host, and the controller moves over to all three drivers at once.
 
-**A 4. lépés (Tuya, 0.15.0) tapasztalatai:**
+**What step 4 (Tuya, 0.15.0) taught:**
 
-- A modelltábla a termékkulcs szerint választ, az utolsó sor (`*`) minden más terméket elkap. A mérő nélküli aljzat `power_meter`-ét a meghajtó futás közben hagyja ki.
-- **Nyitott: a Tuya 3.1 és a felhős kulcslekérés még a külső `tinytuya` csomagon át megy.** A 3.2–3.5 saját kóddal beszél (0.60.0; a 3.4/3.5 valódi eszközön még nem futott, olvashatatlan válasznál a tinytuyára vált).
-- A közös hibakódok mellett a meghajtó saját oka a `reason` mezőben marad meg (pl. `bad_key` → `auth_failed`).
+- The model table chooses by the product key, the last row (`*`) catches every other product. For a plug without a meter the driver leaves out `power_meter` at run time.
+- **Open: Tuya 3.1 and getting the key from the cloud still go through the outside `tinytuya` package.** 3.2–3.5 are spoken by our own code (0.60.0; 3.4/3.5 have not run on a real device yet, and on an unreadable answer it switches to tinytuya).
+- Beside the shared error codes the driver's own reason stays in the `reason` field (e.g. `bad_key` → `auth_failed`).
 
-**Az 5. lépés (Android TV, 0.16.0) tapasztalatai:**
+**What step 5 (Android TV, 0.16.0) taught:**
 
-- A TV egy `media` képesség. A bekapcsolás váltógomb: a meghajtó csak akkor küldi, ha a kért állapot eltér, és ha a távirányító-kapcsolat nem él, a Casten át ébreszt. A hangerő élőben állítható. A párosítás két deklaratív lépés: `confirm_device` és `code`.
-- A TV-távirányító felülete a manifestben kiegészítőként szerepel (`android-tv-remote`).
-- **A közös felfedezési szolgáltatás átkerül a meghajtó-futtató lépésébe**, mert az köti össze a felfedezést a meghajtók `discover`-ével. A 0.16.0-ban a TV még a saját mDNS-ciklusát használja.
+- The TV is one `media` capability. Turning on is a toggle button: the driver sends it only if the requested state differs, and if the remote connection is not alive it wakes the TV over Cast. The volume can be set live. Pairing is two declarative steps: `confirm_device` and `code`.
+- The TV remote's UI is in the manifest as an extra (`android-tv-remote`).
+- **The shared discovery service moves into the driver host's step**, because that connects the discovery with the drivers' `discover`. In 0.16.0 the TV still uses its own mDNS loop.
 
-**A 6. lépés (felület és API v1, 0.17.0) állapota:**
+**The state of step 6 (UI and API v1, 0.17.0):**
 
-- **Kész:**
-  - a csak olvasható API v1 (`/api/v1`, `/api/v1/devices`, `/api/v1/devices/<id>`, `/api/v1/capabilities`);
-  - a három felületi réteg a `shared/ui/src/capabilities` mappában (a katalógust a böngésző is a `catalog.json`-ból olvassa);
-  - két Storybook-story: „Drivers / Gallery” és „Capabilities / Catalogue”.
-- **A szimulált eszközök** azonosítója a v1-ben `<vezérlő>--<id>`, mert vezérlőnként ismétlődik. A valódi `d-…` azonosítók változatlanok.
-- **Eltérés a tervtől:** a driver-storyk egyetlen automatikus galériában vannak (minden meghajtó, modell, méret és állapot, meghajtóválasztóval), nem egy saját indexelővel generált külön storyként. A kezdőállapot a katalógusból generált minta, nem a `fixtures`.
-- **Még nincs élesben:** az alkalmazás mostani widgetjei maradtak. Az átállás a képesség-komponensekre a meghajtó-futtatóval és az író API-val együtt jön. Az `/api/v1/events` eseményfolyam szintén akkor.
+- **Done:**
+  - the read-only API v1 (`/api/v1`, `/api/v1/devices`, `/api/v1/devices/<id>`, `/api/v1/capabilities`);
+  - the three UI layers in the `shared/ui/src/capabilities` folder (the browser reads the catalog from `catalog.json` too);
+  - two Storybook stories: "Drivers / Gallery" and "Capabilities / Catalogue".
+- **The simulated devices'** id in v1 is `<controller>--<id>`, because it repeats by controller. The real `d-…` ids are unchanged.
+- **Different from the plan:** the driver stories are in a single automatic gallery (every driver, model, size and state, with a driver selector), not separate stories generated by an indexer of our own. The starting state is a sample generated from the catalog, not `fixtures`.
+- **Not live yet:** the application's present widgets stayed. The move to the capability components comes together with the driver host and the writing API. The `/api/v1/events` event stream too.
 
-**Meghajtó-futtató, író API, saját Tuya-protokoll (0.18.0–0.23.0) állapota:**
+**The state of the driver host, the writing API and our own Tuya protocol (0.18.0–0.23.0):**
 
-| | LED (Triones) | TV (Android TV) | Aljzat (Tuya) |
+| | LED (Triones) | TV (Android TV) | Plug (Tuya) |
 | --- | --- | --- | --- |
-| Parancsok a futtatón át | 0.18.0 | 0.19.0 | 0.20.0 |
-| Felfedezés (közös szolgáltatás) | 0.23.0, BLE | 0.23.0, mDNS | 0.23.0, UDP |
-| Állapot-visszaolvasás a meghajtón át | 0.23.0 | a távirányító-kapcsolat jelenti | 0.23.0 |
-| Párosítás, hozzáadás | 0.24.0 (`pair_step`) | 0.24.0 (`pair_step`) | 0.24.0 (`pair_step`) |
-| Felület: képesség-komponensek | 0.24.0 | még a saját csomag (a távirányító a kiegészítő-helyre költözik) | 0.24.0 |
+| Commands through the host | 0.18.0 | 0.19.0 | 0.20.0 |
+| Discovery (shared service) | 0.23.0, BLE | 0.23.0, mDNS | 0.23.0, UDP |
+| Reading the state back through the driver | 0.23.0 | the remote connection reports it | 0.23.0 |
+| Pairing, adding | 0.24.0 (`pair_step`) | 0.24.0 (`pair_step`) | 0.24.0 (`pair_step`) |
+| UI: capability components | 0.24.0 | still its own package (the remote moves to the place for extras) | 0.24.0 |
 
-- **Író API (0.22.0):** `POST /api/v1/devices/<id>/<csatorna>/<képesség>` (`set` vagy `action`) és `…/live`. A képesség-parancs a mai parancsformára fordítódik, és ugyanazokon az ellenőrzéseken megy át, mint a webes felület saját parancsai. Az `/api/v1/events` Server-Sent Events folyam.
-- **Saját Tuya-protokoll (0.21.0):** a 3.2/3.3-as eszközök a saját `LocalLink`-en beszélnek, egy valódi tesztaljzaton ellenőrizve. A 3.1/3.4/3.5 és a felhős kulcslekérés még a tinytuyán megy.
-- **Hátravan:** a TV átállítása a képesség-komponensekre (a távirányító és az app-csempék kiegészítőként), a szimulált eszközök átállítása (az e2e-vel együtt), a 3.1/3.4/3.5-ös Tuya-protokoll és a felhős kulcslekérés saját kódra.
+- **Writing API (0.22.0):** `POST /api/v1/devices/<id>/<channel>/<capability>` (`set` or `action`) and `…/live`. The capability command is translated to today's command form, and goes through the same checks as the web UI's own commands. `/api/v1/events` is a Server-Sent Events stream.
+- **Our own Tuya protocol (0.21.0):** 3.2/3.3 devices speak over our own `LocalLink`, checked on a real test plug. 3.1/3.4/3.5 and getting the key from the cloud still go through tinytuya.
+- **Left:** moving the TV over to the capability components (the remote and the app tiles as extras), moving the simulated devices over (together with the e2e), the 3.1/3.4/3.5 Tuya protocol and getting the key from the cloud with our own code.
 
-**Nem része ennek a körnek:** az író API (token, OAuth), a Storybook élő módja a mockszerverrel, a HA-híd, a profilok, a többcsatornás eszközök felülete. Ezek az alapra épülnek, külön döntéssel.
+**Not part of this round:** the writing API (token, OAuth), Storybook's live mode with the mock server, the HA bridge, profiles, the UI of devices with several channels. These build on the base, by a separate decision.
 
-## Megfelelőségi ellenőrzés (0.29.0, 2026-11-26)
+## Conformity check (0.29.0, 2026-11-26)
 
-A terv nagy része megvalósult és élesben működik: a közös mag, a négy szabványos meghajtó, a meghajtó-futtató, a közös felfedezés, a katalógus szerinti ellenőrzés, az egységes felület és az API v1 tokenekkel. A legnagyobb eltérés, hogy a vezérlő eszközkezelése (`real_devices.py`) még egycsatornás eszközformát használ: ezért nem köthető be még a kétcsatornás Shelly, és nincs csatornánkénti név, szoba és jog.
+Most of the plan has been carried out and works live: the shared core, the four standard drivers, the driver host, the shared discovery, validation by the catalog, the uniform UI and API v1 with tokens. The biggest difference is that the controller's device handling (`real_devices.py`) still uses a single-channel device form: so the two-channel Shelly can't be connected yet, and there is no name, room or right per channel.
 
-✔ megvan · ◐ részben · ✘ még nincs
+✔ there · ◐ partly · ✘ not yet
 
-| Fejezet | Követelmény | Állapot | Megjegyzés |
+| Chapter | Requirement | State | Note |
 | --- | --- | --- | --- |
-| Alapelvek | Saját meghajtók, versenytárs-összevetés (`NOTES.md`) | ✔ | Mind a négy meghajtónál. A Tuya 3.1/3.4/3.5 és a felhős kulcslekérés még a tinytuyán megy. |
-| Alapelvek | A modell adat, a protokoll kód | ✔ | A `models.json` ad minden képességet és leképezést. 0.44.0: a `quirks` firmware-tartománnyal a kódban is hat (`drivers/_core/quirks.py`, `driver.quirk(...)`), a diagnosztika kiírja az aktívakat. |
-| Adatmodell | Eszköz → csatorna → képesség, strukturált cím | ◐ | A magban, az API-ban és a felületen megvan. A vezérlő eszközkezelése még egycsatornás. |
-| Adatmodell | Név, szoba, jogosultság a csatornán; csatorna külön csempén | ✔ | 0.39–0.41: csatornanév, tagek (szoba helyett szabad szavak) és jog csatornára és tagre; jelenet, automatizmus, API tag szerint. 0.46.0: csatornák külön csempén. |
-| Adatmodell | Saját, stabil eszközazonosító | ✔ | A szimulált eszközök a v1-ben `<vezérlő>--<id>` alakúak. |
-| Katalógus | Típusok, tartalékok, hozzáférés, kategória, eszközosztály, színmódok, feltételezett állapot | ✔ | |
-| Katalógus | Csak bővülhet | ✔ | 0.44.0: teszt veti össze a `tests/fixtures/catalog_baseline.json` pillanatképpel (semmi nem tűnhet el, típus és egység nem változhat). |
-| Meghajtó | Egységes mappaszerkezet, közös hibakódok | ✔ | Triones, Tuya, Android TV, Shelly. A tesztek `tests/test_<id>_driver.py` néven vannak, nem `tests/drivers/` alatt. |
-| Felfedezés | Közös szolgáltatás a manifest szerint | ✔ | mDNS, BLE, UDP. DHCP, SSDP, Zigbee még nincs (nem kellett). |
-| Párosítás | Deklaratív lépések (`pair_step`) | ◐ | A meghajtókban megvan. A felület még a saját párosító párbeszédeit használja, nem egy közös, a manifestből rajzolt folyamatot (`choose_channels` sincs a felületen). |
-| Titkok | Kulcsok a vezérlőn, diagnosztika és napló kitakarva | ✔ | |
-| C3/C4 | DriverHost, Catalog, Driver/Connection | ◐ | Megvan. Az élő író még a `real_devices.py`-ban van, nem a futtatóban. |
-| Parancsok | Egy helyen, a katalógus szerint | ✔ | 0.29.0 óta a központ és a vezérlő ugyanazt használja. |
-| Felület | Három réteg, kiegészítők, egységes nézet | ✔ | A szimulált időjárás-állomás és infra-TV még saját nézetű. |
-| Felület | Képességtípus szerinti regiszter, ikon az eszközosztályból | ✔ | 0.42.0: a nézet a fő képességekből jön (`capabilityKey`: lámpa, TV, relék, kapcsoló, érzékelők), a felirat a meghajtó saját nevéből, a kapcsoló ikonja az eszközosztályból (aljzat vagy kapcsoló). |
-| Felület | Storybook: galéria; interakciós, akadálymentességi és képernyőképes tesztek | ◐ | A galéria megvan, a tesztkiegészítők nincsenek bekapcsolva. |
-| API v1 | Olvasás, parancs, élő érték, eseményfolyam, személyes token | ✔ | Az eseményfolyam Server-Sent Events, nem WebSocket. |
-| API v1 | Szobák, jelenetek, szobaszintű token, OAuth, OpenAPI-leírás | ✘ | |
-| Hidak | Home Assistant híd, MQTT | ✘ | Nem volt része ennek a körnek. |
-| Diagnosztika | Meghajtónkénti diagnosztika; letölthető a felületről | ✔ | 0.31.0: a Beállítások fülön letölthető, kulcs nélkül. |
-| Minőségi szint | `quality` a manifestben; „kísérleti” jelzés a felületen | ✔ | 0.30.0: a `draft` meghajtójú eszköz teljes nézetén „Kísérleti” jelzés. |
-| Tesztelés | Minden meghajtónak mock, általános meghajtóteszt | ✔ | 0.44.0: az általános teszt minden meghajtón ellenőrzi a nevet, a hibaszövegeket (csak ismert kódok, az `unreachable` kötelező) és hogy a diagnosztika nem ad ki titkot. |
-| Tesztelés | A mockok váltják ki a szimulált eszközöket | ✔ | 0.34.0: az admin bármelyik meghajtó mockját felveheti. 0.36.0: a régi szimuláció (mock lámpák és kapcsolók, mock felhő, szimulált időjárás-állomás és infra-TV, generált előzmények) megszűnt; a szimulált vezérlők a meghajtók mockjaival indulnak, az e2e is ezeken fut. Az időjárás-állomás saját meghajtóval tér vissza. |
+| Principles | Our own drivers, comparison with competitors (`NOTES.md`) | ✔ | For all four drivers. Tuya 3.1/3.4/3.5 and getting the key from the cloud still go through tinytuya. |
+| Principles | The model is data, the protocol is code | ✔ | `models.json` gives every capability and mapping. 0.44.0: `quirks` with a firmware range work in the code too (`drivers/_core/quirks.py`, `driver.quirk(...)`), the diagnostics list the active ones. |
+| Data model | Device → channel → capability, structured address | ◐ | There in the core, the API and the UI. The controller's device handling is still single-channel. |
+| Data model | Name, room, permission on the channel; a channel on its own tile | ✔ | 0.39–0.41: channel name, tags (free words instead of a room) and rights on channels and tags; scene, automation, API by tag. 0.46.0: channels on their own tiles. |
+| Data model | Our own, stable device id | ✔ | The simulated devices have the form `<controller>--<id>` in v1. |
+| Catalog | Types, fallbacks, access, category, device class, colour modes, assumed state | ✔ | |
+| Catalog | Can only grow | ✔ | 0.44.0: a test compares it with the `tests/fixtures/catalog_baseline.json` snapshot (nothing may disappear, a type or a unit may not change). |
+| Driver | Uniform folder structure, shared error codes | ✔ | Triones, Tuya, Android TV, Shelly. The tests are named `tests/test_<id>_driver.py`, not under `tests/drivers/`. |
+| Discovery | A shared service by the manifest | ✔ | mDNS, BLE, UDP. No DHCP, SSDP, Zigbee yet (they were not needed). |
+| Pairing | Declarative steps (`pair_step`) | ◐ | There in the drivers. The UI still uses its own pairing dialogs, not a shared flow drawn from the manifest (`choose_channels` is not on the UI either). |
+| Secrets | Keys on the controller, diagnostics and log masked | ✔ | |
+| C3/C4 | DriverHost, Catalog, Driver/Connection | ◐ | There. The live writer is still in `real_devices.py`, not in the host. |
+| Commands | In one place, by the catalog | ✔ | Since 0.29.0 the central and the controller use the same. |
+| UI | Three layers, extras, uniform view | ✔ | The simulated weather station and infrared TV still have views of their own. |
+| UI | Registry by capability type, icon from the device class | ✔ | 0.42.0: the view comes from the main capabilities (`capabilityKey`: lamp, TV, relays, switch, sensors), the label from the driver's own name, the switch's icon from the device class (plug or switch). |
+| UI | Storybook: gallery; interaction, accessibility and screenshot tests | ◐ | The gallery is there, the test add-ons are not turned on. |
+| API v1 | Reading, command, live value, event stream, personal token | ✔ | The event stream is Server-Sent Events, not WebSocket. |
+| API v1 | Rooms, scenes, a token by room, OAuth, OpenAPI description | ✘ | |
+| Bridges | Home Assistant bridge, MQTT | ✘ | It was not part of this round. |
+| Diagnostics | Diagnostics per driver; downloadable from the UI | ✔ | 0.31.0: can be downloaded on the Settings tab, without the key. |
+| Quality level | `quality` in the manifest; "experimental" mark on the UI | ✔ | 0.30.0: an "Experimental" mark in the full view of a device with a `draft` driver. |
+| Testing | A mock for every driver, a general driver test | ✔ | 0.44.0: on every driver the general test checks the name, the error texts (known codes only, `unreachable` is required) and that the diagnostics give out no secret. |
+| Testing | The mocks replace the simulated devices | ✔ | 0.34.0: the admin can add any driver's mock. 0.36.0: the old simulation (mock lamps and switches, mock cloud, simulated weather station and infrared TV, generated history) is gone; the simulated controllers start with the drivers' mocks, and the e2e runs on these too. The weather station comes back with a driver of its own. |
 
-**Javasolt sorrend a hiányokra:**
+**Suggested order for what is missing:**
 
-1. Többcsatornás eszközök a vezérlőben (a Shelly bekötése, csatornánkénti név és szoba).
-2. Közös párosító felület a manifest lépéseiből.
-3. ~~Minőségi szint és diagnosztika a felületen~~ (kész: 0.30.0, 0.31.0).
-4. A mockok váltják ki a szimulált eszközöket.
-5. OpenAPI-leírás, majd a HA-híd.
+1. Devices with several channels in the controller (connecting the Shelly, name and room per channel).
+2. A shared pairing UI from the manifest's steps.
+3. ~~Quality level and diagnostics on the UI~~ (done: 0.30.0, 0.31.0).

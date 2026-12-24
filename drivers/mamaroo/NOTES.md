@@ -1,72 +1,74 @@
-# 4moms mamaRoo – jegyzetek
+# 4moms mamaRoo – notes
 
-## Mi ez
+[Magyar változat](NOTES.hu.md)
 
-A 4moms mamaRoo 4 babahinta helyi vezérlése Bluetooth LE-n, felhő, fiók és párosítás nélkül. A tulajdonos hintáján
-kipróbálva (2026-11-29, `devtool/python/mamaroo_probe.py`): Bluetooth-név `Blimp1.0`, gyártó 4moms, típus mamaRoo,
-firmware 1.1, hardver 4.3.0, szoftver 4.0.0.
+## What this is
 
-## Hogyan oldják meg mások (ötletforrás, nem függőség)
+Local control of the 4moms mamaRoo 4 baby swing over Bluetooth LE, without a cloud, an account or pairing. Tried on the
+owner's swing (2026-11-29, `devtool/python/mamaroo_probe.py`): Bluetooth name `Blimp1.0`, maker 4moms, type mamaRoo,
+firmware 1.1, hardware 4.3.0, software 4.0.0.
 
-- **Home Assistant:** hivatalos integráció nincs.
-- **Közösségi HA-integráció** (`WStameris4/ha-uppababy-mamaroo`, MIT, 2026 október, korai): az UPPAbaby mamaRoo5-höz.
-  Ugyanaz a szolgáltatás és karakterisztika, `43 <mező> <érték>` parancsok, `53 …` állapot. A mamaRoo5 párosítást
-  (zenegomb hosszan), kézfogást (`B0`, `B2 01` + 16 bájtos azonosító) és Bluetooth-kötést kér, különben 30 s után
-  bont; hangereje 1–4, állapotában panelzár és program (preset) is van.
-- **ESPHome-konfiguráció a mamaRoo 4-hez** (ESP32 kell hozzá): kézfogás nélkül ír, a neve alapján (`Blimp*`) keres.
-- **Python-példa (2020, bleak):** a mozgás és a sebesség írása.
+## How others solve it (a source of ideas, not a dependency)
 
-## Amit a saját hintán mértünk (a forrásoktól eltérő)
+- **Home Assistant:** there is no official integration.
+- **Community HA integration** (`WStameris4/ha-uppababy-mamaroo`, MIT, October 2026, early): for the UPPAbaby mamaRoo5.
+  The same service and characteristic, `43 <field> <value>` commands, `53 …` state. The mamaRoo5 asks for pairing
+  (a long press of the music button), a handshake (`B0`, `B2 01` + a 16-byte id) and Bluetooth bonding, otherwise it disconnects after
+  30 s; its volume is 1–4, and its state has a panel lock and a programme (preset) too.
+- **ESPHome configuration for the mamaRoo 4** (it needs an ESP32): it writes without a handshake, and looks for it by its name (`Blimp*`).
+- **Python example (2020, bleak):** writing the motion and the speed.
 
-- Nem kell párosítás vagy kötés; a kapcsolat percekig nem szakad meg.
-- 6 hangsávot fogad el (a 7-est hibajelzés nélkül figyelmen kívül hagyja); a hangerő 1–5.
-- A sebesség állás közben is beállítható; az állapotban állás közben 0.
-- Leállításkor 3–5 s-ig lassít: ilyenkor a 12. bájt 1, a sebesség 0, a mozgás még „be”.
-- A 10–11. bájt a beépített 4 órás automatikus leállásig hátralévő másodpercek (mozgás közben fogy).
-- Mozgás közben `44 …` (16 bájt) üzenetek is jönnek 2–3 s-onként: még ismeretlenek (motor- vagy mozgásadat?).
-- Bekapcsoláskor az utoljára használt hangsávot jelzi; hang nélkül a sáv 0.
+## What we measured on our own swing (different from the sources)
 
-## Saját döntések
+- No pairing or bonding is needed; the connection does not break for minutes.
+- It accepts 6 sound tracks (it ignores 7 without an error signal); the volume is 1–5.
+- The speed can be set while it stands still too; in the state it is 0 while standing.
+- When stopping it slows down for 3–5 s: then byte 12 is 1, the speed is 0, the motion is still "on".
+- Bytes 10–11 are the seconds left until the built-in automatic stop after 4 hours (counting down while moving).
+- While moving, `44 …` (16-byte) messages come too every 2–3 s: still unknown (motor or motion data?).
+- When switched on it reports the sound track used last; without sound the track is 0.
 
-- Egy hinta egy csatorna, egy új `swing` képességgel (katalógus): `on`, `moving`, `pattern`, `speed`, `sound`,
-  `track`, `volume`, `timer`, olvasható `stopping` és `auto_off`.
-- A mozgásprogramok és hangsávok azonosítói a hinta számozását követik (`motion_1`–`motion_5`, `track_1`–`track_6`),
-  a felületen sorszámmal („Mozgás 1”, „Hang 1”): a tulajdonos döntése (2026-11-30), mert a sorrend hintánként eltérhet;
-  nevet nem kapnak.
-- Minden parancsot a hinta következő jelentéséből ellenőrzünk (a figyelmen kívül hagyott érték: `invalid_value`).
-- Indítás készenlétből: előbb bekapcsol, utána indul (mint a hinta saját gombja); leállítás és kikapcsolás mindig
-  elérhető. Kézzel, a felületről az indítás második koppintással erősítendő meg.
-- **Biztonsági szabály (MAMAROO-B1):** automatizálás nem kapcsolhatja be és nem indíthatja el a hintát; ha megy,
-  minden más beállítása automatizálható. A központ mentéskor (`swing_start_not_allowed`) és futáskor
-  (`swing_not_running`) is ellenőrzi; a felület kiírja, hogy ez szándékos.
-- Folyamatos kapcsolat a vezérlő közös Bluetooth-futtatóján; az állapot a hinta saját, másodpercenkénti jelentéséből
-  jön, a változást a driver azonnal továbbadja (`on_update`), a visszaszámláló nem számít változásnak.
-- Ha a tárolt cím nem található, és pontosan egy hinta van a közelben, azt használja (a cím változhat).
+## Our own decisions
 
-## Ellenőrizni valódi hintán
+- One swing is one channel, with a new `swing` capability (catalog): `on`, `moving`, `pattern`, `speed`, `sound`,
+  `track`, `volume`, `timer`, and `stopping` and `auto_off` for reading.
+- The ids of the motion programmes and sound tracks follow the swing's numbering (`motion_1`–`motion_5`, `track_1`–`track_6`),
+  with numbers on the UI ("Motion 1", "Sound 1"): the owner's decision (2026-11-30), because the order may differ by swing;
+  they get no names.
+- We check every command from the swing's next report (an ignored value: `invalid_value`).
+- Starting from standby: it switches on first, then starts (like the swing's own button); stopping and switching off are always
+  available. By hand, from the UI, starting has to be confirmed with a second tap.
+- **Safety rule (MAMAROO-B1):** an automation may not switch the swing on and may not start it; when it is running,
+  every other setting of it can be automated. The central checks it on saving (`swing_start_not_allowed`) and at the run
+  (`swing_not_running`) too; the UI says that this is on purpose.
+- A lasting connection on the controller's shared Bluetooth runner; the state comes from the swing's own report every
+  second, the driver passes a change on at once (`on_update`), the countdown does not count as a change.
+- If the stored address can't be found, and there is exactly one swing nearby, it uses that one (the address may change).
 
-- Az időzítő (`43 0A <perc>`), 2026-11-29: mozgás közben a hinta átveszi (a visszaszámláló 240 percről azonnal
-  58 mp-re ugrott). **Egy hintázásra szól:** a következő indítás újra a gyári 4 órával kezd. Álló hintánál a
-  visszaszámláló csak az előző futás maradékát mutatja (pl. 1m00s), ez nem beállítás; álló hintánál a `43 0A` nem
-  hat. A „nincs időzítő” 240 percet küld (a 0-nak nem volt látható hatása). Lejáratkor a hinta magától megáll
-  (1 perces időzítővel pontosan 60 s után lassítani kezdett), a visszaszámláló ekkor 0xFFFF-re fordul.
-- A panelzár (`43 0B`): a mamaRoo 4 állapota nem jelzi; lehet, hogy ezen a típuson nincs.
+## To check on a real swing
 
-Parancssor: `python -m drivers.mamaroo find`, `status <cím>`, `set <cím> <tulajdonság> <érték>` (csak kérésre).
+- The timer (`43 0A <minutes>`), 2026-11-29: while moving the swing takes it over (the countdown jumped from 240 minutes to
+  58 s at once). **It is for one swinging:** the next start begins with the factory 4 hours again. On a standing swing the
+  countdown shows only what was left of the previous run (e.g. 1m00s), this is not a setting; on a standing swing `43 0A` has
+  no effect. "No timer" sends 240 minutes (0 had no visible effect). When it runs out the swing stops by itself
+  (with a 1-minute timer it began to slow down after exactly 60 s), and the countdown turns to 0xFFFF then.
+- The panel lock (`43 0B`): the mamaRoo 4's state does not report it; maybe this type has none.
 
-## Képességfelmérés (2026-12-09)
+Command line: `python -m drivers.mamaroo find`, `status <address>`, `set <address> <property> <value>` (only when asked).
 
-Hivatalos HA-integráció nincs; a mérce a hinta appja, a közösségi mamaRoo5-integráció (`WStameris4/ha-uppababy-mamaroo`)
-és az ESPHome-konfiguráció (lásd fent). Egy modell (mamaRoo 4), valódi eszközön kipróbálva (2026-11-29).
+## Capability survey (2026-12-09)
 
-| Terület | Forrás | Nálunk | Sor |
+There is no official HA integration; the measure is the swing's app, the community mamaRoo5 integration (`WStameris4/ha-uppababy-mamaroo`)
+and the ESPHome configuration (see above). One model (mamaRoo 4), tried on a real device (2026-11-29).
+
+| Area | Source | Ours | Row |
 |---|---|---|---|
-| felderítés, kapcsolat párosítás nélkül | app, ESPHome | Igen | MAMAROO-01, 02 |
-| be/ki, mozgás be/ki, mozgásprogram 1–5, sebesség 1–5 | app, mindhárom forrás | Igen | MAMAROO-03–06 |
-| hang be/ki, hangsáv 1–6, hangerő 1–5 | app, közösségi | Igen | MAMAROO-07–09 |
-| a 4 órás leállás hátralévő ideje, időzítő | app | Igen | MAMAROO-10, 12 |
-| élő állapot (a panelen tett változás is) | közösségi | Igen | MAMAROO-11 |
-| panelzár | közösségi (mamaRoo5 állapotában) | – (a mamaRoo 4 nem jelzi; ellenőrizendő) | MAMAROO-13 |
-| mamaRoo5: párosítás, kézfogás, kötés, presetek, hangerő 1–4 | közösségi | Nem | MAMAROO-14 |
+| discovery, connection without pairing | app, ESPHome | Yes | MAMAROO-01, 02 |
+| on/off, motion on/off, motion programme 1–5, speed 1–5 | app, all three sources | Yes | MAMAROO-03–06 |
+| sound on/off, sound track 1–6, volume 1–5 | app, community | Yes | MAMAROO-07–09 |
+| time left of the 4-hour stop, timer | app | Yes | MAMAROO-10, 12 |
+| live state (a change made on the panel too) | community | Yes | MAMAROO-11 |
+| panel lock | community (in the mamaRoo5's state) | – (the mamaRoo 4 does not report it; to be checked) | MAMAROO-13 |
+| mamaRoo5: pairing, handshake, bonding, presets, volume 1–4 | community | No | MAMAROO-14 |
 
-Új hiány a felmérésből nincs. Mint a Trionesnél (LEDBLE-14): a vezérlő gépének a hinta BLE-hatótávján belül kell lennie.
+There is no new gap from the survey. As with Triones (LEDBLE-14): the controller's machine has to be within the swing's BLE range.

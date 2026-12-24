@@ -1,5 +1,7 @@
 # iTag key finders (Blow KL01 and clones) – notes
 
+[Magyar változat](NOTES.hu.md)
+
 ## The device
 
 The Blow KL01 is sold as a Bluetooth 4.0 key finder; Blow's own iTag is the same cheap design sold under dozens of
@@ -58,20 +60,20 @@ Decisions:
 - Some disconnect after a few minutes of no traffic; the next status reconnects.
 - The phone app holding the tag keeps it from the controller (one central at a time).
 
-## Képességfelmérés (2026-12-09)
+## Capability survey (2026-12-09)
 
-Beépített HA-integráció nincs; a mérce a HA általános Bluetooth-követői (`bluetooth_le_tracker`, `private_ble_device`),
-a közösségi iTag-integráció és az ESPHome együtt (lásd fent). Egy modell (Blow KL01 és klónjai), valódi eszközön még
-nincs kipróbálva.
+There is no built-in HA integration; the measure is HA's general Bluetooth trackers (`bluetooth_le_tracker`, `private_ble_device`),
+the community iTag integration and ESPHome together (see above). One model (Blow KL01 and its clones), not tried on a real
+device yet.
 
-| Terület | Forrás | Nálunk | Sor |
+| Area | Source | Ours | Row |
 |---|---|---|---|
-| felderítés név alapján, felvétel | közösségi, ESPHome | Igen | ITAG-01 |
-| gomb: egy és dupla nyomás eseményként | közösségi, ESPHome | Igen | ITAG-02 |
-| csipogtatás (Immediate Alert) | közösségi | Igen | ITAG-03 |
-| hatótávon belül (jelenlét) | `bluetooth_le_tracker` | Igen | ITAG-04 |
-| türelmi idő a „nincs itthon” előtt (`consider_home`, alapból 180 s), hogy egy rövid kapcsolatvesztés ne váltson | `bluetooth_le_tracker` | Igen (1. csatorna `number` config, 0–600 s, 10 s-os lépés, alapból 180; `remember: away_after`; csak az indulás óta már látott, majd elveszett kapcsolat vár; a vég jelzése időzítővel, szál nélkül olvasáskor) | ITAG-08 |
-| csipogás, ha kiviszik (Link Loss) | közösségi | Igen | ITAG-05 |
-| elem (`180F`), a tracker elem-olvasása | `bluetooth_le_tracker` (`track_battery`), közösségi | Igen | ITAG-06 |
-| jelerősség | Bluetooth-integráció | Igen | ITAG-07 |
-| `private_ble_device` (változó című telefonok, óra IRK-val) | HA | nem ide tartozik (az iTag címe fix) | – |
+| discovery by name, adding | community, ESPHome | Yes | ITAG-01 |
+| button: single and double press as events | community, ESPHome | Yes | ITAG-02 |
+| beeping (Immediate Alert) | community | Yes | ITAG-03 |
+| in range (presence) | `bluetooth_le_tracker` | Yes | ITAG-04 |
+| grace time before "not home" (`consider_home`, 180 s by default), so that a short loss of connection does not switch it | `bluetooth_le_tracker` | Yes (channel 1 `number` config, 0–600 s, in steps of 10 s, 180 by default; `remember: away_after`; only a connection seen since the start and then lost waits; the end is signalled with a timer, without a thread at reading) | ITAG-08 |
+| beeping when carried away (Link Loss) | community | Yes | ITAG-05 |
+| battery (`180F`), the tracker's battery reading | `bluetooth_le_tracker` (`track_battery`), community | Yes | ITAG-06 |
+| signal strength | Bluetooth integration | Yes | ITAG-07 |
+| `private_ble_device` (phones and watches with a changing address, with an IRK) | HA | does not belong here (the iTag's address is fixed) | – |

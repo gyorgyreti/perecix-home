@@ -55,7 +55,7 @@ ellenőrizve érkezik az `execute()`-ba (típus, tartomány, írási jog), ezér
 
 ## 0. lépés: válaszd ki az eszközt, és olvasd el a szabályokat
 
-- A tervezett eszközök sorrendben a `docs/eszkozok-es-funkciok.md` **„A következő eszközök”** részében vannak. A
+- A tervezett eszközök sorrendben a `docs/devices-and-features.hu.md` **„A következő eszközök”** részében vannak. A
   következőt vedd, hacsak a tulajdonos mást nem mond.
 - Kemény szabályok (a `CLAUDE.md`-ből; a CONTRIBUTING is felsorolja őket):
   - **Helyi elsőként.** Vezérlés az otthoni hálózaton, nem a gyártó felhőjén. A felhő egyszer, csak beállításra
@@ -83,7 +83,7 @@ ellenőrizve érkezik az `execute()`-ba (típus, tartomány, írási jog), ezér
    oldalainak olvasása nem letöltés); klónozás vagy telepítés előtt kérdezd meg a tulajdonost.
 3. **Az eredményt a meghajtó `NOTES.md`-jébe írd** (a váz létrehozza, lásd a 2. lépést). Ezek a részek legyenek
    benne: források, összevetés (ki mit csinál, mit veszünk át ötletként), döntések, furcsaságok (modellenként vagy
-   firmware-enként), nyitott kérdések. Angolul vagy magyarul is jó.
+   firmware-enként), nyitott kérdések. Angolul írd; a magyar ikerpár (`NOTES.hu.md`) akkor kerül mellé, ha a meghajtót a tulajdonos gondozza.
 4. **Készíts modellenként képességtáblázatot, és mutasd meg a tulajdonosnak, mielőtt kódot írsz.** Egy sor minden
    funkcióra, ami az eszközben megvan (akár támogatjuk, akár nem): a funkció, hol van a protokollban (pl. a MIoT
    `siid.piid`, egy regiszter, egy parancs), az értékei vagy a tartománya, a valódi eszközről olvasott érték, ha van
@@ -91,14 +91,14 @@ ellenőrizve érkezik az `execute()`-ba (típus, tartomány, írási jog), ezér
    adatlapja, a protokoll saját leírása (pl. a pontos modell MIoT-specje), a Home Assistant és a többi integráció,
    a hibajegyeik. Az eltérő modell (más értékek, hiányzó szolgáltatás) saját oszlopot vagy táblázatot kap. A táblázat
    a `NOTES.md`-be kerül; a fejlesztés akkor indul, ha a tulajdonos látta.
-5. **Vedd fel a funkciósorokat a `docs/eszkozok-es-funkciok.md`-be.** Ez magyar dokumentum. Új részt adj hozzá
-   **„A következő eszközök” elé**, és annak a résznek a számát léptesd. Ha az eszköz szerepel a számozott
+5. **Vedd fel a funkciósorokat a `docs/devices-and-features.md`-be** és a magyar ikerpárjába (`devices-and-features.hu.md`).
+   Az állapottábla az angolból készül. Új részt adj hozzá **„A következő eszközök” („The next devices”) elé**, és annak a résznek a számát léptesd. Ha az eszköz szerepel a számozott
    listájában, vedd ki onnan. A formátum:
 
    ```markdown
    ## 13. Acme Wi-Fi aljzatok (`drivers/acme`) – 2026-12-06
 
-   HA: az `acme` integráció (kapcsoló, mérések, LED, gyerekzár, firmware-frissítés). Részletek: `drivers/acme/NOTES.md`.
+   HA: az `acme` integráció (kapcsoló, mérések, LED, gyerekzár, firmware-frissítés). Részletek: `drivers/acme/NOTES.hu.md`.
 
    | Azonosító | Funkció | Leírás | Perecix Home |
    |---|---|---|---|
@@ -113,7 +113,7 @@ ellenőrizve érkezik az `execute()`-ba (típus, tartomány, írási jog), ezér
 
    - A rész címében **szerepelnie kell a `` (`drivers/<id>`) ``-nek**. Az állapottábla erről találja meg.
    - A sorok azonosítója `ELŐTAG-NN` (nagybetűs, szabadon választott előtag). Az utolsó oszlop **`Igen`**-nel
-     kezdődik (látszik és állítható a felületen, **és** működik a szimulált eszközön), **`Nem`**-mel (hiányzik vagy
+     (az angolban `Yes`) kezdődik (látszik és állítható a felületen, **és** működik a szimulált eszközön), **`Nem`**-mel (`No`; hiányzik vagy
      csak félig van meg) vagy **`–`**-vel (nem vonatkozik rá; nem számít bele). A cella többi része szabad szöveg.
      Kezdd `Nem`-mel, és amit befejeztél, írd `Igen`-re.
    - A Home Assistanton túli saját ötletek a „Saját ötletek” alá kerülnek, `ELŐTAG-S1`, … azonosítóval. A
@@ -354,7 +354,7 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
 
 ## 11. lépés: a követő dokumentumok
 
-- **Az állapottábla** (`docs/meghajtok-allapota.md`) generált. Minden modell-, teszt- vagy funkciósor-változás
+- **Az állapottábla** (`docs/driver-status.md`) generált. Minden modell-, teszt- vagy funkciósor-változás
   után:
 
   ```bash
@@ -362,8 +362,8 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
   ```
 
   A `tests/test_status_table.py` bukik, amíg elavult, vagy ha a meghajtódnak nincs része a funkciólistában. Amit
-  csak ember tud, az a `docs/meghajtok-allapota.json`-ba kerül, pl. `"real": {"acme": "nem"}` (nem próbálták
-  valódi eszközön; „igen (2026-12-06, P1, fw 1.2)”, ha igen).
+  csak ember tud, az a `docs/driver-status.json`-ba kerül, pl. `"real": {"acme": "no"}` (nem próbálták
+  valódi eszközön; „yes (2026-12-06, P1, fw 1.2)”, ha igen).
 - **A funkciólista:** a részed minden sorát állítsd `Igen`-re vagy `Nem`-re, ahogy valójában áll, és töltsd ki az
   összesítő sort.
 - **NOTES.md:** a döntések és a furcsaságok, amelyeket a kód írása közben találtál.
@@ -382,12 +382,12 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
 ## A KÉSZ-lista
 
 Egy eszköz akkor **KÉSZ**, ha az alábbi pontok mindegyike teljesül. Ami hiányzik, azt a funkciólistában hiányként
-kell jelezni. Az eredeti a `docs/driver-standard.md` KÉSZ-listája.
+kell jelezni. Az eredeti a `docs/driver-standard.hu.md` KÉSZ-listája.
 
 **Felmérés**
 - [ ] A Home Assistant funkciókészlete az eszközre átnézve (dokumentáció és kód, protokoll-ismeretként).
 - [ ] Az összevetés (gyártó → mások kódja → a hibajegyeik) a `NOTES.md`-ben, a döntésekkel és a furcsaságokkal.
-- [ ] A funkciósorok azonosítóval a `docs/eszkozok-es-funkciok.md`-ben. A HA minden funkciója szerepel; a saját
+- [ ] A funkciósorok azonosítóval a `docs/devices-and-features.hu.md`-ben. A HA minden funkciója szerepel; a saját
       ötletek külön.
 
 **Meghajtó**

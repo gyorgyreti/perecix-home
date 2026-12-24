@@ -6,8 +6,8 @@ const meta = {
   title: 'Shared/ControllerCard',
   component: ControllerCard,
   args: {
-    title: 'Otthon (mock)',
-    controllerId: 'edge-otthon',
+    title: 'Home (mock)',
+    controllerId: 'edge-home',
     online: true,
     children: <Chip label="Simulated device" />,
     onRename: () => undefined,

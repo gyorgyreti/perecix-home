@@ -1,68 +1,70 @@
-# P1 smart meter (DSMR) – összevető jegyzet
+# P1 smart meter (DSMR) – comparison notes
 
-Okosmérők P1 (DSMR) portja: a mérő magától küld egy szöveges telegramot (DSMR 5: másodpercenként, 4: 10
-másodpercenként), a vezérlő csak hallgat. Kábel a vezérlő USB-portján (`/dev/ttyUSB0`, `COM3`), vagy egy
-soros–hálózati olvasó (`host:port`, pl. egy ESP-alapú P1-olvasó TCP-portja).
+[Magyar változat](NOTES.hu.md)
 
-## Források
+The P1 (DSMR) port of smart meters: the meter sends a text telegram by itself (DSMR 5: every second, 4: every 10
+seconds), the controller only listens. A cable on the controller's USB port (`/dev/ttyUSB0`, `COM3`), or a
+serial–network reader (`host:port`, e.g. the TCP port of an ESP-based P1 reader).
 
-1. **Szabvány:** Netbeheer Nederland „DSMR P1 Companion Standard” (2.2, 4.x, 5.0.2): a telegram formája
-   (`/` azonosító, OBIS-sorok, `!` + CRC16), a soros beállítások, az M-Bus alcsatornák. A belga e-MUCS (5B), a
-   luxemburgi Smarty (5L, titkosított változat) és a svéd (5S) leírások az eltérésekhez. E.ON Hungária „P1
-   interfész” leírás (5EONHU: felcserélt tarifák, teljesítménytényező, frekvencia). Az osztrák Sagemcom T210-D-R
-   titkosítása (AES-128-GCM, rövidített, 12 bájtos tag) a szolgáltatói leírásokból.
-2. **Home Assistant `dsmr` integráció** (dokumentáció és forrás, a weben olvasva): a verziókódok (2.2, 4, 5, 5B,
-   5L, 5S, Q3D, 5EONHU, MSn, SAGEMCOM_T210_D_R), az entitáslista, soros és hálózati kapcsolat, 30 s-os frissítési
-   köz, újrakapcsolódás 30 s-onként, 60 s-os őrzés hálózati linken, M-Bus gáz/víz/hő alkészülékek, átkonfigurálás.
-   Mögötte a `dsmr_parser` könyvtár (OBIS-hivatkozások, a titkosított keret felépítése).
-3. **openHAB DSMR binding, ESPHome `dsmr`:** ugyanazok az OBIS-kódok; az ESPHome a titkosított Smartyt is ismeri.
-4. **Hibajegyek:** a 4-es mérők 7E1-gyel, az 5-ösök 8N1-gyel küldenek (a 8N1-ként olvasott bájtot 0x7F-fel maszkolva
-   mindkettő olvasható); a 2.2-es gázérték a következő sorban jön; az MSn `1-1:31.4.0`-ja nem biztosíték, hanem
-   áramváltó-arány; zajos kezdet (félbe vágott telegram) bekapcsoláskor.
+## Sources
 
-## Összevetés és döntések
+1. **Standard:** Netbeheer Nederland "DSMR P1 Companion Standard" (2.2, 4.x, 5.0.2): the form of the telegram
+   (`/` identifier, OBIS lines, `!` + CRC16), the serial settings, the M-Bus sub-channels. The Belgian e-MUCS (5B), the
+   Luxembourg Smarty (5L, an encrypted version) and the Swedish (5S) descriptions for the differences. E.ON Hungária's "P1
+   interface" description (5EONHU: swapped tariffs, power factor, frequency). The encryption of the Austrian Sagemcom T210-D-R
+   (AES-128-GCM, shortened, 12-byte tag) from the providers' descriptions.
+2. **Home Assistant `dsmr` integration** (documentation and source, read on the web): the version codes (2.2, 4, 5, 5B,
+   5L, 5S, Q3D, 5EONHU, MSn, SAGEMCOM_T210_D_R), the list of entities, serial and network connection, an update
+   interval of 30 s, reconnecting every 30 s, a 60 s watch on a network link, M-Bus gas/water/heat sub-devices, reconfiguring.
+   Behind it the `dsmr_parser` library (OBIS references, the structure of the encrypted frame).
+3. **openHAB DSMR binding, ESPHome `dsmr`:** the same OBIS codes; ESPHome knows the encrypted Smarty too.
+4. **Issues:** version 4 meters send with 7E1, version 5 ones with 8N1 (by masking a byte read as 8N1 with 0x7F
+   both can be read); the gas value of 2.2 comes in the next line; MSn's `1-1:31.4.0` is not a fuse but a
+   current transformer ratio; a noisy start (a telegram cut in half) when switched on.
 
-| Téma | Home Assistant | Mi |
+## Comparison and decisions
+
+| Subject | Home Assistant | We |
 |---|---|---|
-| Változat | a felhasználó választja ki a DSMR-verziót | **felismerjük** az első telegramból (fejléc, CRC megléte, OBIS-kódok, titkosítás); a modell a változat |
-| Soros sebesség | a verzióhoz kötött | **kipróbáljuk** (115200, majd 9600), a rekord kulcsa megjegyzi |
-| Soros könyvtár | pyserial | **stdlib** (`termios`, Windowson `ctypes`): nincs új függőség a vezérlőn |
-| Titkosítás kulcsa | a beállítási ablakban | `account_login: "key"`: a felvételi ablak és az eszközbeállítások egy mezője |
-| Frissítési köz (opció) | 30 s, állítható | – : a legutóbbi telegramot olvassuk, az eszközfrissítés üteme a vezérlőé |
-| Átkonfigurálás | port és kulcs | mindkettő az eszközbeállításokban („Kulcs cseréje”, „Cím cseréje”; a cím minden felderítés nélküli meghajtónál) |
-| RFXtrx-en át | igen | – : külön eszköz (RFXtrx), nem P1 |
-| Őrzés, újrakapcsolódás | 60 s / 30 s | ugyanígy: 60 s telegram nélkül → újranyitás |
-| Entitások | minden OBIS-érték | minden érték, ami jön (ami nem, az nem jelenik meg); fázisonként külön csatorna (L1–L3), M-Bus 5–8. csatorna gáz/víz/hő szerint |
+| Version | the user chooses the DSMR version | we **recognise it** from the first telegram (header, whether there is a CRC, OBIS codes, encryption); the model is the version |
+| Serial speed | bound to the version | we **try it** (115200, then 9600), the record's key remembers it |
+| Serial library | pyserial | **stdlib** (`termios`, `ctypes` on Windows): no new dependency on the controller |
+| Encryption key | in the setup window | `account_login: "key"`: a field of the add window and the device settings |
+| Update interval (option) | 30 s, can be set | – : we read the latest telegram, the rate of updating the device is the controller's |
+| Reconfiguring | port and key | both in the device settings ("Replace the key", "Change the address"; the address on every driver without discovery) |
+| Through RFXtrx | yes | – : a separate device (RFXtrx), not P1 |
+| Watching, reconnecting | 60 s / 30 s | the same: 60 s without a telegram → opening again |
+| Entities | every OBIS value | every value that comes (what does not come is not shown); a separate channel per phase (L1–L3), M-Bus on channels 5–8 by gas/water/heat |
 
-## Furcsaságok
+## Quirks
 
-- A 5B (Fluvius) és az 5EONHU tarifái felcserélve: 1 = nappali, 2 = éjszakai (`protocol.SWAPPED_TARIFFS`).
-- A hőmennyiség GJ-ban jön, ha kWh/MWh, átváltjuk.
-- A telegram ideje `YYMMDDhhmmssS/W` (nyári / téli idő): `+02:00` / `+01:00`.
-- A biztosíték csak `1-0:31.4.0` (az `1-1:` áramváltó-arány).
+- The tariffs of 5B (Fluvius) and 5EONHU are swapped: 1 = day, 2 = night (`protocol.SWAPPED_TARIFFS`).
+- The amount of heat comes in GJ, if it is in kWh/MWh we convert it.
+- The telegram's time is `YYMMDDhhmmssS/W` (summer / winter time): `+02:00` / `+01:00`.
+- The fuse is only `1-0:31.4.0` (`1-1:` is a current transformer ratio).
 
-## Nyitott kérdések
+## Open questions
 
-- **Valódi mérőn nincs kipróbálva** (draft): sem soros kábellel, sem hálózati olvasóval.
-- **Windows soros port** (`\\.\COMx`, ctypes) csak kódként létezik, Windowson nem futott.
+- **Not tried on a real meter** (draft): neither with a serial cable nor with a network reader.
+- **Windows serial port** (`\\.\COMx`, ctypes) exists only as code, it has not run on Windows.
 
-## Képességfelmérés (2026-12-09)
+## Capability survey (2026-12-09)
 
-Mérce: a HA `dsmr` integrációja (soros port vagy hálózati olvasó; a DSMR-változatok; sensor entitások a telegram
-OBIS-kódjaiból és az M-Bus alkészülékekből; titkosított mérők; a beállítások). 10 változat-modell, valódi mérőn még
-nem futott.
+Measure: HA's `dsmr` integration (serial port or network reader; the DSMR versions; sensor entities from the telegram's
+OBIS codes and the M-Bus sub-devices; encrypted meters; the settings). 10 version models, it has not run on a real meter
+yet.
 
-| Terület (HA) | Nálunk | Sor |
+| Area (HA) | Ours | Row |
 |---|---|---|
-| kapcsolat (soros, `host:port`), változatok, sebesség, CRC | Igen | P1-01–03 |
-| titkosított mérők (AES-128-GCM kulccsal) | Igen | P1-04 |
-| teljesítmény, energia tarifánként, aktív tarifa, fázisadatok | Igen | P1-05–08 |
-| áramszünetek, letörések, túllövések; szöveges üzenet | Igen | P1-09, 10 |
-| belga / E.ON kiegészítők (havi csúcs, frekvencia, kapcsolóállás, korlát) | Igen | P1-11 |
-| M-Bus gáz-, víz-, hőmérő | Igen | P1-12 |
-| azonosítók, idő, verzió; diagnosztika | Igen | P1-13, 15 |
-| frissítési köz | – (nem kell: a mérő ütemét követjük) | P1-17 |
-| átkonfigurálás (port, kulcs) | Igen | P1-18 |
+| connection (serial, `host:port`), versions, speed, CRC | Yes | P1-01–03 |
+| encrypted meters (AES-128-GCM with a key) | Yes | P1-04 |
+| power, energy by tariff, active tariff, phase data | Yes | P1-05–08 |
+| power cuts, sags, swells; text message | Yes | P1-09, 10 |
+| Belgian / E.ON extras (monthly peak, frequency, switch position, limit) | Yes | P1-11 |
+| M-Bus gas, water, heat meter | Yes | P1-12 |
+| ids, time, version; diagnostics | Yes | P1-13, 15 |
+| update interval | – (not needed: we follow the meter's rate) | P1-17 |
+| reconfiguring (port, key) | Yes | P1-18 |
 
-Új hiány nincs. Megjegyzés: a Wi-Fi-s P1-olvasók saját API-val (pl. HomeWizard) a HA-ban külön integrációk; ha
-egy ilyen kerül sorra, az új eszközként a „Tervezett eszközök” közé megy.
+There is no new gap. Note: Wi-Fi P1 readers with an API of their own (e.g. HomeWizard) are separate integrations in HA; if
+one of them comes up, it goes among the "Planned devices" as a new device.

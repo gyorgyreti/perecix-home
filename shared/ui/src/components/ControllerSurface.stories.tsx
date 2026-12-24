@@ -7,8 +7,8 @@ const meta = {
   component: ControllerSurface,
   args: {
     controller: {
-      id: 'edge-otthon',
-      name: 'Otthon (mock)',
+      id: 'edge-home',
+      name: 'Home (mock)',
       fixed: true,
       created_in_ui: false,
       online: true,
@@ -31,7 +31,7 @@ export const OnlineController: Story = {};
 export const OfflineWithLastKnownData: Story = {
   args: {
     controller: {
-      id: 'edge-nyaralo',
+      id: 'edge-holiday-home',
       name: 'Holiday home (mock)',
       fixed: true,
       created_in_ui: false,

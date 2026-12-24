@@ -1,38 +1,40 @@
-# Triones – összevető jegyzet
+# Triones – comparison notes
 
-## Források
+[Magyar változat](NOTES.hu.md)
 
-1. **Gyártó:** nincs nyilvános leírás. A protokoll a HappyLighting app forgalmából és nyílt leírásokból ismert (lásd a `protocol.py` fejlécét).
-2. **Home Assistant `led_ble`** (`reference/home-assistant/homeassistant/components/led_ble`). Csak ötletként használtuk, a kódját nem vettük át.
-   - A felfedezés a BLE `local_name` alapján működik. A Triones mellett ugyanez az integráció kezeli a `LEDnet*`, `BLE-LED*`, `LEDBLE*`, `LEDBlue*`, `Dream~*`, `QHM-*`, `AP-*`, `LD-0003` és `Trick-*` nevű eszközöket is. Ezek egy része más bájtokat beszél, ezért nálunk csak a `Triones*`, `LEDBlue*` és `LEDBLE*` szerepel.
-   - Színmódok: `RGB` és `WHITE`. A külön fehér csatornát (`56 00 00 00 WW 0F AA`) nálunk a `protocol.white_command` már ismeri, de képességként még nincs kint. Ha jön egy RGBW-szalag, `rgbw` színmód lesz belőle.
-   - Az effektek sebessége náluk alapból 50, ugyanúgy, mint nálunk.
+## Sources
 
-## Furcsaságok
+1. **Maker:** there is no public description. The protocol is known from the traffic of the HappyLighting app and from open descriptions (see the header of `protocol.py`).
+2. **Home Assistant `led_ble`** (`reference/home-assistant/homeassistant/components/led_ble`). Used only as an idea, its code was not taken over.
+   - Discovery works by the BLE `local_name`. Beside Triones the same integration handles devices named `LEDnet*`, `BLE-LED*`, `LEDBLE*`, `LEDBlue*`, `Dream~*`, `QHM-*`, `AP-*`, `LD-0003` and `Trick-*` too. Some of these speak other bytes, so we list only `Triones*`, `LEDBlue*` and `LEDBLE*`.
+   - Colour modes: `RGB` and `WHITE`. The separate white channel (`56 00 00 00 WW 0F AA`) is already known by our `protocol.white_command`, but it is not out as a capability yet. If an RGBW strip comes, it will become an `rgbw` colour mode.
+   - The speed of the effects is 50 by default there, the same as with us.
 
-- **Az RGB módnak nincs saját fényereje.** A fényerő a lekicsinyített szín. A meghajtó ezért a teljes színt és a fényerőt külön tartja meg: ha a lekicsinyített színből számolná vissza őket, minden körben kerekítési eltérés keletkezne.
-- **Egyes változatok nem válaszolnak az állapotkérésre** (`EF 01 77`). Ilyenkor a képesség `assumed` lesz. A mock ezt az `answers_status=False` beállítással tudja utánozni.
-- **Egyszerre csak egy kapcsolatot enged.** Ha a telefonos app nyitva van, a vezérlő nem tud csatlakozni (`unreachable`).
-- **Két karakterisztika-változat létezik:** FFD9/FFD4 és FFE9/FFE4. Hogy melyik az adott eszközé, csatlakozás után derül ki.
+## Quirks
 
-## Nyitott kérdések
+- **The RGB mode has no brightness of its own.** The brightness is the scaled-down colour. So the driver keeps the full colour and the brightness separately: if it computed them back from the scaled-down colour, every round would add a rounding error.
+- **Some versions do not answer the state request** (`EF 01 77`). Then the capability becomes `assumed`. The mock can imitate this with the `answers_status=False` setting.
+- **It allows only one connection at a time.** If the phone app is open, the controller can't connect (`unreachable`).
+- **There are two versions of the characteristics:** FFD9/FFD4 and FFE9/FFE4. Which one a device has turns out after connecting.
 
-- A `fixtures/status.json` válaszai most a valódi válasz formátumában készültek. Ezeket a Mac-en rögzített valódi válaszokra kell cserélni.
-- Zene és mikrofon mód a mi protokollunkban még nincs.
+## Open questions
 
-## Képességfelmérés (2026-12-09)
+- The answers in `fixtures/status.json` were made in the format of the real answer. They have to be replaced with real answers recorded on the Mac.
+- Music and microphone mode are not in our protocol yet.
 
-Mérce: a HA `led_ble` integrációja (light entitás: RGB és fehér színmód, fényerő, effektek a könyvtár listájából, a
-Dream-család számozott effektjei; felfedezés a BLE-névből; a kapcsolat a gép saját Bluetooth-áról vagy egy ESPHome
-Bluetooth-proxyn át). 10 névcsalád-modell, a protokoll közös. Valódi eszköz: a 0x15-ös modell (Mac vezérlő).
+## Capability survey (2026-12-09)
 
-| Terület (HA) | Modellek | Nálunk | Sor |
+Measure: HA's `led_ble` integration (light entity: RGB and white colour mode, brightness, effects from the library's list, the
+numbered effects of the Dream family; discovery from the BLE name; connection over the machine's own Bluetooth or through an ESPHome
+Bluetooth proxy). 10 name family models, the protocol is shared. Real device: the 0x15 model (Mac controller).
+
+| Area (HA) | Models | Ours | Row |
 |---|---|---|---|
-| felfedezés a `local_name` alapján, felvétel | mind | Igen | LEDBLE-01, 02 |
-| GATT-változatok | mind | Igen | LEDBLE-03 |
-| be/ki, RGB, fényerő, fehér mód | mind | Igen | LEDBLE-04–07 |
-| effektek (20 beépített; Dream: 255) | mind; Dream | Igen | LEDBLE-08, 09 |
-| állapot olvasása, frissítés, elérhetetlenség, modell és firmware | mind | Igen | LEDBLE-10–13 |
-| kapcsolat egy távoli Bluetooth-proxyn át (a HA-ban ESPHome proxy) | mind | Igen (2026-12-10, szimuláltan: `drivers/esphome_proxy`; a `Controller` a proxyn át kapcsolódik, ha egy proxy hallja a szalagot) | LEDBLE-14 |
+| discovery by `local_name`, adding | all | Yes | LEDBLE-01, 02 |
+| GATT versions | all | Yes | LEDBLE-03 |
+| on/off, RGB, brightness, white mode | all | Yes | LEDBLE-04–07 |
+| effects (20 built in; Dream: 255) | all; Dream | Yes | LEDBLE-08, 09 |
+| reading the state, updating, unreachable, model and firmware | all | Yes | LEDBLE-10–13 |
+| connection through a remote Bluetooth proxy (in HA an ESPHome proxy) | all | Yes (2026-12-10, simulated: `drivers/esphome_proxy`; the `Controller` connects through the proxy if a proxy hears the strip) | LEDBLE-14 |
 
-A HA-n túl : zene és mikrofon mód, effektsebesség a felületen (a HA-ban fix 50).
+Beyond HA: music and microphone mode, the speed of the effect on the UI (fixed at 50 in HA).

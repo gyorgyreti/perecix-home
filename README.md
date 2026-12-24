@@ -12,7 +12,7 @@ The UI is in English and Hungarian. The project is in development (0.x).
 **Devices today:** Gree / Cooper&Hunter air conditioners, Shelly relays and sensors, Tuya (local) plugs, lights and
 sensors, Triones Bluetooth LED strips, Android TV, Google Cast, Philips Hue, Ecowitt weather stations, the 4moms
 mamaRoo baby swing, iTag key finders, TP-Link Tapo / Kasa, and ONVIF cameras and doorbells. The status of each
-driver and model is in [docs/meghajtok-allapota.md](docs/meghajtok-allapota.md) (Hungarian, generated).
+driver and model is in [docs/driver-status.md](docs/driver-status.md) (generated).
 
 ## Quick start
 
@@ -38,8 +38,8 @@ nothing needs real hardware.
 - [docs/dev/updates.md](docs/dev/updates.md): how an installed home updates itself, and goes back when that fails
 - [docs/dev/releases.md](docs/dev/releases.md): signed releases, the keys and their replacement
 
-More detail (Hungarian): how it works ([docs/mukodes.md](docs/mukodes.md)), the driver standard ([docs/driver-standard.md](docs/driver-standard.md)),
-devices and features ([docs/eszkozok-es-funkciok.md](docs/eszkozok-es-funkciok.md)).
+More detail: the [user guide](docs/user-guide.md), how it works ([docs/how-it-works.md](docs/how-it-works.md)), the driver standard ([docs/driver-standard.md](docs/driver-standard.md)),
+devices and features ([docs/devices-and-features.md](docs/devices-and-features.md)).
 
 ## Contact
 

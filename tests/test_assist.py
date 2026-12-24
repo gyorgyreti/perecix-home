@@ -416,7 +416,7 @@ class RightsTest(unittest.TestCase):
         answer = talk.say("kapcsold ki a PC aljzatot")
         self.assertEqual(talk.sent, [])
         self.assertIn("védett", answer["text"])
-        self.assertEqual(answer["links"], [{"label": "PC aljzat", "controller": "edge-otthon", "device_id": "d-pc", "channel": 1}])
+        self.assertEqual(answer["links"], [{"label": "PC aljzat", "controller": "edge-home", "device_id": "d-pc", "channel": 1}])
         everything = Talk(self)
         everything.say("kapcsold ki mindent")  # every light, plug and player: the protected one left out
         self.assertNotIn("d-pc", [device for device, _ in everything.sent])
