@@ -35,6 +35,7 @@ nothing needs real hardware.
 - [docs/dev/driver-reference.md](docs/dev/driver-reference.md): the driver formats and interfaces
 - [docs/dev/testing.md](docs/dev/testing.md): the quick and the full test
 - [docs/dev/architecture.md](docs/dev/architecture.md): how the parts fit together
+- [docs/dev/updates.md](docs/dev/updates.md): how an installed home updates itself, and goes back when that fails
 - [docs/dev/releases.md](docs/dev/releases.md): signed releases, the keys and their replacement
 
 More detail (Hungarian): how it works ([docs/how-it-works.md](docs/how-it-works.md)), the driver standard ([docs/driver-standard.md](docs/driver-standard.md)),

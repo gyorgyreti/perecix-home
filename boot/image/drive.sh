@@ -27,15 +27,15 @@ grep -q "PARTUUID=$new-02" /mnt/boot/firmware/cmdline.txt && grep -q "PARTUUID=$
 
 rm -rf /mnt/opt/perecix-home/app; mkdir /mnt/opt/perecix-home/app
 tar -xf /tmp/app.tar -C /mnt/opt/perecix-home/app --no-same-owner
+# The drive is not a home: its services are its own files, not links to a release, and it does not update itself.
+rm -f /mnt/etc/systemd/system/perecix-*.service /mnt/etc/systemd/system/perecix-*.path /mnt/etc/systemd/system/multi-user.target.wants/perecix-*
 cp /mnt/opt/perecix-home/app/boot/image/perecix-drive.service /mnt/etc/systemd/system/
 # The drive gets onto the home's network as a Perecix Home does, in every home again.
 sed -i -e 's#/var/lib/perecix-home$#/var/lib/perecix-drive --again#' -e 's/^Before=.*/Before=perecix-drive.service/' /mnt/opt/perecix-home/app/boot/image/perecix-wifi.service
 grep -q -- '--again' /mnt/opt/perecix-home/app/boot/image/perecix-wifi.service
 cp /mnt/opt/perecix-home/app/boot/image/perecix-wifi.service /mnt/etc/systemd/system/
 in_image() { chroot /mnt /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 "$@"; }
-in_image systemctl disable perecix-home.service
 in_image systemctl enable perecix-drive.service perecix-wifi.service
-rm -f /mnt/etc/systemd/system/perecix-home.service
 # Nothing is installed by itself while a disk is being written, or as the drive is pulled out. A new drive has the new versions.
 in_image systemctl mask apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
 name=perecix-boot

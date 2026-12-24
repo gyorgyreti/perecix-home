@@ -5,6 +5,7 @@
     python -m tools.release_signing untrust <key id>                           a key that no longer signs
     python -m tools.release_signing sign [--key-file <file>]                   RELEASE.json of the committed VERSION
     python -m tools.release_signing check                                      what a controller would say to it
+    python -m tools.release_signing sign-home [--key-file <file>]              an installed home's update file (docs/dev/updates.md)
 
 The private key never comes into the project folder: `sign` asks for it (paste it; it is not shown and not stored), or
 reads it from a file outside the project. Nothing here prints a private key.
@@ -13,9 +14,11 @@ reads it from a file outside the project. Nothing here prints a private key.
 import argparse
 import base64
 import getpass
+import hashlib
 import json
 import os
 import subprocess
+import tarfile
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -127,6 +130,14 @@ def statement(root, files):
     }, sort_keys=True)
 
 
+def signature_of(text, privates, context=release_signature.CONTEXT):
+    """{"statement", "signatures"}: the text and what each key signs about it."""
+    ids = {release_signature.key_id(public_bytes(private)): private for private in privates}
+    return {"statement": text, "signatures": [
+        {"key": key, "signature": base64.b64encode(private.sign(context + text.encode("utf-8"))).decode("ascii")}
+        for key, private in ids.items()]}
+
+
 def sign(privates, root=ROOT, files=None, say=print):
     """Writes RELEASE.json. Refuses what would leave the controllers without a next release."""
     root, files = Path(root), _files(files)
@@ -148,8 +159,7 @@ def sign(privates, root=ROOT, files=None, say=print):
         say("WARNING: the last signed release had a runtime for %s, this one has not (dist/)" % ", ".join(sorted(missing)))
     # The same release signed with one more key: the earlier signatures stay.
     kept = [item for item in before.get("signatures", []) if item.get("key") not in ids] if before.get("statement") == text else []
-    made = [{"key": key, "signature": base64.b64encode(
-        private.sign(release_signature.CONTEXT + text.encode("utf-8"))).decode("ascii")} for key, private in ids.items()]
+    made = signature_of(text, privates)["signatures"]
     (root / release_signature.STATEMENT_FILE).write_text(
         json.dumps({"statement": text, "signatures": kept + made}, indent=2) + "\n", encoding="utf-8", newline="\n")
     return check(root, files)
@@ -174,11 +184,49 @@ def check(root=ROOT, files=None):
     return found
 
 
+def sign_home(privates, payload, out, root=ROOT, files=None):
+    """The update file of an installed home and the signed statement a home looks for, out of the payload that
+    `python -m tools.boot_env payload` made of this very commit. Gives the two files."""
+    from boot.update import package
+    root, payload, out = Path(root), Path(payload), Path(out)
+    if files is None:
+        from tools.boot_env import app_files
+        files = app_files()
+    changed = uncommitted(root, files)
+    if changed:
+        raise SystemExit("commit these first, only what is committed is signed: %s" % ", ".join(changed[:10]))
+    keys = release_signature.load_keys(_keys_path(root))
+    if not keys or not {release_signature.key_id(public_bytes(private)) for private in privates} <= set(keys):
+        raise SystemExit("%s does not have this key: no home would take the update" % release_signature.KEYS_FILE)
+    try:
+        about = json.loads(payload.with_name("payload.json").read_text(encoding="utf-8"))
+        with tarfile.open(payload, "r:gz") as archive:
+            packed = {member.name[4:]: hashlib.sha256(archive.extractfile(member).read()).digest()
+                      for member in archive if member.name.startswith("app/")}
+    except (OSError, ValueError, tarfile.TarError):
+        raise SystemExit("no payload to sign: python -m tools.boot_env payload")
+    if packed != {name: hashlib.sha256((root / name).read_bytes()).digest() for name in files}:
+        raise SystemExit("the payload was not made of these files: python -m tools.boot_env payload")
+    text = package.statement(read_version(root), about["python"], payload, about["unpacked"])
+    release = signature_of(text, privates, package.CONTEXT)
+    package.check(release, keys, "0.0.0", about["python"])
+    out.mkdir(parents=True, exist_ok=True)
+    made = out / package.file_name(read_version(root)), out / ("perecix-home-%s.json" % package.MACHINE)
+    package.write(made[0], release, payload)
+    made[1].write_text(json.dumps(release) + "\n", encoding="utf-8")
+    return made
+
+
 def _files(files):
     if files is None:
         from server.pairing import CONTROLLER_FILES
         return CONTROLLER_FILES
     return files
+
+
+def _privates(files):
+    texts = [outside(path, ROOT).read_text(encoding="ascii") for path in files] or [getpass.getpass("Release key (not shown): ")]
+    return [parse_private(text) for text in texts]
 
 
 def main():
@@ -191,6 +239,10 @@ def main():
     commands.add_parser("untrust").add_argument("key")
     commands.add_parser("sign").add_argument("--key-file", action="append", default=[], help="outside the project; may be given more than once")
     commands.add_parser("check")
+    home = commands.add_parser("sign-home")
+    home.add_argument("--key-file", action="append", default=[], help="outside the project; may be given more than once")
+    home.add_argument("--payload", default=str(ROOT / "data" / "boot" / "payload.tar.gz"))
+    home.add_argument("--out", default=str(ROOT / "dist" / "home"))
     args = parser.parse_args()
     if args.command == "new-key":
         print("The private key is in %s: put it into your password safe, then delete the file." % args.out)
@@ -199,11 +251,11 @@ def main():
         print("trusted from the next release on: %s" % trust(args.name, args.public))
     elif args.command == "untrust":
         untrust(args.key)
+    elif args.command == "sign-home":
+        print("\n".join(str(path) for path in sign_home(_privates(args.key_file), args.payload, args.out)))
     else:
         if args.command == "sign":
-            texts = [outside(path, ROOT).read_text(encoding="ascii") for path in args.key_file] \
-                or [getpass.getpass("Release key (not shown): ")]
-            found = sign([parse_private(text) for text in texts])
+            found = sign(_privates(args.key_file))
         else:
             found = check()
         print("%s is signed; runtimes: %s" % (found["version"], ", ".join(found["runtimes"]) or "none"))

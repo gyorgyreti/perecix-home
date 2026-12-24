@@ -3616,6 +3616,74 @@ AI_CHAT = "AI in the chat"  # --quick --models "AI in the chat": the user's own 
 AI_PHONE = "Own AI on the phone"  # --quick --models "Own AI on the phone": the wizard's phone ways and an app's sign-in
 
 
+HOME_UPDATE = "Home update"  # --quick --models "Home update": Admin -> Update of an installed home
+
+
+def check_home_update(app):
+    """Admin → Update, as an installed home shows it. The updater needs a real machine (python -m tools.boot_env update),
+    so here its answers are given to the page: found, installed after a question, gone back, from a USB stick."""
+    page, shots = app.page, os.environ.get("E2E_SHOTS")
+    state = {"installed": True, "version": "1.0.0", "signed": True, "daily": True, "available": None, "failed_before": False,
+             "looked": None, "download": None, "failure": None, "phase": None, "to": None, "stick": None, "result": None}
+    after = {"look": {"looked": "ok", "available": {"version": "1.1.0", "size": 46098357}}, "install": {"phase": "installing", "to": "1.1.0"},
+             "stick": {"stick": {"state": "found", "version": "1.2.0"}}, "stick/install": {"phase": "trying", "to": "1.2.0"},
+             "seen": {"result": None}, "daily": {"daily": False}}
+    asked = []
+
+    def answer(route):
+        action = route.request.url.split("/api/admin/update")[1].strip("/")
+        if action:
+            asked.append(action)
+            state.update(after[action])
+        route.fulfill(json=state)
+
+    def shot(name):
+        if shots:
+            page.screenshot(path=os.path.join(shots, "home-update-%s.png" % name))
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    page.route("**/api/admin/update**", answer)
+    try:
+        page.evaluate("location.hash = '#/admin'")
+        page.get_by_role("tab", name="Update", exact=True).click()
+        expect(page.get_by_text("This machine runs Perecix Home 1.0.0.")).to_be_visible(timeout=TIMEOUT_MS)
+        button("Look for a new version").click()
+        expect(page.get_by_text("There is a new version: 1.1.0")).to_be_visible(timeout=TIMEOUT_MS)
+        shot("found")
+        button("Update").click()
+        dialog = page.get_by_role("dialog")
+        expect(dialog.get_by_text("Start the update?")).to_be_visible(timeout=TIMEOUT_MS)
+        report("install" not in asked, "home update: it asks before it starts")
+        dialog.get_by_role("button", name="Update", exact=True).click()
+        expect(page.get_by_text("Preparing the new version.")).to_be_visible(timeout=TIMEOUT_MS)
+        expect(dialog).to_have_count(0, timeout=TIMEOUT_MS)
+        report(button("Update").is_disabled() and asked == ["look", "install"], "home update: found, started, no second one meanwhile")
+        shot("installing")
+        state.update(phase=None, available=None, result={"state": "went_back", "version": "1.1.0", "previous": "1.0.0", "code": "crashed"})
+        expect(page.get_by_text("Version 1.1.0 did not work on this machine")).to_be_visible(timeout=TIMEOUT_MS)
+        shot("went-back")
+        button("OK").click()
+        expect(page.get_by_text("Version 1.1.0 did not work on this machine")).to_have_count(0, timeout=TIMEOUT_MS)
+        report(True, "home update: a version that did not work is told, until it is read")
+        button("Look on the USB stick").click()
+        expect(page.get_by_text("Version 1.2.0 is on the stick.")).to_be_visible(timeout=TIMEOUT_MS)
+        shot("stick")
+        button("Install from the stick").click()
+        page.get_by_role("dialog").get_by_role("button", name="Update", exact=True).click()
+        expect(page.get_by_text("The new version has started.")).to_be_visible(timeout=TIMEOUT_MS)
+        state.update(phase=None, stick=None, version="1.2.0", result={"state": "updated", "version": "1.2.0", "previous": "1.0.0"})
+        expect(page.get_by_text("Updated to 1.2.0.")).to_be_visible(timeout=TIMEOUT_MS)
+        page.get_by_role("switch").or_(page.get_by_role("checkbox")).first.click()
+        report(wait_for(lambda: asked[-1:] == ["daily"]) and "stick/install" in asked, "home update: installed from a USB stick, the daily look turned off")
+    except AssertionError as error:
+        report(False, f"home update: {why(error)}")
+    finally:
+        page.unroute("**/api/admin/update**")
+        page.evaluate("location.hash = '#/'")
+
+
 def check_satellites(app):
     """Admin → Voice satellites: two simulated satellites; a sentence beside one switches its own room's lamp and only
     that one answers; muting, a broken connection, removal."""
@@ -5406,6 +5474,7 @@ def run_full(app, args, browser, original_language, original_view):
     check_simulated_network(app)
     check_pair_machine(app)
     check_satellites(app)
+    check_home_update(app)
     step("accounts: registration, access request, approval, notifications, admin page")
     step("scenes and automations")
     check_automations(app)
@@ -5439,7 +5508,7 @@ def main():
     global QUICK
     QUICK = args.quick and not args.wait
     if args.quick:
-        unknown = [model for model in args.models if model not in {spec[1] for spec in MOCK_DEVICES} | {SIMNET, API_PAGE, PAIR_MACHINE, ASSISTANT, AI_PHONE, AI_CHAT, VOICE, SATELLITE}]
+        unknown = [model for model in args.models if model not in {spec[1] for spec in MOCK_DEVICES} | {SIMNET, API_PAGE, PAIR_MACHINE, ASSISTANT, AI_PHONE, AI_CHAT, VOICE, SATELLITE, HOME_UPDATE}]
         if unknown:
             print("unknown model: %s (known: %s)" % (", ".join(unknown), "; ".join(spec[1] for spec in MOCK_DEVICES)))
             return 2
@@ -5549,6 +5618,8 @@ def run(args, user, password):
                     check_pair_machine(app)
                 if SATELLITE in wanted:
                     check_satellites(app)
+                if HOME_UPDATE in wanted:
+                    check_home_update(app)
                 post_preferences(app, {"language": original_language, "overview_view": original_view})
             else:
                 run_full(app, args, browser, original_language, original_view)

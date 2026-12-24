@@ -70,6 +70,7 @@ from server.automations import (
 )
 from server.camera_mirror import CameraMirror
 from server.device_directory import DeviceDirectory
+from server.home_update import HomeUpdate
 from server.labels import apply_labels
 from server.mailer import Mailer
 from server.pairing import Pairing, install_script, install_script_windows
@@ -1291,6 +1292,7 @@ UPDATE_FINISH_SECONDS = 300    # waiting for the controllers to report the new v
 UPDATE_DONE_SECONDS = 60       # how long "updated" is shown
 software_update = {}           # {"state": scheduled|updating|finishing|done, "version", "from", "at", ...}
 update_hold_until = 0.0
+home_update = None             # an installed home's own update (server/home_update.py)
 
 
 def software_state():
@@ -1305,6 +1307,34 @@ def _save_update(record):
             db.execute("DELETE FROM central_settings WHERE key = 'software_update'")
         else:
             db.execute("INSERT OR REPLACE INTO central_settings VALUES ('software_update', ?)", (json.dumps(record),))
+
+
+def announce_home_update(version):
+    """An installed home's own update (server/home_update.py) runs, or it does not any more: everybody's page shows it."""
+    with lock:
+        software_update.clear()
+        if version:
+            software_update.update(state="updating", version=version, **{"from": APP_VERSION}, started_at=time.time())
+    _save_update({"version": version, "from": APP_VERSION, "started_at": time.time(), "expected": []} if version else None)
+    changed()
+
+
+def daily_look():
+    """Whether an installed home looks for a new version of itself every day (it does until its admin turns it off)."""
+    with lock:
+        row = db.execute("SELECT value FROM central_settings WHERE key = 'home_update_daily'").fetchone()
+    return row is None or row["value"] == "1"
+
+
+def set_daily_look(on):
+    with lock, db:
+        db.execute("INSERT OR REPLACE INTO central_settings VALUES ('home_update_daily', ?)", ("1" if on else "0",))
+
+
+def own_controller_online():
+    """The controller on the central's own machine is connected."""
+    with lock:
+        return time.time() - edge_seen.get(central_edge_id, 0) < 6
 
 
 def software_watch():
@@ -1367,6 +1397,8 @@ def software_watch():
             waiting = sorted(edge["name"] for edge in controllers_state()["edges"] if (
                 (edge.get("system") or {}).get("version") != running or not edge["online"])
                 and (edge["id"] in expected or edge["online"]))
+            if home_update and home_update.trying():
+                continue  # it may still go back to the version before
             if not waiting or now - (current.get("started_at") or now) >= UPDATE_FINISH_SECONDS:
                 print("Update to %s finished%s" % (running, " (still on older versions: %s)" % ", ".join(waiting) if waiting else ""), flush=True)
                 _save_update(None)
@@ -1575,7 +1607,7 @@ def websocket_handler(ws):
 
 
 def initialize_services():
-    global tunnel
+    global tunnel, home_update
     listeners = []
     try:
         servers = []
@@ -1630,6 +1662,10 @@ def initialize_services():
             threading.Thread(target=server.serve_forever, daemon=True).start()
         threading.Thread(target=replication_loop, daemon=True, name="replication").start()
         threading.Thread(target=software_watch, daemon=True, name="software-update").start()
+        if installed_home:
+            home_update = HomeUpdate(config_path.parent, APP_VERSION, "%d.%d" % sys.version_info[:2], daily_look, set_daily_look,
+                                     announce_home_update, log=lambda text: print(text, flush=True))
+            threading.Thread(target=home_update.follow, daemon=True, name="home-update").start()
         threading.Thread(target=voice_watch, daemon=True, name="voice-watch").start()
         satellites.start()
         load_remote()

@@ -1,6 +1,9 @@
 """The development environment of the boot drive and the Raspberry Pi image (docs/dev/boot.md), all of it in Docker.
 
     python -m tools.boot_env setup          the workshop container, the Raspberry Pi image and Home Assistant (downloads)
+    python -m tools.boot_env payload        a release of a home: its program, its web pages and its Python packages
+    python -m tools.boot_env update         a home from the image updates itself, and goes back from a bad release
+    python -m tools.boot_env update-stick   the same from a USB stick without internet, in the emulator (half an hour)
     python -m tools.boot_env image          makes the Perecix Home image (perecix-home.img in the volume)
     python -m tools.boot_env offline        starts the home from its image without any network, first account included
     python -m tools.boot_env emulate        starts the Perecix Home image in the emulator until its web page answers
@@ -32,8 +35,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BOOT = ROOT / "boot"
 STATE = ROOT / "data" / "boot"  # not in git
-WORKSHOP = "perecix-boot/workshop"
-WORK = "perecix-boot-work"  # the volume with the images: much faster than a folder of a Mac
+WORKSHOP = "perecix-boot/workshop" + os.environ.get("PERECIX_BOOT_TAG", "")  # another tag: a trial of its own beside this one
+WORK = "perecix-boot-work" + os.environ.get("PERECIX_BOOT_TAG", "").replace(":", "-")  # the volume with the images: much faster than a folder of a Mac
 
 PI_NAME = "2026-12-22-raspios-trixie-arm64-lite.img"
 PI_URL = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-22/%s.xz" % PI_NAME
@@ -62,6 +65,12 @@ def has_image(name):
 def workshop(script, *options, **kwargs):
     """Runs a shell script in the workshop, with the volume of the images at /work."""
     return docker("run", "--rm", *options, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", script, **kwargs)
+
+
+def workshop_beside(script, *options, check=False):
+    """The same, without waiting for it: its output is read with communicate()."""
+    return subprocess.Popen(["docker", "run", "--rm", *options, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", script],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
 def setup(_args=None):
@@ -93,7 +102,7 @@ def setup(_args=None):
 
 # What a home runs, from git's own list (so nothing of a developer's folder gets in), and the built web UI.
 APP = ("VERSION", "LICENSE", "NOTICE.md", "requirements.txt", "requirements-controller.txt", "central.py", "edge.py", "relay.py",
-       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image", "boot/wifi/__init__.py", "boot/wifi/radio.py", "boot/wifi/server.py", "boot/wifi/setup.py")
+       "controller", "drivers", "server", "plugins", "tools/__init__.py", "tools/home_machine.py", "boot/image", "boot/update", "boot/wifi/__init__.py", "boot/wifi/radio.py", "boot/wifi/server.py", "boot/wifi/setup.py")
 DRIVE_APP = ("boot/drive/__init__.py", "boot/drive/disk.py", "boot/drive/backup.py", "boot/drive/switch.py", "boot/drive/writing.py", "boot/drive/server.py", "boot/migration")
 
 
@@ -108,14 +117,42 @@ def app_files(more=()):
     return listed.splitlines() + [page] + sorted(path.relative_to(ROOT).as_posix() for path in built.rglob("*") if path.is_file())
 
 
-def image(args=None):
+PAYLOAD = r"""
+    [ "$(uname -m)" = aarch64 ] || { echo "the packages of a Raspberry Pi are collected on an arm64 machine"; exit 1; }
+    rm -rf release payload.*; mkdir -p release/app release/wheels
+    tar -xf /tmp/app.tar -C release/app --no-same-owner
+    pip download -q --no-cache-dir --only-binary :all: -d release/wheels -r release/app/requirements.txt -r release/app/requirements-controller.txt
+    cd release/app
+    python3 -c '
+import json, sys
+from pathlib import Path
+from boot.update import package
+folder = Path("/work/release")
+entries = [(path.relative_to(folder).as_posix(), path) for path in folder.rglob("*") if path.is_file() and "__pycache__" not in path.parts]
+unpacked = package.pack("/work/payload.tar.gz", entries)
+Path("/work/payload.unpacked").write_text(str(unpacked))
+Path("/work/payload.json").write_text(package.statement(Path("VERSION").read_text().strip(), "%d.%d" % sys.version_info[:2], "/work/payload.tar.gz", unpacked))
+'
+    rm -rf /work/release; cat /work/payload.json; echo
+"""
+
+
+def payload(_args=None):
+    """What an update file holds, unsigned (tools/release_signing.py sign-home signs it); the image is made from it too."""
     STATE.mkdir(parents=True, exist_ok=True)
     package = STATE / "app.tar"
     with tarfile.open(package, "w") as file:
         for name in app_files():
             file.add(ROOT / name, arcname=name)
+    workshop(PAYLOAD, "-v", "%s:/tmp/app.tar:ro" % package)
+    workshop("cp payload.tar.gz payload.json /out/", "-v", "%s:/out" % STATE)
+    return True
+
+
+def image(args=None):
+    payload()
     workshop((BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix")),
-             "--privileged", "-v", "%s:/tmp/app.tar:ro" % package)
+             "--privileged")
     return True
 
 
@@ -141,6 +178,127 @@ def drive_image(_args=None):
 
 def offline(_args=None):
     return workshop((BOOT / "image" / "offline.sh").read_text(encoding="utf-8"), "--privileged", "--network", "none", check=False).returncode == 0
+
+
+# --- the home updates itself ----------------------------------------------------------------------------------------
+
+UPDATE_TRIAL = "perecix-update-trial"
+UPDATE_ASK = """u=/var/lib/perecix-home/update; install -d -o perecix -g perecix $u
+install -o perecix -g perecix /root/updates/$NAME.update $u/download.update
+echo '{"op": "install_download"}' > $u/new; chown perecix $u/new; mv $u/new $u/request.json"""
+
+
+def update(_args=None):
+    """The image as a running machine with its real services: a good update stays; one that crashes and one that never
+    answers go back, with the account kept; and the home starts from the disk of every power cut in between."""
+    inside = ("--privileged", "--network", "none", "-v", "%s:/src:ro" % ROOT)
+
+    def machine(script, *options, quiet=True):
+        return docker("exec", "-w", "/", *options, UPDATE_TRIAL, "sh", "-c", script, check=False, quiet=quiet).stdout
+
+    def cuts(what, *more_of_it, more=()):
+        return workshop_beside("sh /src/boot/sample/update_cuts.sh %s %s" % (what, " ".join(map(str, more_of_it))), *inside, *more)
+
+    def ask(name, *moments):
+        """Hands an update over as the home does, and cuts the power at these moments of it."""
+        taking = cuts("take", *moments, more=("--pid", "container:" + UPDATE_TRIAL)) if moments else None
+        if taking and taking.stdout.readline().strip() != "ready":
+            raise SystemExit("The power cuts could not be made: " + taking.stdout.read())
+        machine(UPDATE_ASK, "-e", "NAME=" + name)
+        return taking and taking.wait()
+
+    def look(*groups):
+        """Side by side, each in a container of its own; before the next update, so the kept disks do not fill Docker's."""
+        looks = [cuts("look", first, last, more=("-e", "BROKEN=900.0.1")) for first, last in groups]
+        for one in looks:
+            print(one.communicate()[0], end="", flush=True)
+            good.append(one.returncode == 0)
+
+    def wait_for(what, script, answer, seconds):
+        until = time.monotonic() + seconds
+        while time.monotonic() < until:
+            said = machine(script)
+            if answer in said:
+                return
+            time.sleep(1)
+        raise SystemExit("%s did not come; the last answer: %s\n%s" % (what, said, machine("journalctl -u 'perecix-*' --no-pager | tail -40")))
+
+    def alive(version):
+        wait_for("Version " + version, "curl -s -m 3 http://127.0.0.1/api/alive; curl -s -m 3 http://127.0.0.1/api/setup",
+                 '{"version": "%s", "controller": true}{"needed": false' % version, 90)
+
+    def result(state, version):
+        wait_for("The result", "cat /var/lib/perecix-update/state.json", '"result": {"state": "%s", "version": "%s"' % (state, version), 180)
+
+    def clean():
+        docker("rm", "-f", UPDATE_TRIAL, check=False, quiet=True)
+        workshop("sh /src/boot/sample/update_clean.sh", *inside, check=False, quiet=True)
+
+    clean()
+    good = []
+    try:
+        docker("run", "-d", "--name", UPDATE_TRIAL, "--privileged", "--network", "none", "--cgroupns", "private", "-v", WORK + ":/work",
+               "-v", "%s:/src:ro" % ROOT, WORKSHOP, "sh", "/src/boot/sample/update.sh", quiet=True)
+        wait_for("The home", "curl -s -m 3 http://127.0.0.1/api/alive", '"controller": true', 180)
+        machine("""curl -s -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1' -d '{"email":"first@example.com",
+            "password":"%s","language":"en","timezone":"Europe/Budapest"}' http://127.0.0.1/api/setup; sync""" % secrets.token_urlsafe(12))
+        ask("good", 1, 3, 0.7, "installing", 4, 10, 0.05, "stopping", 11, 12, 2, "trying")
+        look((1, 4), (5, 8), (9, 12))
+        result("updated", "900.0.0")
+        alive("900.0.0")
+        print("A good update: it stays.", flush=True)
+        ask("crashes", 13, 14, 2, "trying", 15, 20, 0.05, "back")
+        look((13, 14), (15, 17), (18, 20))
+        result("went_back", "900.0.1")
+        alive("900.0.0")
+        print("One that crashes: back to the version before it.", flush=True)
+        ask("silent")
+        result("went_back", "900.0.2")
+        alive("900.0.0")
+        print("One that never answers: back to the version before it.", flush=True)
+        return all(good)
+    finally:
+        clean()
+
+
+UPDATE_STICK = r"""
+    trap 'umount /mnt 2>/dev/null || true; [ -z "${loop:-}" ] || losetup -d "$loop"; rm -rf stick' EXIT
+    rm -rf stick; mkdir -p stick kernel
+    OUT=/work/stick/updates python3 /src/boot/sample/updates.py
+    # Two sticks as computers write them: one with other things only, one with the update in a partition.
+    truncate -s 64M stick/other.img; mkfs.vfat stick/other.img >/dev/null; mcopy -i stick/other.img /src/README.md ::
+    truncate -s 256M stick/update.img; echo "2048,,c" | sfdisk -q stick/update.img
+    mkfs.vfat -F 32 --offset 2048 stick/update.img $((255 * 1024)) >/dev/null
+    mcopy -i stick/update.img@@1M stick/updates/good.update ::perecix-home-900.0.0-linux-arm64.update
+    cp --sparse=always perecix-home.img stick/card.img
+    offset=$(( $(sfdisk -J stick/card.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])') * 512 ))
+    mcopy -n -o -i stick/card.img@@$offset ::kernel8.img ::bcm2710-rpi-3-b-plus.dtb ::overlays/disable-bt.dtbo stick/
+    fdtoverlay -i stick/bcm2710-rpi-3-b-plus.dtb -o stick/emulated.dtb stick/disable-bt.dtbo
+    offset=$(sfdisk -J stick/card.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][1]["start"]*512)')
+    loop=$(losetup -f --show -o $offset stick/card.img); mount "$loop" /mnt
+    cp stick/updates/release_keys.json /mnt/opt/perecix-home/current/app/controller/release_keys.json
+    cp /src/boot/sample/update_stick.sh /mnt/root/
+    printf '[Service]\nExecStart=/bin/sh /root/update_stick.sh\n' > /mnt/etc/systemd/system/trial.service
+    ln -s /etc/systemd/system/trial.service /mnt/etc/systemd/system/multi-user.target.wants/trial.service
+    umount /mnt; losetup -d "$loop"; loop=
+    qemu-img create -q -f qcow2 -F raw -b card.img stick/card.qcow2 8G
+    timeout $LIMIT qemu-system-aarch64 -M raspi3b -kernel stick/kernel8.img -dtb stick/emulated.dtb \
+      -drive file=stick/card.qcow2,format=qcow2,if=sd \
+      -drive file=stick/other.img,format=raw,if=none,id=other -device usb-storage,drive=other,removable=on \
+      -drive file=stick/update.img,format=raw,if=none,id=update -device usb-storage,drive=update,removable=on \
+      -display none -monitor none -serial stdio -no-reboot \
+      -append "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait dwc_otg.fiq_fsm_enable=0 systemd.watchdog_sec=0" \
+      < /dev/null > /tmp/console 2>&1 &
+    for i in $(seq $LIMIT); do sleep 1; grep -q "STICK-TEST" /tmp/console && break; done
+    kill %1 || true
+    grep -a "trial: " /tmp/console || tail -40 /tmp/console
+    grep -q "STICK-TEST OK" /tmp/console
+"""
+
+
+def update_stick(args=None):
+    """The image in the emulator with an update on a USB stick, and no network: found, checked, installed and kept."""
+    return workshop(UPDATE_STICK, "--privileged", "-e", "LIMIT=%d" % (getattr(args, "seconds", None) or 3000), "-v", "%s:/src:ro" % ROOT, check=False).returncode == 0
 
 
 # --- the emulator -------------------------------------------------------------------------------------------------
@@ -522,7 +680,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("image", image), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
+    for name, run in (("setup", setup), ("payload", payload), ("image", image), ("update", update), ("update-stick", update_stick), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)

@@ -19,7 +19,8 @@ A file the controller needs must be listed in `pairing.APP_FILES` (`server/pairi
 
 Signed releases (`docs/dev/releases.md`): the owner signs, with a key that is never in the project. Never make, ask for
 or store the real private key; tests use throwaway keys. After a version is signed (`RELEASE.json`), no shipped file
-may change without raising `VERSION`.
+may change without raising `VERSION`. An installed home's own update (`boot/update/`, `docs/dev/updates.md`) uses the same
+keys; the machine's services are links into its releases, so a new unit file goes into `UNITS` in `boot/update/machine.py`.
 
 ## Where things are
 

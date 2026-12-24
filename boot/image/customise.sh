@@ -3,7 +3,7 @@
 set -eu
 name=$1  # the machine's name on the network: perecix.local
 out=perecix-home.img
-app=/tmp/app.tar
+payload=/work/payload.tar.gz  # the first release, made as every update's (python -m tools.boot_env payload)
 trap 'umount -R /mnt 2>/dev/null || true; [ -z "${loop:-}" ] || losetup -d "$loop"' EXIT
 
 cp --sparse=always base.img part.img
@@ -22,22 +22,20 @@ mv /mnt/etc/resolv.conf /mnt/etc/resolv.conf.kept 2>/dev/null || true
 cp /etc/resolv.conf /mnt/etc/resolv.conf
 printf '#!/bin/sh\nexit 101\n' > /mnt/usr/sbin/policy-rc.d; chmod +x /mnt/usr/sbin/policy-rc.d  # nothing starts here
 
-mkdir -p /mnt/opt/perecix-home/app
-tar -xf "$app" -C /mnt/opt/perecix-home/app --no-same-owner
 in_image() { chroot /mnt /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 "$@"; }
 in_image apt-get update -q
 in_image apt-get install -yq --no-install-recommends python3-venv unattended-upgrades
-in_image python3 -m venv /opt/perecix-home/venv
-in_image /opt/perecix-home/venv/bin/pip install -q --no-cache-dir --only-binary :all: \
-  -r /opt/perecix-home/app/requirements.txt -r /opt/perecix-home/app/requirements-controller.txt
-in_image /opt/perecix-home/venv/bin/python -m compileall -q /opt/perecix-home/app /opt/perecix-home/venv || true
+# Placed by the updater itself, so what a home gets later is made the same way as what it begins with.
+mkdir -p /mnt/tmp/first; tar -xzf $payload -C /mnt/tmp/first; cp $payload /mnt/tmp/payload.tar.gz
+in_image python3 -m venv /tmp/first/venv
+in_image /tmp/first/venv/bin/pip install -q --no-cache-dir --no-index --find-links /tmp/first/wheels cryptography
+in_image env -C /tmp/first/app /tmp/first/venv/bin/python -m boot.update.service place /tmp/payload.tar.gz \
+  "$(cat /mnt/tmp/first/app/VERSION)" "$(cat /work/payload.unpacked)"
+rm -rf /mnt/tmp/first /mnt/tmp/payload.tar.gz
 in_image useradd --system --home-dir /var/lib/perecix-home --shell /usr/sbin/nologin perecix
 
 here=/mnt/opt/perecix-home/app/boot/image
-chmod +x $here/run.sh
-cp $here/perecix-home.service $here/perecix-wifi.service /mnt/etc/systemd/system/
 cp $here/perecix-home.avahi.xml /mnt/etc/avahi/services/perecix-home.service
-in_image systemctl enable perecix-home.service perecix-wifi.service
 # On the machine's own setup Wi-Fi every name leads to its page, so a phone shows it by itself.
 echo 'address=/#/10.42.0.1' > /mnt/etc/NetworkManager/dnsmasq-shared.d/perecix-setup.conf
 # Debian's own security fixes come by themselves.
@@ -51,7 +49,7 @@ in_image systemctl mask userconfig.service
 
 # Nothing of this build, and nothing that has to differ from machine to machine, stays in it.
 in_image apt-get clean
-rm -rf /mnt/var/lib/apt/lists/* /mnt/usr/sbin/policy-rc.d /mnt/root/.cache /mnt/tmp/* /mnt/var/lib/perecix-home
+rm -rf /mnt/var/lib/apt/lists/* /mnt/usr/sbin/policy-rc.d /mnt/root/.cache /mnt/tmp/* /mnt/var/lib/perecix-home /mnt/var/lib/perecix-update
 rm -f /mnt/etc/ssh/ssh_host_* /mnt/var/lib/systemd/random-seed /mnt/etc/resolv.conf
 : > /mnt/etc/machine-id
 mv /mnt/etc/resolv.conf.kept /mnt/etc/resolv.conf 2>/dev/null || true

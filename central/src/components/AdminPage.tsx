@@ -4,21 +4,23 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import Search from '@mui/icons-material/Search';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AccessLevel, AccountSummary, SatellitesState } from '@george-home/shared-ui';
-import type { AccessRequest, AdminUser, CatalogController, CentralApi, Grant } from '../data/api';
+import type { AccessRequest, AdminUser, CatalogController, CentralApi, Grant, HomeUpdateState } from '../data/api';
 import { useAccountText } from './accountUi';
 import { MailSettingsPanel } from './MailSettingsPanel';
 import { RemoteAccessPanel } from './RemoteAccessPanel';
 import { EventLogPanel } from './EventLogPanel';
 import { AiPolicyPanel } from './AiPolicyPanel';
 import { PluginsPanel } from './PluginsPanel';
+import { HomeUpdatePanel } from './HomeUpdatePanel';
 import { SatellitesPanel } from './SatellitesPanel';
 import { satelliteMessages } from '../satelliteMessages';
+import { homeUpdateMessages } from '../homeUpdateMessages';
 import { pluginMessages } from '../pluginMessages';
 import { aiMessages } from '../aiMessages';
 import { useMessages } from '@george-home/shared-ui';
 import type { AiStopped } from '../data/api';
 
-export type AdminRoute = { view: 'requests' } | { view: 'users' } | { view: 'mail' } | { view: 'remote' } | { view: 'events' } | { view: 'ai' } | { view: 'plugins' } | { view: 'satellites' } | { view: 'user'; userId: string };
+export type AdminRoute = { view: 'requests' } | { view: 'users' } | { view: 'mail' } | { view: 'remote' } | { view: 'events' } | { view: 'ai' } | { view: 'plugins' } | { view: 'satellites' } | { view: 'update' } | { view: 'user'; userId: string };
 type AdminTab = Exclude<AdminRoute['view'], 'user'>;
 
 export const ADMIN_ROUTE = '#/admin';
@@ -29,7 +31,8 @@ export const ADMIN_EVENTS_ROUTE = '#/admin/event-log';
 export const ADMIN_AI_ROUTE = '#/admin/ai';
 export const ADMIN_PLUGINS_ROUTE = '#/admin/plugins';
 export const ADMIN_SATELLITES_ROUTE = '#/admin/voice-satellites';
-const TAB_ROUTES: Record<AdminTab, string> = { requests: ADMIN_ROUTE, users: ADMIN_USERS_ROUTE, mail: ADMIN_MAIL_ROUTE, remote: ADMIN_REMOTE_ROUTE, events: ADMIN_EVENTS_ROUTE, ai: ADMIN_AI_ROUTE, plugins: ADMIN_PLUGINS_ROUTE, satellites: ADMIN_SATELLITES_ROUTE };
+export const ADMIN_UPDATE_ROUTE = '#/admin/update';
+const TAB_ROUTES: Record<AdminTab, string> = { requests: ADMIN_ROUTE, users: ADMIN_USERS_ROUTE, mail: ADMIN_MAIL_ROUTE, remote: ADMIN_REMOTE_ROUTE, events: ADMIN_EVENTS_ROUTE, ai: ADMIN_AI_ROUTE, plugins: ADMIN_PLUGINS_ROUTE, satellites: ADMIN_SATELLITES_ROUTE, update: ADMIN_UPDATE_ROUTE };
 
 export function adminUserHash(userId: string) {
   return `${ADMIN_USERS_ROUTE}/${encodeURIComponent(userId)}`;
@@ -45,6 +48,7 @@ export function readAdminRoute(hash: string): AdminRoute | undefined {
   if (hash === ADMIN_AI_ROUTE) return { view: 'ai' };
   if (hash === ADMIN_PLUGINS_ROUTE) return { view: 'plugins' };
   if (hash === ADMIN_SATELLITES_ROUTE) return { view: 'satellites' };
+  if (hash === ADMIN_UPDATE_ROUTE) return { view: 'update' };
   if (hash.startsWith(`${ADMIN_USERS_ROUTE}/`)) return { view: 'user', userId: decodeURIComponent(hash.slice(ADMIN_USERS_ROUTE.length + 1)) };
   return undefined;
 }
@@ -86,6 +90,8 @@ export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack,
   const at = useMessages(aiMessages);
   const pt = useMessages(pluginMessages);
   const st = useMessages(satelliteMessages);
+  const ut = useMessages(homeUpdateMessages);
+  const [update, setUpdate] = useState<HomeUpdateState>();
   const [users, setUsers] = useState<AdminUser[]>();
   const [requests, setRequests] = useState<AccessRequest[]>();
   const [catalog, setCatalog] = useState<CatalogController[]>();
@@ -105,6 +111,9 @@ export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack,
   }, [api, describe]);
 
   useEffect(() => { void reload(); }, [reload, refreshKey]);
+
+  // Only an installed home has a page for its own update; a mark on its tab when there is a new version.
+  useEffect(() => { void api.getHomeUpdate?.().then(setUpdate, () => undefined); }, [api, refreshKey]);
 
   const pendingCount = requests?.filter(request => request.status === 'pending').length ?? 0;
   const run = async (action: () => Promise<unknown>, done?: string) => {
@@ -141,6 +150,8 @@ export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack,
     content = <EventLogPanel api={api} />;
   } else if (route.view === 'plugins') {
     content = <PluginsPanel api={api} refreshKey={refreshKey} />;
+  } else if (route.view === 'update') {
+    content = <HomeUpdatePanel api={api} />;
   } else if (route.view === 'satellites') {
     content = <SatellitesPanel api={api} satellites={satellites} users={users} rooms={rooms} self={account.id} />;
   } else if (route.view === 'ai') {
@@ -173,6 +184,8 @@ export function AdminPage({ api, route, account, refreshKey, onNavigate, onBack,
           {api.getAiPolicy && <Tab value="ai" label={at('tab')} />}
           {api.getPlugins && <Tab value="plugins" label={pt('tab')} />}
           {api.addSatellite && <Tab value="satellites" label={st('tab')} />}
+          {(update?.installed || route.view === 'update') && <Tab value="update" label={
+            <Badge color="primary" variant="dot" invisible={!update?.installed || !update.available}>{ut('tab')}</Badge>} />}
         </Tabs>
       )}
       {failure && <Alert severity="error" onClose={() => setFailure('')} sx={{ mb: 2 }}>{failure}</Alert>}

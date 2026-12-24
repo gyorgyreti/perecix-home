@@ -65,6 +65,14 @@ A hangszatellit egy mikrofon hangszóróval egy másik szobában. Az **Admin →
 - **Biztonság:** a hang titkosítva a központig megy, és nem marad meg. Kaput, garázst hangszatellitről nem lehet nyitni,
   biztonsági és babafunkciót nem lehet indítani, bármelyik felhasználó jogaival működik is.
 
+## A Perecix Home frissítése
+
+Az **Admin → Frissítés** oldal mutatja, melyik változat fut. Az otthon naponta megnézi, van-e új, és egy pötty jelzi a fülön, ha talált. Magától nem telepít: a **Frissítés** gombbal te indítod el.
+
+- **Mi történik közben:** az otthon pár percre leáll. Az adataid és a beállításaid megmaradnak. Ne húzd ki a gépet az áramból; ha mégis elmegy az áram, a gép utána magától rendbe teszi a dolgot.
+- **Ha az új változat nem működik:** a gép magától visszaáll az előzőre, a frissítés előtti adatokkal, és az oldal megmondja, mi volt a baj.
+- **Internet nélkül:** töltsd le a frissítőfájlt egy számítógépen, másold egy pendrive-ra (nem mappába), dugd a pendrive-ot a központba, és nyomd meg a **Keresés a pendrive-on** gombot.
+
 ## Ha a központ vagy egy vezérlő kiesik
 
 Ha egy Pi kiesik (áramszünet, kihúztak egy kábelt, elromlott), a kezdőoldal tetején nagy piros riasztás jelenik meg. Ez mutatja a Pi nevét és azt, hogy mikor jelentkezett utoljára. Amíg nem áll vissza, az eszközei nem vezérelhetők, és az ott futó szabályok sem működnek, ezért nézd meg minél hamarabb: van-e árama, és eléri-e a hálózatot.

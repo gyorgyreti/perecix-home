@@ -11,7 +11,7 @@ StateDirectoryMode=0700
 WorkingDirectory=/opt/perecix-home/app
 Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 ExecStartPre=/opt/perecix-home/venv/bin/python -m tools.home_machine /var/lib/perecix-home
-ExecStart=/opt/perecix-home/app/boot/image/run.sh
+ExecStart=/bin/sh /opt/perecix-home/app/boot/image/run.sh
 Restart=always
 RestartSec=3
 # The web page is on port 80, and without internet the clock is set from the browser; nothing else of root's rights.
