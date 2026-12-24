@@ -4,13 +4,13 @@ This file is made by `devtool/python/status_table.py --write` (do not edit it by
 the quality levels come from the repository, the readiness from the features in `docs/devices-and-features.md`; what
 only a person knows (tried on a real device, footnotes, e2e checks not run yet) from
 `docs/driver-status.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the
-KÉSZ list in `docs/driver-standard.md`.
+DONE list in `docs/driver-standard.md`.
 
 ## Columns
 
 - **Readiness:** from the rows of the feature list, features done / all features. Our own ideas do not count (not
   validated needs). The feature list keeps the features by driver (the vacuum's on their own), so a driver's models
-  get the same number. "Done" is the feature list's *Igen* (yes).
+  get the same number. "Done" is the feature list's *Yes*.
 - **Mock:** the driver's `mock.py` simulates this model too ("Add a simulated device").
 - **App e2e:** `tests/e2e_smoke.py` adds it from the UI as a simulated device and tries it (*not run yet*: written,
   but not run with the local app).
@@ -23,7 +23,7 @@ KÉSZ list in `docs/driver-standard.md`.
   (`automations.scene_support`).
 - **Automation:** *yes*: every settable feature is an automation action (a device's or a "One setting or button"
   action), every event is a trigger, and every main reading and channel state can be a condition (point 4 of the
-  KÉSZ list); *no*: some of it is missing (see "What automations miss" below); *not applicable*: it has no settable
+  DONE list); *no*: some of it is missing (see "What automations miss" below); *not applicable*: it has no settable
   feature, no reading and no event (`automations.automation_support`).
 - **Real device:** tried from the UI, on a real controller, with a real device (a status, not a condition): *yes*,
   *partly*, *in progress* (being tried now), *no*.
@@ -35,17 +35,17 @@ KÉSZ list in `docs/driver-standard.md`.
 
 | Driver | Model | Readiness | Mock | App e2e | DevTool e2e | Scene | Automation | Real device | Quality | What is left |
 |---|---|---|---|---|---|---|---|---|---|---|
-| androidtv | Android TV / Google TV | 95% | yes | yes | yes | yes | yes | yes (basic features; ATV-06…14 not yet) | silver | ATV-20 ADB-s kapcsolat |
-| cast | Google Cast speaker | 78% | yes | yes | yes | yes | yes | partly (discovery) | draft | CAST-11 Alkalmazások: YouTube, Plex, BBC, Supla…; CAST-12 Médiatallózás; CAST-14 Vezérlőpult kivetítése; CAST-15 Ismert címek, engedélyezett eszközök |
-| cast | Chromecast (TV) | 78% | yes | yes | yes | yes | yes | no | draft | CAST-11 Alkalmazások: YouTube, Plex, BBC, Supla…; CAST-12 Médiatallózás; CAST-14 Vezérlőpult kivetítése; CAST-15 Ismert címek, engedélyezett eszközök |
-| cast | Nest Hub (display) | 78% | yes | yes | yes | yes | yes | no | draft | CAST-11 Alkalmazások: YouTube, Plex, BBC, Supla…; CAST-12 Médiatallózás; CAST-14 Vezérlőpult kivetítése; CAST-15 Ismert címek, engedélyezett eszközök |
-| cast | Speaker group | 78% | yes | yes | yes | yes | yes | no | draft | CAST-11 Alkalmazások: YouTube, Plex, BBC, Supla…; CAST-12 Médiatallózás; CAST-14 Vezérlőpult kivetítése; CAST-15 Ismert címek, engedélyezett eszközök |
+| androidtv | Android TV / Google TV | 95% | yes | yes | yes | yes | yes | yes (basic features; ATV-06…14 not yet) | silver | ATV-20 ADB connection |
+| cast | Google Cast speaker | 78% | yes | yes | yes | yes | yes | partly (discovery) | draft | CAST-11 Apps: YouTube, Plex, BBC, Supla…; CAST-12 Browsing media; CAST-14 Casting a dashboard; CAST-15 Known addresses, allowed devices |
+| cast | Chromecast (TV) | 78% | yes | yes | yes | yes | yes | no | draft | CAST-11 Apps: YouTube, Plex, BBC, Supla…; CAST-12 Browsing media; CAST-14 Casting a dashboard; CAST-15 Known addresses, allowed devices |
+| cast | Nest Hub (display) | 78% | yes | yes | yes | yes | yes | no | draft | CAST-11 Apps: YouTube, Plex, BBC, Supla…; CAST-12 Browsing media; CAST-14 Casting a dashboard; CAST-15 Known addresses, allowed devices |
+| cast | Speaker group | 78% | yes | yes | yes | yes | yes | no | draft | CAST-11 Apps: YouTube, Plex, BBC, Supla…; CAST-12 Browsing media; CAST-14 Casting a dashboard; CAST-15 Known addresses, allowed devices |
 | deye | Deye single-phase hybrid inverter | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
 | deye | Deye three-phase hybrid inverter | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
 | deye | Deye string inverter | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
 | deye | Deye microinverter | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
-| ecowitt | Ecowitt gateway (GW1100/GW1200/GW2000/GW3000) | 92% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | ECO-20 Hőérzet, hőindex, szélhűtés; ECO-24 Piezo esőmérő (WS90) |
-| esphome_proxy | ESPHome Bluetooth proxy | 64% | yes | yes | yes | not applicable (nothing to switch on it, it only reports a state) | not applicable (it has no settable feature, no reading and no event) | no | draft | EBP-08 Bluetooth-párosítás (bonding) a proxyn át; EBP-09 Gyorsítótárazott kapcsolat; EBP-10 Az iTag és a mamaRoo a proxyn át; EBP-11 A szkennelés módja |
+| ecowitt | Ecowitt gateway (GW1100/GW1200/GW2000/GW3000) | 92% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | ECO-20 Feels like, heat index, wind chill; ECO-24 Piezo rain gauge (WS90) |
+| esphome_proxy | ESPHome Bluetooth proxy | 64% | yes | yes | yes | not applicable (nothing to switch on it, it only reports a state) | not applicable (it has no settable feature, no reading and no event) | no | draft | EBP-08 Bluetooth pairing (bonding) through the proxy; EBP-09 Cached connection; EBP-10 iTag and mamaRoo through the proxy; EBP-11 Scanning mode |
 | fronius | Fronius Gen24 / Tauro inverter | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
 | fronius | Fronius Gen24 Plus with battery | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
 | fronius | Fronius Symo / Primo / Galvo / Eco (Datamanager) | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
@@ -63,8 +63,8 @@ KÉSZ list in `docs/driver-standard.md`.
 | hue | Philips Hue Bridge | 96% | yes | yes | yes | yes | yes | partly (discovery, pairing) | draft | HUE-20 V1 bridge |
 | itag | iTag key finder | 100% | yes | yes | yes | yes | yes | partly (Blow KL01: connection, beeping; the button not yet) | draft | – |
 | mamaroo | 4moms mamaRoo | 92% | yes | yes | yes | yes | yes | partly (adding, live state; commands from the command line) | bronze | MAMAROO-14 mamaRoo5 (UPPAbaby) |
-| midea | Midea air conditioner | 96% | yes | yes | yes | yes | yes | no | draft | MIDEA-24 Többfokozatú légtisztító |
-| midea | Midea dehumidifier | 96% | yes | yes | yes | yes | yes | no | draft | MIDEA-24 Többfokozatú légtisztító |
+| midea | Midea air conditioner | 96% | yes | yes | yes | yes | yes | no | draft | MIDEA-24 Multi-stage air purifier |
+| midea | Midea dehumidifier | 96% | yes | yes | yes | yes | yes | no | draft | MIDEA-24 Multi-stage air purifier |
 | onvif | ONVIF PTZ camera | 100% | yes | yes | yes | yes | yes | no | draft | – |
 | onvif | ONVIF camera | 100% | yes | yes | yes | yes | yes | no | draft | – |
 | onvif | ONVIF video doorbell | 100% | yes | yes | yes | yes | yes | no | draft | – |
@@ -78,79 +78,79 @@ KÉSZ list in `docs/driver-standard.md`.
 | p1 | E.ON Hungary smart meter | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | – |
 | p1 | Luxembourg Smarty meter (encrypted) | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | – |
 | p1 | Sagemcom T210-D-R (encrypted) | 100% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | – |
-| shelly | Shelly Plus 1 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 1 Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus 1PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 1PM Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus 1PM Mini | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 1PM Mini Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus Plug S | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus 2PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 2PM Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus Wall Dimmer | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Dimmer 0/1-10V PM Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus RGBW PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Pro 3EM | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus H&T | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly H&T Gen3 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus i4 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only reports a state and sends button events) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Pro 2PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Pro 4PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plug S Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Pro 1PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus 2PM (cover) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 2PM Gen3 (cover, with slats) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Pro CB (circuit breaker) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus Smoke | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Wall Display | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly BLU Gateway Gen3 (with BLU devices) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Power Strip 4 Gen4 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly LED strip controller | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly RGBCCT Bulb Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Plus Uni | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Pro EM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Flood Gen4 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Presence Gen4 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | LinkedGo ST802 thermostat (Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | LinkedGo ST1820 floor thermostat (Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | EV charger (Powered by Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Water valve with meter (Powered by Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Irrigation controller (Powered by Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly fan | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Cury scent diffuser | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly IR remote | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 2.5 (Gen1) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly 2.5 (Gen1, cover) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly RGBW2 (Gen1) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Gas (Gen1, with valve) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly Door/Window 2 (Gen1) | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly i3 (Gen1) | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only reports a state and sends button events) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| shelly | Shelly (Gen2+) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Kamera, Wall Display |
-| tapo | Tapo P100/P105 smart plug | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo P110/P115 smart plug (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo P110M/KP125M smart plug (overload protection) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo P410M outdoor plug (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo P400M outdoor plug, two sockets (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo H100 hub with its sensors (T110, T100, T300, T310/T315, S200B, KE100) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo H200 hub with its sensors (T110, T100, T300, T310/T315, S200B, KE100) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo RV30 Max robot vacuum (mop) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo C210 pan/tilt camera | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo C425 battery camera (siren) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo RV20 Max Plus robot vacuum (self-emptying, mop) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo P300 power strip | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo P304M power strip (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo S500/S505 light switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo S500D/S505D dimmer switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo L510/L520 dimmable bulb | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo L530/L535 colour bulb | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Tapo L920/L930 light strip | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Kasa HS100/HS103/HS105/KP105 smart plug | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Kasa HS110/KP115 smart plug (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Kasa HS300 power strip (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Kasa HS200/HS210 light switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Kasa HS220 dimmer switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | Kasa KL125/KL130 colour bulb | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
-| tapo | TP-Link Tapo / Kasa device (other) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Ventilátor és lámpa fali kapcsoló (Kasa KS240); TAPO-57 Mozgásérzékelős kapcsolók (Kasa ES20M, KS200M/KS220M); TAPO-61 A HA további modelljei |
+| shelly | Shelly Plus 1 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 1 Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus 1PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 1PM Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus 1PM Mini | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 1PM Mini Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus Plug S | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus 2PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 2PM Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus Wall Dimmer | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Dimmer 0/1-10V PM Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus RGBW PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Pro 3EM | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus H&T | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly H&T Gen3 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus i4 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only reports a state and sends button events) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Pro 2PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Pro 4PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plug S Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Pro 1PM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus 2PM (cover) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 2PM Gen3 (cover, with slats) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Pro CB (circuit breaker) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus Smoke | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Wall Display | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly BLU Gateway Gen3 (with BLU devices) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Power Strip 4 Gen4 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly LED strip controller | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly RGBCCT Bulb Gen3 | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Plus Uni | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Pro EM | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Flood Gen4 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Presence Gen4 | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | LinkedGo ST802 thermostat (Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | LinkedGo ST1820 floor thermostat (Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | EV charger (Powered by Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Water valve with meter (Powered by Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Irrigation controller (Powered by Shelly) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly fan | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Cury scent diffuser | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly IR remote | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 2.5 (Gen1) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly 2.5 (Gen1, cover) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly RGBW2 (Gen1) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Gas (Gen1, with valve) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly Door/Window 2 (Gen1) | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly i3 (Gen1) | 95% | yes | yes | yes | not applicable (nothing to switch on it, it only reports a state and sends button events) | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| shelly | Shelly (Gen2+) | 95% | yes | yes | yes | yes | yes | no | draft | SHELLY-19 Bluetooth proxy; SHELLY-26 Camera, Wall Display |
+| tapo | Tapo P100/P105 smart plug | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo P110/P115 smart plug (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo P110M/KP125M smart plug (overload protection) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo P410M outdoor plug (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo P400M outdoor plug, two sockets (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo H100 hub with its sensors (T110, T100, T300, T310/T315, S200B, KE100) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo H200 hub with its sensors (T110, T100, T300, T310/T315, S200B, KE100) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo RV30 Max robot vacuum (mop) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo C210 pan/tilt camera | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo C425 battery camera (siren) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo RV20 Max Plus robot vacuum (self-emptying, mop) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo P300 power strip | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo P304M power strip (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo S500/S505 light switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo S500D/S505D dimmer switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo L510/L520 dimmable bulb | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo L530/L535 colour bulb | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Tapo L920/L930 light strip | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Kasa HS100/HS103/HS105/KP105 smart plug | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Kasa HS110/KP115 smart plug (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Kasa HS300 power strip (energy monitoring) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Kasa HS200/HS210 light switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Kasa HS220 dimmer switch | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | Kasa KL125/KL130 colour bulb | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
+| tapo | TP-Link Tapo / Kasa device (other) | 95% | yes | yes | yes | yes | yes | no | draft | TAPO-56 Fan and lamp wall switch (Kasa KS240); TAPO-57 Switches with a motion sensor (Kasa ES20M, KS200M/KS220M); TAPO-61 HA's further models |
 | triones | Triones RGB LED strip | 100% | yes | yes | yes | yes | yes | ? ¹ | silver | – |
 | triones | LEDBlue RGB LED strip | 100% | yes | yes | yes | yes | yes | ? ¹ | silver | – |
 | triones | LEDBLE RGB LED strip | 100% | yes | yes | yes | yes | yes | ? ¹ | silver | – |
@@ -161,33 +161,33 @@ KÉSZ list in `docs/driver-standard.md`.
 | triones | AP RGB LED controller | 100% | yes | yes | yes | yes | yes | ? ¹ | silver | – |
 | triones | LD-0003 RGB LED controller | 100% | yes | yes | yes | yes | yes | ? ¹ | silver | – |
 | triones | Trick RGB LED controller | 100% | yes | yes | yes | yes | yes | ? ¹ | silver | – |
-| tuya | Tuya Wi-Fi smart plug (type A) | 89% | yes | yes | yes | yes | yes | ? ² | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | AENO RC2S robot vacuum | 39% | yes | yes | yes | yes | yes | no (the local key is not at hand yet) | bronze | VAC-01 Indítás; VAC-02 Szünet; VAC-03 Leállítás; VAC-04 Vissza a dokkolóba; VAC-05 Helyi (spot) takarítás; VAC-06 Megkeresés; VAC-07 Szívóerő; VAC-08 Állapot; VAC-09 Akkumulátor; VAC-10 Parancs küldése; VAC-11 Szobák / területek takarítása; VAC-12 Térkép; VAC-14 Takarítási mód; VAC-16 Porgyűjtési mód; VAC-19 Hangjelzések némítása; VAC-24 Térkép nullázása; VAC-28 Szobák helyben (DP 15 keretei) |
-| tuya | Tuya Wi-Fi light / LED controller | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya solar light | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya Wi-Fi light (older) | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya temperature and humidity sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya door / window sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya motion sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya smoke detector | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | partly (DY-YG400A: through the cloud only, it does not announce itself locally; smoke, tamper, battery; it has no mute and no self-test) | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya water leak sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | yes (ZL-W-SJ-GW: water and drying, locally, when it wakes; on the Mac controller, without the cloud) | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya curtain / blind motor | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya thermostat | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya radiator valve | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya fan | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya humidifier | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya air conditioner | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya heater | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya dehumidifier | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya air purifier | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya app scenes | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya Wi-Fi wall switch (multi-gang) | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya Wi-Fi power strip (generic) | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| tuya | Tuya Wi-Fi smart plug (generic) | 89% | yes | yes | yes | yes | yes | yes (on/off, metering) | bronze | TUYA-23 Betáplált energia, kétcsatornás mérők; TUYA-29 Ventilátor és párásító teljesen; TUYA-30 Porszívó extrái; TUYA-31 A HA többi Tuya-kategóriája |
-| xiaomi | Xiaomi Smart Camera C200 | 86% | yes | yes | yes | yes | yes | no | bronze | XMC-18 Események; XMC-20 Hang- és fényriasztás [CW100]; XMC-29 A kamera hangja; XMC-31 Két CW100-érték valódi kameráról |
-| xiaomi | Xiaomi Mi 360° Camera (1080p) | 86% | yes | yes | yes | yes | yes | in progress (live picture and its sound, cloud events, recording, panning, settings from the UI) | bronze | XMC-18 Események; XMC-20 Hang- és fényriasztás [CW100]; XMC-29 A kamera hangja; XMC-31 Két CW100-érték valódi kameráról |
-| xiaomi | Xiaomi Outdoor Camera CW100 Dual | 86% | yes | yes | yes | yes | yes | yes (2026-12-10, from the UI: two lenses, light, night vision, picture settings, motion detection, SD mode, speaker, siren, manual recording, events; Talk and the restart not) | bronze | XMC-18 Események; XMC-20 Hang- és fényriasztás [CW100]; XMC-29 A kamera hangja; XMC-31 Két CW100-érték valódi kameráról |
-| xiaomi | Xiaomi camera (other model) | 86% | yes | yes | yes | yes | yes | no | bronze | XMC-18 Események; XMC-20 Hang- és fényriasztás [CW100]; XMC-29 A kamera hangja; XMC-31 Két CW100-érték valódi kameráról |
+| tuya | Tuya Wi-Fi smart plug (type A) | 89% | yes | yes | yes | yes | yes | ? ² | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | AENO RC2S robot vacuum | 39% | yes | yes | yes | yes | yes | no (the local key is not at hand yet) | bronze | VAC-01 Start; VAC-02 Pause; VAC-03 Stop; VAC-04 Back to the dock; VAC-05 Spot cleaning; VAC-06 Finding it; VAC-07 Suction; VAC-08 State; VAC-09 Battery; VAC-10 Sending a command; VAC-11 Cleaning rooms / areas; VAC-12 Map; VAC-14 Cleaning mode; VAC-16 Dust collection mode; VAC-19 Muting the voice prompts; VAC-24 Resetting the map; VAC-28 Rooms locally (the frames of DP 15) |
+| tuya | Tuya Wi-Fi light / LED controller | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya solar light | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya Wi-Fi light (older) | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya temperature and humidity sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures and reports a state) | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya door / window sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya motion sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya smoke detector | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | partly (DY-YG400A: through the cloud only, it does not announce itself locally; smoke, tamper, battery; it has no mute and no self-test) | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya water leak sensor | 89% | yes | yes | yes | not applicable (nothing to switch on it, it only measures) | yes | yes (ZL-W-SJ-GW: water and drying, locally, when it wakes; on the Mac controller, without the cloud) | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya curtain / blind motor | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya thermostat | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya radiator valve | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya fan | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya humidifier | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya air conditioner | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya heater | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya dehumidifier | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya air purifier | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya app scenes | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya Wi-Fi wall switch (multi-gang) | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya Wi-Fi power strip (generic) | 89% | yes | yes | yes | yes | yes | no | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| tuya | Tuya Wi-Fi smart plug (generic) | 89% | yes | yes | yes | yes | yes | yes (on/off, metering) | bronze | TUYA-23 Energy fed in, two-channel meters; TUYA-29 Fan and humidifier in full; TUYA-30 Vacuum extras; TUYA-31 HA's other Tuya categories |
+| xiaomi | Xiaomi Smart Camera C200 | 86% | yes | yes | yes | yes | yes | no | bronze | XMC-18 Events; XMC-20 Sound and light alarm [CW100]; XMC-29 The camera's sound; XMC-31 Two CW100 values from a real camera |
+| xiaomi | Xiaomi Mi 360° Camera (1080p) | 86% | yes | yes | yes | yes | yes | in progress (live picture and its sound, cloud events, recording, panning, settings from the UI) | bronze | XMC-18 Events; XMC-20 Sound and light alarm [CW100]; XMC-29 The camera's sound; XMC-31 Two CW100 values from a real camera |
+| xiaomi | Xiaomi Outdoor Camera CW100 Dual | 86% | yes | yes | yes | yes | yes | yes (2026-12-10, from the UI: two lenses, light, night vision, picture settings, motion detection, SD mode, speaker, siren, manual recording, events; Talk and the restart not) | bronze | XMC-18 Events; XMC-20 Sound and light alarm [CW100]; XMC-29 The camera's sound; XMC-31 Two CW100 values from a real camera |
+| xiaomi | Xiaomi camera (other model) | 86% | yes | yes | yes | yes | yes | no | bronze | XMC-18 Events; XMC-20 Sound and light alarm [CW100]; XMC-29 The camera's sound; XMC-31 Two CW100 values from a real camera |
 
 ¹ The owner's strip (model 0x15, firmware 6, Mac controller) reported the full feature set; trying it all from the UI is in progress; which name it advertises was not noted.  
 ² Probably the product type of the owner's sockets; it was not noted.
@@ -216,20 +216,20 @@ Nothing is missing.
 ## Planned devices (no driver yet)
 
 Every device is followed in this document, the planned ones too, in the order they will be supported (from the
-"A következő eszközök" list of `docs/devices-and-features.md`). When one is done, it moves into the table above
+"The next devices" list of `docs/devices-and-features.md`). When one is done, it moves into the table above
 with its models.
 
 | Order | Device | Readiness | State |
 |---|---|---|---|
-| 1 | Energia: Huawei SmartLogger és SmartGuard (a nagyobb rendszerek adatgyűjtője és back-up doboza) | 0% | planned |
-| 2 | Samsung és LG TV | 0% | planned |
-| 3 | Általános MQTT-híd (Zigbee2MQTT, Tasmota) | 0% | planned |
-| 4 | Roborock / Xiaomi porszívó | 0% | planned |
+| 1 | Energy: Huawei SmartLogger and SmartGuard (the data logger and back-up box of larger systems) | 0% | planned |
+| 2 | Samsung and LG TV | 0% | planned |
+| 3 | General MQTT bridge (Zigbee2MQTT, Tasmota) | 0% | planned |
+| 4 | Roborock / Xiaomi vacuum | 0% | planned |
 | 5 | WiZ, Yeelight | 0% | planned |
 | 6 | LG ThinQ, Bosch/Siemens Home Connect | 0% | planned |
-| 7 | TP-Link Tapo kamerák és csengők | 0% | planned |
-| 8 | TP-Link KS240 ventilátor-kapcsoló | 0% | planned |
-| 9 | Midea: más eszközfajták (vízmelegítő, mosógép, szárító, hűtő – a `midea` meghajtó új modelljei) | 0% | planned |
+| 7 | TP-Link Tapo cameras and doorbells | 0% | planned |
+| 8 | TP-Link KS240 fan switch | 0% | planned |
+| 9 | Midea: other kinds of device (water heater, washing machine, dryer, refrigerator – new models of the `midea` driver) | 0% | planned |
 
 ## The Dev Tool's e2e not tied to a model (`tests/e2e_devtool.py`)
 

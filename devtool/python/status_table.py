@@ -20,7 +20,7 @@ TARGET = ROOT / "docs" / "driver-status.md"
 MANUAL = ROOT / "docs" / "driver-status.json"
 FEATURES = ROOT / "docs" / "devices-and-features.md"
 # A section of the feature list that is one model's, not its driver's.
-MODEL_SECTIONS = {"Robotporszívók": ("tuya", "AENO RC2S robot vacuum")}
+MODEL_SECTIONS = {"Robot vacuums": ("tuya", "AENO RC2S robot vacuum")}
 ROW = re.compile(r"^\| ([A-Z0-9]+-[A-Z]?\d+[a-z]?) \|")
 IDEA = re.compile(r"[A-Z]+-S\d+")
 
@@ -33,7 +33,7 @@ def drivers():
 
 def readiness():
     """{driver id or (driver, model): (done, total, [what is left: "ID name"])} from the feature list: its rows
-    (Igen = done; "–" = not for this device, left out). Its own ideas do not count (not validated needs)."""
+    (Yes = done; "–" = not for this device, left out). Its own ideas do not count (not validated needs)."""
     text = FEATURES.read_text(encoding="utf-8")
     found = {}
     for section in re.split(r"\n## ", text)[1:]:
@@ -54,7 +54,7 @@ def readiness():
             if status.startswith("–"):
                 continue
             total += 1
-            if status.startswith("Igen"):
+            if status.startswith("Yes"):
                 done += 1
             else:
                 left.append("%s %s" % (match.group(1), cells[1]))
@@ -99,12 +99,12 @@ def channel_models():
 
 
 def planned():
-    """The devices that have no driver yet, in their order: the numbered list of the feature list's "A következő
-    eszközök" section (every device is followed in the table from when it is planned)."""
+    """The devices that have no driver yet, in their order: the numbered list of the feature list's "The next
+    devices" section (every device is followed in the table from when it is planned)."""
     text = FEATURES.read_text(encoding="utf-8")
     for section in re.split(r"\n## ", text)[1:]:
         title, _, body = section.partition("\n")
-        if "A következő eszközök" in title:
+        if "The next devices" in title:
             return [match.group(1).strip() for match in re.finditer(r"^\d+\. (.+)$", body, re.M)]
     return []
 
@@ -162,13 +162,13 @@ def make():
         "the quality levels come from the repository, the readiness from the features in `docs/devices-and-features.md`; what",
         "only a person knows (tried on a real device, footnotes, e2e checks not run yet) from",
         "`docs/driver-status.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the",
-        "KÉSZ list in `docs/driver-standard.md`.",
+        "DONE list in `docs/driver-standard.md`.",
         "",
         "## Columns",
         "",
         "- **Readiness:** from the rows of the feature list, features done / all features. Our own ideas do not count (not",
         "  validated needs). The feature list keeps the features by driver (the vacuum's on their own), so a driver's models",
-        "  get the same number. \"Done\" is the feature list's *Igen* (yes).",
+        "  get the same number. \"Done\" is the feature list's *Yes*.",
         "- **Mock:** the driver's `mock.py` simulates this model too (\"Add a simulated device\").",
         "- **App e2e:** `tests/e2e_smoke.py` adds it from the UI as a simulated device and tries it (*not run yet*: written,",
         "  but not run with the local app).",
@@ -181,7 +181,7 @@ def make():
         "  (`automations.scene_support`).",
         "- **Automation:** *yes*: every settable feature is an automation action (a device's or a \"One setting or button\"",
         "  action), every event is a trigger, and every main reading and channel state can be a condition (point 4 of the",
-        "  KÉSZ list); *no*: some of it is missing (see \"What automations miss\" below); *not applicable*: it has no settable",
+        "  DONE list); *no*: some of it is missing (see \"What automations miss\" below); *not applicable*: it has no settable",
         "  feature, no reading and no event (`automations.automation_support`).",
         "- **Real device:** tried from the UI, on a real controller, with a real device (a status, not a condition): *yes*,",
         "  *partly*, *in progress* (being tried now), *no*.",
@@ -225,7 +225,7 @@ def make():
         "## Planned devices (no driver yet)",
         "",
         "Every device is followed in this document, the planned ones too, in the order they will be supported (from the",
-        "\"A következő eszközök\" list of `docs/devices-and-features.md`). When one is done, it moves into the table above",
+        "\"The next devices\" list of `docs/devices-and-features.md`). When one is done, it moves into the table above",
         "with its models.",
         "",
         "| Order | Device | Readiness | State |",
