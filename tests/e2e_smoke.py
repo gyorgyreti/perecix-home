@@ -2705,7 +2705,7 @@ def mock_dimmer(dimmer):
         expect(switch.first).to_be_enabled(timeout=TIMEOUT_MS)
         expect(switch.first).to_be_checked(checked=not target, timeout=TIMEOUT_MS)
         switch.first.click()
-        dimmer.expect_state(f"dimmer {'BE' if target else 'KI'}", lambda state, t=target: state.get("on") is t, "light")
+        dimmer.expect_state(f"dimmer {'on' if target else 'off'}", lambda state, t=target: state.get("on") is t, "light")
 
 
 def mock_rgbw(rgbw):
@@ -3673,8 +3673,8 @@ def check_satellites(app):
     expect(card("E2E kitchen").get_by_test_id("satellite-state")).to_have_text("Listening", timeout=TIMEOUT_MS)
     report(True, "voice satellite: all muted in the header, then on again")
     for name in rooms:
-        card(name).get_by_role("button", name="Delete", exact=True).click()
-        page.get_by_role("dialog").get_by_role("button", name="Delete", exact=True).click()
+        card(name).get_by_role("button", name="Remove", exact=True).click()
+        page.get_by_role("dialog").get_by_role("button", name="Remove", exact=True).click()
         expect(card(name)).to_have_count(0, timeout=TIMEOUT_MS)
     report(not app.api_state()["satellites"]["items"], "voice satellite: both deleted")
     for index, (target, device_id, tags) in enumerate(lamps):
@@ -4733,7 +4733,7 @@ def check_automations(app):
 
     step("the scene run with its card's Run button")
     card.get_by_role("button", name="Run", exact=True).click()
-    expect(page.get_by_text("“e2e scene” is done.")).to_be_visible(timeout=TIMEOUT_MS)
+    expect(page.get_by_text("“e2e scene” done.")).to_be_visible(timeout=TIMEOUT_MS)
     report(wait_for(lambda: app.api_device("edge-nyaralo", "Switch")["on"] == wanted),
            "the scene set the switch (the controller confirmed it)")
     page.request.post(base + "/api/command", data={"target": "edge-nyaralo", "device_id": ids[("edge-nyaralo", "Switch")],
@@ -5417,7 +5417,7 @@ def run_full(app, args, browser, original_language, original_view):
         now = device.state()
         report(now == initial[device.name],
                f"{device.name}: final state = first state "
-               f"({'BE' if now[0] else 'KI'}{f', {now[1]}%' if now[1] is not None else ''})")
+               f"({'on' if now[0] else 'off'}{f', {now[1]}%' if now[1] is not None else ''})")
     post_preferences(app, {"language": original_language, "overview_view": original_view})
 
 
