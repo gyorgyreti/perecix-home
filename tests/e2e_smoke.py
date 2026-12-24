@@ -808,7 +808,7 @@ def assistant_smoke(plug):
     if said("turn off the E2E socket", "Turned off", "off again"):
         plug.expect_state("switched off again", lambda state: state.get("on") is False, "switch")
     box.fill("turn on e2e so")
-    suggestion = page.get_by_test_id("assistant-suggestion").filter(has_text="turn on the E2E socket")
+    suggestion = page.get_by_test_id("assistant-suggestion").filter(has_text="turn on the E2E socket").first  # an "E2E socket 2" may be there too
     try:
         expect(suggestion).to_be_visible(timeout=TIMEOUT_MS)
         report(True, "assistant: a suggestion while typing (“turn on the E2E socket”)")
@@ -1234,7 +1234,9 @@ def ai_chat_smoke(page, base, plug, shots):
         except AssertionError:
             report(False, "the assistant did not answer the question it understands")
         window.get_by_test_id("assistant-ai-button").click()
-        page.get_by_role("menuitem", name="Every message goes to the AI").click()
+        # The next message counts by the saved choice: wait for the central's answer to it.
+        with page.expect_response(lambda response: "/api/" in response.url and response.request.method == "POST"):
+            page.get_by_role("menuitem", name="Every message goes to the AI").click()
         box.fill(f"turn on the {plug.name}")
         box.press("Enter")
         try:
@@ -4539,7 +4541,7 @@ def check_simulated_network(app):
         if dialog.get_by_role("button", name="Back to the list").count():
             dialog.get_by_role("button", name="Back to the list").first.click()
         if dialog.get_by_role("button", name="Close", exact=True).count():
-            dialog.get_by_role("button", name="Close", exact=True).click()
+            dialog.get_by_role("button", name="Close", exact=True).last.click()  # a notice in it has its own "Close"
         try:
             expect(dialog).to_be_hidden(timeout=TIMEOUT_MS)
         except AssertionError:
