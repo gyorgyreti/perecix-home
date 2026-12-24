@@ -7,17 +7,17 @@ const fixture: DashboardState = {
   edges: [
     {
       id: 'edge-otthon',
-      name: 'Otthon (mock)',
+      name: 'Home (mock)',
       fixed: true,
       created_in_ui: false,
       online: true,
       devices: [
-        { id: 'd-000000000001', name: 'Olvasólámpa', kind: 'lamp', driver: 'triones', real: true, simulated: true,
+        { id: 'd-000000000001', name: 'Reading lamp', kind: 'lamp', driver: 'triones', real: true, simulated: true,
           on: true, brightness: 70, color: '#ffb060', effect: null, effect_speed: 50 },
-        { id: 'd-000000000002', name: 'Fali kapcsoló', kind: 'switch', driver: 'tuya', real: true, simulated: true, on: false },
-        { id: 'd-000000000003', name: 'Hibás lámpa', kind: 'lamp', driver: 'triones', real: true, simulated: true,
+        { id: 'd-000000000002', name: 'Wall switch', kind: 'switch', driver: 'tuya', real: true, simulated: true, on: false },
+        { id: 'd-000000000003', name: 'Faulty lamp', kind: 'lamp', driver: 'triones', real: true, simulated: true,
           on: true, brightness: 70, color: '#ffffff', online: false },
-        { id: 'd-000000000004', name: 'Konyha 2PM', kind: 'switch', driver: 'shelly', real: true, simulated: true, on: true,
+        { id: 'd-000000000004', name: 'Kitchen 2PM', kind: 'switch', driver: 'shelly', real: true, simulated: true, on: true,
           channels: [1, 2].map(index => ({ index, capabilities: [
             { type: 'switch', device_class: 'outlet', category: 'main', state: { on: index === 1 } },
             { type: 'power_meter', category: 'main', state: { power: index === 1 ? 42.7 : 0, voltage: 230.4, current: index === 1 ? 0.21 : 0, energy: 1.5 } },
@@ -26,11 +26,11 @@ const fixture: DashboardState = {
     },
     {
       id: 'sim-nyaralo',
-      name: 'Szimulált vezérlő',
+      name: 'Simulated controller',
       fixed: false,
       created_in_ui: true,
       online: false,
-      devices: [{ id: 'd-000000000005', name: 'Teraszlámpa', kind: 'lamp', driver: 'triones', on: null, brightness: null }],
+      devices: [{ id: 'd-000000000005', name: 'Terrace lamp', kind: 'lamp', driver: 'triones', on: null, brightness: null }],
     },
   ],
   commands: [],
@@ -47,7 +47,7 @@ function createStoryDataSource(rejectLoad = false): CentralApi {
     async login() {},
     async logout() {},
     async load() {
-      if (rejectLoad) throw new Error('Nincs bejelentkezett munkamenet.');
+      if (rejectLoad) throw new Error('No session is signed in.');
       return fixture;
     },
     subscribe() {

@@ -60,7 +60,7 @@ function view(size: ViewSize, without: string[] = []): ComponentType<DeviceViewP
               instance: address.instance ?? 1, action, args } }
           : { action, params: args as Record<string, unknown> }) as never)} />
     );
-    // The state in words ("Bekapcsolva", "Folyamatban · BE", "Utolsó: KI") and a plug's power: the command's
+    // The state in words ("On", "In progress · ON", "Last: OFF") and a plug's power: the command's
     // confirmation shows here.
     // A plug's power: today's meter, or the channel model's power meter.
     const meterItem = described.channels.flatMap(channel => channel.capabilities).find(item => item.type === 'power_meter');

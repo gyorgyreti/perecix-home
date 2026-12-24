@@ -317,7 +317,7 @@ function sensorOnly(device: DeviceViewProps['device']) {
     || (['binary', 'number', 'enum', 'text'].includes(item.type) && !properties(item).some(spec => writable(spec))));
 }
 
-/** How long ago it last reported ("2 p", "3 ó"), and whether that is late (over three times its usual interval). */
+/** How long ago it last reported ("2 min", "3 h"), and whether that is late (over three times its usual interval). */
 function freshness(reportedAt: number, interval: number, t: (key: 'agoMinutes' | 'agoHours' | 'agoDays', values: { n: number }) => string) {
   const seconds = Math.max(0, Date.now() / 1000 - reportedAt);
   const ago = seconds < 3600 ? t('agoMinutes', { n: Math.max(1, Math.floor(seconds / 60)) })
@@ -325,11 +325,11 @@ function freshness(reportedAt: number, interval: number, t: (key: 'agoMinutes' |
   return { ago, stale: seconds > interval * 3 };
 }
 
-/** "Nem elérhető · utoljára 10:42" (today; "dec. 1. 10:42" before), or just "Nem elérhető"; under a header that says it
- * already: "Utoljára: 10:42". */
+/** "Unavailable · last seen 10:42" (today; "1 Dec 10:42" before), or just "Unavailable"; under a header that says it
+ * already: "Last seen: 10:42". */
 function lastSeenText(reportedAt: number | undefined, t: (key: 'unreachable' | 'unreachableSince' | 'lastSeenAt' | 'neverSeen', values?: { when: string }) => string,
   headerSaysIt = false) {
-  // A medium or large tile's header says "Nem elérhető" already: here only when it was last seen.
+  // A medium or large tile's header says "Unavailable" already: here only when it was last seen.
   if (typeof reportedAt !== 'number') return headerSaysIt ? t('neverSeen') : t('unreachable');
   const when = new Date(reportedAt * 1000);
   const today = new Date().toDateString() === when.toDateString();

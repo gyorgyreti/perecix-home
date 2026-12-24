@@ -169,10 +169,10 @@ class IntegrationTest(unittest.TestCase):
             try:
                 wait_for(lambda: central_up(base))
                 http(base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
-                lamp = {"id": "lamp", "name": "Lámpa", "kind": "lamp", "on": False, "brightness": 50, "online": True}
+                lamp = {"id": "lamp", "name": "Lamp", "kind": "lamp", "on": False, "brightness": 50, "online": True}
                 with connect(ws_base_of(ws_port) + "/edge?id=one", additional_headers={"Authorization": "Bearer token-one"},
                              proxy=None) as controller:
-                    kitchen = {"id": "lamp2", "name": "Konyhai lámpa", "kind": "lamp", "on": False, "brightness": 50,
+                    kitchen = {"id": "lamp2", "name": "Kitchen lamp", "kind": "lamp", "on": False, "brightness": 50,
                                "online": True}
                     controller.send(json.dumps({"type": "heartbeat", "devices": [lamp, kitchen], "results": [], "epoch": 0}))
                     self.assertEqual(json.loads(controller.recv(timeout=5))["type"], "ack")
@@ -189,7 +189,7 @@ class IntegrationTest(unittest.TestCase):
                     self.assertEqual(bare("/api/v1/devices/one--lamp/1/light", reader["token"], command)[0], 403)
                     self.assertIn(bare("/api/v1/devices/one--lamp/1/light", writer["token"], command)[0], (200, 202))
                     # The assistant: a read token may ask, not switch; a control token switches like a command.
-                    ask = {"text": "kapcsold be a konyhai lámpát", "language": "hu"}
+                    ask = {"text": "turn on the kitchen lamp", "language": "en"}
                     status, answer = bare("/api/v1/assist", reader["token"], ask)
                     self.assertEqual((status, answer["intent"], answer["results"]), (200, "TurnOn", []))
                     status, answer = bare("/api/v1/assist", writer["token"], ask)
@@ -240,12 +240,12 @@ class IntegrationTest(unittest.TestCase):
             try:
                 wait_for(lambda: central_up(base))
                 http(base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
-                lamp = {"id": "lamp", "name": "Lámpa", "kind": "lamp", "on": False, "brightness": 50, "online": True}
+                lamp = {"id": "lamp", "name": "Lamp", "kind": "lamp", "on": False, "brightness": 50, "online": True}
                 with connect(ws_base_of(ws_port) + "/edge?id=one", additional_headers={"Authorization": "Bearer token-one"},
                              proxy=None) as controller:
                     controller.send(json.dumps({"type": "heartbeat", "devices": [lamp], "results": [], "epoch": 0}))
                     self.assertEqual(json.loads(controller.recv(timeout=5))["type"], "ack")
-                    status, created = call("/api/screens", {"name": "Konyha", "type": "tablet_landscape"})
+                    status, created = call("/api/screens", {"name": "Kitchen", "type": "tablet_landscape"})
                     self.assertEqual(status, 200)
                     screen = created["id"]
                     tile = {"target": "one", "device_id": "lamp", "col": 0, "row": 0, "size": "large"}
@@ -324,8 +324,8 @@ class IntegrationTest(unittest.TestCase):
                 database.execute("INSERT INTO edges VALUES ('cloud', 0, '[{\"id\": \"cloud-lamp\"}]')")
                 database.execute("CREATE TABLE controller_names (id TEXT PRIMARY KEY, name TEXT NOT NULL)")
                 database.executemany("INSERT INTO controller_names VALUES (?, ?)",
-                                     [("edge-otthon", "Korábbi otthon"), ("edge-nyaralo", "Korábbi nyaraló"),
-                                      ("sim-custom", "Saját vezérlő")])
+                                     [("edge-otthon", "Earlier home"), ("edge-nyaralo", "Earlier cottage"),
+                                      ("sim-custom", "Own controller")])
                 database.execute("CREATE TABLE simulated_controllers (id TEXT PRIMARY KEY, token TEXT NOT NULL)")
                 database.execute("INSERT INTO simulated_controllers VALUES ('sim-custom', 'custom-token')")
             database.close()
@@ -341,18 +341,18 @@ class IntegrationTest(unittest.TestCase):
                 http(base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
                 state = http(base + "/api/state")
                 groups = {item["id"]: item for item in state["edges"]}
-                self.assertEqual(groups["edge-otthon"]["name"], "Otthon (mock)")
-                self.assertEqual(groups["edge-nyaralo"]["name"], "Nyaraló (mock)")
-                self.assertEqual(groups["sim-custom"]["name"], "Saját vezérlő")
+                self.assertEqual(groups["edge-otthon"]["name"], "Home (mock)")
+                self.assertEqual(groups["edge-nyaralo"]["name"], "Holiday home (mock)")
+                self.assertEqual(groups["sim-custom"]["name"], "Own controller")
                 self.assertNotIn("cloud", state)
                 self.assertNotIn("cloud", groups)
                 with self.assertRaises(urllib.error.HTTPError) as forbidden:
-                    http(base + "/api/controllers/rename", {"id": "edge-otthon", "name": "Más név"})
+                    http(base + "/api/controllers/rename", {"id": "edge-otthon", "name": "Another name"})
                 self.assertEqual(forbidden.exception.code, 403)
                 database = sqlite3.connect(db_path)
                 try:
                     self.assertEqual(database.execute("SELECT name FROM controller_names WHERE id = 'edge-otthon'").fetchone()[0],
-                                     "Korábbi otthon")
+                                     "Earlier home")
                     self.assertIsNone(database.execute("SELECT 1 FROM edges WHERE id = 'cloud'").fetchone())
                 finally:
                     database.close()
@@ -363,16 +363,16 @@ class IntegrationTest(unittest.TestCase):
                 wait_for(lambda: otthon()["online"] and len(otthon()["devices"]) == 9
                          and all("channels" in device for device in otthon()["devices"]))
                 devices = {device["name"]: device for device in otthon()["devices"]}
-                self.assertEqual(set(devices), {"Lámpa", "Kapcsoló", "Nappali TV", "Időjárás-állomás", "Nappali hangszóró", "Hue Bridge", "Nappali klíma", "Babahinta", "Bejárati gombok"})
+                self.assertEqual(set(devices), {"Lamp", "Switch", "Living room TV", "Weather station", "Living room speaker", "Hue Bridge", "Living room AC", "Baby swing", "Entrance buttons"})
                 self.assertEqual({name: device["driver"] for name, device in devices.items()},
-                                 {"Lámpa": "triones", "Kapcsoló": "tuya", "Nappali TV": "androidtv",
-                                  "Időjárás-állomás": "ecowitt", "Nappali hangszóró": "cast", "Hue Bridge": "hue", "Nappali klíma": "gree", "Babahinta": "mamaroo", "Bejárati gombok": "shelly"})
-                self.assertIsNotNone(devices["Időjárás-állomás"].get("readings"))
+                                 {"Lamp": "triones", "Switch": "tuya", "Living room TV": "androidtv",
+                                  "Weather station": "ecowitt", "Living room speaker": "cast", "Hue Bridge": "hue", "Living room AC": "gree", "Baby swing": "mamaroo", "Entrance buttons": "shelly"})
+                self.assertIsNotNone(devices["Weather station"].get("readings"))
                 self.assertTrue(all(device["simulated"] for device in devices.values()))
-                result = http(base + "/api/command", {"target": "edge-otthon", "device_id": devices["Lámpa"]["id"], "on": True})
+                result = http(base + "/api/command", {"target": "edge-otthon", "device_id": devices["Lamp"]["id"], "on": True})
                 wait_for(lambda: next((c for c in http(base + "/api/state")["commands"]
                                       if c["id"] == result["id"] and c["status"] == "completed"), None))
-                wait_for(lambda: next(d for d in otthon()["devices"] if d["name"] == "Lámpa")["on"] is True)
+                wait_for(lambda: next(d for d in otthon()["devices"] if d["name"] == "Lamp")["on"] is True)
             finally:
                 for process in processes:
                     if process.poll() is None:
@@ -406,10 +406,10 @@ class IntegrationTest(unittest.TestCase):
                 database.execute("""CREATE TABLE device_settings (
                     target TEXT NOT NULL, device_id TEXT NOT NULL, name TEXT NOT NULL, room_id TEXT,
                     PRIMARY KEY (target, device_id), FOREIGN KEY (room_id) REFERENCES rooms(id))""")
-                database.execute("INSERT INTO rooms VALUES ('legacy-room', 'Régi helyiség')")
-                database.execute("INSERT INTO device_settings VALUES ('cloud', 'cloud-switch', 'Felhő', NULL)")
+                database.execute("INSERT INTO rooms VALUES ('legacy-room', 'Old room')")
+                database.execute("INSERT INTO device_settings VALUES ('cloud', 'cloud-switch', 'Cloud', NULL)")
                 database.execute("CREATE TABLE controller_names (id TEXT PRIMARY KEY, name TEXT NOT NULL)")
-                database.execute("INSERT INTO controller_names VALUES ('one', 'Nyaraló')")
+                database.execute("INSERT INTO controller_names VALUES ('one', 'Cottage')")
             database.close()
             log_path = Path(temp) / "edge.log"
             edge_log = log_path.open("w", encoding="utf-8")
@@ -433,10 +433,10 @@ class IntegrationTest(unittest.TestCase):
                     http(base + "/api/command", {"target": "one", "device_id": "lamp", "on": True})
                 self.assertEqual(unauthorized_command.exception.code, 401)
                 with self.assertRaises(urllib.error.HTTPError) as unauthorized_controller:
-                    http(base + "/api/controllers/rename", {"id": "one", "name": "Ház"})
+                    http(base + "/api/controllers/rename", {"id": "one", "name": "House"})
                 self.assertEqual(unauthorized_controller.exception.code, 401)
                 with self.assertRaises(urllib.error.HTTPError) as unauthorized_create:
-                    http(base + "/api/controllers/create", {"name": "Új"})
+                    http(base + "/api/controllers/create", {"name": "New"})
                 self.assertEqual(unauthorized_create.exception.code, 401)
                 with self.assertRaises(urllib.error.HTTPError) as unauthorized_delete:
                     http(base + "/api/controllers/delete", {"id": "one"})
@@ -468,8 +468,8 @@ class IntegrationTest(unittest.TestCase):
                 start("edge.py", "--id", "two")
                 wait_for(lambda: all(e["online"] and len(e["devices"]) == 2 for e in state()["edges"]))
                 wait_for(lambda: all("channels" in d for e in state()["edges"] for d in e["devices"]))
-                lamp_id = device("one", "Lámpa")["id"]
-                switch_id = device("two", "Kapcsoló")["id"]
+                lamp_id = device("one", "Lamp")["id"]
+                switch_id = device("two", "Switch")["id"]
                 self.assertRegex(lamp_id, r"^d-[0-9a-f]{12}$")
                 with self.assertRaises(urllib.error.HTTPError) as invalid_controller:
                     http(base + "/api/controllers/rename", {"id": "one", "name": "  "})
@@ -478,21 +478,21 @@ class IntegrationTest(unittest.TestCase):
                     http(base + "/api/controllers/rename", {"id": "one", "name": "x" * 81})
                 self.assertEqual(too_long.exception.code, 400)
                 with self.assertRaises(urllib.error.HTTPError) as unknown_controller:
-                    http(base + "/api/controllers/rename", {"id": "unknown", "name": "Ház"})
+                    http(base + "/api/controllers/rename", {"id": "unknown", "name": "House"})
                 self.assertEqual(unknown_controller.exception.code, 404)
-                for path, body in [("/api/controllers/rename", {"id": "one", "name": "Ház"}),
+                for path, body in [("/api/controllers/rename", {"id": "one", "name": "House"}),
                                    ("/api/controllers/delete", {"id": "one"})]:
                     with self.subTest(path=path), self.assertRaises(urllib.error.HTTPError) as protected:
                         http(base + path, body)
                     self.assertEqual(protected.exception.code, 403)
-                    self.assertIn("rögzített mock", json.load(protected.exception)["error"])
+                    self.assertIn("fixed mock", json.load(protected.exception)["error"])
                 # The devices of a fixed controller are ordinary devices: they can be renamed.
                 http(base + "/api/devices/settings", {"target": "one", "device_id": lamp_id, "name": "Pult"})
                 self.assertEqual(device("one", "Pult")["id"], lamp_id)
                 with self.assertRaises(urllib.error.HTTPError) as missing_device:
                     http(base + "/api/devices/settings", {"target": "one", "device_id": "unknown", "name": "Pult"})
                 self.assertEqual(missing_device.exception.code, 404)
-                self.assertEqual(edge("one")["name"], "Nyaraló")
+                self.assertEqual(edge("one")["name"], "Cottage")
                 self.assertEqual(edge("two")["name"], "two")
                 try:  # the built React app, or (the UI not built, as in the unit-test CI job) a 503 that says so
                     with urllib.request.urlopen(base + "/", timeout=4) as page:
@@ -536,16 +536,16 @@ class IntegrationTest(unittest.TestCase):
                 wait_for(lambda: device("one", "Pult")["on"] is False)
                 response_two = http(base + "/api/command", {"target": "two", "device_id": switch_id, "on": False})
                 wait_for(lambda: next((c for c in state()["commands"] if c["id"] == response_two["id"] and c["status"] == "completed"), None))
-                wait_for(lambda: device("two", "Kapcsoló")["on"] is False)
+                wait_for(lambda: device("two", "Switch")["on"] is False)
                 # The event log: the failed and the good sign-in, the commands with the device's name, no password.
                 logged = http(base + "/api/admin/events")
                 logins = [item for item in logged["events"] if item["action"] == "login"]
                 self.assertEqual([item["ok"] for item in logins][-2:], [True, False], "newest first: the good one, then the wrong one")
                 self.assertEqual(logins[-1]["details"]["reason"], "invalid_credentials")
                 switched = next(item for item in logged["events"] if item["action"] == "command" and item["device_id"] == switch_id)
-                self.assertEqual((switched["device_name"], switched["details"]["on"], switched["kind"]), ("Kapcsoló", False, "device"))
+                self.assertEqual((switched["device_name"], switched["details"]["on"], switched["kind"]), ("Switch", False, "device"))
                 renamed = next(item for item in logged["events"] if item["action"] == "settings")
-                self.assertEqual((renamed["device_id"], renamed["details"]["name"], renamed["target_name"]), (lamp_id, "Pult", "Nyaraló"))
+                self.assertEqual((renamed["device_id"], renamed["details"]["name"], renamed["target_name"]), (lamp_id, "Pult", "Cottage"))
                 self.assertNotIn("test-password", json.dumps(logged))
                 # A TV's own app list: saved by an admin, in the state for every browser, checked.
                 saved = http(base + "/api/devices/apps", {"target": "one", "device_id": lamp_id,
@@ -620,11 +620,11 @@ class IntegrationTest(unittest.TestCase):
                 persisted = state()
                 one = next(e for e in persisted["edges"] if e["id"] == "one")
                 self.assertFalse(one["online"])
-                self.assertEqual(one["name"], "Nyaraló")
+                self.assertEqual(one["name"], "Cottage")
                 self.assertEqual(next(d for d in one["devices"] if d["id"] == lamp_id)["name"], "Pult")
                 database = sqlite3.connect(Path(temp) / "state.sqlite3")
                 try:
-                    self.assertEqual(database.execute("SELECT id, name FROM rooms").fetchall(), [("legacy-room", "Régi helyiség")])
+                    self.assertEqual(database.execute("SELECT id, name FROM rooms").fetchall(), [("legacy-room", "Old room")])
                 finally:
                     database.close()
                 self.assertEqual(next(c for c in persisted["commands"] if c["id"] == pending["id"])["status"], "failed")
@@ -632,12 +632,12 @@ class IntegrationTest(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as invalid_create:
                     http(base + "/api/controllers/create", {"name": " "})
                 self.assertEqual(invalid_create.exception.code, 400)
-                created = http(base + "/api/controllers/create", {"name": "Próba vezérlő"})
+                created = http(base + "/api/controllers/create", {"name": "Trial controller"})
                 new_id = created["id"]
                 self.assertRegex(new_id, r"^sim-[a-f0-9]{32}$")
                 self.assertEqual(set(created), {"id", "name"})
                 new_edge = edge(new_id)
-                self.assertEqual(new_edge["name"], "Próba vezérlő")
+                self.assertEqual(new_edge["name"], "Trial controller")
                 self.assertTrue(new_edge["created_in_ui"])
                 self.assertFalse(new_edge["fixed"])
                 self.assertFalse(new_edge["online"])
@@ -658,16 +658,16 @@ class IntegrationTest(unittest.TestCase):
                             additional_headers={"Authorization": "Bearer " + new_token}, proxy=None)
                 new_process = start("edge.py", "--id", new_id)
                 wait_for(lambda: edge(new_id)["online"] and len(edge(new_id)["devices"]) == 2)
-                http(base + "/api/controllers/rename", {"id": new_id, "name": "Átnevezett vezérlő"})
-                new_lamp = device(new_id, "Lámpa")["id"]
-                http(base + "/api/devices/settings", {"target": new_id, "device_id": new_lamp, "name": "Saját lámpa"})
+                http(base + "/api/controllers/rename", {"id": new_id, "name": "Renamed controller"})
+                new_lamp = device(new_id, "Lamp")["id"]
+                http(base + "/api/devices/settings", {"target": new_id, "device_id": new_lamp, "name": "Own lamp"})
                 with self.assertRaises(urllib.error.HTTPError) as fixed_delete:
                     http(base + "/api/controllers/delete", {"id": "one"})
                 self.assertEqual(fixed_delete.exception.code, 403)
                 # A device of a simulated controller can be removed like any other.
-                new_switch = device(new_id, "Kapcsoló")["id"]
+                new_switch = device(new_id, "Switch")["id"]
                 http(base + "/api/devices/delete", {"target": new_id, "device_id": new_switch})
-                wait_for(lambda: device(new_id, "Kapcsoló") is None)
+                wait_for(lambda: device(new_id, "Switch") is None)
                 new_command = http(base + "/api/command", {"target": new_id, "device_id": new_lamp, "on": True})
                 wait_for(lambda: next((c for c in state()["commands"] if c["id"] == new_command["id"] and c["status"] == "completed"), None))
                 central.terminate()
@@ -677,16 +677,16 @@ class IntegrationTest(unittest.TestCase):
                 http(base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
                 wait_for(lambda: edge(new_id)["online"])
                 after_restart = edge(new_id)
-                self.assertEqual(after_restart["name"], "Átnevezett vezérlő")
-                self.assertEqual([d["name"] for d in after_restart["devices"]], ["Saját lámpa"])
+                self.assertEqual(after_restart["name"], "Renamed controller")
+                self.assertEqual([d["name"] for d in after_restart["devices"]], ["Own lamp"])
                 new_process.terminate()
                 new_process.wait(timeout=5)
                 wait_for(lambda: not edge(new_id)["online"])
-                http(base + "/api/devices/settings", {"target": new_id, "device_id": new_lamp, "name": "Offline lámpa"})
-                self.assertEqual(device(new_id, "Offline lámpa")["id"], new_lamp)
+                http(base + "/api/devices/settings", {"target": new_id, "device_id": new_lamp, "name": "Offline lamp"})
+                self.assertEqual(device(new_id, "Offline lamp")["id"], new_lamp)
                 new_process = start("edge.py", "--id", new_id)
                 wait_for(lambda: edge(new_id)["online"])
-                self.assertEqual([d["name"] for d in edge(new_id)["devices"]], ["Offline lámpa"],
+                self.assertEqual([d["name"] for d in edge(new_id)["devices"]], ["Offline lamp"],
                                  "a removed starting device does not come back")
                 cookie = next(c for c in cookies if c.name == "session")
                 with connect(ws_base + "/browser", origin=base,
@@ -711,7 +711,7 @@ class IntegrationTest(unittest.TestCase):
                     self.assertEqual(database.execute("SELECT COUNT(*) FROM mail_outbox WHERE to_email = 'nobody@example.com'").fetchone()[0], 0)
                 finally:
                     database.close()
-                token = re.search(r"#/uj-jelszo/([A-Za-z0-9_-]+)", body).group(1)
+                token = re.search(r"#/new-password/([A-Za-z0-9_-]+)", body).group(1)
                 with self.assertRaises(urllib.error.HTTPError) as weak:
                     http(base + "/api/password/reset", {"token": token, "password": "short"})
                 self.assertEqual(weak.exception.code, 400)

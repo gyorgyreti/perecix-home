@@ -54,7 +54,7 @@ class DriverTest(unittest.TestCase):
     def setUp(self):
         self.swing = MockSwing()
         self.driver = driver_with(self.swing)
-        self.device = {"id": "d-swing", "address": "0A1B2C3D-4E5F-4061-8273-94A5B6C7D8E9", "name": "Babahinta"}
+        self.device = {"id": "d-swing", "address": "0A1B2C3D-4E5F-4061-8273-94A5B6C7D8E9", "name": "Baby swing"}
 
     def state(self):
         return self.driver.read_state(self.device).channels[0].capabilities[0].state

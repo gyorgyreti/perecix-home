@@ -17,10 +17,10 @@ def stale(root: Path = ROOT) -> str | None:
     builds = [root / name for name in BUILDS]
     missing = [str(path.relative_to(root)) for path in builds if not path.exists()]
     if missing:
-        return "nincs felület-build (%s): npm run build" % ", ".join(missing)
+        return "the UI is not built (%s): npm run build" % ", ".join(missing)
     built = min(path.stat().st_mtime for path in builds)
     newest = max((path for pattern in SOURCES for path in root.glob(pattern) if path.is_file()),
                  key=lambda path: path.stat().st_mtime, default=None)
     if newest is not None and newest.stat().st_mtime > built:
-        return "a felület-build régebbi, mint %s: npm run build" % newest.relative_to(root)
+        return "the UI's build is older than %s: npm run build" % newest.relative_to(root)
     return None

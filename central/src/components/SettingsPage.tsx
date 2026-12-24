@@ -46,7 +46,7 @@ interface SettingsPageProps {
   onRequestAccess: () => void;
 }
 
-/** Account settings (#/beallitasok): profile, password, notification channels and own access requests. */
+/** Account settings (#/settings): profile, password, notification channels and own access requests. */
 export function SettingsPage({ api, account, refreshKey, onBack, onRequestAccess }: SettingsPageProps) {
   const app = useMessages(appMessages);
   const { t } = useAccountText();

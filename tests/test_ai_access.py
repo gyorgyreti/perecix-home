@@ -23,12 +23,12 @@ sys.path.insert(0, str(ROOT))
 
 from tests.test_integration import central_up, port, wait_for, ws_base_of  # noqa: E402
 
-LAMP = {"id": "lamp", "name": "Lámpa", "kind": "lamp", "on": False, "brightness": 50, "online": True,
+LAMP = {"id": "lamp", "name": "Lamp", "kind": "lamp", "on": False, "brightness": 50, "online": True,
         "ip": "192.168.77.12", "key": "very-secret-local-key", "mac": "aa:bb:cc:dd:ee:ff"}
-PLUG = {"id": "plug", "name": "Erkély aljzat", "kind": "switch", "on": False, "online": True, "channels": [
-    {"index": 1, "name": "Erkély aljzat", "capabilities": [{"type": "switch", "device_class": "outlet", "state": {"on": False}}]}]}
-SWING = {"id": "swing", "name": "Babahinta", "kind": "baby_swing", "on": True, "online": True, "channels": [
-    {"index": 1, "name": "Babahinta", "capabilities": [{"type": "swing", "state": {"on": True, "stream": "rtsp://10.0.0.9/x"}}]}]}
+PLUG = {"id": "plug", "name": "Balcony socket", "kind": "switch", "on": False, "online": True, "channels": [
+    {"index": 1, "name": "Balcony socket", "capabilities": [{"type": "switch", "device_class": "outlet", "state": {"on": False}}]}]}
+SWING = {"id": "swing", "name": "Baby swing", "kind": "baby_swing", "on": True, "online": True, "channels": [
+    {"index": 1, "name": "Baby swing", "capabilities": [{"type": "swing", "state": {"on": True, "stream": "rtsp://10.0.0.9/x"}}]}]}
 CAMERA = {"id": "cam", "name": "Kamera", "kind": "camera", "online": True, "channels": [
     {"index": 1, "name": "Kamera", "capabilities": [{"type": "camera", "state": {"on": True}}]}]}
 
@@ -141,7 +141,7 @@ class AiAccessTest(unittest.TestCase):
         status, body = call("/api/v1/devices/one--plug/1/switch", on, ai)
         self.assertEqual((status, body["code"]), (202, "ai_pending"))
         approval = body["approval"]
-        self.assertEqual(approval["summary"]["device"], "Erkély aljzat")
+        self.assertEqual(approval["summary"]["device"], "Balcony socket")
         self.assertEqual(call("/api/ai/approvals/decide", {"id": approval["id"], "approve": True}, ai)[0], 401)
         status, waiting = call("/api/ai/approvals")
         self.assertEqual([item["id"] for item in waiting["pending"]], [approval["id"]])
@@ -179,16 +179,16 @@ class AiAccessTest(unittest.TestCase):
         # Scenes: the strictest step decides.
         def scene(name, actions):
             return call("/api/scenes", {"name": name, "actions": actions})[1]["id"]
-        evening = scene("Esti rutin", [{"type": "device", "target": "one", "device_id": "lamp", "state": {"on": True}},
+        evening = scene("Evening routine", [{"type": "device", "target": "one", "device_id": "lamp", "state": {"on": True}},
                                        {"type": "device", "target": "one", "device_id": "swing", "state": {"on": True}}])
-        lights = scene("Fény", [{"type": "device", "target": "one", "device_id": "lamp", "state": {"on": True}}])
+        lights = scene("Light", [{"type": "device", "target": "one", "device_id": "lamp", "state": {"on": True}}])
         self.assertEqual(call("/api/v1/scenes/%s/run" % evening, {}, ai)[1]["code"], "ai_denied")
         self.assertEqual(call("/api/v1/scenes/%s/run" % lights, {}, ai)[0], 200)
         self.assertEqual(call("/api/v1/scenes", token=ai)[0], 200)
 
         # The assistant with an AI token: the same levels, in words.
-        answer = call("/api/v1/assist", {"text": "kapcsold be a babahintát", "language": "hu"}, ai)[1]
-        self.assertIn("AI nem teheti meg", answer["text"])
+        answer = call("/api/v1/assist", {"text": "turn on the baby swing", "language": "en"}, ai)[1]
+        self.assertIn("an AI may not do this", answer["text"])
 
         # The web UI's own endpoints never take a token: an AI cannot change its levels or stop.
         for path in ("/api/ai/policy", "/api/ai/stop", "/api/account/tokens/create"):

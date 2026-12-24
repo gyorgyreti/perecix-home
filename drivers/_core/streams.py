@@ -1,4 +1,4 @@
-"""The camera stream gateway on a controller (docs: "Kamera – induló funkciókészlet", 3–4. lépcső), pure Python.
+"""The camera stream gateway on a controller (docs/driver-standard.md, the cameras' starting feature set, steps 3–4), pure Python.
 
 Each camera is read once (rtsp.StreamReader) while anyone wants it, and its H.264 goes on as it came (no re-encoding):
 - to live viewers as fragmented MP4 (Media Source Extensions in the browser), each starting at a keyframe;

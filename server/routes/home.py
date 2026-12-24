@@ -125,7 +125,7 @@ def layout(req, app):
             or size not in ("small", "medium", "large", None):
         raise ValueError("Invalid widget layout")
     if target not in app.edge_ids:
-        return req.send(404, {"error": "A vezérlő nem található"})
+        return req.send(404, {"error": "The controller was not found."})
     base, _, channel = device_id.partition("#")
     app.accounts.require(req.user, target, base, "view", int(channel) if channel.isdigit() else None)
     user_id = req.user["id"]

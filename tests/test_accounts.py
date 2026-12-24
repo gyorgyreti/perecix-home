@@ -231,7 +231,7 @@ class AccountsTest(unittest.TestCase):
         [mail] = self.accounts.mailbox(self.admin)
         self.assertEqual((mail["subject"], mail["status"], mail["to_email"]),
                          ("Test notification", "mock", "dev@george-home.local"))
-        self.assertIn("http://127.0.0.1:8765/#/beallitasok", mail["body"])
+        self.assertIn("http://127.0.0.1:8765/#/settings", mail["body"])
         title, body, _ = render_notification("access_requested", {
             "user_name": "Anna", "target": "edge-otthon", "target_name": "Otthon", "device_name": "TV",
             "level": "control", "message": "Kérem"}, "hu")

@@ -84,20 +84,20 @@ class RealDevicesTest(unittest.TestCase):
         self.folder.cleanup()
 
     def add(self, **fields):
-        return self.devices.request({"op": "add", "address": ADDRESS, "name": "Karácsonyfa", **fields})
+        return self.devices.request({"op": "add", "address": ADDRESS, "name": "Christmas tree", **fields})
 
     def test_discovery_lists_what_was_heard_and_keys_from_the_file(self):
         found = ok(self.devices.request({"op": "discover"}))["devices"]
         self.assertEqual([(item["address"], item["visible"], item["key_known"]) for item in found], [(ADDRESS, True, False)])
         imported = ok(self.devices.request({"op": "import_keys", "entries": [
-            {"id": ADDRESS, "key": KEY, "name": "Karácsonyfa", "category": "cz"},
-            {"id": "bf1111111111111111sens", "key": KEY, "name": "Ajtó", "category": "mcs"},
-            {"id": "bf1111111111111111lock", "key": KEY, "name": "Zár", "category": "ms"},
+            {"id": ADDRESS, "key": KEY, "name": "Christmas tree", "category": "cz"},
+            {"id": "bf1111111111111111sens", "key": KEY, "name": "Door", "category": "mcs"},
+            {"id": "bf1111111111111111lock", "key": KEY, "name": "Lock", "category": "ms"},
             {"id": "x", "key": "short"}]}))
         self.assertEqual(imported, {"imported": 3, "skipped": 1, "adopted": 0})
         found = {item["address"]: item for item in ok(self.devices.request({"op": "discover"}))["devices"]}
         self.assertTrue(found[ADDRESS]["key_known"])
-        self.assertEqual(found[ADDRESS]["name"], "Karácsonyfa")
+        self.assertEqual(found[ADDRESS]["name"], "Christmas tree")
         self.assertTrue(found["bf1111111111111111sens"]["supported"])  # a door sensor (TUYA-13)
         self.assertFalse(found["bf1111111111111111lock"]["supported"])  # a lock: not yet
         self.assertIsNone(found["bf1111111111111111sens"]["last_seen"])  # known key, never heard
@@ -109,7 +109,7 @@ class RealDevicesTest(unittest.TestCase):
                    "9": {"code": "countdown_1", "type": "Integer", "values": {"unit": "s", "min": 0, "max": 86400, "scale": 0, "step": 1}},
                    "x": {"code": "bad", "type": "Boolean"}, "38": {"code": "relay status", "type": "Enum"}}
         ok(self.devices.request({"op": "import_keys", "entries": [
-            {"id": ADDRESS, "key": KEY, "name": "Karácsonyfa", "category": "cz", "mapping": mapping},
+            {"id": ADDRESS, "key": KEY, "name": "Christmas tree", "category": "cz", "mapping": mapping},
             {"id": "bf1111111111111111sens", "key": KEY, "category": "mcs", "mapping": "not a map"}]}))
         exported = {entry["id"]: entry for entry in ok(self.devices.request({"op": "export_keys"}))["entries"]}
         self.assertEqual(exported[ADDRESS]["mapping"], {
@@ -151,7 +151,7 @@ class RealDevicesTest(unittest.TestCase):
             calls.append((access_id, region))
             if access_secret != secret:
                 raise tuya.TuyaError("cloud_auth")
-            return [{"id": ADDRESS, "key": KEY, "name": "Karácsonyfa", "category": "cz", "product_name": "Smart Plug +",
+            return [{"id": ADDRESS, "key": KEY, "name": "Christmas tree", "category": "cz", "product_name": "Smart Plug +",
                      "mac": "1c:90:ff:00:00:00", "icon": "https://example.com/x.png"}]
 
         original = tuya.cloud_keys
@@ -171,7 +171,7 @@ class RealDevicesTest(unittest.TestCase):
             tuya.cloud_keys = original
         found = {item["address"]: item for item in ok(self.devices.request({"op": "discover"}))["devices"]}
         self.assertTrue(found[ADDRESS]["key_known"])
-        self.assertEqual(found[ADDRESS]["name"], "Karácsonyfa")
+        self.assertEqual(found[ADDRESS]["name"], "Christmas tree")
         self.devices.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         stored = b"".join(path.read_bytes() for path in Path(self.folder.name).glob("a.sqlite3*"))
         self.assertNotIn(secret.encode(), stored)
@@ -208,11 +208,11 @@ class RealDevicesTest(unittest.TestCase):
         self.assertIn("Close the AENO app", found["setup"], "what to do when adding it (English), from its model line")
         self.assertEqual(found["model"], "AENO RC2S robot vacuum", "its Hungarian comes from strings.hu.json by this")
         # Its key from the Tuya cloud comes with its category ("sd": a robot vacuum): still supported, by its model.
-        ok(self.devices.request({"op": "import_keys", "entries": [{"id": address, "key": KEY, "name": "Porszívó",
+        ok(self.devices.request({"op": "import_keys", "entries": [{"id": address, "key": KEY, "name": "Vacuum",
                                                                    "category": "sd", "product_name": "ABS-L200"}]}))
         found = next(item for item in ok(self.devices.request({"op": "discover"}))["devices"] if item["address"] == address)
         self.assertEqual((found["supported"], found["key_known"], found["kind"]), (True, True, "vacuum"))
-        added = ok(self.devices.request({"op": "add", "address": address, "name": "Porszívó"}))
+        added = ok(self.devices.request({"op": "add", "address": address, "name": "Vacuum"}))
         device_id = added["device"]["id"]
         self.assertEqual(added["record"]["product"], "v0pgfrtfjohuyd4a", "its product key: its data points come from it")
         self.assertIn(device_id, self.devices.tuya_models)
@@ -236,7 +236,7 @@ class RealDevicesTest(unittest.TestCase):
         vacuum = MockTuyaDevice.for_record({"product": "v0pgfrtfjohuyd4a", "address": address})
         PLUGS[address] = {"key": KEY, "on": False, "reachable": True, "vacuum": vacuum}
         self.devices._seen(address, "192.168.0.89", "3.3", "v0pgfrtfjohuyd4a")
-        device_id = ok(self.devices.request({"op": "add", "address": address, "name": "Porszívó", "key": KEY}))["device"]["id"]
+        device_id = ok(self.devices.request({"op": "add", "address": address, "name": "Vacuum", "key": KEY}))["device"]["id"]
         driver = self.devices.host.driver("tuya")
         real_read, old_model = driver.read_state, None
         self.devices._refresh_model(device_id)
@@ -274,7 +274,7 @@ class RealDevicesTest(unittest.TestCase):
         PLUGS[address] = {"key": KEY, "on": False, "reachable": True,
                           "vacuum": MockTuyaDevice.for_record({"product": "v0pgfrtfjohuyd4a", "address": address})}
         self.devices._seen(address, "192.168.0.90", "3.3", "v0pgfrtfjohuyd4a")
-        device_id = ok(self.devices.request({"op": "add", "address": address, "name": "Porszívó", "key": KEY}))["device"]["id"]
+        device_id = ok(self.devices.request({"op": "add", "address": address, "name": "Vacuum", "key": KEY}))["device"]["id"]
         driver = self.devices.host.driver("tuya")
         answers, records = [], []
         real_execute = driver.execute
@@ -295,7 +295,7 @@ class RealDevicesTest(unittest.TestCase):
         after = [record for record in records if "battery_nominal_voltage" in record]
         self.assertTrue(after, "the remembered value reaches the driver")
         self.assertEqual(after[-1]["battery_nominal_voltage"], 51.2)
-        self.assertEqual(after[-1]["name"], "Porszívó", "never over the record's own fields")
+        self.assertEqual(after[-1]["name"], "Vacuum", "never over the record's own fields")
         for name in ("Bad-Name", "long", "listed"):
             self.assertNotIn(name, after[-1])
         restarted = controller(self.folder.name, "a")
@@ -329,12 +329,12 @@ class RealDevicesTest(unittest.TestCase):
                 cloud["set"].append((device_id, dp, value))
 
             def scenes(self, device_ids):
-                return [{"id": "s1", "name": "Filmezés", "home": "h1"}] if door in device_ids else []
+                return [{"id": "s1", "name": "Film night", "home": "h1"}] if door in device_ids else []
 
             def run_scene(self, home, scene_id):
                 cloud["ran"].append((home, scene_id))
 
-        fetched = [{"id": door, "key": KEY, "name": "Ajtó", "category": "mcs", "product_name": "Door sensor"}]
+        fetched = [{"id": door, "key": KEY, "name": "Door", "category": "mcs", "product_name": "Door sensor"}]
         originals = (tuya.CloudLink, tuya.cloud_keys)
         tuya.CloudLink, tuya.cloud_keys = FakeCloud, lambda access_id, secret, region: fetched
         try:
@@ -342,7 +342,7 @@ class RealDevicesTest(unittest.TestCase):
             first = ok(self.devices.request({"op": "cloud_keys", **credentials}))
             self.assertNotIn("kept", first, "not kept unless ticked: the secret is used once")
             self.assertNotIn("cloud_kept", ok(self.devices.request({"op": "discover"})))
-            self.assertEqual(self.devices.request({"op": "add", "address": door, "name": "Ajtó"})["error"], "not_visible")
+            self.assertEqual(self.devices.request({"op": "add", "address": door, "name": "Door"})["error"], "not_visible")
             kept = ok(self.devices.request({"op": "cloud_keys", **credentials, "keep": True}))
             self.assertTrue(kept["kept"])
             self.assertEqual(cloud["account"]["secret"], credentials["access_secret"])
@@ -352,7 +352,7 @@ class RealDevicesTest(unittest.TestCase):
             found = {item["address"]: item for item in listed["devices"]}
             self.assertTrue(found[door]["cloud"] and found[door]["supported"])
             self.assertTrue(found[real_devices.SCENES_ADDRESS]["scenes"])
-            added = ok(self.devices.request({"op": "add", "address": door, "name": "Ajtó"}))
+            added = ok(self.devices.request({"op": "add", "address": door, "name": "Door"}))
             device_id = added["device"]["id"]
             self.devices._refresh_model(device_id)
             state = self.devices.state[device_id]
@@ -367,7 +367,7 @@ class RealDevicesTest(unittest.TestCase):
             scenes_id = scenes["device"]["id"]
             self.devices._refresh_model(scenes_id)
             button = self.devices.state[scenes_id]["channels"][0]["capabilities"][0]
-            self.assertEqual((button["type"], button["options"]["label"]), ("button", "Filmezés"))
+            self.assertEqual((button["type"], button["options"]["label"]), ("button", "Film night"))
             self.devices.execute({"id": "c1", "device_id": scenes_id, "expires_at": time.time() + 10, "action": "capability",
                                   "params": {"channel": 1, "capability": "button", "instance": button["instance"],
                                              "action": "press", "args": {}}})
@@ -669,7 +669,7 @@ class HandoverTest(unittest.TestCase):
         """)
         automations = Automations.__new__(Automations)
         automations.db, automations.lock = self.db, self.lock
-        users = type("Users", (), {"users": staticmethod(lambda: [{"id": "u1", "name": "Anna"}, {"id": "u2", "name": "Béla"}])})
+        users = type("Users", (), {"users": staticmethod(lambda: [{"id": "u1", "name": "Anna"}, {"id": "u2", "name": "Bela"}])})
         key = Fernet(Fernet.generate_key())
         self.directory = DeviceDirectory(self.db, self.lock, self.ask, automations, users, lambda: None, lambda: key,
                                          lambda: {name: {"name": name.upper(), "online": up} for name, up in self.online.items()},
@@ -689,7 +689,7 @@ class HandoverTest(unittest.TestCase):
         return self.controllers[target].request(message), None
 
     def add_on_a(self):
-        added = self.directory.add("a", {"address": ADDRESS, "name": "Karácsonyfa", "key": KEY})
+        added = self.directory.add("a", {"address": ADDRESS, "name": "Christmas tree", "key": KEY})
         device_id = added["device"]["id"]
         with self.db:
             self.db.execute("INSERT INTO device_settings VALUES ('a', ?, 'Fa', NULL)", (device_id,))
@@ -722,7 +722,7 @@ class HandoverTest(unittest.TestCase):
         preview = self.directory.preview("a", device_id)
         self.assertEqual([(item["target"], item["eligible"]) for item in preview["candidates"]], [("b", True)])
         self.assertEqual((preview["scenes"], preview["automations"], preview["controller_rules"]), (["Este"], ["Fa este"], ["A offline"]))
-        self.assertEqual((preview["device_access"], preview["controller_access"]), (["Anna"], ["Béla"]))
+        self.assertEqual((preview["device_access"], preview["controller_access"]), (["Anna"], ["Bela"]))
         self.online["b"] = False
         self.assertEqual(self.directory.preview("a", device_id)["candidates"][0]["reason"], "offline")
 
@@ -732,7 +732,7 @@ class HandoverTest(unittest.TestCase):
         self.assertEqual(self.directory.owner(device_id), "b")
         self.assertTrue(self.controllers["b"].owns(device_id))
         self.assertEqual(self.references(device_id), {
-            "device_settings": ["b"], "user_widget_layout": ["b"], "camera_layout": ["b"], "user_camera_layout": ["b"], "grants": ["b", "b"],  # Béla's kept as device access
+            "device_settings": ["b"], "user_widget_layout": ["b"], "camera_layout": ["b"], "user_camera_layout": ["b"], "grants": ["b", "b"],  # Bela's kept as device access
             "commands": ["b"], "scenes": True, "automations": True})
         # The old controller still reports it until it is told: the central ignores it and finishes the move.
         kept = self.directory.reconcile("a", self.controllers["a"].snapshot())
@@ -787,13 +787,13 @@ class HandoverTest(unittest.TestCase):
 
     def test_the_homes_key_store_lets_another_controller_connect_it(self):
         # Controller a got the key (e.g. from the cloud); b has never seen it.
-        self.directory.import_keys("a", [{"id": ADDRESS, "key": KEY, "name": "Karácsonyfa", "category": "cz"}])
+        self.directory.import_keys("a", [{"id": ADDRESS, "key": KEY, "name": "Christmas tree", "category": "cz"}])
         seen_by_b = {item["address"]: item for item in self.directory.discover("b")["devices"]}[ADDRESS]
         self.assertTrue(seen_by_b["key_known"])
-        self.assertEqual(seen_by_b["name"], "Karácsonyfa")
+        self.assertEqual(seen_by_b["name"], "Christmas tree")
         self.assertNotIn("managed_by", seen_by_b)
         # a connects it: b now sees who manages it, to hand it over rather than connect it again.
-        device_id = self.directory.add("a", {"address": ADDRESS, "name": "Karácsonyfa"})["device"]["id"]
+        device_id = self.directory.add("a", {"address": ADDRESS, "name": "Christmas tree"})["device"]["id"]
         seen_by_b = {item["address"]: item for item in self.directory.discover("b")["devices"]}[ADDRESS]
         self.assertEqual(seen_by_b["managed_by"], {"target": "a", "name": "A", "device_id": device_id})
         # The browser never gets a key.
@@ -805,10 +805,10 @@ class HandoverTest(unittest.TestCase):
         PLUGS[address] = {"key": KEY, "on": False, "reachable": True,
                           "vacuum": MockTuyaDevice.for_record({"product": "v0pgfrtfjohuyd4a", "address": address})}
         self.controllers["b"]._seen(address, "192.168.0.88", "3.3", "v0pgfrtfjohuyd4a")
-        self.directory.import_keys("a", [{"id": address, "key": KEY, "name": "Porszívó", "category": "sd"}])
+        self.directory.import_keys("a", [{"id": address, "key": KEY, "name": "Vacuum", "category": "sd"}])
         seen_by_b = {item["address"]: item for item in self.directory.discover("b")["devices"]}[address]
         self.assertEqual((seen_by_b["key_known"], seen_by_b["supported"], seen_by_b["kind"]), (True, True, "vacuum"))
-        added = self.directory.add("b", {"address": address, "name": "Porszívó"})
+        added = self.directory.add("b", {"address": address, "name": "Vacuum"})
         self.assertTrue(self.controllers["b"].owns(added["device"]["id"]))
 
     def test_keys_fetched_on_one_controller_reach_the_device_paired_again_on_another(self):

@@ -20,14 +20,14 @@ async def main():
                     raise SystemExit("%s: %s %s" % (path, answer.status, await answer.text()))
                 return await answer.json()
         code = (await post("/api/onboarding/users", {"json": {
-            "client_id": URL + "/", "name": "Minta", "username": "minta", "password": secrets.token_urlsafe(12), "language": "hu"}}))["auth_code"]
+            "client_id": URL + "/", "name": "Sample", "username": "sample", "password": secrets.token_urlsafe(12), "language": "hu"}}))["auth_code"]
         token = (await post("/auth/token", {"data": {"grant_type": "authorization_code", "code": code, "client_id": URL + "/"}}))["access_token"]
         async with session.ws_connect(URL + "/api/websocket") as socket:
             await socket.receive_json()
             await socket.send_json({"type": "auth", "access_token": token})
             await socket.receive_json()
             number = 0
-            for name, password in (("open", None), ("protected", "minta-kulcs")):
+            for name, password in (("open", None), ("protected", "sample-key")):
                 before = set(glob.glob("/config/backups/*.tar"))
                 number += 1
                 await socket.send_json({"id": number, "type": "backup/generate", "agent_ids": ["backup.local"], "name": name,

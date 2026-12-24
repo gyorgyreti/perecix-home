@@ -35,6 +35,24 @@ CONFIRM = re.compile(r"\bh[eé]j?[\s,.!?-]*" + WORD, re.I)
 NAME = re.compile(r"^.*?" + WORD + r"[\s,.!?:;-]*", re.I)
 ANY_NAME = re.compile(r"^.*?\bh[eé]j?[\s,.!?-]+\w+[\s,.!?:;-]*", re.I)
 
+# What the central says itself, in the language the voice speaks (Hungarian for now: the wake word and Whisper are too).
+LANGUAGE = "hu"
+SPOKEN = {
+    "en": {"no_admin": "There is no admin I could answer for.",
+           "no_answer": "I cannot answer this right now.",
+           "no_satellite_user": "This voice satellite has no user.",
+           "sample": "Hi, I am %s. This is how I will answer."},
+    "hu": {"no_admin": "Nincs admin, akinek a nevében válaszolhatnék.",
+           "no_answer": "Ezt most nem tudom megválaszolni.",
+           "no_satellite_user": "Ennek a hangszatellitnek nincs felhasználója.",
+           "sample": "Szia, %s vagyok. Így fogok válaszolni."},
+}
+
+
+def spoken(key, language=LANGUAGE):
+    """One of the central's own sentences, to be said aloud."""
+    return SPOKEN[language][key]
+
 
 class Unsupported(Exception):
     """No microphone this way on this machine."""

@@ -450,25 +450,25 @@ if __name__ == "__main__":
     sys.exit(main())
 '''
 
-NOTES = '''# $name – összevető jegyzet
+NOTES = '''# $name – comparison notes
 
-A Perecix Home fejlesztőfelületén készült váz. A bekötés a saját mock-ján már fut, a valódi protokoll
-(`protocol.py`, `connection.py`) még hiányzik.
+A skeleton made with the Perecix Home contributor tool. The driver runs on its own mock already; the real protocol
+(`protocol.py`, `connection.py`) is still missing.
 
-## Források
+## Sources
 
-1. **Gyártó:** a gyártó leírása a protokollról (hol érhető el, milyen verzió).
-2. **Mások megoldása:** hogyan kötik be ugyanezt más projektek (Home Assistant, openHAB, Zigbee2MQTT, Z-Wave JS,
-   ESPHome). Csak ötletnek és protokoll-ismeretnek; kódot nem veszünk át, és nem függünk tőlük.
-3. **Hibajegyek:** milyen hibákba futottak mások ezzel az eszközzel.
+1. **The maker:** the maker's description of the protocol (where it is, which version).
+2. **How others solve it:** how other projects connect the same device (Home Assistant, openHAB, Zigbee2MQTT,
+   Z-Wave JS, ESPHome). For ideas and protocol knowledge only; no code is taken over and nothing depends on them.
+3. **Issues:** what others ran into with this device.
 
-## Furcsaságok
+## Quirks
 
-- (Firmware-eltérések, lassú válasz, nem jelentett állapot. Ami modellhez köthető, az a `models.json`
-  `quirks` listájába kerül.)
+- (Firmware differences, slow answers, a state not reported. What belongs to a model goes into the `quirks` list of
+  `models.json`.)
 
-## Nyitott kérdések
+## Open questions
 
-- **A valódi kapcsolat:** a `connection.py` még nem beszél az eszközzel ($transport).
-- **Felfedezés:** a `manifest.json` `discovery` listája üres; ha az eszköz bejelenti magát (mDNS, BLE, UDP), ide kerül.
+- **The real link:** `connection.py` does not talk to the device yet ($transport).
+- **Discovery:** the `discovery` list of `manifest.json` is empty; if the device announces itself (mDNS, BLE, UDP), it goes here.
 '''

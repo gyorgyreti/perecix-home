@@ -36,7 +36,7 @@ function signalQuality(dbm: number, t: T) {
   return dbm >= -60 ? t('signalExcellent') : dbm >= -75 ? t('signalGood') : t('signalWeak');
 }
 
-/** Progress or result of a maintenance action, e.g. "Párosítás · Eszköz keresése (2/4)". */
+/** Progress or result of a maintenance action, e.g. "Pairing · Looking for the device (2/4)". */
 export function JobStatus({ job }: { job: DeviceJob }) {
   const t = useMessages(settingsMessages);
   const tr = t as (key: string, vars?: Record<string, string | number>) => string;

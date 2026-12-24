@@ -94,7 +94,7 @@ function LiveDriver({ id }: { id: string }) {
   } catch { /* the playground names the broken file */ }
   try {
     const label = JSON.parse(files['strings.hu.json']).name;
-    if (label) kind = { hu: label, en: label };
+    if (label) kind = { hu: label, en: JSON.parse(files['manifest.json']).name ?? id };
   } catch { /* optional */ }
   return (
     <Stack gap={2}>

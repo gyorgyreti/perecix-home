@@ -43,15 +43,15 @@ def migrate(config_path):
     if (set(ids) != set(tokens) or (not already_migrated and
             any(ids.count(old) != 1 or old not in tokens or new in ids or new in tokens
                 for old, new in RENAMES.items()))):
-        raise ValueError("A konfiguráció és a tokenek nem a várt régi állapotban vannak; nem módosítottam őket.")
+        raise ValueError("The configuration and the tokens are not in the expected old state; nothing was changed.")
 
     database_path = (config_path.parent / config["database_file"]).resolve()
     state_dir = (config_path.parent / config.get("mock_state_dir", "mock-state")).resolve()
     pairs = [(state_path(state_dir, old), state_path(state_dir, new)) for old, new in RENAMES.items()]
     if not already_migrated and any(new.exists() for _, new in pairs):
-        raise ValueError("Már létezik új nevű állapotfájl; az ütközést előbb rendezni kell.")
+        raise ValueError("A state file with the new name exists already; settle the conflict first.")
     if len({config_path, secrets_path.resolve(), database_path, *(path for pair in pairs for path in pair)}) != 7:
-        raise ValueError("A konfigurált fájlok útvonalai ütköznek.")
+        raise ValueError("The configured files' paths collide.")
 
     tables = (("edges", "id"), ("controller_names", "id"),
               ("device_settings", "target"), ("commands", "edge_id"),
@@ -67,7 +67,7 @@ def migrate(config_path):
             try:
                 listener.bind(("127.0.0.1", int(port)))
             except OSError as error:
-                raise RuntimeError("Állítsd le az összes Perecix Home folyamatot a migráció előtt.") from error
+                raise RuntimeError("Stop every Perecix Home process before the migration.") from error
 
         for path in [database_path] + [old for old, _ in pairs]:
             if path.exists():
@@ -84,15 +84,15 @@ def migrate(config_path):
             if any(old.exists() for old, _ in pairs) or (db and any(
                     db.execute("SELECT 1 FROM %s WHERE %s = ? LIMIT 1" % (table, column), (old,)).fetchone()
                     for table, column in tables if table in available for old in RENAMES)):
-                raise ValueError("A migráció hiányos; a biztonsági mentésből kell helyreállítani.")
-            print("A migráció már megtörtént.")
+                raise ValueError("The migration is incomplete; restore from the backup.")
+            print("The migration has been done already.")
             return
         if db:
             for table, column in tables:
                 if table in available:
                     for new in RENAMES.values():
                         if db.execute("SELECT 1 FROM %s WHERE %s = ? LIMIT 1" % (table, column), (new,)).fetchone():
-                            raise ValueError("Az új azonosító már szerepel az adatbázisban; migráció nem történt.")
+                            raise ValueError("The new id is in the database already; nothing was migrated.")
 
         backup_dir.mkdir(mode=0o700)
         shutil.copy2(config_path, backup_dir / "config.json")
@@ -120,7 +120,7 @@ def migrate(config_path):
                     locked[old].rollback()
                     locked[old].close()
                     if any(Path(str(old) + suffix).exists() for suffix in ("-wal", "-shm")):
-                        raise RuntimeError("Az egyik edge állapotfájljához WAL tartozik; állítsd le az edge-et.")
+                        raise RuntimeError("One edge's state file has a WAL; stop that edge.")
                     old.rename(new)
                     moved.append((old, new))
             config["edge_ids"] = [RENAMES.get(edge_id, edge_id) for edge_id in ids]
@@ -137,7 +137,7 @@ def migrate(config_path):
             for old, new in reversed(moved):
                 new.rename(old)
             raise
-    print("Migráció kész. Biztonsági mentés: %s" % backup_dir)
+    print("Migration done. Backup: %s" % backup_dir)
 
 
 if __name__ == "__main__":
@@ -147,4 +147,4 @@ if __name__ == "__main__":
     try:
         migrate(Path(args.config))
     except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError) as error:
-        raise SystemExit("A migráció nem sikerült: %s" % error)
+        raise SystemExit("The migration failed: %s" % error)

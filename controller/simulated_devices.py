@@ -39,7 +39,7 @@ MAX_PLACED = 20  # simulated devices waiting on the simulated network at once (p
 AUTO_STEPS = {"choose_channels": {"channel_names": {}}}  # pairing steps answered for the user (as for a real device)
 # Every simulated device can lose its power and get it back (it is unreachable meanwhile).
 # The drivers whose devices are reached by an IP address (not Bluetooth): a simulated one has a simulated address
-# (198.51.100.0/24, documentation only) and can get a new one from the "router" (Szimuláció): it is unreachable then
+# (198.51.100.0/24, documentation only) and can get a new one from the "router" (Simulation): it is unreachable then
 # until the controller hears it at its new address and follows it there (as a real one, by its MAC / id).
 IP_DRIVERS = ("tuya", "shelly", "gree", "hue", "androidtv", "cast", "ecowitt")
 NEW_IP = {"id": "new_ip", "label": {"hu": "Új IP-címet kap a routertől", "en": "Gets a new IP address from the router"}}
@@ -66,15 +66,15 @@ def seed_for(edge_id):
     [{driver, model, name, since}] (`since`: the SEED_VERSION that added it; 1 when not given)."""
     spec = lambda kind, name, **extra: {"driver": kind[0], "model": kind[1], "name": name, **extra}
     if edge_id == BIG_HOME_ID:
-        return [spec(LAMP, name) for name in ("Nappali lámpa", "Konyha lámpa", "Étkező lámpa", "Előszoba lámpa",
-                                              "Hálószoba lámpa", "Fürdő lámpa")] + \
-               [spec(PLUG, name) for name in ("Kerti világítás", "Garázs kapcsoló", "Ventilátor")]
-    devices = [spec(LAMP, "Lámpa"), spec(PLUG, "Kapcsoló")]
+        return [spec(LAMP, name) for name in ("Living room lamp", "Kitchen lamp", "Dining room lamp", "Hall lamp",
+                                              "Bedroom lamp", "Bathroom lamp")] + \
+               [spec(PLUG, name) for name in ("Garden lights", "Garage switch", "Fan")]
+    devices = [spec(LAMP, "Lamp"), spec(PLUG, "Switch")]
     if edge_id == "edge-otthon":
-        devices += [spec(TV, "Nappali TV"), spec(WEATHER, "Időjárás-állomás", since=2),
-                    spec(SPEAKER, "Nappali hangszóró", since=3), spec(HUE, "Hue Bridge", since=4),
-                    spec(GREE, "Nappali klíma", since=5), spec(SWING, "Babahinta", since=6),
-                    spec(BUTTONS, "Bejárati gombok", since=7)]
+        devices += [spec(TV, "Living room TV"), spec(WEATHER, "Weather station", since=2),
+                    spec(SPEAKER, "Living room speaker", since=3), spec(HUE, "Hue Bridge", since=4),
+                    spec(GREE, "Living room AC", since=5), spec(SWING, "Baby swing", since=6),
+                    spec(BUTTONS, "Entrance buttons", since=7)]
     return devices
 
 
@@ -191,7 +191,7 @@ class Simulator:
         self.mocks = {}    # simulated address -> the driver's simulated device (its MockDevice)
         self.records = {}  # simulated address -> the record its device was made for
         self.flaky = set()  # simulated addresses whose link comes and goes
-        self.cut = set()    # simulated addresses whose power was cut ("Áramtalanítás")
+        self.cut = set()    # simulated addresses whose power was cut ("Cut its power")
         # The simulated network: devices placed there by an admin, waiting to be found and paired (not added yet).
         self.placed = {}    # simulated address -> {"driver", "model", "product", "extra", "placed_at"}
         self.servers = {}   # simulated address -> the local Tuya server of a plug that speaks a protocol version
@@ -343,7 +343,7 @@ class Simulator:
             self.records[address] = record
         device = self._device(driver_id, address, record)
         if driver_id == "hue":
-            device.link_pressed = False  # its button is to be pressed (Szimuláció) before it lets the controller in
+            device.link_pressed = False  # its button is to be pressed (Simulation) before it lets the controller in
         if driver_id == "androidtv":
             device.trusts, device.code = False, secrets.token_hex(3).upper()  # not paired: it shows a code
         with self.lock:
@@ -453,7 +453,7 @@ class Simulator:
         with self.lock:
             self.placed.pop(address, None)
 
-    # ---- what a person does at a simulated device ("Szimuláció") ----------------------------------------
+    # ---- what a person does at a simulated device ("Simulation") ----------------------------------------
 
     def simulations(self, address):
         """The "physical" events of a simulated device: its mock's own, and its power."""

@@ -13,8 +13,8 @@ const meta = {
       created_in_ui: false,
       online: true,
       devices: [
-        { id: 'lamp', name: 'Olvasólámpa', kind: 'lamp', on: true },
-        { id: 'switch', name: 'Fali kapcsoló', kind: 'switch', on: false },
+        { id: 'lamp', name: 'Reading lamp', kind: 'lamp', on: true },
+        { id: 'switch', name: 'Wall switch', kind: 'switch', on: false },
       ],
     },
     renderDevice: device => <Chip key={device.id} label={device.kind === 'weather_station' ? device.name
@@ -32,11 +32,11 @@ export const OfflineWithLastKnownData: Story = {
   args: {
     controller: {
       id: 'edge-nyaralo',
-      name: 'Nyaraló (mock)',
+      name: 'Holiday home (mock)',
       fixed: true,
       created_in_ui: false,
       online: false,
-      devices: [{ id: 'lamp', name: 'Kerti fény', kind: 'lamp', on: true }],
+      devices: [{ id: 'lamp', name: 'Garden light', kind: 'lamp', on: true }],
     },
   },
 };

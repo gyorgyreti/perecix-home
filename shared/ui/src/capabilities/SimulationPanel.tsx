@@ -1,5 +1,5 @@
 /**
- * A simulated device's "Szimuláció" (full view, admins): what a person could do at the real device itself – a
+ * A simulated device's "Simulation" (full view, admins): what a person could do at the real device itself – a
  * button pressed on it, a wall switch flipped, its power cut. The driver's mock does it and tells it as the real
  * device would; the driver hears or reads it, so the push, the events and the automations run as for a real one.
  */

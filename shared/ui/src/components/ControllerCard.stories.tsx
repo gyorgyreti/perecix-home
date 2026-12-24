@@ -9,7 +9,7 @@ const meta = {
     title: 'Otthon (mock)',
     controllerId: 'edge-otthon',
     online: true,
-    children: <Chip label="Szimulált eszköz" />,
+    children: <Chip label="Simulated device" />,
     onRename: () => undefined,
     onDelete: () => undefined,
   },

@@ -16,19 +16,19 @@ from server import ai_guard, ai_policy  # noqa: E402
 from server.api_tokens import ApiTokens  # noqa: E402
 
 
-def channel_device(device_id, capabilities, name="Eszköz", **extra):
+def channel_device(device_id, capabilities, name="Device", **extra):
     return {"id": device_id, "name": name, "driver": "x", "online": True,
             "channels": [{"index": 1, "name": name, "capabilities": capabilities}], **extra}
 
 
-LAMP = channel_device("d-lamp", [{"type": "light", "state": {"on": False}}], "Lámpa")
-PLUG = channel_device("d-plug", [{"type": "switch", "device_class": "outlet", "state": {"on": False}}], "Aljzat")
-SWING = channel_device("d-swing", [{"type": "swing", "state": {"on": True}}], "Babahinta")
+LAMP = channel_device("d-lamp", [{"type": "light", "state": {"on": False}}], "Lamp")
+PLUG = channel_device("d-plug", [{"type": "switch", "device_class": "outlet", "state": {"on": False}}], "Socket")
+SWING = channel_device("d-swing", [{"type": "swing", "state": {"on": True}}], "Baby swing")
 VALVE = channel_device("d-valve", [{"type": "binary", "options": {"label": "Valve open", "access": ["read", "write"],
                                                                    "ai": {"write": "deny", "off": "allow", "reason": "safety"}},
-                                    "state": {"value": True}}], "Gázszelep")
-CAMERA = channel_device("d-cam", [{"type": "camera", "state": {"on": True}}], "Kamera")
-GATE = channel_device("d-gate", [{"type": "cover", "device_class": "gate", "state": {"position": 0}}], "Kapu")
+                                    "state": {"value": True}}], "Gas valve")
+CAMERA = channel_device("d-cam", [{"type": "camera", "state": {"on": True}}], "Camera")
+GATE = channel_device("d-gate", [{"type": "cover", "device_class": "gate", "state": {"position": 0}}], "Gate")
 
 
 def command(capability, **body):
@@ -99,7 +99,7 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(self.level(LAMP, {"action": "nonsense"}), "deny")  # what it cannot read: denied
 
     def test_today_s_commands_too(self):
-        lamp = {"id": "d-old", "name": "Régi lámpa", "kind": "lamp", "on": False, "brightness": 50, "online": True}
+        lamp = {"id": "d-old", "name": "Old lamp", "kind": "lamp", "on": False, "brightness": 50, "online": True}
         self.assertEqual(self.level(lamp, {"on": True}), "allow")
         self.assertEqual(self.level(lamp, {"brightness": 30}), "allow")
 
@@ -166,7 +166,7 @@ class GuardTest(unittest.TestCase):
         self.assertFalse(self.guard.within_limit("t-1", "yet-another"))  # the whole token
 
     def test_approvals(self):
-        made = [self.guard.request("u-1", self.token, "command", "e", "d-plug", {"on": True}, {"device": "Aljzat"})
+        made = [self.guard.request("u-1", self.token, "command", "e", "d-plug", {"on": True}, {"device": "Socket"})
                 for _ in range(ai_guard.MAX_PENDING)]
         with self.assertRaises(OverflowError):
             self.guard.request("u-1", self.token, "command", "e", "d-plug", {"on": True}, {})
@@ -206,13 +206,13 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(ai_guard.steps_level(self.policy, evening, devices), "deny")
         stop_swing = [{"type": "device", "target": "e", "device_id": "d-swing", "state": {"on": False}}]
         self.assertEqual(ai_guard.steps_level(self.policy, stop_swing, devices), "allow")
-        scenes = {"s-evening": {"id": "s-evening", "name": "Esti rutin", "actions": evening}}
+        scenes = {"s-evening": {"id": "s-evening", "name": "Evening routine", "actions": evening}}
         nested = [{"type": "scene", "scene_id": "s-evening"}]
         self.assertEqual(ai_guard.steps_level(self.policy, nested, devices, scenes), "deny")
         self.assertEqual(ai_guard.steps_level(self.policy, [{"type": "setting", "target": "e", "device_id": "d-lamp"}],
                                               devices), "confirm")
-        tagged = {("e", "d-swing"): dict(SWING, channels=[dict(SWING["channels"][0], tags=["Gyerekszoba"])])}
-        self.assertEqual(ai_guard.steps_level(self.policy, [{"type": "tag", "tag": "gyerekszoba", "state": {"on": True}}],
+        tagged = {("e", "d-swing"): dict(SWING, channels=[dict(SWING["channels"][0], tags=["Children's room"])])}
+        self.assertEqual(ai_guard.steps_level(self.policy, [{"type": "tag", "tag": "children's room", "state": {"on": True}}],
                                               tagged), "deny")
 
 

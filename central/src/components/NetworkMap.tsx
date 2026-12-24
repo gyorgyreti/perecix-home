@@ -372,7 +372,7 @@ export default function NetworkMap({ groups, definitionOf, statusOf, onOpenDevic
             <Box key={group.target} component="ul" aria-label={group.name} sx={{ listStyle: 'none', m: 0, p: 0 }}>
               <li>
                 {(() => {
-                  // The central's own controller: larger, filled, with the "Központ" role under its name.
+                  // The central's own controller: larger, filled, with the "Central" role under its name.
                   const isHub = group === hubGroup;
                   const size = isHub ? SIZE.central : SIZE.controller;
                   const online = group.controller.online;

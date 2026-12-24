@@ -21,14 +21,14 @@ from drivers.cast import protocol
 from drivers.cast.connection import CastConnection
 
 PLAYLIST = (
-    {"title": "Esti jazz", "artist": "Demo rádió", "album": "Hangolódás", "duration": 214.0},
-    {"title": "Reggeli kávé", "artist": "Demo zenekar", "album": "Napindító", "duration": 187.0},
-    {"title": "Hosszú út", "artist": "Demo kvartett", "album": "Úton", "duration": 256.0},
+    {"title": "Evening jazz", "artist": "Demo radio", "album": "Tuning in", "duration": 214.0},
+    {"title": "Morning coffee", "artist": "Demo band", "album": "Day starter", "duration": 187.0},
+    {"title": "Long road", "artist": "Demo quartet", "album": "On the road", "duration": 256.0},
 )
 SUPPORTED_ALL = 1 | 2 | 4 | 8 | 64 | 128
-GROUP_MEMBERS = (("Nappali", 40), ("Konyha", 25), ("Hálószoba", 20))
+GROUP_MEMBERS = (("Living room", 40), ("Kitchen", 25), ("Bedroom", 20))
 # The simulated speakers on a controller by their Cast id: the first three take the ids of a simulated group's
-# members (Nappali, Konyha, Hálószoba), so a group playing is seen on them too (CAST-18).
+# members (Living room, Kitchen, Bedroom), so a group playing is seen on them too (CAST-18).
 SPEAKERS = weakref.WeakValueDictionary()
 LOCK = threading.Lock()
 

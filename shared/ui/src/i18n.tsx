@@ -62,6 +62,11 @@ export function useMessages<K extends string>(messages: Messages<K>): Translate<
     interpolate(messages[language][key] ?? messages.hu[key] ?? key, vars), [language, messages]);
 }
 
+/** A text in the language's own quotation marks: a user's own words inside a sentence. */
+export function quoted(text: string, language: string): string {
+  return language === 'hu' ? `„${text}”` : `“${text}”`;
+}
+
 export function useLocalized() {
   const { language } = useI18n();
   return useCallback((text: Localized) => text[language] ?? text.hu, [language]);

@@ -50,7 +50,7 @@ class MockShellyDevice(MockDevice):
             self.device_info["auth_domain"] = self.device_info["id"]
             self.shelly["auth"] = True
         # A battery device answers only while it is awake: for a while after it is made (as after its button is
-        # pressed to add it) and when it wakes up (Szimuláció).
+        # pressed to add it) and when it wakes up (Simulation).
         self.awake_until = time.time() + 120
         self.clients = []      # a Range Extender's clients (WiFi.ListAPClients)
         self.outbound = None   # where it was told to connect when it wakes up (Ws.SetConfig)
@@ -117,7 +117,7 @@ class MockShellyDevice(MockDevice):
         """Someone pressed a push button on the device: it tells it (NotifyEvent)."""
         self.report({"events": [("input:%d" % input_id, event, time.time())]})
 
-    # ---- what a person does at the device (simulated devices' "Szimuláció") ----------------------------
+    # ---- what a person does at the device (simulated devices' "Simulation") ----------------------------
 
     PRESSES = (("single_push", "rövid nyomás", "short press"), ("double_push", "dupla nyomás", "double press"),
                ("triple_push", "háromszoros nyomás", "triple press"), ("long_push", "hosszú nyomás", "long press"))

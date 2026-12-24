@@ -19,7 +19,7 @@ from drivers.androidtv.mock import MockPairing, MockTv, MockTvConnection  # noqa
 
 FOLDER = ROOT / "drivers" / "androidtv"
 TV_ADDRESS = "0123456789abcdef0123456789abcdef"
-DEVICE = {"id": "d-tv", "name": "Nappali TV", "address": TV_ADDRESS, "ip": "192.168.0.60", "key": {"cert": "c", "key": "k"}}
+DEVICE = {"id": "d-tv", "name": "Living room TV", "address": TV_ADDRESS, "ip": "192.168.0.60", "key": {"cert": "c", "key": "k"}}
 MEDIA = Address("d-tv", 1, "media")
 
 

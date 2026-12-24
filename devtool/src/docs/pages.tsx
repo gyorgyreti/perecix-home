@@ -1,6 +1,6 @@
 /**
  * The developer documentation's pages. The reference pages are made from the sources the controllers use, so they
- * cannot go stale: "Funkciók" from drivers/_core/catalog.json, "Leíró fájl" from the editor's own generator and
+ * cannot go stale: "Features" from drivers/_core/catalog.json, "Description file" from the editor's own generator and
  * the transports it offers.
  */
 import { Alert, Box, Button, Link, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
@@ -146,8 +146,8 @@ const local: Page = {
         <Link component="button" onClick={() => go('local')}><T hu="Élő előnézet megnyitása" en="Open the live preview" /></Link>
       </Section>
       <Section id="completion" title={{ hu: 'Kódkiegészítés', en: 'Code completion' }}>
-        <P><T hu="Nyisd meg a repó gyökerét a VSCode-ban. A manifest.json-ban, a models.json-ban és a strings.hu.json-ban a VSCode felkínálja a mezőket és az értékeket, például a funkciók típusát, az eszközfajtákat és a színmódokat. Gépelés közben jelzi a hibát, és ha a mező fölé viszed az egeret, elmagyarázza. A funkciók listájában a „Ctrl+Szóköz” kész mintát is ad (pl. „Fény (light)”). A sémák a funkciókatalógusból készülnek, ezért mindig naprakészek."
-          en="Open the repository's root in VSCode. In manifest.json, models.json and strings.hu.json, VSCode offers the fields and values (feature types, device classes, colour modes, …), marks mistakes as you type and explains a field when you hover it. In a capabilities list, Ctrl+Space also offers ready entries (e.g. “Fény (light)”). The schemas are made from the feature catalogue, so they are always current." /></P>
+        <P><T hu="Nyisd meg a repó gyökerét a VSCode-ban. A manifest.json-ban, a models.json-ban és a strings.hu.json-ban a VSCode felkínálja a mezőket és az értékeket, például a funkciók típusát, az eszközfajtákat és a színmódokat. Gépelés közben jelzi a hibát, és ha a mező fölé viszed az egeret, elmagyarázza. A funkciók listájában a „Ctrl+Szóköz” kész mintát is ad (pl. „Light (light)”). A sémák a funkciókatalógusból készülnek, ezért mindig naprakészek."
+          en="Open the repository's root in VSCode. In manifest.json, models.json and strings.hu.json, VSCode offers the fields and values (feature types, device classes, colour modes, …), marks mistakes as you type and explains a field when you hover it. In a capabilities list, Ctrl+Space also offers ready entries (e.g. “Light (light)”). The schemas are made from the feature catalogue, so they are always current." /></P>
         <P><T hu="A Python-kódban a generált fájlok típusjelölései és a közös mag (drivers/_core) adják a kiegészítést. A VSCode a Python és a Pylance bővítményt ajánlja hozzá."
           en="In the Python code, the generated files' type hints and the common core (drivers/_core) give the completion; VSCode recommends the Python and Pylance extensions." /></P>
       </Section>
@@ -177,7 +177,7 @@ const github: Page = {
         <Block>{'python -m drivers.<id> mock\npython -m unittest discover -s tests'}</Block>
         <P><b>3. <T hu="A valódi eszközzel" en="With the real device" />.</b> <T hu="Írd meg az üzeneteket (protocol.py) és a kapcsolatot (connection.py) a gyártói leírás alapján, és töltsd ki a NOTES.md-t. A böngésző nem éri el a hálózatodon lévő eszközt, ezért a valódi eszközt a saját gépedről kérdezd le:"
           en="Write the messages (protocol.py) and the link (connection.py) from the maker's documentation and fill in NOTES.md. The browser cannot reach a device on your network, so ask the real device from your own machine:" /></P>
-        <Block>{'python -m drivers.<id> state <az eszköz IP-címe>'}</Block>
+        <Block>{'python -m drivers.<id> state <IP>'}</Block>
         <P><T hu="A felületet közben az élő előnézet mutatja a mockon. Ha a mock is a valódi eszköz válaszait adja vissza (fixtures/), a kettő egyezik."
           en="Meanwhile the live preview shows the interface on the mock; when the mock plays the real device's answers back (fixtures/), the two agree." />{' '}
           <Link component="button" onClick={() => go('docs/local')}><T hu="Fejlesztés a saját gépeden" en="Developing on your own machine" /></Link></P>
@@ -206,7 +206,7 @@ const bug: Page = {
   ),
 };
 
-// ---- Eszköz bekötése ------------------------------------------------------------------------------------------
+// ---- Connecting a device ------------------------------------------------------------------------------------------
 
 const FOLDER: [string, Both][] = [
   ['manifest.json', { hu: 'a bekötés leírása: azonosító, kapcsolat, párosítás, minőségi szint', en: 'the integration: id, connection, pairing, quality level' }],
@@ -319,7 +319,7 @@ const recipes: Page = {
 };
 
 function DescriptorExample() {
-  const draft = { ...emptyDraft, name: 'Smart Plug Mini', maker: 'Példa Kft.', transport: 'wifi' as const, type: 'plug' as const,
+  const draft = { ...emptyDraft, name: 'Smart Plug Mini', maker: 'Example Ltd', transport: 'wifi' as const, type: 'plug' as const,
     features: DEVICE_TYPES.find(item => item.id === 'plug')!.suggests };
   return <><Block>{JSON.stringify(manifestOf(draft), null, 2)}</Block><Block>{JSON.stringify(modelsOf(draft), null, 2)}</Block></>;
 }
@@ -376,7 +376,7 @@ const levels: Page = {
   ),
 };
 
-// ---- Hogyan működik -------------------------------------------------------------------------------------------
+// ---- How it works -------------------------------------------------------------------------------------------
 
 const arch: Page = {
   id: 'arch', section: 'how', title: { hu: 'Architektúra', en: 'Architecture' },

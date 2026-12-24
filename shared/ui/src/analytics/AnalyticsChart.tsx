@@ -17,7 +17,7 @@ const MARGIN = { top: 12, right: 12, bottom: 24, left: 44 };
 
 export interface AnalyticsChartProps {
   title: string;
-  /** Unit caption under the title, e.g. "perc / óra". */
+  /** Unit caption under the title, e.g. "min / hour". */
   caption: string;
   type: 'bar' | 'line';
   color: AnalyticsColor;

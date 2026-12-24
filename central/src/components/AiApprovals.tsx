@@ -12,12 +12,12 @@ function expiresText(expiresAt: number, t: (key: AiKey, vars?: Record<string, st
 }
 
 /** The page that shows a proposal's cards itself (the floating card would only repeat it there). */
-const proposalPage = (approval: AiApproval) => (approval.kind.startsWith('scene') ? '#/jelenetek' : '#/automatizmusok');
+const proposalPage = (approval: AiApproval) => (approval.kind.startsWith('scene') ? '#/scenes' : '#/automations');
 
 /** A scene or automation the AI proposes (new, changed or deleted). */
 export const isProposal = (approval: AiApproval) => approval.kind.endsWith('_save') || approval.kind.endsWith('_delete');
 
-/** What an approval asks, in the central's own record (never the AI's text): "Erkély aljzat – bekapcsolás". */
+/** What an approval asks, in the central's own record (never the AI's text): "Balcony socket – turn on". */
 export function approvalText(approval: AiApproval, t: (key: AiKey, vars?: Record<string, string | number>) => string) {
   const summary = approval.summary;
   if (isProposal(approval)) {
@@ -101,7 +101,7 @@ export function AiApprovals({ approvals, stopped, api, onNavigate, assistantOpen
               </Typography>
               <Typography sx={{ mt: 0.75 }} data-testid="ai-approval-text">
                 {approval.target && approval.device_id ? (
-                  <Link component="button" onClick={() => onNavigate(`#/eszkoz/${encodeURIComponent(approval.target!)}/${encodeURIComponent(approval.device_id!)}`)}
+                  <Link component="button" onClick={() => onNavigate(`#/device/${encodeURIComponent(approval.target!)}/${encodeURIComponent(approval.device_id!)}`)}
                     sx={{ textAlign: 'left' }}>{approvalText(approval, t)}</Link>
                 ) : approvalText(approval, t)}
               </Typography>

@@ -30,9 +30,9 @@ def main():
             message = json.load(error).get("error", "")
         except ValueError:
             message = ""
-        sys.exit("A párosítás nem sikerült: %s" % (message or error.code))
+        sys.exit("Pairing failed: %s" % (message or error.code))
     except OSError as error:
-        sys.exit("A központ nem érhető el (%s): %s" % (args.base, error))
+        sys.exit("The central cannot be reached (%s): %s" % (args.base, error))
 
     edge_id = paired["edge_id"]
     (folder / "central.pem").write_text(paired["certificate"], encoding="ascii")
@@ -53,7 +53,7 @@ def main():
     }
     (folder / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
     (folder / "edge-id").write_text(edge_id, encoding="ascii")
-    print("Párosítva: %s (%s)" % (paired.get("name", edge_id), edge_id))
+    print("Paired: %s (%s)" % (paired.get("name", edge_id), edge_id))
 
 
 if __name__ == "__main__":

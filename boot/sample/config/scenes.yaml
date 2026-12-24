@@ -1,5 +1,5 @@
-- id: "minta_film"
-  name: Filmnézés
+- id: "sample_film"
+  name: Film night
   entities:
     light.ceiling_lights:
       state: "on"

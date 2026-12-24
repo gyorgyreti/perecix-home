@@ -29,7 +29,7 @@ const registry: DeviceRegistry = {
 
 const previewController: Controller = {
   id: 'edge-local-preview',
-  name: 'Edge helyi felület (preview)',
+  name: 'Edge local interface (preview)',
   fixed: true,
   created_in_ui: false,
   online: false,
@@ -61,9 +61,9 @@ export function EdgePanel() {
             onRename={noConnection} onDelete={noConnection} />
         ) : (
           <>
-            <Typography variant="h4" mb={2}>Helyi vezérlő</Typography>
+            <Typography variant="h4" mb={2}>Local controller</Typography>
             <Alert severity="warning" sx={{ mb: 3 }}>
-              Csak felületi előnézet. Az edge helyi API-ja, önálló hitelesítése és LAN-kapcsolata még nincs bekötve; fizikai eszköz nem vezérelhető.
+              A preview of the interface only. The edge's local API, its own sign-in and its LAN connection are not wired in yet; no physical device can be controlled.
             </Alert>
             <ControllerSurface controller={{ ...previewController, online: true }} onRename={noConnection} onDelete={noConnection}
               renderDevice={device => {

@@ -14,7 +14,7 @@ import DoorFrontOutlined from '@mui/icons-material/DoorFrontOutlined';
 import LocalFireDepartmentOutlined from '@mui/icons-material/LocalFireDepartmentOutlined';
 import WaterDropOutlined from '@mui/icons-material/WaterDropOutlined';
 import {
-  capabilityLabel, capabilityMessages, capabilityViews, defineDevice, hasControls, defineMessages, describeDevice, driverChannelName,
+  capabilityLabel, capabilityMessages, capabilityViews, defineDevice, hasControls, defineMessages, describeDevice, driverChannelName, useI18n,
   formatValue, Panel, property, StatGrid, StatTile, tint, useMessages, valueTone, type CapabilityV1, type ChannelV1, type Device,
   type DeviceViewProps,
 } from '@george-home/shared-ui';
@@ -145,10 +145,11 @@ function Large({ device }: DeviceViewProps<Device>) {
   );
 }
 
-/** A channel's name: its own, the driver's for its label ("2. hő- és páramérő"), or a general one. */
+/** A channel's name: its own, the driver's for its label ("Thermo-hygrometer 2"), or a general one. */
 function useChannelName(device: Device) {
   const t = useMessages(messages);
-  return (channel: ChannelV1) => channel.name ?? driverChannelName(device.driver, channel.label)
+  const { language } = useI18n();
+  return (channel: ChannelV1) => channel.name ?? driverChannelName(device.driver, channel.label, language)
     ?? (channel.label === 'outdoor' ? t('outdoor') : channel.label === 'indoor' ? t('indoor') : t('channel', { n: channel.index }));
 }
 

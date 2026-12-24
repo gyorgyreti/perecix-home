@@ -103,7 +103,7 @@ TOOLS = [
           "units, the places (tags) and how many devices there are."),
     _tool("list_devices", "Find devices", "Devices the user may see, with each function's state and AI level, and the "
           "controller (the home or building) each one is at. Narrow it by words of its name, nickname, place or "
-          "controller (each word must match: \"nyaraló lámpa\"), a place (a tag or a controller's name) or a kind of function (light, switch, climate, "
+          "controller (each word must match: \"cottage lamp\"), a place (a tag or a controller's name) or a kind of function (light, switch, climate, "
           "cover, media, sensor…); %d per page." % PAGE_SIZE,
           {"query": {"type": "string", "maxLength": 80, "description": "A part of the device's name or nickname"},
            "place": {"type": "string", "maxLength": 40, "description": "A place (tag), e.g. Nappali"},
@@ -262,12 +262,12 @@ class Mcp:
             raise ToolError("invalid_arguments", "page is a number from 1")
         found = []
         aliases = self.ctx.aliases()
-        # The controller's name is where the device is for people ("Nyaraló"): told, and a place filter matches it.
+        # The controller's name is where the device is for people ("Cottage"): told, and a place filter matches it.
         controllers = {edge["id"]: edge.get("name") or edge["id"] for edge in self.ctx.state().get("edges", [])}
         words = _plain(query).split() if query else []
         for device in self._devices():
             location = controllers.get(device.get("controller"))
-            # Each word of the query in its name, a nickname, a place or its controller ("nyaraló lámpa").
+            # Each word of the query in its name, a nickname, a place or its controller ("cottage lamp").
             known = " ".join(_plain(name) for name in [device.get("name"), *aliases.get(device["id"], []),
                                                        *(device.get("tags") or []), location] if name)
             if words and not all(word in known for word in words):

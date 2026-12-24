@@ -36,7 +36,7 @@ from server.errors import ApiFailure
 PBKDF2_ROUNDS = 600000
 PASSWORD_MIN_LENGTH = 8
 RESET_MINUTES = 30  # how long a password reset link works (once)
-RESET_ROUTE = "/#/uj-jelszo/"
+RESET_ROUTE = "/#/new-password/"
 LEVELS = ("view", "control")
 RANK = {None: 0, "view": 1, "control": 2}
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
@@ -172,21 +172,21 @@ TEXTS = {
     "hu": {
         "user_registered": ("Új felhasználó: {name}",
                             "{name} ({email}) regisztrált a Perecix Home-ba. Hozzáférést az admin felületen adhatsz neki.",
-                            "/#/admin/felhasznalok"),
+                            "/#/admin/users"),
         "access_requested": ("Hozzáférési kérés: {item}", "{user} {level} jogot kér ehhez: {item}.{message}", "/#/admin"),
         "access_approved": ("Jóváhagyva: {item}", "Megkaptad a(z) {level} jogot ehhez: {item}.", "/"),
         "access_rejected": ("Elutasítva: {item}", "Az admin elutasította a(z) {level} jogra vonatkozó kérésedet ehhez: {item}.",
-                            "/#/beallitasok"),
+                            "/#/settings"),
         "access_changed": ("Megváltoztak a hozzáféréseid",
                            "Egy admin módosította, mely vezérlőkhöz és eszközökhöz férsz hozzá.", "/"),
         "role_admin": ("Admin jogot kaptál", "Mostantól te is kezelheted a felhasználókat és a jogosultságokat.", "/#/admin"),
         "role_user": ("Megszűnt az admin jogod", "Mostantól csak a neked adott vezérlőket és eszközöket éred el.", "/"),
-        "test": ("Teszt értesítés", "Ha ezt látod, az értesítések működnek.", "/#/beallitasok"),
+        "test": ("Teszt értesítés", "Ha ezt látod, az értesítések működnek.", "/#/settings"),
         "automation": ("{name}", "{text}{picture}", "/"),
         "automation_blocked": ("Leállítva: {name}",
                                "Az automatizmus 1 percen belül 7-nél többször futott volna, ezért leállítottuk: valószínűleg egy "
                                "másik automatizmussal vagy eszközzel körbe indítják egymást. Újraindításkor megadhatod, "
-                               "percenként legfeljebb hányszor fusson.", "/#/automatizmusok"),
+                               "percenként legfeljebb hányszor fusson.", "/#/automations"),
         "failover": ("Központváltás: {name} vette át a központ szerepét",
                      "Elérhetetlen vezérlő: {item}. A régi központ kiesett – nézd meg azonnal, mi történt vele.", "/"),
         "levels": {"view": "megtekintési", "control": "vezérlési"},
@@ -201,20 +201,20 @@ TEXTS = {
     "en": {
         "user_registered": ("New user: {name}",
                             "{name} ({email}) registered in Perecix Home. You can give them access on the admin page.",
-                            "/#/admin/felhasznalok"),
+                            "/#/admin/users"),
         "access_requested": ("Access request: {item}", "{user} asks for {level} access to {item}.{message}", "/#/admin"),
         "access_approved": ("Approved: {item}", "You now have {level} access to {item}.", "/"),
         "access_rejected": ("Declined: {item}", "An admin declined your request for {level} access to {item}.",
-                            "/#/beallitasok"),
+                            "/#/settings"),
         "access_changed": ("Your access has changed", "An admin changed which controllers and devices you can access.", "/"),
         "role_admin": ("You are now an admin", "You can now manage users and permissions too.", "/#/admin"),
         "role_user": ("Your admin rights were removed", "From now on you reach only the controllers and devices given to you.", "/"),
-        "test": ("Test notification", "If you can see this, notifications work.", "/#/beallitasok"),
+        "test": ("Test notification", "If you can see this, notifications work.", "/#/settings"),
         "automation": ("{name}", "{text}{picture}", "/"),
         "automation_blocked": ("Stopped: {name}",
                                "The automation would have run more than 7 times within a minute, so it was stopped: another "
                                "automation or a device probably keeps starting it. When you turn it on again you can set how "
-                               "many times a minute it may run.", "/#/automatizmusok"),
+                               "many times a minute it may run.", "/#/automations"),
         "failover": ("Central moved: {name} took over the central role",
                      "Unreachable controller: {item}. The previous central failed – check it right away.", "/"),
         "levels": {"view": "view", "control": "control"},

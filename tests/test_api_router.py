@@ -20,7 +20,7 @@ class RouterTest(unittest.TestCase):
         route, parameters = router().match("POST", "/x/items/d-1/2/light%232")
         self.assertEqual(route.summary, "Command")
         self.assertEqual(parameters, {"item_id": "d-1", "channel": 2, "capability": "light#2"})
-        self.assertEqual(router().match("get", "/x/items/Kar%C3%A1csony")[1], {"item_id": "Karácsony"})
+        self.assertEqual(router().match("get", "/x/items/Caf%C3%A9%20lamp")[1], {"item_id": "Café lamp"})
         self.assertEqual(router().match("POST", "/x/items/d-1/2867/enum")[1]["channel"], 2867, "a hub's child")
 
     def test_no_route_is_404_and_a_wrong_method_405(self):

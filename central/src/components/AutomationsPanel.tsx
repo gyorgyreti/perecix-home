@@ -14,7 +14,7 @@ import NotificationsActiveOutlined from '@mui/icons-material/NotificationsActive
 import SensorsOutlined from '@mui/icons-material/SensorsOutlined';
 import PlayArrow from '@mui/icons-material/PlayArrow';
 import WbTwilightOutlined from '@mui/icons-material/WbTwilightOutlined';
-import { ApiError, capabilityMessages, driverLabel, driverValueLabels, useI18n, useMessages } from '@george-home/shared-ui';
+import { ApiError, capabilityMessages, driverLabel, driverValueLabels, quoted, useI18n, useMessages } from '@george-home/shared-ui';
 import { ClimatePicker } from '@george-home/climate';
 import { SwingPicker } from '@george-home/baby-swing';
 
@@ -299,7 +299,7 @@ function featureOf(catalog: CatalogController[], action: SettingAction) {
 
 type Words = (key: string) => string | undefined;
 
-/** The capability views' own words (a property's or action's name: "Fényerő", "Nyitás"), or undefined. */
+/** The capability views' own words (a property's or action's name: "Brightness", "Open"), or undefined. */
 function useWords(): Words {
   const cap = useMessages(capabilityMessages);
   return useCallback((key: string) => (key in capabilityMessages.hu ? cap(key as never) : undefined), [cap]);
@@ -344,11 +344,11 @@ function argValueName(device: CatalogDevice, arg: ActionArgument, value: unknown
   return arg.name === 'app' ? text.charAt(0).toUpperCase() + text.slice(1) : text;
 }
 
-/** An action's arguments in words ("Netflix", "Kezdőlap", "„híradó”"). */
+/** An action's arguments in words ("Netflix", "Home", "“news”"). */
 function argsText(device: CatalogDevice, feature: SettableFeature, args: SettingAction['args'], language: string,
   t: (key: Key) => string) {
   return (feature.args ?? []).filter(arg => !((arg.name === 'title' || arg.optional) && !args?.[arg.name]))
-    .map(arg => arg.type === 'text' ? `„${args?.[arg.name] ?? ''}”` : argValueName(device, arg, args?.[arg.name], language, t)).join(', ');
+    .map(arg => arg.type === 'text' ? quoted(String(args?.[arg.name] ?? ''), language) : argValueName(device, arg, args?.[arg.name], language, t)).join(', ');
 }
 
 /** An argument's starting value in a new action: the list's first, the lowest number, the doorbell, an empty text. */
@@ -369,13 +369,13 @@ function readingOf(catalog: CatalogController[], trigger: ReadingTrigger) {
   return device && reading ? { device, reading } : undefined;
 }
 
-/** A reading's name in the UI's language: its driver's label, a sensor's kind ("Mozgás"), or the capability's and
+/** A reading's name in the UI's language: its driver's label, a sensor's kind ("Motion"), or the capability's and
  * property's names, with its channel's name on a multi-channel device. */
 function readingName(device: CatalogDevice, reading: WatchableReading, language: string, words: Words, onOff: string) {
   const [base, sensor] = reading.capability.split(':');
   const part = words(`prop.${reading.property}`) ?? reading.property;
   const own = reading.label ? driverLabel(device.driver ?? undefined, reading.label, language)
-    : reading.property === 'on' ? onOff  // a socket's, a light's, a player's on/off: "2. aljzat · Be/Ki állapot"
+    : reading.property === 'on' ? onOff  // a socket's, a light's, a player's on/off: "Socket 2 · On/off state"
     : sensor ? words(`sensor.${sensor}`) ?? sensor
       : ['binary', 'number', 'enum', 'text'].includes(base) ? words(`cap.${base}`) ?? base
         : `${words(`cap.${base}`) ?? base} · ${part}`;
@@ -390,7 +390,7 @@ function readingValueName(device: CatalogDevice, reading: WatchableReading, valu
   t: (key: Key) => string) {
   if (reading.kind === 'bool') return reading.property === 'on' ? t(value ? 'stateOn' : 'stateOff') : t(value ? 'readYes' : 'readNo');
   if (reading.kind === 'number') return `${value}${reading.unit ? ` ${reading.unit}` : ''}`;
-  if (reading.kind === 'text') return `„${String(value)}”`;
+  if (reading.kind === 'text') return quoted(String(value), language);
   const title = reading.titles?.[String(value)];
   if (title) return driverLabel(device.driver ?? undefined, title, language);
   const own = driverValueLabels(device.driver ?? undefined, language)[String(value)];

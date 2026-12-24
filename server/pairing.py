@@ -194,14 +194,16 @@ INSTALL_SH = r"""#!/bin/sh
 set -eu
 CODE="${1:-}"
 BASE="__BASE__"
-if [ -z "$CODE" ]; then echo "Add meg a párosító kódot: ... | sh -s XXXX-XXXX"; exit 1; fi
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in hu*) HUNGARIAN=1 ;; *) HUNGARIAN= ;; esac
+say() { if [ -n "$HUNGARIAN" ]; then echo "$2"; else echo "$1"; fi; }  # the text in English, in Hungarian
+if [ -z "$CODE" ]; then say "Give the pairing code: ... | sh -s XXXX-XXXX" "Add meg a párosító kódot: ... | sh -s XXXX-XXXX"; exit 1; fi
 
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) PLATFORM=macos-arm64 ;;
   Darwin-x86_64) PLATFORM=macos-x64 ;;
   Linux-aarch64) PLATFORM=linux-arm64 ;;
   Linux-x86_64) PLATFORM=linux-x64 ;;
-  *) echo "Ez a gép még nem támogatott: $(uname -s) $(uname -m)"; exit 1 ;;
+  *) say "This machine is not supported yet: $(uname -s) $(uname -m)" "Ez a gép még nem támogatott: $(uname -s) $(uname -m)"; exit 1 ;;
 esac
 if [ "$(uname -s)" = "Darwin" ]; then
   DIR="$HOME/Library/Application Support/GeorgeHome"
@@ -209,12 +211,12 @@ else
   DIR="$HOME/.local/share/george-home"
 fi
 
-echo "Perecix Home vezérlő telepítése ide: $DIR"
+say "Installing the Perecix Home controller to: $DIR" "Perecix Home vezérlő telepítése ide: $DIR"
 mkdir -p "$DIR"
 cd "$DIR"
 if [ -f uninstall.sh ]; then sh ./uninstall.sh --keep-data >/dev/null 2>&1 || true; fi
 
-echo "1/4 A csomag letöltése a központtól…"
+say "1/4 Downloading the package from the central…" "1/4 A csomag letöltése a központtól…"
 rm -rf download && mkdir download
 curl -fsSL "$BASE/install/bundle.tar.gz?platform=$PLATFORM" | tar -xzf - -C download
 VERSION="$(cat download/version)"
@@ -223,7 +225,7 @@ mkdir -p "releases/$VERSION" runtimes
 tar -xzf download/app.tar.gz -C "releases/$VERSION"
 echo "$PLATFORM" > platform
 
-echo "2/4 Saját Python és a függőségek (rendszerszintű telepítés nélkül)…"
+say "2/4 Its own Python and packages (nothing system-wide)…" "2/4 Saját Python és a függőségek (rendszerszintű telepítés nélkül)…"
 if [ -f download/runtime-id ]; then
   RUNTIME="$(cat download/runtime-id)"
   if [ ! -x "runtimes/$RUNTIME/venv/bin/python" ]; then
@@ -238,7 +240,7 @@ else
   # No Python for this machine in the package: the machine's own python3 (updates then need a reinstall).
   RUNTIME="system"
   PY="$(command -v python3 || true)"
-  if [ -z "$PY" ]; then echo "Nincs Python ehhez a géphez a csomagban, és a gépen sincs python3."; exit 1; fi
+  if [ -z "$PY" ]; then say "The package has no Python for this machine, and the machine has no python3 either." "Nincs Python ehhez a géphez a csomagban, és a gépen sincs python3."; exit 1; fi
   rm -rf runtimes/system
   "$PY" -m venv runtimes/system/venv
   runtimes/system/venv/bin/python -m pip install --quiet -r "releases/$VERSION/app/requirements-controller.txt"
@@ -251,11 +253,11 @@ cat > run.sh <<'RUNSH'
 __RUN_SH__RUNSH
 chmod +x run.sh
 
-echo "3/4 Párosítás a központtal…"
+say "3/4 Pairing with the central…" "3/4 Párosítás a központtal…"
 "runtimes/$RUNTIME/venv/bin/python" "releases/$VERSION/app/controller/controller_pair.py" --base "$BASE" --code "$CODE" --dir "$DIR"
 EDGE_ID="$(cat edge-id)"
 
-echo "4/4 Indítás szolgáltatásként…"
+say "4/4 Starting it as a service…" "4/4 Indítás szolgáltatásként…"
 cat > uninstall.sh <<UNINSTALL
 #!/bin/sh
 # Removes the Perecix Home controller from this machine (--keep-data: only the service, for a reinstall).
@@ -266,7 +268,7 @@ else
   systemctl --user disable --now george-home-controller.service 2>/dev/null || true
   rm -f "\$HOME/.config/systemd/user/george-home-controller.service"
 fi
-if [ "\${1:-}" != "--keep-data" ]; then rm -rf "$DIR"; echo "A Perecix Home vezérlő eltávolítva."; fi
+if [ "\${1:-}" != "--keep-data" ]; then rm -rf "$DIR"; echo "$(say "The Perecix Home controller is removed." "A Perecix Home vezérlő eltávolítva.")"; fi
 UNINSTALL
 chmod +x uninstall.sh
 
@@ -309,9 +311,9 @@ UNIT
 fi
 
 echo ""
-echo "Kész: a vezérlő fut ($EDGE_ID). Pár másodperc múlva megjelenik a Perecix Home felületén."
-echo "Napló: $DIR/controller.log"
-echo "Eltávolítás: sh \"$DIR/uninstall.sh\""
+say "Done: the controller runs ($EDGE_ID). It appears in Perecix Home in a few seconds." "Kész: a vezérlő fut ($EDGE_ID). Pár másodperc múlva megjelenik a Perecix Home felületén."
+say "Log: $DIR/controller.log" "Napló: $DIR/controller.log"
+say "Remove: sh \"$DIR/uninstall.sh\"" "Eltávolítás: sh \"$DIR/uninstall.sh\""
 """
 
 
@@ -322,7 +324,7 @@ $ProgressPreference = 'SilentlyContinue'
 $Base = '__BASE__'
 $Code = '__CODE__'
 if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
-  Write-Host "Ez a gep meg nem tamogatott ($env:PROCESSOR_ARCHITECTURE). / This machine is not supported yet."
+  Write-Host "This machine is not supported yet ($env:PROCESSOR_ARCHITECTURE). / Ez a gep meg nem tamogatott."
   return
 }
 $Platform = 'windows-x64'
@@ -331,12 +333,12 @@ $Task = 'GeorgeHomeController'
 function Write-Text($Name, $Text) { [IO.File]::WriteAllText((Join-Path $Dir $Name), [string]$Text) }
 function Read-Text($Name) { (Get-Content -LiteralPath (Join-Path $Dir $Name) -Raw).Trim() }
 
-Write-Host "Perecix Home vezerlo telepitese ide / Installing the Perecix Home controller to: $Dir"
+Write-Host "Installing the Perecix Home controller to / Perecix Home vezerlo telepitese ide: $Dir"
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 Set-Location -LiteralPath $Dir
 if (Test-Path -LiteralPath (Join-Path $Dir 'uninstall.ps1')) { & (Join-Path $Dir 'uninstall.ps1') -KeepData }
 
-Write-Host '1/4 A csomag letoltese a kozponttol / Downloading the package from the central...'
+Write-Host '1/4 Downloading the package from the central / A csomag letoltese a kozponttol...'
 Remove-Item -LiteralPath (Join-Path $Dir 'download') -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path (Join-Path $Dir 'download') | Out-Null
 Invoke-WebRequest -UseBasicParsing -Uri "$Base/install/bundle.tar.gz?platform=$Platform" -OutFile (Join-Path $Dir 'download\bundle.tar.gz')
@@ -349,7 +351,7 @@ tar.exe -xzf (Join-Path $Dir 'download\app.tar.gz') -C (Join-Path $Dir "releases
 if ($LASTEXITCODE) { throw 'The package could not be unpacked.' }
 Write-Text 'platform' $Platform
 
-Write-Host '2/4 Sajat Python es a fuggosegek / Its own Python and packages (nothing system-wide)...'
+Write-Host '2/4 Its own Python and packages (nothing system-wide) / Sajat Python es a fuggosegek...'
 if (-not (Test-Path -LiteralPath (Join-Path $Dir 'download\runtime-id'))) {
   throw 'The central has no Python package for Windows yet (dist/windows-x64).'
 }
@@ -376,12 +378,12 @@ foreach ($Name in 'previous', 'pending', 'rolled_back') {
 }
 Write-Text 'run.ps1' '__RUN_PS1__'
 
-Write-Host '3/4 Parositas a kozponttal / Pairing with the central...'
+Write-Host '3/4 Pairing with the central / Parositas a kozponttal...'
 & (Join-Path $RuntimeDir 'venv\Scripts\python.exe') (Join-Path $Dir "releases\$Version\app\controller\controller_pair.py") --base $Base --code $Code --dir $Dir
 if ($LASTEXITCODE) { throw 'Pairing failed: get a new code in Perecix Home and run the command again.' }
 $EdgeId = Read-Text 'edge-id'
 
-Write-Host '4/4 Inditas bejelentkezeskor / Starting it at sign-in...'
+Write-Host '4/4 Starting it at sign-in / Inditas bejelentkezeskor...'
 Write-Text 'uninstall.ps1' @'
 # Removes the Perecix Home controller from this PC (-KeepData: only its task and processes, for a reinstall).
 param([switch]$KeepData)
@@ -392,7 +394,7 @@ Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.Com
 if (-not $KeepData) {
   Set-Location -LiteralPath $env:TEMP
   Remove-Item -LiteralPath $Dir -Recurse -Force
-  Write-Host 'A Perecix Home vezerlo eltavolitva. / The Perecix Home controller is removed.'
+  Write-Host 'The Perecix Home controller is removed. / A Perecix Home vezerlo eltavolitva.'
 }
 '@
 $Action = New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $Dir `
@@ -404,8 +406,8 @@ Register-ScheduledTask -TaskName $Task -Action $Action -Trigger $Trigger -Settin
 Start-ScheduledTask -TaskName $Task
 
 Write-Host ''
-Write-Host "Kesz / Done: a vezerlo fut / the controller runs ($EdgeId). Par masodperc mulva megjelenik a Perecix Home feluleten."
-Write-Host "Naplo / Log: $Dir\controller.log"
-Write-Host "Eltavolitas / Remove: powershell -ExecutionPolicy Bypass -File `"$Dir\uninstall.ps1`""
+Write-Host "Done: the controller runs ($EdgeId). It appears in Perecix Home in a few seconds. / Kesz: a vezerlo fut, par masodperc mulva megjelenik a Perecix Home feluleten."
+Write-Host "Log / Naplo: $Dir\controller.log"
+Write-Host "Remove / Eltavolitas: powershell -ExecutionPolicy Bypass -File `"$Dir\uninstall.ps1`""
 }
 """

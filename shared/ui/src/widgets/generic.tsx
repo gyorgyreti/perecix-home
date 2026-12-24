@@ -177,7 +177,7 @@ function ChannelRows({ device, size }: DeviceViewProps & { size: 'small' | 'medi
     const spec = name ? property(item, name) : undefined;
     // The channel's name; else the driver's own word for it (its label, e.g. a solar system's "PV system"), as in
     // the full view's heading; else the reading's own label.
-    const heading = driverChannelHeading(device.driver, channel.label);
+    const heading = driverChannelHeading(device.driver, channel.label, language);
     return [{ key: channel.index, name: channel.name ?? (heading ? driverLabel(device.driver, heading, language)
       : typeof item.options?.label === 'string' ? item.options.label : capabilityLabel(t, item.type, rechargeable)),
       value: spec ? (item.type === 'event' && item.state[name] === null ? t('noPress')

@@ -133,7 +133,7 @@ class FakeBridge:
     def ask(self, key, token, model, system, text, tools, call):
         self.asked.append((key, token, model, text, [tool["name"] for tool in tools]))
         call("control_device", {"device_id": "one:plug", "capability": "switch", "set": {"on": True}})
-        return "Kértem a bekapcsolást.\n"
+        return "I asked for it to be turned on.\n"
 
     def forget(self, key):
         self.forgotten.append(key)
@@ -166,15 +166,15 @@ class CopilotChatTest(unittest.TestCase):
     def test_a_question_goes_to_copilot_with_the_users_token(self):
         chat, _tokens, bridge = store()
         chat.save("u1", {"provider": "copilot", "model": "auto", "api_key": TOKEN})
-        answer = chat.ask("u1", "kapcsold be az erkélyt", "hu", None, lambda name, arguments: ({"status": "waiting_for_approval"}, False),
-                          lambda name, arguments, value: {"name": "Erkély aljzat", "status": "waiting"})
+        answer = chat.ask("u1", "turn on the balcony", "hu", None, lambda name, arguments: ({"status": "waiting_for_approval"}, False),
+                          lambda name, arguments, value: {"name": "Balcony socket", "status": "waiting"})
         self.assertEqual((answer["text"], answer["provider"], answer["actions"]),
-                         ("Kértem a bekapcsolást.", "GitHub Copilot", [{"name": "Erkély aljzat", "status": "waiting"}]))
+                         ("I asked for it to be turned on.", "GitHub Copilot", [{"name": "Balcony socket", "status": "waiting"}]))
         key, token, model, text, tools = bridge.asked[0]
-        self.assertEqual((key, token, model, text), (answer["conversation_id"], TOKEN, None, "kapcsold be az erkélyt"))
+        self.assertEqual((key, token, model, text), (answer["conversation_id"], TOKEN, None, "turn on the balcony"))
         self.assertIn("control_device", tools)
         # The next question goes to the same Copilot session; removing the AI ends it.
-        chat.ask("u1", "köszi", "hu", answer["conversation_id"], lambda *_: ({}, False))
+        chat.ask("u1", "thanks", "hu", answer["conversation_id"], lambda *_: ({}, False))
         self.assertEqual(bridge.asked[1][0], answer["conversation_id"])
         chat.remove("u1")
         self.assertIn(answer["conversation_id"], bridge.forgotten)

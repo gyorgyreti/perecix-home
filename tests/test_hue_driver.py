@@ -101,16 +101,16 @@ class HueDriverTest(unittest.TestCase):
 
     def test_each_light_room_sensor_and_the_bridge_is_a_channel(self):
         model = self.driver.read_state(self.device)
-        door = next(item["id"] for item in FIXTURE["devices"] if item["metadata"]["name"] == "Bejárati ajtó")
+        door = next(item["id"] for item in FIXTURE["devices"] if item["metadata"]["name"] == "Front door")
         self.assertEqual([(channel.index, channel.label, channel.name) for channel in model.channels], [
-            (1, None, "Nappali mennyezet"), (2, None, "Konyhapult"), (3, None, "Hálószoba"), (5, None, "Folyosó"),
-            (1001, "Room", "Nappali"), (1002, "Room", "Hálószoba"), (1003, "Zone", "Földszint"),
-            (2005, "Motion sensor", "Előszoba érzékelő"), (2008, "Switch", "Nappali kapcsoló"),
-            (2009, "Dial switch", "Hálószoba tekerő"), (3000, "Bridge", "Hue Bridge"),
-            (protocol.UNNUMBERED.start + protocol.instance_of(door) % len(protocol.UNNUMBERED), "Contact sensor", "Bejárati ajtó"),
-            (protocol.AREA_BASE + protocol.instance_of(AREA) % 100, "MotionAware", "Előszoba"),
-            (5021, "Gradient point", "Konyhapult 1"), (5022, "Gradient point", "Konyhapult 2"),
-            (5023, "Gradient point", "Konyhapult 3")])
+            (1, None, "Living room ceiling"), (2, None, "Kitchen counter"), (3, None, "Bedroom"), (5, None, "Corridor"),
+            (1001, "Room", "Living room"), (1002, "Room", "Bedroom"), (1003, "Zone", "Ground floor"),
+            (2005, "Motion sensor", "Hall sensor"), (2008, "Switch", "Living room switch"),
+            (2009, "Dial switch", "Bedroom dial"), (3000, "Bridge", "Hue Bridge"),
+            (protocol.UNNUMBERED.start + protocol.instance_of(door) % len(protocol.UNNUMBERED), "Contact sensor", "Front door"),
+            (protocol.AREA_BASE + protocol.instance_of(AREA) % 100, "MotionAware", "Hall"),
+            (5021, "Gradient point", "Kitchen counter 1"), (5022, "Gradient point", "Kitchen counter 2"),
+            (5023, "Gradient point", "Kitchen counter 3")])
         lights = [channel.capabilities[0].options["color_modes"] for channel in model.channels if channel.index < 1000]
         self.assertEqual(lights, [["rgb", "color_temp"], ["rgb", "color_temp"], ["color_temp"], ["brightness"]])
         self.assertIn("candle", self.channel(1).capabilities[0].options["effects"])
@@ -205,9 +205,9 @@ class HueDriverTest(unittest.TestCase):
         self.assertTrue(until(lambda: self.light(1).state["brightness"] == 70 and self.channel(1001).capabilities[0].state["brightness"] == 70))
         scene = next(item for item in self.channel(1001).capabilities if item.type == "enum")
         self.assertEqual([scene.options["titles"][value] for value in scene.options["values"]],
-                         ["Naplemente", "Naplemente (dynamic)", "Olvasás", "Természetes fény (smart scene)"])
+                         ["Reading", "Sunset", "Sunset (dynamic)", "Natural light (smart scene)"])
         reading, sunset, natural = (next(value for value in scene.options["values"] if scene.options["titles"][value] == title)
-                                    for title in ("Olvasás", "Naplemente (dynamic)", "Természetes fény (smart scene)"))
+                                    for title in ("Reading", "Sunset (dynamic)", "Natural light (smart scene)"))
         self.assertIsNone(scene.state["value"])
         self.put(1001, "Scene", reading)
         self.assertTrue(until(lambda: self.labelled(1001, "Scene")[2] == {"value": reading}))
@@ -263,12 +263,12 @@ class HueDriverTest(unittest.TestCase):
         self.assertTrue(until(lambda: self.labelled(door, "Tampered")[2] == {"value": True}))
         self.bridge.device.simulate("zigbee")
         self.assertTrue(until(lambda: self.labelled(5, "Connected (Zigbee)")[2] == {"value": False}))
-        self.put(3000, "Hue automation: Távol otthonról", True)
-        self.assertTrue(until(lambda: self.labelled(3000, "Hue automation: Távol otthonról")[2] == {"value": True}))
+        self.put(3000, "Hue automation: Away from home", True)
+        self.assertTrue(until(lambda: self.labelled(3000, "Hue automation: Away from home")[2] == {"value": True}))
         self.bridge.device.simulate("entertainment")
-        self.assertTrue(until(lambda: self.labelled(3000, "Entertainment area active: TV-terület")[2] == {"value": True}))
+        self.assertTrue(until(lambda: self.labelled(3000, "Entertainment area active: TV area")[2] == {"value": True}))
         with self.assertRaises(DriverError):
-            self.put(3000, "Entertainment area active: TV-terület", False)
+            self.put(3000, "Entertainment area active: TV area", False)
 
     def test_commands_and_the_pushed_change(self):
         self.driver.execute(self.device, Address("d-hue", 2, "light"), {"set": {"color": "#00ff00"}})

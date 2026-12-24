@@ -12,8 +12,9 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline';
 import DragIndicator from '@mui/icons-material/DragIndicator';
 import Search from '@mui/icons-material/Search';
 import { useEffect, useMemo, useState, type DragEvent } from 'react';
-import { useMessages } from '@george-home/shared-ui';
+import { capabilityMessages, useI18n, useMessages } from '@george-home/shared-ui';
 import { devtoolMessages } from '../messages';
+import type { CapabilityWords } from './schemaTexts';
 import {
   capabilityLabel, fieldsOf, layoutOf, nextChannel, paletteItems, stringify, templateUsers, withCapability, withLayout, withModel,
   type Capability, type Channel, type Field, type ModelsDoc, type PaletteItem, type Selection,
@@ -27,7 +28,8 @@ const DRAG_TYPE = 'application/x-george-capability';
 export function Palette({ onAdd, target }: { onAdd: (body: Capability) => void; target: string | null }) {
   const t = useMessages(devtoolMessages);
   const [query, setQuery] = useState('');
-  const items = useMemo(paletteItems, []);
+  const ct = useMessages(capabilityMessages);
+  const items = useMemo(() => paletteItems(ct), [ct]);
   const words = query.trim().toLowerCase();
   const shown = words ? items.filter(item => item.type.includes(words) || item.label.toLowerCase().includes(words)) : items;
   const group = (id: PaletteItem['group']) => shown.filter(item => item.group === id);
@@ -146,10 +148,12 @@ function Inspector({ capability, onChange, onRemove }: {
   capability: Capability | null; onChange: (next: Capability) => void; onRemove: () => void;
 }) {
   const t = useMessages(devtoolMessages);
+  const ct = useMessages(capabilityMessages);
+  const { language } = useI18n();
   if (!capability) {
     return <Typography variant="body2" color="text.secondary">{t('inspectorNone')}</Typography>;
   }
-  const fields = fieldsOf(capability.type);
+  const fields = fieldsOf(capability.type, language);
   const set = (key: string, value: unknown) => {
     const next: Capability = { ...capability };
     if (value === undefined) delete next[key];
@@ -160,7 +164,7 @@ function Inspector({ capability, onChange, onRemove }: {
     <Stack gap={1.75}>
       <Stack direction="row" alignItems="flex-start" gap={1}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography fontWeight={650}>{capabilityLabel(capability.type)}</Typography>
+          <Typography fontWeight={650}>{capabilityLabel(ct, capability.type)}</Typography>
           <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>{capability.type}</Typography>
         </Box>
         <Tooltip title={t('removeCapability')}><IconButton size="small" aria-label={t('removeCapability')} onClick={onRemove}><DeleteOutline fontSize="small" /></IconButton></Tooltip>
@@ -174,9 +178,9 @@ function Inspector({ capability, onChange, onRemove }: {
 // ---------------------------------------------------------------------------------------------------------------
 // The form
 
-function capabilityLine(capability: Capability) {
+function capabilityLine(words: CapabilityWords, capability: Capability) {
   const extra = [capability.label, capability.device_class, capability.unit].filter(item => typeof item === 'string' && item);
-  return { name: `${capabilityLabel(capability.type)}${(capability.instance ?? 1) > 1 ? ` #${capability.instance}` : ''}`, extra: extra.join(' · ') };
+  return { name: `${capabilityLabel(words, capability.type)}${(capability.instance ?? 1) > 1 ? ` #${capability.instance}` : ''}`, extra: extra.join(' · ') };
 }
 
 export function ModelsForm({ doc, text, selection, onSelect, onText, onShowJson }: {
@@ -184,6 +188,7 @@ export function ModelsForm({ doc, text, selection, onSelect, onText, onShowJson 
   onText: (text: string) => void; onShowJson: () => void;
 }) {
   const t = useMessages(devtoolMessages);
+  const ct = useMessages(capabilityMessages);
   const [over, setOver] = useState<number | null>(null);
   const model = Math.min(selection.model, doc.models.length - 1);
   const { channels, template } = layoutOf(doc, model);
@@ -273,7 +278,7 @@ export function ModelsForm({ doc, text, selection, onSelect, onText, onShowJson 
               </Stack>
               <Stack gap={0.75}>
                 {channel.capabilities.map((capability, item) => {
-                  const line = capabilityLine(capability);
+                  const line = capabilityLine(ct, capability);
                   const active = selection.channel === index && selection.item === item;
                   return (
                     <Paper key={item} variant="outlined" role="button" aria-pressed={active}

@@ -6,7 +6,7 @@
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Panel, PanelGroupTitle, PanelRows, StatGrid, StatTile } from '../components/Panel';
-import { useMessages } from '../i18n';
+import { useI18n, useMessages } from '../i18n';
 import { capabilityMessages } from './messages';
 import { CapabilityView, capabilityLabel, hasRechargeableBattery, itemReadings, readOnlyItem, VacuumTile, type ViewSize } from './capabilityViews';
 import type { CapabilityV1, DeviceV1, PropertyValue } from './model';
@@ -52,6 +52,7 @@ const SELF_TELLING = new Set(['switch', 'media', 'vacuum', 'camera', 'event']);
 
 export function DeviceCapabilityView({ device, size, disabled, onSet, onLive, onAction, valueLabels, wakeable, camera, installer }: DeviceCapabilityViewProps) {
   const t = useMessages(capabilityMessages);
+  const { language } = useI18n();
   // An installer's setting changed: asked first (what, to which value); sent only on yes.
   const [asking, setAsking] = useState<{ address: CapabilityAddress; values: Record<string, PropertyValue>; text: string } | null>(null);
   // A camera with more lenses: the lens whose settings are shown under the pictures.
@@ -130,7 +131,7 @@ export function DeviceCapabilityView({ device, size, disabled, onSet, onLive, on
     return (
       <Stack key={`${addressText(address)}${settingsPart ? `#${cameraPart}` : ''}`} gap={0.5}
         {...(settingsPart ? { 'data-settings-of': addressText(address) } : { 'data-address': addressText(address) })}>
-        {/* A generic feature with its own name ("Szelep nyitva") says what it is; its kind ("Állapot") would not. */}
+        {/* A generic feature with its own name ("Valve open") says what it is; its kind ("State") would not. */}
         {/* A sensor's diagnostic reading (battery, signal) is one quiet line of its own, named there. */}
         {full && heading && typeof item.options?.label !== 'string' && !(item.type.startsWith('sensor:') && (item.category ?? 'main') !== 'main')
           && <Typography variant="overline" color="text.secondary">{capabilityLabel(t, item.type, rechargeable)}</Typography>}
@@ -184,7 +185,7 @@ export function DeviceCapabilityView({ device, size, disabled, onSet, onLive, on
       .map(item => ({ channel, item })));
     if (!groups.length && !installers.length) return <Typography color="text.secondary">{t('noCapabilities')}</Typography>;
     // A channel's heading: its name, else its driver's own word for it (a meter's "Gas meter"), else its number.
-    const headingOf = (channel: (typeof groups)[number]['channel']) => channel.name ?? driverChannelHeading(device.driver, channel.label);
+    const headingOf = (channel: (typeof groups)[number]['channel']) => channel.name ?? driverChannelHeading(device.driver, channel.label, language);
     const titleOf = (group: (typeof groups)[number]) => headingOf(group.channel) ?? (group.channel.index === 1 ? null : t('channel', { n: group.channel.index }));
     const tile = (group: (typeof groups)[number], item: CapabilityV1) => {
       const address: CapabilityAddress = { device: device.id, channel: group.channel.index, capability: item.type, instance: item.instance };

@@ -14,7 +14,7 @@ class MockSwing(MockDevice):
         self.timer = 0
         self.writes = []
 
-    # ---- the swing's own panel (simulated devices' "Szimuláció") -----------------------------------------
+    # ---- the swing's own panel (simulated devices' "Simulation") -----------------------------------------
 
     def simulations(self):
         label = lambda hu, en: {"hu": "Panel: " + hu, "en": "Panel: " + en}

@@ -9,7 +9,7 @@ import { AddByAddress } from '../components/AddByAddress';
 import type { CentralApi, ManualDriver } from '../data/api';
 
 const drivers: ManualDriver[] = [
-  { driver: 'pelda_kft_smart_plug_mini', name: 'Példa Kft. Smart Plug Mini', kind: 'switch', quality: 'draft' },
+  { driver: 'example_ltd_smart_plug_mini', name: 'Example Ltd Smart Plug Mini', kind: 'switch', quality: 'draft' },
   { driver: 'acme_lamp', name: 'Acme Lamp', kind: 'lamp', quality: 'bronze' },
 ];
 
@@ -21,7 +21,7 @@ const api = {
 } as unknown as CentralApi;
 
 const meta: Meta<typeof AddByAddress> = {
-  title: 'Eszközök/Hozzáadás cím alapján',
+  title: 'Devices/Add by address',
   component: AddByAddress,
   args: { target: 'edge-otthon', drivers, api, onAdded: () => undefined },
   decorators: [Story => <Box sx={{ maxWidth: 560, p: 2 }}><Story /></Box>],

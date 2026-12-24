@@ -61,9 +61,9 @@ class MigrationTest(unittest.TestCase):
             db.execute("CREATE TABLE simulated_controllers (id TEXT PRIMARY KEY, token TEXT NOT NULL)")
             db.execute("INSERT INTO simulated_controllers VALUES ('sim-unrelated', 'other-token')")
             for old in OLD:
-                db.execute("INSERT INTO edges VALUES (?, 0, ?)", (old, json.dumps([{"id":"lamp", "name":"Lámpa", "kind":"lamp", "on":True}])))
-                db.execute("INSERT INTO controller_names VALUES (?, ?)", (old, "Régi név"))
-                db.execute("INSERT INTO device_settings VALUES (?, 'lamp', 'Mentett lámpa', 'room')", (old,))
+                db.execute("INSERT INTO edges VALUES (?, 0, ?)", (old, json.dumps([{"id":"lamp", "name":"Lamp", "kind":"lamp", "on":True}])))
+                db.execute("INSERT INTO controller_names VALUES (?, ?)", (old, "Old name"))
+                db.execute("INSERT INTO device_settings VALUES (?, 'lamp', 'Saved lamp', 'room')", (old,))
                 db.execute("INSERT INTO commands VALUES (?, ?, 'lamp', 1, 'completed', 10, 1)", ("cmd-" + old, old))
         self.state_dir = self.path / "mock-state"
         self.state_dir.mkdir()
@@ -89,7 +89,7 @@ class MigrationTest(unittest.TestCase):
                                   ("device_settings", "target"), ("commands", "edge_id")]:
                 self.assertEqual({row[0] for row in db.execute("SELECT %s FROM %s" % (column, table))}, set(NEW))
             self.assertEqual(db.execute("SELECT target, name, room_id FROM device_settings WHERE target = ?", (NEW[0],)).fetchone(),
-                             (NEW[0], "Mentett lámpa", "room"))
+                             (NEW[0], "Saved lamp", "room"))
             self.assertEqual(db.execute("SELECT id FROM simulated_controllers").fetchone()[0], "sim-unrelated")
         for old, new in zip(OLD, NEW):
             self.assertFalse(migrate_controllers.state_path(self.state_dir, old).exists())
@@ -108,10 +108,10 @@ class MigrationTest(unittest.TestCase):
             http(self.base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
             def online():
                 return next((e for e in http(self.base + "/api/state")["edges"] if e["id"] == NEW[0] and e["online"]
-                             and any(d["name"] == "Lámpa" and "channels" in d for d in e["devices"])), None)
+                             and any(d["name"] == "Lamp" and "channels" in d for d in e["devices"])), None)
             edge = wait_for(online)
-            self.assertEqual(edge["name"], "Otthon (mock)")
-            lamp = next(d for d in edge["devices"] if d["name"] == "Lámpa")
+            self.assertEqual(edge["name"], "Home (mock)")
+            lamp = next(d for d in edge["devices"] if d["name"] == "Lamp")
             response = http(self.base + "/api/command", {"target": NEW[0], "device_id": lamp["id"], "on": True})
             wait_for(lambda: next((c for c in http(self.base + "/api/state")["commands"]
                                   if c["id"] == response["id"] and c["status"] == "completed"), None))
@@ -131,7 +131,7 @@ class MigrationTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.config_path.read_bytes(), before)
         with closing(sqlite3.connect(self.db_path)) as db, db:
-            db.execute("INSERT INTO controller_names VALUES (?, ?)", (NEW[0], "Ütközés"))
+            db.execute("INSERT INTO controller_names VALUES (?, ?)", (NEW[0], "Collision"))
         result = self.run_migration()
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.config_path.read_bytes(), before)

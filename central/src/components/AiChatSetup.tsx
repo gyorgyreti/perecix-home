@@ -244,7 +244,7 @@ export function AiChatSetup({ api, onClose, onSaved }: { api: CentralApi; onClos
             </Box>
             <TextField size="small" label={t('name')} value={name} onChange={event => { setName(event.target.value); setNamed(true); }} inputProps={{ maxLength: 60 }} />
             <Alert severity="info" data-testid="ai-chat-outgoing">{t('outgoing')}</Alert>
-            <Typography variant="body2">{t('claudeApp')} <Link href="#/beallitasok" onClick={onClose}>{t('claudeAppLink')}</Link></Typography>
+            <Typography variant="body2">{t('claudeApp')} <Link href="#/settings" onClick={onClose}>{t('claudeAppLink')}</Link></Typography>
           </Stack>
         )}
       </DialogContent>

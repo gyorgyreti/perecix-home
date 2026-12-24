@@ -1,4 +1,4 @@
-"""Plugins (bővítmények): optional add-ons that travel through Perecix Home's own release and update channel, installed
+"""Plugins: optional add-ons that travel through Perecix Home's own release and update channel, installed
 only where they are turned on (docs/dev/plugins.md). A plugin, a mod, extra packages, an
 outside program: every kind goes this one way; nothing is ever fetched from its maker at run time.
 

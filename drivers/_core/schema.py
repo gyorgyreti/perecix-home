@@ -19,7 +19,7 @@ PAIRING_STEPS = ("confirm_device", "code", "credentials", "press_button", "choos
 QUALITY = ("draft", "bronze", "silver", "gold")
 MANIFEST_KEYS = {"id", "name", "version", "transport", "iot_class", "platforms", "requirements", "discovery",
                  "pairing", "quality", "ui", "description", "errors", "difficulty", "account", "account_login",
-                 "address_hint", "account_help"}
+                 "address_hint", "account_help", "channels"}
 REPORT_INTERVAL = (10, 7 * 86400)  # a model's report_interval: how often it reports (a sensor's freshness), seconds
 DEFAULT_REPORT_INTERVAL = 600     # without one: every 10 minutes at least
 MULTICAST = re.compile(r"2(2[4-9]|3[0-9])\.\d{1,3}\.\d{1,3}\.\d{1,3}")
@@ -101,6 +101,10 @@ def check_manifest(data, where="manifest.json"):
     # What to type as the address when the device is added by its address (the dialog's hint under the field).
     if "address_hint" in data and not _text(data["address_hint"], 240):
         _fail(where, "address_hint is an English text of at most 240 characters")
+    # Its channels' names by their label ("th:2" -> "th": "Thermo-hygrometer {n}"); the Hungarian: strings.hu.json channels.
+    names = data.get("channels", {})
+    if not isinstance(names, dict) or not all(_text(name, 60) for name in names.values()):
+        _fail(where, "channels is {label: an English name of at most 60 characters}")
     # For someone with no account yet (the add-device dialog shows it under the account's fields): how to make one,
     # with links (the maker's sign-up page, its app's store pages). Its Hungarian: strings.hu.json account_help, the
     # links' labels in its labels.

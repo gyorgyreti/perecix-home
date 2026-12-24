@@ -71,7 +71,7 @@ def to_ha():
         os.sync()
     seen = drive.look()
     say("on the machine:", seen["system"], seen["version"], json.dumps(seen["goes"], ensure_ascii=False))
-    expect("it is PH with an invented home", seen["system"] == "ph" and len(seen["goes"]["devices"]) == 4 and "minta-kulcs" not in json.dumps(seen))
+    expect("it is PH with an invented home", seen["system"] == "ph" and len(seen["goes"]["devices"]) == 4 and "sample-key" not in json.dumps(seen))
     try:
         drive.change(HA, "ha")
         expect("no switch without a backup", False)
@@ -110,7 +110,7 @@ def to_ph():
     drive, code = switch.Drive(DRIVE, DISK), CODE.read_text()
     seen = drive.look()
     say("on the machine:", seen["system"], seen["version"], json.dumps(seen["goes"], ensure_ascii=False))
-    expect("the three working devices would go to PH", {item["name"] for item in seen["goes"]["devices"]} >= {"Konyhai kapcsoló", "Hue híd", "Nappali hangszóró"})
+    expect("the three working devices would go to PH", {item["name"] for item in seen["goes"]["devices"]} >= {"Kitchen switch", "Hue bridge", "Living room speaker"})
     name = drive.save(code)
     say("the backup: %.2f GB" % ((drive.backups / name).stat().st_size / 1e9))
     with open(DRIVE / "ha.hash", "w") as file:

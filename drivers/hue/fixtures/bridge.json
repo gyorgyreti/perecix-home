@@ -22,7 +22,7 @@
       "id": "3f1c2b1e-1111-4a6b-9a0e-000000000005",
       "type": "device",
       "metadata": {
-        "name": "Nappali mennyezet",
+        "name": "Living room ceiling",
         "archetype": "sultan_bulb"
       },
       "product_data": {
@@ -47,7 +47,7 @@
       "id": "3f1c2b1e-1111-4a6b-9a0e-000000000006",
       "type": "device",
       "metadata": {
-        "name": "Konyhapult",
+        "name": "Kitchen counter",
         "archetype": "sultan_bulb"
       },
       "product_data": {
@@ -72,7 +72,7 @@
       "id": "3f1c2b1e-1111-4a6b-9a0e-000000000007",
       "type": "device",
       "metadata": {
-        "name": "Hálószoba",
+        "name": "Bedroom",
         "archetype": "sultan_bulb"
       },
       "product_data": {
@@ -97,7 +97,7 @@
       "id": "3f1c2b1e-1111-4a6b-9a0e-000000000008",
       "type": "device",
       "metadata": {
-        "name": "Folyosó",
+        "name": "Corridor",
         "archetype": "sultan_bulb"
       },
       "product_data": {
@@ -122,7 +122,7 @@
       "id": "3f1c2b1e-2222-4a6b-9a0e-000000000010",
       "type": "device",
       "metadata": {
-        "name": "Előszoba érzékelő",
+        "name": "Hall sensor",
         "archetype": "unknown_archetype"
       },
       "product_data": {
@@ -158,7 +158,7 @@
       "id": "3f1c2b1e-2222-4a6b-9a0e-000000000020",
       "type": "device",
       "metadata": {
-        "name": "Nappali kapcsoló",
+        "name": "Living room switch",
         "archetype": "unknown_archetype"
       },
       "product_data": {
@@ -198,7 +198,7 @@
       "id": "3f1c2b1e-2222-4a6b-9a0e-000000000030",
       "type": "device",
       "metadata": {
-        "name": "Hálószoba tekerő",
+        "name": "Bedroom dial",
         "archetype": "unknown_archetype"
       },
       "product_data": {
@@ -242,7 +242,7 @@
       "id": "3f1c2b1e-2222-4a6b-9a0e-000000000040",
       "type": "device",
       "metadata": {
-        "name": "Bejárati ajtó",
+        "name": "Front door",
         "archetype": "unknown_archetype"
       },
       "product_data": {
@@ -305,7 +305,7 @@
         "rtype": "device"
       },
       "metadata": {
-        "name": "Nappali mennyezet",
+        "name": "Living room ceiling",
         "archetype": "sultan_bulb"
       },
       "on": {
@@ -445,7 +445,7 @@
         "rtype": "device"
       },
       "metadata": {
-        "name": "Konyhapult",
+        "name": "Kitchen counter",
         "archetype": "hue_lightstrip"
       },
       "on": {
@@ -555,7 +555,7 @@
         "rtype": "device"
       },
       "metadata": {
-        "name": "Hálószoba",
+        "name": "Bedroom",
         "archetype": "classic_bulb"
       },
       "on": {
@@ -585,7 +585,7 @@
         "rtype": "device"
       },
       "metadata": {
-        "name": "Folyosó",
+        "name": "Corridor",
         "archetype": "classic_bulb"
       },
       "on": {
@@ -1020,7 +1020,7 @@
       "id_v1": "/groups/1",
       "type": "room",
       "metadata": {
-        "name": "Nappali",
+        "name": "Living room",
         "archetype": "living_room"
       },
       "children": [
@@ -1087,7 +1087,7 @@
       "id_v1": "/groups/2",
       "type": "room",
       "metadata": {
-        "name": "Hálószoba",
+        "name": "Bedroom",
         "archetype": "bedroom"
       },
       "children": [
@@ -1138,7 +1138,7 @@
       "id_v1": "/groups/3",
       "type": "zone",
       "metadata": {
-        "name": "Földszint",
+        "name": "Ground floor",
         "archetype": "downstairs"
       },
       "children": [
@@ -1225,7 +1225,7 @@
       "id_v1": "/scenes/aBcDeFgH1",
       "type": "scene",
       "metadata": {
-        "name": "Olvasás",
+        "name": "Reading",
         "image": {
           "rid": "3f1c2b1e-2222-4a6b-9a0e-000000000f00",
           "rtype": "public_image"
@@ -1288,7 +1288,7 @@
       "id_v1": "/scenes/aBcDeFgH2",
       "type": "scene",
       "metadata": {
-        "name": "Naplemente",
+        "name": "Sunset",
         "image": {
           "rid": "3f1c2b1e-2222-4a6b-9a0e-000000000f00",
           "rtype": "public_image"
@@ -1380,7 +1380,7 @@
       "id_v1": "/scenes/aBcDeFgH3",
       "type": "scene",
       "metadata": {
-        "name": "Pihenés",
+        "name": "Relax",
         "image": {
           "rid": "3f1c2b1e-2222-4a6b-9a0e-000000000f00",
           "rtype": "public_image"
@@ -1426,7 +1426,7 @@
       "id_v1": "/scenes/aBcDeFgH4",
       "type": "scene",
       "metadata": {
-        "name": "Este",
+        "name": "Evening",
         "image": {
           "rid": "3f1c2b1e-2222-4a6b-9a0e-000000000f00",
           "rtype": "public_image"
@@ -1496,7 +1496,7 @@
       "id": "3f1c2b1e-2222-4a6b-9a0e-000000000078",
       "type": "smart_scene",
       "metadata": {
-        "name": "Természetes fény"
+        "name": "Natural light"
       },
       "group": {
         "rid": "3f1c2b1e-2222-4a6b-9a0e-000000000060",
@@ -1515,7 +1515,7 @@
       "script_id": "3f1c2b1e-2222-4a6b-9a0e-000000000f01",
       "enabled": true,
       "metadata": {
-        "name": "Ébresztés"
+        "name": "Wake up"
       },
       "configuration": {},
       "status": "running"
@@ -1526,7 +1526,7 @@
       "script_id": "3f1c2b1e-2222-4a6b-9a0e-000000000f02",
       "enabled": false,
       "metadata": {
-        "name": "Távol otthonról"
+        "name": "Away from home"
       },
       "configuration": {},
       "status": "disabled"
@@ -1536,9 +1536,9 @@
       "id_v1": "/groups/200",
       "type": "entertainment_configuration",
       "metadata": {
-        "name": "TV-terület"
+        "name": "TV area"
       },
-      "name": "TV-terület",
+      "name": "TV area",
       "configuration_type": "screen",
       "status": "inactive",
       "stream_proxy": {
@@ -1586,9 +1586,9 @@
     {
       "id": "3f1c2b1e-3333-4a6b-9a0e-000000000070",
       "type": "motion_area_configuration",
-      "name": "Előszoba",
+      "name": "Hall",
       "metadata": {
-        "name": "Előszoba"
+        "name": "Hall"
       },
       "enabled": true,
       "health": "healthy",

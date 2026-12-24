@@ -8,7 +8,7 @@ import LanguageOutlined from '@mui/icons-material/LanguageOutlined';
 import PhoneIphoneOutlined from '@mui/icons-material/PhoneIphoneOutlined';
 import { Alert, Box, Button, Card, CardActionArea, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Radio, RadioGroup, Stack, Step, StepLabel, Stepper, Switch, TextField, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { defineMessages, useI18n, useMessages } from '@george-home/shared-ui';
+import { defineMessages, quoted, useI18n, useMessages } from '@george-home/shared-ui';
 import type { AiRemote, ApiToken, CentralApi } from '../data/api';
 
 const messages = defineMessages({
@@ -162,7 +162,7 @@ export function AiConnectSection({ api }: { api: CentralApi }) {
 type Where = 'here' | 'phone' | 'anywhere';
 
 /** The admin page's remote access tab (AdminPage's ADMIN_REMOTE_ROUTE). */
-const ADMIN_REMOTE_ROUTE = '#/admin/tavoli-eleres';
+const ADMIN_REMOTE_ROUTE = '#/admin/remote-access';
 
 function AiConnectWizard({ api, onClose }: { api: CentralApi; onClose: () => void }) {
   const t = useMessages(messages);
@@ -362,7 +362,7 @@ function AiConnectWizard({ api, onClose }: { api: CentralApi; onClose: () => voi
         {step === 3 && (
           <Stack gap={1.5}>
             <Typography>{t('tryIntro')}</Typography>
-            <Typography variant="h6" component="p" data-testid="ai-try-question">„{question}”</Typography>
+            <Typography variant="h6" component="p" data-testid="ai-try-question">{quoted(question, language)}</Typography>
             <Typography variant="body2" color="text.secondary">{t('tryAny')}</Typography>
             {used ? <Alert icon={<CheckCircle />} severity="success" data-testid="ai-connected">{t('connected')}</Alert> : (
               <Stack direction="row" gap={1} alignItems="center"><CircularProgress size={18} /><Typography variant="body2">{allowed && throughRemote ? t('allowedWait') : t('waiting')}</Typography></Stack>
