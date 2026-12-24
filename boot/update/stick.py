@@ -34,7 +34,8 @@ def partitions(listed):
 
 
 def listed():
-    done = subprocess.run(["lsblk", "-J", "-o", "PATH,TRAN,FSTYPE,MOUNTPOINTS"], check=True, stdout=subprocess.PIPE, text=True, timeout=30)
+    # NAME is asked for the tree: without it lsblk lists every partition by itself, and does not say which disk it is on.
+    done = subprocess.run(["lsblk", "-J", "-o", "NAME,PATH,TRAN,FSTYPE,MOUNTPOINTS"], check=True, stdout=subprocess.PIPE, text=True, timeout=30)
     return json.loads(done.stdout)
 
 

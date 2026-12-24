@@ -106,6 +106,7 @@ A `PERECIX_BOOT_TAG=:név` saját képet és kötetet ad ezeknek, egy másik pr�
 - **Az operációs rendszer.** A Raspberry Pi OS a saját csomagjait maga frissíti, azok nem állnak vissza. Ha egy kiadásnak
   újabb rendszer vagy másik Python kell, visszautasítja: azt a boot-pendrive telepíti.
 - **A többi vezérlő.** A képben nincs runtime és `RELEASE.json`, ezért a belőle indított otthon más vezérlőt még nem tud
-  telepíteni vagy frissíteni.
+  telepíteni vagy frissíteni. Ha majd tud, a frissítésnek még egy esetet kezelnie kell: három gépnél egy másik veszi át a
+  központ szerepét, amíg az otthon áll, és az új kiadás hiába várna a saját központjára.
 - **A boot-pendrive** nem frissíti magát. Újra el kell készíteni.
 - **Az áramszünet előtti utolsó másodpercek.** Amit az otthon akkor mentett, elveszhet, frissítéssel és anélkül is.

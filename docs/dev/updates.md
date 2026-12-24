@@ -105,6 +105,7 @@ one, because the home reads the small file from there. Publishing is the owner's
 - **The operating system.** Raspberry Pi OS updates its own packages; those do not go back. A release that needs a newer
   system or another Python is refused: the boot drive installs it.
 - **Other controllers.** The image has no runtimes and no `RELEASE.json`, so a home from it cannot yet install or update
-  other controllers.
+  other controllers. Once it can, the update has to cope with one more thing: with three machines another one takes the
+  central's role while the home is stopped, and the new release would then wait for its own central in vain.
 - **The boot drive** does not update itself. It has to be made again.
 - **The last seconds before a power cut.** What the home saved in them can be lost, with or without an update.
