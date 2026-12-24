@@ -20,6 +20,9 @@ python -m tools.boot_env check     # minden részt kipróbál
 |---|---|
 | `setup` | elkészíti a műhely-konténert, letölti a Raspberry Pi-képet és a Home Assistantot (rögzített verzió, ellenőrizve) |
 | `image` | elkészíti a Perecix Home képét (`perecix-home.img` a kötetben) a Raspberry Pi képéből; előtte `npm run build` kell |
+| `payload` | egy frissítőfájl tartalma: a program, a weboldalak, a Python-csomagok; az `image` is elkészíti ([updates.hu.md](updates.hu.md)) |
+| `update` | a képből indított otthon Dockerben frissíti magát, a rossz kiadásról visszaáll, és áramszünet után elindul |
+| `update-stick` | ugyanez pendrive-ról, hálózat nélkül, az emulátorban |
 | `offline` | a képből hálózat nélkül indítja el az otthont, és elkészíti az első fiókját: internet nem kellhet hozzá |
 | `emulate` | elindítja a Perecix Home képét az emulátorban, amíg a weboldala válaszol; `--base`: az érintetlen kép |
 | `move` | egy kitalált Perecix Home-ot új Home Assistantba költöztet, szimulált eszközökkel; a `--keep` futva hagyja |
@@ -43,6 +46,7 @@ A próba Home Assistant belépése az első indításkor készül, és a `data/b
 | `boot/docker/` | a műhely: partíciókezelő eszközök, az emulátor |
 | `boot/sample/` | a kitalált otthon: beállítás, egy jelenet, egy egyszerű és egy összetett automatizmus, `seed.py` (szobák, felhasználók); `home.py` a kitalált Perecix Home, `devices.py` a szimulált eszközei |
 | `boot/image/` | a kép elkészítése: `customise.sh`, a szolgáltatás és a hálózati neve (`perecix.local`); `drive.sh`: a boot-pendrive képe (`perecix-boot.local`) |
+| `boot/update/` | a telepített otthon frissítése és a visszaállás ([updates.hu.md](updates.hu.md)) |
 | `boot/wifi/` | az első csatlakozás kábel nélkül: `radio.py` (NetworkManager), `setup.py`, az oldala és az oldal kiszolgálója |
 | `boot/drive/` | a boot-pendrive: `disk.py` (mi van egy lemezen), `backup.py`, `writing.py` (egy rendszer a lemezre), `switch.py` (a váltás és a naplója), `server.py` és az oldala |
 | `boot/migration/` | a `to_ha.py` elkészíti a költözés tervét, a `perecix_import/` a Home Assistantban végrehajtja |

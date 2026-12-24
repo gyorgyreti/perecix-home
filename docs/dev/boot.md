@@ -20,6 +20,9 @@ python -m tools.boot_env check     # tries every part
 |---|---|
 | `setup` | makes the workshop container, downloads the Raspberry Pi image and Home Assistant (pinned versions, checked) |
 | `image` | makes the Perecix Home image (`perecix-home.img` in the volume) from the Raspberry Pi one; needs `npm run build` first |
+| `payload` | what an update file holds: the program, the web pages, the Python packages; `image` makes it too ([updates.md](updates.md)) |
+| `update` | the home from the image updates itself in Docker, goes back from bad releases, and starts after power cuts |
+| `update-stick` | the same from a USB stick without network, in the emulator |
 | `offline` | starts the home from its image without any network and makes its first account: no internet may be needed |
 | `emulate` | starts the Perecix Home image in the emulator until its web page answers; `--base`: the untouched image |
 | `move` | moves an invented Perecix Home into a new Home Assistant with simulated devices; `--keep` leaves it running |
@@ -43,6 +46,7 @@ The test Home Assistant's sign-in is made at its first start and kept in `data/b
 | `boot/docker/` | the workshop: partition tools, the emulator |
 | `boot/sample/` | the invented home: configuration, a scene, a simple and a complex automation, `seed.py` (rooms, users); `home.py` the invented Perecix Home, `devices.py` its simulated devices |
 | `boot/image/` | the image's build: `customise.sh`, the service and its network name (`perecix.local`); `drive.sh`: the boot drive's (`perecix-boot.local`) |
+| `boot/update/` | the update of an installed home and the way back ([updates.md](updates.md)) |
 | `boot/wifi/` | the first connection without a cable: `radio.py` (NetworkManager), `setup.py`, its page and the page's server |
 | `boot/drive/` | the boot drive: `disk.py` (what is on a disk), `backup.py`, `writing.py` (a system onto the disk), `switch.py` (the switch and its journal), `server.py` and its page |
 | `boot/migration/` | `to_ha.py` makes the plan of a move, `perecix_import/` carries it out inside Home Assistant |

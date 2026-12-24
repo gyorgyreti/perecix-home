@@ -652,6 +652,28 @@ export interface ImportedHome {
   devices: { name: string; room: string | null; integration: string; reason?: string }[];
 }
 
+/** look: on the internet; stick: on a USB stick; seen: the last result was read; daily: look by itself or not. */
+export type HomeUpdateAction = 'look' | 'install' | 'stick' | 'stick/install' | 'seen' | 'daily';
+
+export type HomeUpdateState = { installed: false } | {
+  installed: true;
+  version: string;
+  /** Whether this release knows the maker's keys: without them it takes no update. */
+  signed: boolean;
+  daily: boolean;
+  available: { version: string; size: number } | null;
+  /** This very version was tried here and did not work. */
+  failed_before: boolean;
+  /** How the last look on the internet ended: null not yet, "ok", or why not. */
+  looked: string | null;
+  download: { version: string; progress: number } | null;
+  failure: string | null;
+  phase: 'asked' | 'checking' | 'installing' | 'stopping' | 'trying' | 'back' | null;
+  to: string | null;
+  stick: { state: 'looking' | 'found' | 'none'; version?: string; code?: string } | null;
+  result: { state: 'updated' | 'went_back' | 'refused' | 'interrupted'; version?: string; previous?: string; code?: string } | null;
+};
+
 export interface CentralApi extends GeorgeHomeDataSource {
   /** The assistant (no language model: the home's own sentences); the same rights as the web UI. */
   assist?(request: AssistRequest): Promise<AssistAnswer>;
@@ -802,6 +824,9 @@ export interface CentralApi extends GeorgeHomeDataSource {
   dropSatellite?(id: string): Promise<void>;
   /** Admins: a sample sentence in a Piper voice and speed on the central's speaker (before saving them). */
   tryVoice?(values: { voice: string; speed: string }): Promise<void>;
+  /** Admins: an installed home's own update (`installed: false` in a development setup), and what they may ask of it. */
+  getHomeUpdate?(): Promise<HomeUpdateState>;
+  homeUpdate?(action: HomeUpdateAction, on?: boolean): Promise<HomeUpdateState>;
   /** Admins: the release's plugins, on or off, and per controller where each is and why not. */
   getPlugins?(): Promise<PluginInfo[]>;
   /** The full licence text of a plugin. */

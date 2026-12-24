@@ -1,5 +1,5 @@
 import { ApiError as RefusedRequest, type AccessLevel, type AccountHint, type AccountPreferences, type AccountSummary, type AnalyticsData, type AnalyticsRange, type CameraLayout, type ControllerRun, type DashboardState, type DeviceCommand, type DeviceSettingsData, type LiveValue, type NightDimming, type Screen, type ScreenTile, type SettingValue, type WidgetSize } from '@george-home/shared-ui';
-import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SetupState, ImportedHome, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, SatelliteInput, VoiceTurn } from './api';
+import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, HomeUpdateAction, HomeUpdateState, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SetupState, ImportedHome, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, SatelliteInput, VoiceTurn } from './api';
 import { errorText } from './errorTexts';
 
 /** A refusal with its reason in the UI's language (the central's own is in English). */
@@ -217,6 +217,14 @@ export class CentralDataSource implements CentralApi {
 
   async dropSatellite(id: string) {
     await call('/api/satellites/drop', { id });
+  }
+
+  getHomeUpdate() {
+    return call<HomeUpdateState>('/api/admin/update');
+  }
+
+  homeUpdate(action: HomeUpdateAction, on?: boolean) {
+    return call<HomeUpdateState>(`/api/admin/update/${action}`, action === 'daily' ? { on: !!on } : {});
   }
 
   async getPlugins() {

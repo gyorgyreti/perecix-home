@@ -1,0 +1,8 @@
+[Unit]
+Description=Perecix Home asks its updater for something
+
+[Path]
+PathExists=/var/lib/perecix-home/update/request.json
+
+[Install]
+WantedBy=multi-user.target

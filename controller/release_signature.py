@@ -117,8 +117,8 @@ def statement_of(release):
     return value if isinstance(value, dict) else {}
 
 
-def verify(release, keys, version):
-    """The signed statement about `version`, or Refused. One good signature of a trusted key is enough."""
+def signed(release, keys, context=CONTEXT):
+    """What a signed statement says, or Refused. One good signature of a trusted key is enough."""
     if not keys:
         raise Refused("invalid_keys")
     if not isinstance(release, dict) or not isinstance(release.get("statement"), str) \
@@ -131,9 +131,14 @@ def verify(release, keys, version):
              and item["key"] in keys]
     if not known:
         raise Refused("unknown_key")
-    if not any(_signed_by(keys[item["key"]], item.get("signature"), text) for item in known):
+    if not any(_signed_by(keys[item["key"]], item.get("signature"), context + text) for item in known):
         raise Refused("bad_signature")
-    statement = statement_of(release)
+    return statement_of(release)
+
+
+def verify(release, keys, version):
+    """The signed statement about `version` of the controllers' packages, or Refused."""
+    statement = signed(release, keys)
     if statement.get("product") != PRODUCT or statement.get("version") != version:
         raise Refused("wrong_release")
     if not _is_hash(statement.get("app")) or not isinstance(statement.get("runtimes"), dict):
@@ -143,7 +148,7 @@ def verify(release, keys, version):
 
 def _signed_by(public, signature, text):
     try:
-        Ed25519PublicKey.from_public_bytes(public).verify(base64.b64decode(signature, validate=True), CONTEXT + text)
+        Ed25519PublicKey.from_public_bytes(public).verify(base64.b64decode(signature, validate=True), text)
     except (InvalidSignature, TypeError, ValueError, binascii.Error):
         return False
     return True

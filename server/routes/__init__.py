@@ -82,4 +82,4 @@ def first(query, name, default=None):
 
 
 # Each module registers its routes on WEB when imported.
-from server.routes import account, admin, ai, camera, devices, home, plugins, satellites, voice  # noqa: E402,F401
+from server.routes import account, admin, ai, camera, devices, home, plugins, satellites, update, voice  # noqa: E402,F401
