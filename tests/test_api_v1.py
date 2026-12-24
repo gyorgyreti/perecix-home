@@ -11,10 +11,10 @@ from server import api_v1  # noqa: E402
 STATE = {
     "edges": [
         {"id": "edge-otthon", "devices": [
-            {"id": "lamp", "name": "Lámpa", "kind": "lamp", "on": True, "brightness": 40, "online": True, "access": "control"},
-            {"id": "switch", "name": "Kapcsoló", "kind": "switch", "on": False, "online": True, "access": "view"}]},
+            {"id": "lamp", "name": "Lamp", "kind": "lamp", "on": True, "brightness": 40, "online": True, "access": "control"},
+            {"id": "switch", "name": "Switch", "kind": "switch", "on": False, "online": True, "access": "view"}]},
         {"id": "edge-nyaralo", "devices": [
-            {"id": "lamp", "name": "Nyaraló lámpa", "kind": "lamp", "on": False, "brightness": 100, "online": False}]},
+            {"id": "lamp", "name": "Cottage lamp", "kind": "lamp", "on": False, "brightness": 100, "online": False}]},
         {"id": "edge-dev", "devices": [
             {"id": "d-abc123def456", "name": "PC aljzat", "kind": "switch", "driver": "tuya", "real": True,
              "protected": True, "on": True, "online": True,
@@ -100,7 +100,7 @@ class ApiV1Test(unittest.TestCase):
 
     def test_one_device_and_unknown_paths(self):
         status, body = get("/api/v1/devices/edge-nyaralo--lamp")
-        self.assertEqual((status, body["device"]["name"]), (200, "Nyaraló lámpa"))
+        self.assertEqual((status, body["device"]["name"]), (200, "Cottage lamp"))
         self.assertEqual(get("/api/v1/devices/nope", STATE)[0], 404)
         self.assertEqual(get("/api/v1/nothing-here", STATE)[0], 404)
         self.assertEqual(get("/api/v1/devices/edge-nyaralo--lamp/1/light", STATE)[0], 405, "only POST there")
@@ -154,18 +154,18 @@ class ApiV1WriteTest(unittest.TestCase):
 
     def test_tags_list_their_devices_and_channels(self):
         state = {"edges": [{"id": "e", "devices": [
-            {"id": "d-000000000001", "name": "Aljzat", "kind": "switch", "on": True, "tags": ["Karácsony"]},
-            {"id": "d-000000000002", "name": "2PM", "kind": "switch", "on": True, "tags": ["karácsony"], "channels": [
+            {"id": "d-000000000001", "name": "Socket", "kind": "switch", "on": True, "tags": ["Christmas"]},
+            {"id": "d-000000000002", "name": "2PM", "kind": "switch", "on": True, "tags": ["christmas"], "channels": [
                 {"index": 1, "tags": [], "capabilities": [{"type": "switch", "state": {"on": True}}]},
-                {"index": 2, "tags": ["karácsony"], "capabilities": [{"type": "switch", "state": {"on": False}}]}]}]}]}
+                {"index": 2, "tags": ["christmas"], "capabilities": [{"type": "switch", "state": {"on": False}}]}]}]}]}
         status, body = get("/api/v1/tags", state)
         self.assertEqual(status, 200)
-        self.assertEqual(body["tags"], [{"tag": "Karácsony", "devices": [
-            {"id": "d-000000000001", "name": "Aljzat", "channels": [1]}, {"id": "d-000000000002", "name": "2PM", "channels": [2]}]}])
+        self.assertEqual(body["tags"], [{"tag": "Christmas", "devices": [
+            {"id": "d-000000000001", "name": "Socket", "channels": [1]}, {"id": "d-000000000002", "name": "2PM", "channels": [2]}]}])
         device = get("/api/v1/devices/d-000000000002", state)[1]["device"]
-        self.assertEqual([channel["tags"] for channel in device["channels"]], [[], ["karácsony"]])
-        self.assertEqual(post("/api/v1/tags/Kar%C3%A1csony", {"on": False}, state),
-                         ("tag", {"tag": "Karácsony", "state": {"on": False}}))
+        self.assertEqual([channel["tags"] for channel in device["channels"]], [[], ["christmas"]])
+        self.assertEqual(post("/api/v1/tags/Christmas", {"on": False}, state),
+                         ("tag", {"tag": "Christmas", "state": {"on": False}}))
         self.assertEqual(post("/api/v1/tags/x", {"on": "no"}, state)[0], "error")
 
     def test_a_read_token_may_not_command(self):
@@ -203,16 +203,16 @@ class ApiV1AssistTest(unittest.TestCase):
         return api_v1.dispatch("POST", "/api/v1/assist", ctx, scope), ctx.asked
 
     def test_a_sentence_goes_to_the_assistant(self):
-        (status, body), asked = self.ask({"text": "kapcsold le a lámpát", "language": "hu"})
+        (status, body), asked = self.ask({"text": "turn off the lamp", "language": "en"})
         self.assertEqual(status, 200)
         self.assertEqual(body["api_version"], 1)
-        self.assertEqual(asked, [("assist", ("kapcsold le a lámpát", "hu", None, None))])
+        self.assertEqual(asked, [("assist", ("turn off the lamp", "en", None, None))])
         (status, _), asked = self.ask({"choice": "yes", "conversation_id": "c-1"})
         self.assertEqual((status, asked[0][1][0], asked[0][1][3]), (200, "", "yes"))
 
     def test_a_read_token_may_ask(self):
         """A read-only token reaches the assistant (questions); the assistant itself sends no command for it."""
-        (status, _), _ = self.ask({"text": "hány fok van?"}, scope="read")
+        (status, _), _ = self.ask({"text": "how warm is it?"}, scope="read")
         self.assertEqual(status, 200)
 
     def test_suggestions(self):

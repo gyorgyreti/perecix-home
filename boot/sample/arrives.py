@@ -16,7 +16,7 @@ def call(method, path, body=None, cookie="", kind="application/json"):
     return answer.status, json.loads(answer.read()), answer.getheader("Set-Cookie", "").split(";")[0]
 
 
-_, _, cookie = call("POST", "/api/setup", {"email": "elso@example.com", "password": "egy-hosszu-jelszo", "language": "hu"})
+_, _, cookie = call("POST", "/api/setup", {"email": "first@example.com", "password": "a-long-password", "language": "hu"})
 time.sleep(5)  # its own controller reports in
 home = call("POST", "/api/home-import/waiting", {}, cookie)[1]["home"]
 print("the home that waits:", home and (home["name"], home["rooms"]))
@@ -28,7 +28,7 @@ time.sleep(5)
 devices = {item["name"]: item for item in call("GET", "/api/state", cookie=cookie)[1]["edges"][0]["devices"]}
 call("POST", "/api/home-import/end", {"id": home and home["id"]}, cookie)
 gone = call("POST", "/api/home-import/waiting", {}, cookie)[1]["home"] is None
-good = bool(home) and "minta-kulcs" not in json.dumps(home) and gone and {name: (item["tags"], item["online"]) for name, item in devices.items()} \
-    == {"Konyhai kapcsoló": (["Konyha"], True), "Hue híd": ([], True), "Nappali hangszóró": (["Nappali"], True)}
+good = bool(home) and "sample-key" not in json.dumps(home) and gone and {name: (item["tags"], item["online"]) for name, item in devices.items()} \
+    == {"Kitchen switch": (["Kitchen"], True), "Hue bridge": ([], True), "Living room speaker": (["Living room"], True)}
 print("PH has the devices of HA, and nothing waits any more:", good, "" if good else (home, devices))
 sys.exit(not good)

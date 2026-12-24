@@ -1,10 +1,10 @@
 [
  {
-  "note": "Shelly S2PMG3 (redőny)",
+  "note": "Shelly S2PMG3 (cover)",
   "size": "medium",
   "device": {
    "id": "d-s2pmg3-cover",
-   "name": "Nappali reluxa",
+   "name": "Living room venetian blind",
    "kind": "switch",
    "driver": "shelly",
    "real": true,
@@ -52,7 +52,7 @@
         "value": null
        },
        "options": {
-        "label": "Hibajelzés",
+        "label": "Problem",
         "access": [
          "read"
         ]
@@ -86,7 +86,7 @@
         "value": false
        },
        "options": {
-        "label": "Újraindításra vár",
+        "label": "Restart required",
         "access": [
          "read"
         ]
@@ -99,7 +99,7 @@
         "value": "1.6.0"
        },
        "options": {
-        "label": "Elérhető firmware",
+        "label": "Available firmware",
         "access": [
          "read"
         ]
@@ -110,7 +110,7 @@
        "category": "config",
        "state": {},
        "options": {
-        "label": "Újraindítás"
+        "label": "Restart"
        }
       },
       {
@@ -119,11 +119,11 @@
        "state": {},
        "instance": 2,
        "options": {
-        "label": "Firmware frissítése"
+        "label": "Update firmware"
        }
       }
      ],
-     "name": "Eszköz",
+     "name": "Device",
      "label": "device"
     }
    ]
@@ -134,7 +134,7 @@
   "size": "medium",
   "device": {
    "id": "d-plusdimmer",
-   "name": "Mennyezeti lámpa",
+   "name": "Ceiling lamp",
    "kind": "switch",
    "driver": "shelly",
    "real": true,
@@ -172,14 +172,14 @@
         "value": null
        },
        "options": {
-        "label": "Hibajelzés",
+        "label": "Problem",
         "access": [
          "read"
         ]
        }
       }
      ],
-     "name": "Nappali mennyezet",
+     "name": "Living room ceiling",
      "label": "light:0"
     },
     {
@@ -258,7 +258,7 @@
         "value": false
        },
        "options": {
-        "label": "Újraindításra vár",
+        "label": "Restart required",
         "access": [
          "read"
         ]
@@ -271,7 +271,7 @@
         "value": "1.6.0"
        },
        "options": {
-        "label": "Elérhető firmware",
+        "label": "Available firmware",
         "access": [
          "read"
         ]
@@ -282,7 +282,7 @@
        "category": "config",
        "state": {},
        "options": {
-        "label": "Újraindítás"
+        "label": "Restart"
        }
       },
       {
@@ -291,11 +291,11 @@
        "state": {},
        "instance": 2,
        "options": {
-        "label": "Firmware frissítése"
+        "label": "Update firmware"
        }
       }
      ],
-     "name": "Eszköz",
+     "name": "Device",
      "label": "device"
     }
    ]
@@ -360,7 +360,7 @@
         "value": null
        },
        "options": {
-        "label": "Hibajelzés",
+        "label": "Problem",
         "access": [
          "read"
         ]
@@ -394,7 +394,7 @@
         "value": false
        },
        "options": {
-        "label": "Újraindításra vár",
+        "label": "Restart required",
         "access": [
          "read"
         ]
@@ -407,7 +407,7 @@
         "value": "1.6.0"
        },
        "options": {
-        "label": "Elérhető firmware",
+        "label": "Available firmware",
         "access": [
          "read"
         ]
@@ -418,7 +418,7 @@
        "category": "config",
        "state": {},
        "options": {
-        "label": "Újraindítás"
+        "label": "Restart"
        }
       },
       {
@@ -427,11 +427,11 @@
        "state": {},
        "instance": 2,
        "options": {
-        "label": "Firmware frissítése"
+        "label": "Update firmware"
        }
       }
      ],
-     "name": "Eszköz",
+     "name": "Device",
      "label": "device"
     }
    ]
@@ -442,7 +442,7 @@
   "size": "large",
   "device": {
    "id": "d-pro3em",
-   "name": "Főmérő",
+   "name": "Main meter",
    "kind": "switch",
    "driver": "shelly",
    "real": true,
@@ -467,7 +467,7 @@
        }
       }
      ],
-     "name": "A. fázis",
+     "name": "Phase A",
      "label": "em:0 a"
     },
     {
@@ -488,7 +488,7 @@
        }
       }
      ],
-     "name": "B. fázis",
+     "name": "Phase B",
      "label": "em:0 b"
     },
     {
@@ -509,7 +509,7 @@
        }
       }
      ],
-     "name": "C. fázis",
+     "name": "Phase C",
      "label": "em:0 c"
     },
     {
@@ -570,7 +570,7 @@
         "value": false
        },
        "options": {
-        "label": "Újraindításra vár",
+        "label": "Restart required",
         "access": [
          "read"
         ]
@@ -583,7 +583,7 @@
         "value": "1.6.0"
        },
        "options": {
-        "label": "Elérhető firmware",
+        "label": "Available firmware",
         "access": [
          "read"
         ]
@@ -594,7 +594,7 @@
        "category": "config",
        "state": {},
        "options": {
-        "label": "Újraindítás"
+        "label": "Restart"
        }
       },
       {
@@ -603,11 +603,11 @@
        "state": {},
        "instance": 2,
        "options": {
-        "label": "Firmware frissítése"
+        "label": "Update firmware"
        }
       }
      ],
-     "name": "Eszköz",
+     "name": "Device",
      "label": "device"
     }
    ]
@@ -618,7 +618,7 @@
   "size": "medium",
   "device": {
    "id": "d-plusi4",
-   "name": "Bejárati gombok",
+   "name": "Entrance buttons",
    "kind": "switch",
    "driver": "shelly",
    "real": true,
@@ -635,14 +635,14 @@
         "value": true
        },
        "options": {
-        "label": "Ajtó",
+        "label": "Door",
         "access": [
          "read"
         ]
        }
       }
      ],
-     "name": "Ajtó",
+     "name": "Door",
      "label": "input:0"
     },
     {
@@ -741,7 +741,7 @@
         "value": false
        },
        "options": {
-        "label": "Újraindításra vár",
+        "label": "Restart required",
         "access": [
          "read"
         ]
@@ -754,7 +754,7 @@
         "value": "1.6.0"
        },
        "options": {
-        "label": "Elérhető firmware",
+        "label": "Available firmware",
         "access": [
          "read"
         ]
@@ -765,7 +765,7 @@
        "category": "config",
        "state": {},
        "options": {
-        "label": "Újraindítás"
+        "label": "Restart"
        }
       },
       {
@@ -774,11 +774,11 @@
        "state": {},
        "instance": 2,
        "options": {
-        "label": "Firmware frissítése"
+        "label": "Update firmware"
        }
       }
      ],
-     "name": "Eszköz",
+     "name": "Device",
      "label": "device"
     }
    ]
@@ -866,7 +866,7 @@
         "value": false
        },
        "options": {
-        "label": "Újraindításra vár",
+        "label": "Restart required",
         "access": [
          "read"
         ]
@@ -879,7 +879,7 @@
         "value": "1.6.0"
        },
        "options": {
-        "label": "Elérhető firmware",
+        "label": "Available firmware",
         "access": [
          "read"
         ]
@@ -890,7 +890,7 @@
        "category": "config",
        "state": {},
        "options": {
-        "label": "Újraindítás"
+        "label": "Restart"
        }
       },
       {
@@ -899,11 +899,11 @@
        "state": {},
        "instance": 2,
        "options": {
-        "label": "Firmware frissítése"
+        "label": "Update firmware"
        }
       }
      ],
-     "name": "Eszköz",
+     "name": "Device",
      "label": "device"
     }
    ]

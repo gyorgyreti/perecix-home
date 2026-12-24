@@ -429,7 +429,7 @@ class TapoMock(MockDevice):
     def _info(self):
         info = {"device_id": "8022" + self.mac.replace("-", "") + "0000", "fw_ver": FIRMWARE["smart"], "hw_ver": "1.0",
                 "type": self.spec["type"], "model": self.spec["model"] + "(EU)", "mac": self.mac, "nickname": _b64("Tapo " + self.spec["model"]),
-                "ip": "198.51.100.20", "ssid": _b64("Otthon"), "signal_level": 3, "rssi": -48, "region": "Europe/Budapest",
+                "ip": "198.51.100.20", "ssid": _b64("Home"), "signal_level": 3, "rssi": -48, "region": "Europe/Budapest",
                 "overheated": self.overheated, "lang": "hu_HU", "specs": "", "time_diff": 60}
         if self.is_light():
             light = self.light

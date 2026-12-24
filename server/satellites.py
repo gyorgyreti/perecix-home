@@ -367,7 +367,7 @@ class Station:
 class Satellites:
     """The home's satellites: their records, their stations, and what the pages see of them."""
 
-    TALK_SECONDS = 300  # commands this close to each other are one conversation ("legyen inkább sárga")
+    TALK_SECONDS = 300  # commands this close to each other are one conversation ("make it yellow instead")
 
     def __init__(self, db, lock, fernet, *, answer, plugin_ears, sound, clip_url, arbiter, changed=lambda: None, log=print,
                  connect=link_module.local_connection, backoff=BACKOFF, recheck=3.0, sim_speed=1.0):

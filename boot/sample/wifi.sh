@@ -23,13 +23,13 @@ rfkill unblock all
 # The home's router: WPA2, and it gives addresses.
 cat > /tmp/router.conf <<'C'
 network={
-  ssid="Otthon"
+  ssid="Home"
   mode=2
   frequency=2437
   key_mgmt=WPA-PSK
   proto=RSN
   pairwise=CCMP
-  psk="helyes-jelszo"
+  psk="right-password"
 }
 C
 

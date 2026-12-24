@@ -58,7 +58,7 @@ def readiness():
                 done += 1
             else:
                 left.append("%s %s" % (match.group(1), cells[1]))
-        # Our own ideas ("Saját ötletek") are left out: they are not validated needs, so they count neither in the
+        # Our own ideas are left out: they are not validated needs, so they count neither in the
         # readiness nor in what is left.
         if total:
             found[key] = (done, total, left)
@@ -133,110 +133,111 @@ def make():
             key = "%s/%s" % (driver, name)
             done, total, left = ready.get((driver, name)) or ready.get(driver) or (0, 0, [])
             percent = "%d%%" % round(100 * done / total) if total else "–"
-            app = "van (még nem futott)" if (driver, name) in tested and key in not_run else "van" if (driver, name) in tested else "nincs"
-            real = manual["real"].get(key) or manual["real"].get(driver) or "nem"
+            app = "yes (not run yet)" if (driver, name) in tested and key in not_run else "yes" if (driver, name) in tested else "no"
+            real = manual["real"].get(key) or manual["real"].get(driver) or "no"
             counts["mock"] += mock
             counts["app"] += (driver, name) in tested
             counts["app_run"] += (driver, name) in tested and key not in not_run
             counts["devtool"] += mock  # tests/e2e_devtool.py picks every model of every driver in the playground
-            counts["real"] += real.startswith(("igen", "részben", "folyamatban"))
+            counts["real"] += real.startswith(("yes", "partly", "in progress"))
             kind, layout = channels[(driver, name)]
             scene = automations.scene_support(kind, layout)
             auto, missing = automations.automation_support(kind, layout)
-            shown_scene = "nem értelmezhető (%s)" % automations.scene_reason(layout) if scene == "nem értelmezhető" else scene
-            shown_auto = "nem értelmezhető (nincs se állítható funkciója, se mérése, se eseménye)" if auto == "nem értelmezhető" else auto
+            shown_scene = "not applicable (%s)" % automations.scene_reason(layout) if scene == "not applicable" else scene
+            shown_auto = "not applicable (it has no settable feature, no reading and no event)" if auto == "not applicable" else auto
             support["scene"][scene] = support["scene"].get(scene, 0) + 1
             support["auto"][auto] = support["auto"].get(auto, 0) + 1
             for item in missing:
                 gaps.setdefault(driver, {}).setdefault(item, []).append(name)
             # What is left (below 100%): the feature list's rows not done yet and its ideas not made yet.
-            todo = "; ".join(left) if done < total else "–" if total else "nincs funkciólistája"
+            todo = "; ".join(left) if done < total else "–" if total else "no feature list"
             rows.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
-                driver, name, percent, "van" if mock else "nincs", app, "van" if mock else "nincs", shown_scene, shown_auto, real,
+                driver, name, percent, "yes" if mock else "no", app, "yes" if mock else "no", shown_scene, shown_auto, real,
                 manifest.get("quality", "–"), todo.replace("|", "/")))
     total = len(rows)
     lines = [
-        "# Meghajtók és modellek állapota",
+        "# Drivers and models: where they stand",
         "",
-        "Ezt a fájlt a `devtool/python/status_table.py --write` készíti (kézzel ne írd át): a modellek, a tesztek és a",
-        "minőségi szintek a repóból, a funkciókból számolt készültség a `docs/eszkozok-es-funkciok.md`-ből; amit csak ember",
-        "tud (valódi eszközön kipróbálva, lábjegyzetek, a még nem futott e2e-k), a `docs/meghajtok-allapota.json`-ból. A",
-        "`tests/test_status_table.py` elbukik, ha elavult. Mikor kész egy eszköz: a KÉSZ-lista (`docs/driver-standard.md`).",
+        "This file is made by `devtool/python/status_table.py --write` (do not edit it by hand): the models, the tests and",
+        "the quality levels come from the repository, the readiness from the features in `docs/eszkozok-es-funkciok.md`; what",
+        "only a person knows (tried on a real device, footnotes, e2e checks not run yet) from",
+        "`docs/meghajtok-allapota.json`. `tests/test_status_table.py` fails when it is stale. When a device is done: the",
+        "KÉSZ list in `docs/driver-standard.md`.",
         "",
-        "## Oszlopok",
+        "## Columns",
         "",
-        "- **Készültség:** a funkciólista sorai alapján, kész funkció / összes funkció. A saját ötletek nem számítanak bele",
-        "  (nem validált igények). A funkciólista meghajtónként (a porszívónál külön) vezeti a funkciókat, ezért egy meghajtó modelljei",
-        "  ugyanazt a számot kapják. A „kész” a funkciólista *Igen*-je.",
-        "- **Mock:** a meghajtó `mock.py`-ja ezt a modellt is szimulálja („Szimulált eszköz hozzáadása”).",
-        "- **APP e2e:** a `tests/e2e_smoke.py` a felületről szimulált eszközként felveszi és kipróbálja (*még nem futott*:",
-        "  megírva, de a helyi alkalmazással még nem futtattuk).",
-        "- **DevTool e2e:** a `tests/e2e_devtool.py` a Dev Tool élő előnézetében (`#/local/<id>`) kiválasztja a modellt, és",
-        "  egy funkciójára a meghajtó válaszol a mockon (ahol nincs állítható funkció, ott a méréseit mutatja).",
-        "- **Jelenet:** *van* – egy jelenet beállítja a fő állapotát (be/ki, fényerő; a klímáét, a hintáét, a kulcskereső",
-        "  csipogását), vagy bármely fő beállítását, gombját egy „Beállítás vagy gomb” sorral (pl. redőny pozíciója,",
-        "  porszívó indítása); *nincs* – van mit állítani rajta, de jelenetből nem; *nem értelmezhető* –",
-        "  nincs rajta mit állítani (érzékelő, gombsor, időjárás-állomás). A modell mockjának csatornáiból számolva",
+        "- **Readiness:** from the rows of the feature list, features done / all features. Our own ideas do not count (not",
+        "  validated needs). The feature list keeps the features by driver (the vacuum's on their own), so a driver's models",
+        "  get the same number. \"Done\" is the feature list's *Igen* (yes).",
+        "- **Mock:** the driver's `mock.py` simulates this model too (\"Add a simulated device\").",
+        "- **App e2e:** `tests/e2e_smoke.py` adds it from the UI as a simulated device and tries it (*not run yet*: written,",
+        "  but not run with the local app).",
+        "- **DevTool e2e:** `tests/e2e_devtool.py` picks the model in the Dev Tool's live preview (`#/local/<id>`), and the",
+        "  driver answers to one of its features on the mock (where nothing can be set, it shows its readings).",
+        "- **Scene:** *yes*: a scene sets its main state (on/off, brightness; an air conditioner's, a swing's, a key finder's",
+        "  beep), or any of its main settings and buttons with a \"Setting or button\" row (e.g. a cover's position, starting",
+        "  a vacuum); *no*: it has something to set, but not from a scene; *not applicable*: it has nothing to set (a",
+        "  sensor, a set of buttons, a weather station). Worked out from the channels of the model's mock",
         "  (`automations.scene_support`).",
-        "- **Automatizmus:** *van* – minden állítható funkciója automatizmus-művelet (eszköz- vagy „Egy beállítás vagy gomb”",
-        "  művelet), minden eseménye indító, és minden fő mérése, csatornánkénti állapota feltétel lehet (a KÉSZ-lista 4.",
-        "  pontja); *nincs* – valami ebből hiányzik (lásd lent: „Ami automatizmusból hiányzik”); *nem értelmezhető* –",
-        "  nincs se állítható funkciója, se mérése, se eseménye (`automations.automation_support`).",
-        "- **Valós eszközön:** a felületről, valódi vezérlőn, valódi eszközzel kipróbálva (státusz, nem feltétel):",
-        "  *igen*, *részben* (egy része), *folyamatban* (a kipróbálás most zajlik), *nem*.",
-        "- **Minőség:** a `manifest.json` `quality` szintje (meghajtónként).",
-        "- **Hátra van:** ahol a készültség nem 100%, a funkciólista (`docs/eszkozok-es-funkciok.md`) még nem kész sorai",
-        "  (azonosító és név: arra lehet hivatkozni). A saját ötletek itt sincsenek.",
+        "- **Automation:** *yes*: every settable feature is an automation action (a device's or a \"One setting or button\"",
+        "  action), every event is a trigger, and every main reading and channel state can be a condition (point 4 of the",
+        "  KÉSZ list); *no*: some of it is missing (see \"What automations miss\" below); *not applicable*: it has no settable",
+        "  feature, no reading and no event (`automations.automation_support`).",
+        "- **Real device:** tried from the UI, on a real controller, with a real device (a status, not a condition): *yes*,",
+        "  *partly*, *in progress* (being tried now), *no*.",
+        "- **Quality:** the `quality` level of `manifest.json` (by driver).",
+        "- **What is left:** where the readiness is not 100%, the rows of the feature list (`docs/eszkozok-es-funkciok.md`) not",
+        "  done yet (id and name, to refer to). Our own ideas are not here either.",
         "",
-        "## Táblázat",
+        "## Table",
         "",
-        "| Meghajtó | Modell | Készültség | Mock | APP e2e | DevTool e2e | Jelenet | Automatizmus | Valós eszközön | Minőség | Hátra van |",
+        "| Driver | Model | Readiness | Mock | App e2e | DevTool e2e | Scene | Automation | Real device | Quality | What is left |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
         *rows,
         "",
         *[note + "  " if index < len(manual.get("footnotes") or []) - 1 else note for index, note in enumerate(manual.get("footnotes") or [])],
         "",
-        "## Összesítés",
+        "## Summary",
         "",
-        "| | Modell | Van | Nincs |",
+        "| | Models | Yes | No |",
         "|---|---|---|---|",
         "| Mock | %d | %d | %d |" % (total, counts["mock"], total - counts["mock"]),
-        "| APP e2e (a felületről felvéve) | %d | %d (ebből lefutott: %d) | %d |" % (total, counts["app"], counts["app_run"], total - counts["app"]),
+        "| App e2e (added from the UI) | %d | %d (run: %d) | %d |" % (total, counts["app"], counts["app_run"], total - counts["app"]),
         "| DevTool e2e | %d | %d | %d |" % (total, counts["devtool"], total - counts["devtool"]),
-        "| Valós eszközön (igen, részben vagy folyamatban) | %d | %d | %d (nem, vagy nincs feljegyezve melyik modell) |" % (total, counts["real"], total - counts["real"]),
+        "| On a real device (yes, partly or in progress) | %d | %d | %d (no, or which model was not noted) |" % (total, counts["real"], total - counts["real"]),
         "",
-        "| | Modell | Van | Nincs | Nem értelmezhető |",
+        "| | Models | Yes | No | Not applicable |",
         "|---|---|---|---|---|",
-        *["| %s | %d | %d | %d | %d |" % (label, total, support[key].get("van", 0), support[key].get("nincs", 0),
-                                         support[key].get("nem értelmezhető", 0))
-          for label, key in (("Jelenet", "scene"), ("Automatizmus", "auto"))],
+        *["| %s | %d | %d | %d | %d |" % (label, total, support[key].get("yes", 0), support[key].get("no", 0),
+                                         support[key].get("not applicable", 0))
+          for label, key in (("Scene", "scene"), ("Automation", "auto"))],
         "",
-        "## Ami automatizmusból hiányzik",
+        "## What automations miss",
         "",
-        "Meghajtónként: mi nem érhető el automatizmusból (`képesség.tulajdonság` vagy `képesség.művelet`: művelet;",
-        "„(feltétel)”: mérés vagy állapot, ami nem lehet feltétel; „n:” a csatorna száma), és melyik modellnél.",
+        "By driver: what automations cannot reach (`capability.property` or `capability.action`: an action;",
+        "\"(condition)\": a reading or state that cannot be a condition; \"n:\" is the channel's number), and for which model.",
         "",
-        *(["| Meghajtó | Hiányzik | Modellek |", "|---|---|---|"] + [
-            "| %s | %s | %s |" % (driver, item, "mind (%d)" % len(models[driver]) if len(names) == len(models[driver])
+        *(["| Driver | Missing | Models |", "|---|---|---|"] + [
+            "| %s | %s | %s |" % (driver, item, "all (%d)" % len(models[driver]) if len(names) == len(models[driver])
                                   else ", ".join(names))
-            for driver in sorted(gaps) for item, names in sorted(gaps[driver].items())] if gaps else ["Nincs hiány."]),
+            for driver in sorted(gaps) for item, names in sorted(gaps[driver].items())] if gaps else ["Nothing is missing."]),
         "",
-        "## Tervezett eszközök (még nincs meghajtójuk)",
+        "## Planned devices (no driver yet)",
         "",
-        "Minden eszközt követünk ebben a dokumentumban: a tervezetteket is, a támogatási sorrendben (a",
-        "`docs/eszkozok-es-funkciok.md` „A következő eszközök” listájából). Amikor egy elkészül, a fenti táblába kerül a",
-        "modelljeivel.",
+        "Every device is followed in this document, the planned ones too, in the order they will be supported (from the",
+        "\"A következő eszközök\" list of `docs/eszkozok-es-funkciok.md`). When one is done, it moves into the table above",
+        "with its models.",
         "",
-        "| Sorrend | Eszköz | Készültség | Állapot |",
+        "| Order | Device | Readiness | State |",
         "|---|---|---|---|",
-        *["| %d | %s | 0%% | tervezett |" % (number, name) for number, name in enumerate(planned(), 1)],
+        *["| %d | %s | 0%% | planned |" % (number, name) for number, name in enumerate(planned(), 1)],
         "",
-        "## A Dev Tool modellhez nem kötött e2e-je (`tests/e2e_devtool.py`)",
+        "## The Dev Tool's e2e not tied to a model (`tests/e2e_devtool.py`)",
         "",
-        "| Rész | Teszt |",
+        "| Part | Test |",
         "|---|---|",
-        "| Élő előnézet (`#/local`) | a fejléc „Saját gépen” gombja, a meghajtók listája, betöltés a böngésző Pythonjában, a bekötési szabályok |",
-        "| Szerkesztő (`#/editor`) | ED-A1…D15: varázsló, saját funkció, Ellenőrzés, űrlap ↔ JSON, Python- és sémahiba, mentés és állapot, mentetlen változás, zip oda-vissza, hibás zip, folytatás, telefon, nyelv |",
+        "| Live preview (`#/local`) | the header's \"On my machine\" button, the list of drivers, loading in the browser's Python, the driver rules |",
+        "| Editor (`#/editor`) | ED-A1…D15: the wizard, a custom feature, the Check, form ↔ JSON, Python and schema errors, saving and state, unsaved changes, zip there and back, a faulty zip, going on, phone, language |",
         "",
     ]
     return "\n".join(lines)

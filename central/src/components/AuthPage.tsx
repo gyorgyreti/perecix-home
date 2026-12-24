@@ -149,9 +149,9 @@ export function AuthPage({ mode, onModeChange, onLogin, onRegister, onForgot, in
   );
 }
 
-export const RESET_ROUTE = '#/uj-jelszo/';
+export const RESET_ROUTE = '#/new-password/';
 
-/** The token of a password reset link ("#/uj-jelszo/<token>"), or null. */
+/** The token of a password reset link ("#/new-password/<token>"), or null. */
 export function readResetToken(hash: string) {
   return hash.startsWith(RESET_ROUTE) && hash.length > RESET_ROUTE.length ? decodeURIComponent(hash.slice(RESET_ROUTE.length)) : null;
 }

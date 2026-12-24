@@ -145,7 +145,7 @@ function Large({ device }: DeviceViewProps<Device>) {
   );
 }
 
-/** A channel's name: its own, the driver's for its label ("2. hő- és páramérő"), or a general one. */
+/** A channel's name: its own, the driver's for its label ("Thermo-hygrometer 2"), or a general one. */
 function useChannelName(device: Device) {
   const t = useMessages(messages);
   return (channel: ChannelV1) => channel.name ?? driverChannelName(device.driver, channel.label)

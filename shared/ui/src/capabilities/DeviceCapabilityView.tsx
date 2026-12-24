@@ -130,7 +130,7 @@ export function DeviceCapabilityView({ device, size, disabled, onSet, onLive, on
     return (
       <Stack key={`${addressText(address)}${settingsPart ? `#${cameraPart}` : ''}`} gap={0.5}
         {...(settingsPart ? { 'data-settings-of': addressText(address) } : { 'data-address': addressText(address) })}>
-        {/* A generic feature with its own name ("Szelep nyitva") says what it is; its kind ("Állapot") would not. */}
+        {/* A generic feature with its own name ("Valve open") says what it is; its kind ("State") would not. */}
         {/* A sensor's diagnostic reading (battery, signal) is one quiet line of its own, named there. */}
         {full && heading && typeof item.options?.label !== 'string' && !(item.type.startsWith('sensor:') && (item.category ?? 'main') !== 'main')
           && <Typography variant="overline" color="text.secondary">{capabilityLabel(t, item.type, rechargeable)}</Typography>}

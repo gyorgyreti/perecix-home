@@ -28,7 +28,7 @@ from drivers._core.catalog import default_catalog  # noqa: E402
 
 
 def descriptions(driver_id, capabilities, transport="wifi"):
-    manifest = {"id": driver_id, "name": "Példa Kft. " + driver_id, "version": 1, "transport": transport,
+    manifest = {"id": driver_id, "name": "Example Ltd " + driver_id, "version": 1, "transport": transport,
                 "iot_class": "local_polling", "platforms": ["darwin", "linux", "win32"], "requirements": [],
                 "discovery": [], "pairing": ["confirm_device"], "quality": "draft"}
     models = {"models": [{"match": {"model": driver_id}, "name": driver_id, "channels": [{"channel": 1, "capabilities": capabilities}]}]}
@@ -37,11 +37,11 @@ def descriptions(driver_id, capabilities, transport="wifi"):
 
 PLUG = [{"type": "switch", "device_class": "outlet"}, {"type": "power_meter"}]
 HUMIDIFIER = [
-    {"type": "binary", "label": "Gyerekzár", "access": ["read", "write"]},
-    {"type": "number", "label": "Célpáratartalom", "access": ["read", "write"], "min": 30, "max": 70, "step": 5, "unit": "%"},
+    {"type": "binary", "label": "Child lock", "access": ["read", "write"]},
+    {"type": "number", "label": "Target humidity", "access": ["read", "write"], "min": 30, "max": 70, "step": 5, "unit": "%"},
     {"type": "enum", "label": "Fokozat", "access": ["read", "write"], "values": ["low", "medium", "high"]},
-    {"type": "button", "label": "Szűrő nullázása"},
-    {"type": "button", "label": "Tisztítás", "instance": 2},
+    {"type": "button", "label": "Reset the filter"},
+    {"type": "button", "label": "Cleaning", "instance": 2},
     {"type": "sensor:humidity"},
 ]
 EVERYTHING = [
@@ -209,7 +209,7 @@ class SkeletonTest(unittest.TestCase):
         """A row whose length the device tells: models.json describes one channel, the device reports six; every one
         shows, like the pattern, and takes commands; the choice's values keep their Hungarian names."""
         pattern = [{"type": "switch", "device_class": "generic"},
-                   {"type": "enum", "label": "Hibakód", "access": ["read"], "values": ["rendben", "alacsony_nyomas"]}]
+                   {"type": "enum", "label": "Fault code", "access": ["read"], "values": ["rendben", "alacsony_nyomas"]}]
         manifest, models = descriptions("dt_row", pattern)
         self.assertIsNone(simulator.validate(json.dumps(manifest), json.dumps(models)))
         files = json.loads(simulator.make_folder(json.dumps(manifest), json.dumps(models), "Szelepsor",
@@ -229,7 +229,7 @@ class SkeletonTest(unittest.TestCase):
     def test_alike_channels_read_differently(self):
         manifest, models = descriptions("dt_strip", PLUG)
         models["models"][0]["channels"] = [{"channel": n, "capabilities": PLUG} for n in range(1, 6)]
-        files = json.loads(simulator.make_folder(json.dumps(manifest), json.dumps(models), "Elosztó"))
+        files = json.loads(simulator.make_folder(json.dumps(manifest), json.dumps(models), "Power strip"))
         state = json.loads(files["fixtures/state.json"])
         powers = [state["%d/power_meter/1" % n]["power"] for n in range(1, 6)]
         self.assertEqual(len(set(powers)), 5, powers)
@@ -263,7 +263,7 @@ class CheckTest(unittest.TestCase):
 
     def folder(self, driver_id, capabilities):
         manifest, models = descriptions(driver_id, capabilities)
-        return json.loads(simulator.make_folder(json.dumps(manifest), json.dumps(models), "Aljzat"))
+        return json.loads(simulator.make_folder(json.dumps(manifest), json.dumps(models), "Socket"))
 
     def test_a_new_skeleton_runs_but_waits_for_its_real_link(self):
         files = self.folder("dt_check_ok", PLUG)
@@ -383,7 +383,7 @@ class PublishTest(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         manifest, models = descriptions("dt_pub", PLUG)
-        for path, text in skeleton.make_folder(manifest, models, "Aljzat").items():
+        for path, text in skeleton.make_folder(manifest, models, "Socket").items():
             target = self.repo / "drivers" / "dt_pub" / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
@@ -536,7 +536,7 @@ class EditorSchemaTest(unittest.TestCase):
         rule = self.made["models.schema.json"]
         _, models = descriptions("dt_x", PLUG)
         for capability in ({"type": "swich"}, {"type": "switch", "device_class": "toaster"}, {"type": "sensor:tempreature"},
-                           {"type": "light", "color_modes": ["ultraviolet"]}, {"type": "enum", "values": ["közepes"]},
+                           {"type": "light", "color_modes": ["ultraviolet"]}, {"type": "enum", "values": ["naïve"]},
                            {"type": "switch", "brightness": 5}):
             with self.subTest(capability):
                 models["models"][0]["channels"][0]["capabilities"] = [capability]
@@ -549,10 +549,10 @@ class EditorSchemaTest(unittest.TestCase):
 
     def test_feature_names_come_from_the_app(self):
         names = self.schemas.labels()
-        self.assertEqual(names["cap.light"][0], "Fény")
-        self.assertEqual(names["sensor.temperature"][0], "Hőmérséklet")
+        self.assertEqual(names["cap.light"], "Light")
+        self.assertEqual(names["sensor.temperature"], "Temperature")
         titles = [variant["title"] for variant in self.made["models.schema.json"]["definitions"]["capability"]["oneOf"]]
-        self.assertIn("Fény (light)", titles)
+        self.assertIn("Light (light)", titles)
 
     def test_vscode_uses_them(self):
         settings = json.loads((ROOT / ".vscode" / "settings.json").read_text(encoding="utf-8"))

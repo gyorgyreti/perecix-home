@@ -81,11 +81,11 @@ class ClaudeLoopTest(unittest.TestCase):
     def test_tools_round_trip_and_what_it_did(self):
         script = Script(
             claude([{"type": "thinking", "thinking": "", "signature": "sig"},
-                    {"type": "tool_use", "id": "t1", "name": "list_devices", "input": {"query": "lámpa"}}], "tool_use"),
+                    {"type": "tool_use", "id": "t1", "name": "list_devices", "input": {"query": "lamp"}}], "tool_use"),
             claude([{"type": "tool_use", "id": "t2", "name": "control_device",
                      "input": {"device_id": "one:lamp", "capability": "light", "set": {"on": True}}},
                     {"type": "tool_use", "id": "t3", "name": "get_camera_picture", "input": {"device_id": "one:cam"}}], "tool_use"),
-            claude([{"type": "text", "text": "Felkapcsoltam a nappali lámpát."}]))
+            claude([{"type": "text", "text": "I turned on the living room lamp."}]))
         chat, _tokens, _db = store(script)
         chat.save("u1", {"provider": "anthropic", "model": "claude-opus-5-5", "api_key": "sk-ant-key-9999"})
         ran = []
@@ -93,13 +93,13 @@ class ClaudeLoopTest(unittest.TestCase):
         def run_tool(name, arguments):
             ran.append(name)
             if name == "get_camera_picture":
-                return {"image": {"data": "iVBOR", "mime": "image/png", "note": "Bejárat, most"}}, False
+                return {"image": {"data": "iVBOR", "mime": "image/png", "note": "Entrance, now"}}, False
             return ({"devices": [{"id": "one:lamp"}]} if name == "list_devices" else {"status": "sent"}), False
 
-        answer = chat.ask("u1", "kapcsold fel a lámpát", "hu", None, run_tool,
+        answer = chat.ask("u1", "turn on the lamp", "hu", None, run_tool,
                           lambda name, arguments, value: {"name": arguments["device_id"], "status": value["status"]})
         self.assertEqual((answer["text"], answer["rounds"], answer["actions"]),
-                         ("Felkapcsoltam a nappali lámpát.", 3, [{"name": "one:lamp", "status": "sent"}]))
+                         ("I turned on the living room lamp.", 3, [{"name": "one:lamp", "status": "sent"}]))
         self.assertEqual(ran, ["list_devices", "control_device", "get_camera_picture"])
         first = script.asked[0]
         self.assertEqual(first["url"], "https://api.anthropic.com/v1/messages")
@@ -119,8 +119,8 @@ class ClaudeLoopTest(unittest.TestCase):
         self.assertEqual(picture["type"], "image")
 
         # The next question continues the same conversation (append-only).
-        script.answers.append(claude([{"type": "text", "text": "Szívesen."}]))
-        later = chat.ask("u1", "köszi", "hu", answer["conversation_id"], run_tool)
+        script.answers.append(claude([{"type": "text", "text": "You are welcome."}]))
+        later = chat.ask("u1", "thanks", "hu", answer["conversation_id"], run_tool)
         self.assertEqual(later["conversation_id"], answer["conversation_id"])
         self.assertEqual(len(script.asked[-1]["body"]["messages"]), 7)
 
@@ -168,11 +168,11 @@ class OpenAiLoopTest(unittest.TestCase):
             (200, {"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": None, "tool_calls": [
                 {"id": "c1", "type": "function", "function": {"name": "list_scenes", "arguments": "{}"}},
                 {"id": "c2", "type": "function", "function": {"name": "run_scene", "arguments": "not json"}}]}}]}),
-            (200, {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Kész."}}]}))
+            (200, {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Done."}}]}))
         chat, _tokens, _db = store(script)
         chat.save("u1", {"provider": "lmstudio", "model": "qwen", "base_url": "http://10.0.0.5:1234/v1"})
         answer = chat.ask("u1", "esti jelenet", "hu", None, lambda name, arguments: ({"scenes": []}, False))
-        self.assertEqual(answer["text"], "Kész.")
+        self.assertEqual(answer["text"], "Done.")
         first = script.asked[0]
         self.assertEqual((first["url"], "Authorization" in first["headers"]), ("http://10.0.0.5:1234/v1/chat/completions", False))
         self.assertEqual(first["body"]["messages"][0]["role"], "system")
@@ -208,7 +208,7 @@ class FakeModel(BaseHTTPRequestHandler):
             call = {"name": "control_device", "arguments": json.dumps({"device_id": device, "capability": "switch",
                                                                        "set": {"on": True}})}
         else:
-            return self._send({"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Kérve."}}]})
+            return self._send({"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Asked."}}]})
         self._send({"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": None,
                                                                            "tool_calls": [{"id": "c%d" % len(tools), "type": "function", "function": call}]}}]})
 
@@ -231,7 +231,7 @@ class ChatOnCentralTest(unittest.TestCase):
         try:
             with Central([PLUG]) as central:
                 address = "http://127.0.0.1:%d/v1" % model.server_address[1]
-                status, body = central.call("/api/ai/chat/ask", {"text": "szia", "language": "hu"})
+                status, body = central.call("/api/ai/chat/ask", {"text": "hello", "language": "en"})
                 self.assertEqual((status, body["code"]), (409, "ai_not_configured"))
                 status, found = central.call("/api/ai/chat/check", {"provider": "ollama", "model": "x", "base_url": address})
                 self.assertEqual((status, found["models"]), (200, ["fake-model"]))
@@ -239,11 +239,11 @@ class ChatOnCentralTest(unittest.TestCase):
                                                                           "base_url": address, "mode": "fallback",
                                                                           "name": "Helyi AI a chatben"})
                 self.assertEqual((status, settings["connected"]), (200, True))
-                status, answer = central.call("/api/ai/chat/ask", {"text": "kapcsold be az erkélyt", "language": "hu"})
+                status, answer = central.call("/api/ai/chat/ask", {"text": "turn on the balcony", "language": "en"})
                 self.assertEqual(status, 200, answer)
-                self.assertEqual((answer["text"], answer["provider"]), ("Kérve.", "Ollama"))
+                self.assertEqual((answer["text"], answer["provider"]), ("Asked.", "Ollama"))
                 # An outlet with nothing said about what is plugged in asks first: the same gate as the MCP.
-                self.assertEqual([(item["name"], item["status"]) for item in answer["actions"]], [("Erkély aljzat", "waiting")])
+                self.assertEqual([(item["name"], item["status"]) for item in answer["actions"]], [("Balcony socket", "waiting")])
                 pending = central.call("/api/ai/approvals")[1]["pending"]
                 self.assertEqual(len(pending), 1)
                 # The connection is listed with the others (and can be disconnected there).
@@ -252,7 +252,7 @@ class ChatOnCentralTest(unittest.TestCase):
                 activity = central.call("/api/ai/activity?since=0")[1]["events"]
                 self.assertIn("pending", [item["action"] for item in activity])
                 central.call("/api/ai/stop", {"on": True})
-                status, body = central.call("/api/ai/chat/ask", {"text": "szia", "language": "hu"})
+                status, body = central.call("/api/ai/chat/ask", {"text": "hello", "language": "en"})
                 self.assertEqual((status, body["code"]), (403, "ai_stopped"))
         finally:
             model.shutdown()

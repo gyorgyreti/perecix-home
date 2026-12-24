@@ -45,7 +45,7 @@ class EventLogTest(unittest.TestCase):
             log.record("device", "command", actor=user, target="edge-otthon", device_id="d-%d" % (index % 2),
                        details={"on": index % 2 == 0})
         log.record("account", "login", actor="nobody@example.com", ok=False, ip="10.0.0.9", details={"reason": "invalid_credentials"})
-        log.record("automation", "automation_triggered", actor="Esti lámpák", source="automation")
+        log.record("automation", "automation_triggered", actor="Evening lights", source="automation")
         first = log.query()
         self.assertEqual(len(first["events"]), event_log.PAGE)
         self.assertEqual(first["events"][0]["action"], "automation_triggered", "the newest first")
@@ -56,15 +56,15 @@ class EventLogTest(unittest.TestCase):
         self.assertEqual(len(log.query(device_id="d-1", kind="device")["events"]), 65)
         self.assertEqual(log.query(actor_id="u-1")["events"][0]["actor"], "Anna")
         self.assertEqual(len(log.query(since=clock.now - 600, kind="device")["events"]), 11)  # 0, 60, ..., 600 s ago
-        self.assertEqual([actor["name"] for actor in log.actors()], ["Anna", "Esti lámpák", "nobody@example.com"])
+        self.assertEqual([actor["name"] for actor in log.actors()], ["Anna", "Evening lights", "nobody@example.com"])
 
     def test_old_events_go(self):
         log, clock = make_log()
-        log.record("device", "command", actor="régi")
+        log.record("device", "command", actor="old")
         clock.now += (event_log.KEEP_DAYS + 1) * 86400
         log._count = 0  # the next record prunes
-        log.record("device", "command", actor="új")
-        self.assertEqual([item["actor"] for item in log.query()["events"]], ["új"])
+        log.record("device", "command", actor="new")
+        self.assertEqual([item["actor"] for item in log.query()["events"]], ["new"])
 
 
 class AutomationRunTest(unittest.TestCase):
@@ -77,7 +77,7 @@ class AutomationRunTest(unittest.TestCase):
         runner.initialize()
         told = []
         runner.on_run = lambda *args: told.append(args)
-        item = {"id": "a-1", "name": "Esti lámpák", "owner_id": "u-1"}
+        item = {"id": "a-1", "name": "Evening lights", "owner_id": "u-1"}
         self.assertTrue(runner._record("automation", item, None, [{"ok": True}])["ok"])
         self.assertEqual(told, [("automation", item, None, True)])
 

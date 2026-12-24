@@ -230,7 +230,7 @@ class SignInOnCentralTest(unittest.TestCase):
                                "resource": central.base + "/api/v1/mcp", "scope": "ai"})
             status, headers, _ = raw("/oauth/authorize?" + asked)
             self.assertEqual(status, 302)
-            self.assertTrue(headers["Location"].startswith("/#/ai-engedely/"))
+            self.assertTrue(headers["Location"].startswith("/#/ai-access/"))
             request_id = headers["Location"].rsplit("/", 1)[1]
             status, body = central.call("/api/ai/oauth/request?id=" + request_id)
             self.assertEqual((status, body["app"], body["returns_to"]), (200, "Claude", "claude.ai"))

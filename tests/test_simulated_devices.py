@@ -37,7 +37,7 @@ class SimulatedDevicesTest(unittest.TestCase):
             self.devices.close()
         self.folder.cleanup()
 
-    def simulate(self, driver, model, name="Próba", **fields):
+    def simulate(self, driver, model, name="Trial", **fields):
         return self.devices.request({"op": "simulate", "driver": driver, "model": model, "name": name, **fields})
 
     def state(self, device_id, ready=lambda device: "channels" in device, seconds=5):
@@ -147,7 +147,7 @@ class SimulatedDevicesTest(unittest.TestCase):
                                            log=lambda text: None, discovery=False)
         try:
             device_id = ok(devices.request({"op": "simulate", "driver": "tuya", "model": "Tuya smoke detector",
-                                            "name": "Füst"}))["device"]["id"]
+                                            "name": "Smoke"}))["device"]["id"]
             log = lambda: analytics.query(device_id, "24h")["log"]  # noqa: E731
             for _ in range(3):
                 devices._refresh_model(device_id)
@@ -175,7 +175,7 @@ class SimulatedDevicesTest(unittest.TestCase):
                                            log=lambda text: None, discovery=False)
         try:
             device_id = ok(devices.request({"op": "simulate", "driver": "shelly", "model": "Shelly Plus 2PM",
-                                            "name": "Konyha"}))["device"]["id"]
+                                            "name": "Kitchen"}))["device"]["id"]
             devices._refresh_model(device_id)
             # The first relay of the fixture is on: the device counts as on.
             self.assertEqual([event[1:] for event in analytics.events(device_id) if event[1] == "on"][-1:], [["on", 1.0]])
@@ -196,12 +196,12 @@ class SimulatedDevicesTest(unittest.TestCase):
         self.devices.seed(first)
         self.devices.seed(first)  # again: nothing more
         names = sorted(item["name"] for item in self.devices.snapshot())
-        self.assertEqual(names, ["Kapcsoló", "Lámpa", "Nappali TV"])
-        lamp = next(item["id"] for item in self.devices.snapshot() if item["name"] == "Lámpa")
+        self.assertEqual(names, ["Lamp", "Living room TV", "Switch"])
+        lamp = next(item["id"] for item in self.devices.snapshot() if item["name"] == "Lamp")
         ok(self.devices.request({"op": "remove", "device_id": lamp}))
         self.devices.seed(simulated_devices.seed_for("edge-otthon"))  # a newer list: only its new device comes
         names = sorted(item["name"] for item in self.devices.snapshot())
-        self.assertEqual(names, ["Babahinta", "Bejárati gombok", "Hue Bridge", "Időjárás-állomás", "Kapcsoló", "Nappali TV", "Nappali hangszóró", "Nappali klíma"])
+        self.assertEqual(names, ["Baby swing", "Entrance buttons", "Hue Bridge", "Living room AC", "Living room TV", "Living room speaker", "Switch", "Weather station"])
 
     def test_a_weather_station_reports_its_readings(self):
         from controller.analytics import AnalyticsStore
@@ -224,14 +224,14 @@ class SimulatedDevicesTest(unittest.TestCase):
             analytics.close()
 
     def test_a_cast_speaker_plays_and_pushes_its_changes(self):
-        speaker = ok(self.simulate("cast", "Google Cast speaker", name="Nappali"))["device"]["id"]
+        speaker = ok(self.simulate("cast", "Google Cast speaker", name="Living room"))["device"]["id"]
         device = self.state(speaker, lambda item: item.get("online") and item["channels"][0]["capabilities"][0]["state"].get("title"))
         self.assertEqual(device["kind"], "media_player")
         media = device["channels"][0]["capabilities"][0]
         self.assertEqual((media["device_class"], media["state"]["playback"], device["on"]), ("speaker", "playing", True))
         command = {"action": "capability", "params": {"channel": 1, "capability": "media", "action": "next", "args": {}}}
         self.assertTrue(self.run_command(speaker, **command)["ok"])
-        self.state(speaker, lambda item: item["channels"][0]["capabilities"][0]["state"]["title"] == "Reggeli kávé")
+        self.state(speaker, lambda item: item["channels"][0]["capabilities"][0]["state"]["title"] == "Morning coffee")
         # Another sender (a phone) changes the volume: the push reaches the state without a poll.
         address = self.devices.db.execute("SELECT address FROM devices WHERE id = ?", (speaker,)).fetchone()[0]
         from drivers.cast import protocol as cast
@@ -241,9 +241,9 @@ class SimulatedDevicesTest(unittest.TestCase):
         self.state(speaker, lambda item: item["channels"][0]["capabilities"][0]["state"]["volume"] == 80)
 
     def test_a_cast_group_has_its_members_as_channels(self):
-        group = ok(self.simulate("cast", "Speaker group", name="Egész ház"))["device"]["id"]
+        group = ok(self.simulate("cast", "Speaker group", name="Whole house"))["device"]["id"]
         device = self.state(group, lambda item: len(item.get("channels") or []) == 4)
-        self.assertEqual([channel["name"] for channel in device["channels"][1:]], ["Nappali", "Konyha", "Hálószoba"])
+        self.assertEqual([channel["name"] for channel in device["channels"][1:]], ["Living room", "Kitchen", "Bedroom"])
         command = {"action": "capability", "params": {"channel": 3, "capability": "media", "set": {"volume": 55}}}
         self.assertTrue(self.run_command(group, **command)["ok"])
         self.state(group, lambda item: item["channels"][2]["capabilities"][0]["state"]["volume"] == 55)
@@ -255,19 +255,19 @@ class SimulatedDevicesTest(unittest.TestCase):
             records = [("127.0.0.1", "_googlecast._tcp.local", "PTR", "Nest-Audio-x._googlecast._tcp.local"),
                        ("127.0.0.1", "Nest-Audio-x._googlecast._tcp.local", "SRV", (mock.port, "x.local")),
                        ("127.0.0.1", "Nest-Audio-x._googlecast._tcp.local", "TXT",
-                        {"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "md": "Nest Audio", "fn": "Konyha hangszóró"})]
+                        {"id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "md": "Nest Audio", "fn": "Kitchen speaker"})]
             for candidate in self.devices.host.driver("cast").discover({"mdns": {"ip": "127.0.0.1", "records": records}}):
                 self.devices._candidate(candidate)
             listed = [item for item in ok(self.devices.request({"op": "discover"}))["devices"] if item["driver"] == "cast"]
             self.assertEqual([(item["name"], item["kind"], item["key_known"]) for item in listed],
-                             [("Konyha hangszóró", "media_player", True)])
-            added = ok(self.devices.request({"op": "add", "address": listed[0]["address"], "name": "Konyha"}))
+                             [("Kitchen speaker", "media_player", True)])
+            added = ok(self.devices.request({"op": "add", "address": listed[0]["address"], "name": "Kitchen"}))
             speaker = added["device"]["id"]
             self.assertFalse(added["device"]["simulated"])
             # Online with its channel first (the receiver's status), what plays a moment later (the media status).
             device = self.state(speaker, lambda item: item.get("online") and item.get("channels")
-                                and item["channels"][0]["capabilities"][0]["state"].get("title") == "Esti jazz")
-            self.assertEqual(device["channels"][0]["capabilities"][0]["state"]["title"], "Esti jazz")
+                                and item["channels"][0]["capabilities"][0]["state"].get("title") == "Evening jazz")
+            self.assertEqual(device["channels"][0]["capabilities"][0]["state"]["title"], "Evening jazz")
             command = {"action": "capability", "params": {"channel": 1, "capability": "media", "set": {"volume": 12}}}
             self.assertTrue(self.run_command(speaker, **command)["ok"])
             self.assertEqual(mock.volume, 12)
@@ -281,7 +281,7 @@ class SimulatedDevicesTest(unittest.TestCase):
         device = self.state(bridge, lambda item: item.get("online") and len(item.get("channels") or []) == 16)  # 12 + a MotionAware area + 3 gradient points
         self.assertEqual(device["kind"], "lamp")
         self.assertEqual([channel["name"] for channel in device["channels"]][:7], [
-            "Nappali mennyezet", "Konyhapult", "Hálószoba", "Folyosó", "Nappali", "Hálószoba", "Földszint"])
+            "Living room ceiling", "Kitchen counter", "Bedroom", "Corridor", "Living room", "Bedroom", "Ground floor"])
         command = {"action": "capability", "params": {"channel": 5, "capability": "light", "set": {"brightness": 30}}}
         self.assertTrue(self.run_command(bridge, **command)["ok"])
         self.state(bridge, lambda item: item["channels"][3]["capabilities"][0]["state"].get("brightness") == 30)
@@ -325,7 +325,7 @@ class SimulatedDevicesTest(unittest.TestCase):
     def test_a_device_with_a_new_ip_address_is_followed_there(self):
         self.addCleanup(setattr, real_adding, "NEW_IP_HEARD_SECONDS", real_adding.NEW_IP_HEARD_SECONDS)
         real_adding.NEW_IP_HEARD_SECONDS = 0.2  # read where simulated devices are moved (controller/real_adding.py)
-        device_id = ok(self.simulate("gree", "Gree air conditioner", name="Klíma"))["device"]["id"]
+        device_id = ok(self.simulate("gree", "Gree air conditioner", name="AC"))["device"]["id"]
         self.state(device_id, lambda item: item.get("online"))
         ip = lambda: self.devices.db.execute("SELECT ip FROM devices WHERE id = ?", (device_id,)).fetchone()["ip"]  # noqa: E731
         before = ip()
@@ -406,7 +406,7 @@ class SimulatedDevicesTest(unittest.TestCase):
             self.devices._candidate(dict(candidate, ip=mock.address))
             listed = [item for item in ok(self.devices.request({"op": "discover"}))["devices"] if item["driver"] == "shelly"]
             self.assertEqual([(item["address"], item["kind"]) for item in listed], [(name, "switch")])
-            added = ok(self.devices.request({"op": "add", "address": name, "name": "Konyha"}))
+            added = ok(self.devices.request({"op": "add", "address": name, "name": "Kitchen"}))
             self.assertEqual(added["record"]["extra"]["app"], "Plus2PM", "the relays' model is kept with the device")
             device = self.state(added["device"]["id"], lambda item: item.get("online") and len(item.get("channels") or []) == 3)
             self.assertFalse(device["simulated"])
@@ -435,7 +435,7 @@ class SimulatedDevicesTest(unittest.TestCase):
             added = ok(self.devices.request({"op": "add", "address": name, "name": "Gombok", "key": "titok"}))
             self.assertEqual(added["record"]["key"], "titok")
             device = self.state(added["device"]["id"], lambda item: item.get("online") and item.get("channels"))
-            self.assertEqual([channel["name"] for channel in device["channels"]][:2], ["Ajtó", "Input 2"])
+            self.assertEqual([channel["name"] for channel in device["channels"]][:2], ["Door", "Input 2"])
             moved = real_devices.clean_record(ok(self.devices.request({"op": "export_record", "device_id": added["device"]["id"]}))["record"])
             self.assertEqual(moved["key"], "titok", "the password goes with it to another controller")
         finally:
@@ -457,7 +457,7 @@ class SimulatedDevicesTest(unittest.TestCase):
             mock.close()
 
     def test_a_simulated_gree_unit_is_switched_by_its_mode(self):
-        unit = ok(self.simulate("gree", "Gree air conditioner", name="Háló klíma"))["device"]["id"]
+        unit = ok(self.simulate("gree", "Gree air conditioner", name="Bedroom AC"))["device"]["id"]
         device = self.state(unit, lambda item: item.get("online") and item.get("channels"))
         self.assertEqual((device["kind"], device["on"]), ("climate", False))
         command = {"action": "capability", "params": {"channel": 1, "capability": "climate",
@@ -472,7 +472,7 @@ class SimulatedDevicesTest(unittest.TestCase):
         mock = MockGreeServer(gcm=True)
         try:
             self.assertIn("gree", [item["driver"] for item in ok(self.devices.request({"op": "discover"}))["manual"]])
-            added = ok(self.devices.request({"op": "add", "driver": "gree", "address": mock.address, "name": "Nappali"}))
+            added = ok(self.devices.request({"op": "add", "driver": "gree", "address": mock.address, "name": "Living room"}))
             record = added["record"]
             self.assertEqual((record["address"], record["ip"], record["key"], record["extra"]), (MAC, mock.address, KEY, {"gcm": True}))
             device = self.state(added["device"]["id"], lambda item: item.get("online") and item.get("channels"))
@@ -499,7 +499,7 @@ class SimulatedDevicesTest(unittest.TestCase):
             listed = [item for item in ok(self.devices.request({"op": "discover"}))["devices"] if item["driver"] == "gree"]
             self.assertEqual([(item["address"], item["ip"], item["kind"], item["key_known"], item["product"]) for item in listed],
                              [(MAC, mock.address, "climate", True, "Gree air conditioner (Pular)")])
-            added = ok(self.devices.request({"op": "add", "address": MAC, "name": "Nappali"}))
+            added = ok(self.devices.request({"op": "add", "address": MAC, "name": "Living room"}))
             record = added["record"]
             self.assertEqual((record["address"], record["key"], record["extra"]), (MAC, KEY, {"gcm": True}))
             unit = added["device"]["id"]
@@ -525,7 +525,7 @@ class SimulatedDevicesTest(unittest.TestCase):
                 moved_to.close()
 
     def test_a_simulated_baby_swing_starts_by_hand_and_stops(self):
-        swing = ok(self.simulate("mamaroo", "4moms mamaRoo", name="Babahinta"))["device"]["id"]
+        swing = ok(self.simulate("mamaroo", "4moms mamaRoo", name="Baby swing"))["device"]["id"]
         device = self.state(swing, lambda item: item.get("online") and item.get("channels"))
         self.assertEqual((device["kind"], device["on"]), ("baby_swing", False))
         command = lambda values: {"action": "capability", "params": {"channel": 1, "capability": "swing", "set": values}}
@@ -547,7 +547,7 @@ class SimulatedDevicesTest(unittest.TestCase):
         listed = [item for item in ok(self.devices.request({"op": "discover"}))["devices"] if item["driver"] == "mamaroo"]
         self.assertEqual([(item["address"], item["kind"], item["key_known"], item["product"]) for item in listed],
                          [(address, "baby_swing", True, "4moms mamaRoo")])
-        added = ok(self.devices.request({"op": "add", "address": address, "name": "Babahinta"}))
+        added = ok(self.devices.request({"op": "add", "address": address, "name": "Baby swing"}))
         self.assertEqual((added["record"]["address"], added["record"]["key"]), (address, ""))
         device = self.state(added["device"]["id"], lambda item: item.get("online") and item.get("channels"))
         self.assertFalse(device["simulated"])
@@ -594,12 +594,12 @@ class SimulatedDevicesTest(unittest.TestCase):
         self.assertFalse(self.devices.sim.host.driver("shelly")._links, "its link is gone too")
 
     def test_a_restart_keeps_the_device_with_a_fresh_mock(self):
-        device_id = ok(self.simulate("shelly", "Shelly Plus 2PM", name="Konyha"))["device"]["id"]
+        device_id = ok(self.simulate("shelly", "Shelly Plus 2PM", name="Kitchen"))["device"]["id"]
         self.state(device_id)
         again = controller(self.folder.name, "a")
         try:
             device = next(item for item in again.snapshot() if item["id"] == device_id)
-            self.assertEqual((device["name"], device["simulated"]), ("Konyha", True))
+            self.assertEqual((device["name"], device["simulated"]), ("Kitchen", True))
             deadline = time.time() + 5
             while "channels" not in device and time.time() < deadline:
                 time.sleep(0.02)
@@ -641,7 +641,7 @@ class SimulatedDevicesTest(unittest.TestCase):
         return address, found[0]
 
     def add(self, address, **fields):
-        return self.devices.request({"op": "add", "address": address, "name": "Talált", **fields})
+        return self.devices.request({"op": "add", "address": address, "name": "Found", **fields})
 
     def test_a_placed_tuya_plug_needs_its_own_key(self):
         address, found = self.place("tuya", "Tuya Wi-Fi smart plug (generic)")
@@ -691,7 +691,7 @@ class SimulatedDevicesTest(unittest.TestCase):
         started = ok(self.devices.request({"op": "pair_start", "address": address}))
         self.assertEqual(started["simulated_code"], found["hints"]["code"])
         device_id = ok(self.devices.request({"op": "pair_finish", "address": address, "code": started["simulated_code"],
-                                             "name": "Nappali TV"}))["device"]["id"]
+                                             "name": "Living room TV"}))["device"]["id"]
         self.state(device_id, ready=lambda item: item.get("online") and "channels" in item)
 
     def test_the_one_click_kinds_are_added_from_the_network(self):
@@ -706,11 +706,11 @@ class SimulatedDevicesTest(unittest.TestCase):
         address, _ = self.place("cast", "Google Cast speaker")
         ok(self.devices.request({"op": "simulate_unplace", "address": address}))
         self.assertEqual(self.add(address)["error"], "invalid_address")
-        self.assertEqual(self.devices.request({"op": "simulate_place", "driver": "tuya", "model": "nincs"})["error"], "unknown_model")
+        self.assertEqual(self.devices.request({"op": "simulate_place", "driver": "tuya", "model": "missing"})["error"], "unknown_model")
         self.assertEqual(self.devices.request({"op": "simulate_place", "driver": "tuya", "model": "Tuya Wi-Fi smart plug (generic)",
                                                "password": "x"})["error"], "invalid_password")
 
-    # ---- "Szimuláció": what a person does at the device ------------------------------------------------------
+    # ---- "Simulation": what a person does at the device ------------------------------------------------------
 
     def test_a_shelly_button_press_becomes_its_channels_event(self):
         device_id = ok(self.simulate("shelly", "Shelly Plus i4"))["device"]["id"]
@@ -756,7 +756,7 @@ class SimulatedDevicesTest(unittest.TestCase):
     def test_simulated_gen1_and_battery_devices(self):
         relay = ok(self.simulate("shelly", "Shelly 2.5 (Gen1)"))["device"]["id"]
         device = self.state(relay, ready=lambda item: item.get("online") and "channels" in item)
-        self.assertEqual(device["channels"][0]["name"], "Konyha")
+        self.assertEqual(device["channels"][0]["name"], "Kitchen")
         self.assertTrue(self.run_command(relay, action="capability", params={"channel": 2, "capability": "switch", "set": {"on": True}})["ok"])
         self.state(relay, ready=lambda item: item["channels"][1]["capabilities"][0]["state"]["on"] is True)
         door = ok(self.simulate("shelly", "Shelly Door/Window 2 (Gen1)"))["device"]["id"]
@@ -772,8 +772,8 @@ class SimulatedDevicesTest(unittest.TestCase):
         """XMC-32: a Xiaomi account logged out of in one camera's settings: every camera here on the account loses
         it (it is given again in its settings) and the driver drops the login; the account's last device removed
         logs out too."""
-        first = ok(self.simulate("xiaomi", "Xiaomi Smart Camera C200", name="Első"))["device"]["id"]
-        second = ok(self.simulate("xiaomi", "Xiaomi Mi 360° Camera (1080p)", name="Második"))["device"]["id"]
+        first = ok(self.simulate("xiaomi", "Xiaomi Smart Camera C200", name="First"))["device"]["id"]
+        second = ok(self.simulate("xiaomi", "Xiaomi Mi 360° Camera (1080p)", name="Second"))["device"]["id"]
         self.state(first, lambda device: device.get("online"))
         driver = self.devices.sim.host.driver("xiaomi")
         account = ok(self.devices.settings({"op": "get", "device_id": first}))["extra"]["account"]
@@ -863,7 +863,7 @@ class SimulatedHandoverTest(unittest.TestCase):
         return self.controllers[target].request(message), None
 
     def test_added_by_the_central_and_handed_over(self):
-        device_id = self.directory.simulate("a", {"driver": "shelly", "model": "Shelly Plus 2PM", "name": "Konyha"})["device"]["id"]
+        device_id = self.directory.simulate("a", {"driver": "shelly", "model": "Shelly Plus 2PM", "name": "Kitchen"})["device"]["id"]
         self.assertEqual(self.directory.owner(device_id), "a")
         preview = self.directory.preview("a", device_id)
         self.assertEqual([(item["target"], item["eligible"]) for item in preview["candidates"]], [("b", True)])

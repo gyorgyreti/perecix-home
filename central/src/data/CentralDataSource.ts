@@ -1,5 +1,13 @@
-import { ApiError, type AccessLevel, type AccountHint, type AccountPreferences, type AccountSummary, type AnalyticsData, type AnalyticsRange, type CameraLayout, type ControllerRun, type DashboardState, type DeviceCommand, type DeviceSettingsData, type LiveValue, type NightDimming, type Screen, type ScreenTile, type SettingValue, type WidgetSize } from '@george-home/shared-ui';
+import { ApiError as RefusedRequest, type AccessLevel, type AccountHint, type AccountPreferences, type AccountSummary, type AnalyticsData, type AnalyticsRange, type CameraLayout, type ControllerRun, type DashboardState, type DeviceCommand, type DeviceSettingsData, type LiveValue, type NightDimming, type Screen, type ScreenTile, type SettingValue, type WidgetSize } from '@george-home/shared-ui';
 import type { AiActivityEvent, AiApproval, AiChatAnswer, AiChatInput, AiChatMode, AiChatSettings, AiRemote, AiSignInRequest, AiTokenExtra, AiPolicyInput, AiPolicyOverview, AiOptions, AiStopped, AssistAnswer, AssistRequest, AssistSuggestions, ScreenInput, ApiToken, AccessItem, CameraMirrorInfo, CameraRecordingEntry, AccessRequest, AddDeviceInput, DeviceLabels, SimulateDeviceInput, PlaceSimulatedInput, PairingOffer, Discovery, HandoverPreview, AccountDetails, AdminUser, AutomationInput, AutomationsData, CatalogController, CentralApi, ConnectionStatus, Grant, RemoteAccess, RemoteUsage, EventFilter, EventPage, MailMessage, MailSettingsData, MailSettingsInput, RegistrationData, SetupState, ImportedHome, SceneInput, SceneRunResult, PluginInfo, PluginSettingValue, SatelliteInput, VoiceTurn } from './api';
+import { errorText } from './errorTexts';
+
+/** A refusal with its reason in the UI's language (the central's own is in English). */
+class ApiError extends RefusedRequest {
+  constructor(message: string, ...rest: [status: number, code?: string, fieldErrors?: Record<string, string>, hint?: AccountHint]) {
+    super(errorText(message), ...rest);
+  }
+}
 
 /** A change of the live state: replaced top-level parts, replaced controllers (by id), removed parts. */
 interface StatePatch {
@@ -36,7 +44,7 @@ async function picture(path: string): Promise<Blob> {
   if (!response.ok) {
     let failure: Failure = {};
     try { failure = await response.json() as Failure; } catch { /* not JSON */ }
-    throw new ApiError(failure.error ?? 'A kép nem érhető el.', response.status, failure.code);
+    throw new ApiError(failure.error ?? 'The picture is not available.', response.status, failure.code);
   }
   return response.blob();
 }
@@ -51,9 +59,9 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   try {
     data = await response.json() as T & Failure;
   } catch {
-    throw new ApiError('A központ nem érhető el.', response.status);
+    throw new ApiError('The central cannot be reached.', response.status);
   }
-  if (!response.ok) throw new ApiError(data.error ?? 'A művelet nem sikerült.', response.status, data.code, data.errors, data.hint);
+  if (!response.ok) throw new ApiError(data.error ?? 'The action failed.', response.status, data.code, data.errors, data.hint);
   return data;
 }
 
@@ -484,7 +492,7 @@ export class CentralDataSource implements CentralApi {
     this.endingSession = true;
     try {
       const { response, body } = await post('/api/logout', {});
-      if (!response.ok) throw new ApiError(body.error ?? 'A kijelentkezés sikertelen.', response.status, body.code);
+      if (!response.ok) throw new ApiError(body.error ?? 'Signing out failed.', response.status, body.code);
     } catch (error) {
       this.endingSession = false;
       throw error;
@@ -496,8 +504,8 @@ export class CentralDataSource implements CentralApi {
   async load(): Promise<DashboardState> {
     const response = await fetch('/api/state');
     if (!response.ok) {
-      if (response.status === 401) throw new ApiError('Jelentkezz be a központ kezelőfelületére.', 401, 'logged_out');
-      throw new Error('A központ nem érhető el.');
+      if (response.status === 401) throw new ApiError("Sign in to the central's web interface.", 401, 'logged_out');
+      throw new Error(errorText('The central cannot be reached.'));
     }
     const state = await response.json() as DashboardState;
     this.receiveState(state);
@@ -539,7 +547,7 @@ export class CentralDataSource implements CentralApi {
           const message = JSON.parse(event.data) as DashboardState | StatePatch;
           this.receiveState('$patch' in message ? this.applyPatch(message) : message);
         } catch {
-          onError(new Error('Hibás állapot érkezett a központtól.'));
+          onError(new Error(errorText('The central sent a faulty state.')));
         }
       };
       current.onopen = () => this.setConnection('live');
@@ -636,7 +644,7 @@ export class CentralDataSource implements CentralApi {
         waiter.resolve(state);
       } else if (command.status === 'failed' || command.status === 'expired') {
         this.commandWaiters.delete(command.id);
-        waiter.reject(new ApiError(`A parancs ${command.status === 'expired' ? 'lejárt' : 'sikertelen'} lett.`, 409, command.error));
+        waiter.reject(new ApiError(command.status === 'expired' ? 'The command expired.' : 'The command failed.', 409, command.error));
       }
     }
     this.correlateUnacknowledgedCommands(state);
@@ -663,7 +671,7 @@ export class CentralDataSource implements CentralApi {
     const known = state?.commands.find(command => command.id === commandId);
     if (known?.status === 'completed' && state) return state;
     if (known?.status === 'failed' || known?.status === 'expired') {
-      throw new ApiError(`A parancs ${known.status === 'expired' ? 'lejárt' : 'sikertelen'} lett.`, 409, known.error);
+      throw new ApiError(known.status === 'expired' ? 'The command expired.' : 'The command failed.', 409, known.error);
     }
 
     return new Promise<DashboardState>((resolve, reject) => {
@@ -690,30 +698,30 @@ export class CentralDataSource implements CentralApi {
     }
     if (!result.response.ok) {
       const failure = result.body as { error?: string; code?: string };
-      throw new ApiError(failure.error ?? 'A parancs sikertelen.', result.response.status, failure.code);
+      throw new ApiError(failure.error ?? 'The command failed.', result.response.status, failure.code);
     }
 
     const commandId = result.body.id ?? result.body.command_id;
     if (!commandId && (result.response.status === 202)) {
       return this.waitForUnacknowledged(target, deviceId, command, startedAt);
     }
-    if (!commandId) throw new Error('A központ nem adott parancsazonosítót; az eredmény nem igazolható.');
+    if (!commandId) throw new Error(errorText('The central gave no command id; the result cannot be confirmed.'));
     return this.waitForCommand(commandId);
   }
 
   async renameController(id: string, name: string) {
     const { response, body } = await post('/api/controllers/rename', { id, name });
-    if (!response.ok) throw new ApiError(body.error ?? 'Az átnevezés sikertelen.', response.status, body.code);
+    if (!response.ok) throw new ApiError(body.error ?? 'Renaming failed.', response.status, body.code);
   }
 
   async renameDevice(target: string, deviceId: string, name: string) {
     const { response, body } = await post('/api/devices/settings', { target, device_id: deviceId, name });
-    if (!response.ok) throw new ApiError(body.error ?? 'Az eszköz átnevezése sikertelen.', response.status, body.code);
+    if (!response.ok) throw new ApiError(body.error ?? 'Renaming the device failed.', response.status, body.code);
   }
 
   async setWidgetSize(target: string, deviceId: string, size: WidgetSize | null) {
     const { response, body } = await post('/api/layout', { target, device_id: deviceId, size });
-    if (!response.ok) throw new ApiError(body.error ?? 'A widget méretének mentése sikertelen.', response.status, body.code);
+    if (!response.ok) throw new ApiError(body.error ?? "Saving the widget's size failed.", response.status, body.code);
   }
 
   async setPreferences(preferences: { [K in keyof AccountPreferences]?: AccountPreferences[K] | null }) {
@@ -768,7 +776,7 @@ export class CentralDataSource implements CentralApi {
     let data: { background?: string; error?: string; code?: string } = {};
     try { data = await response.json() as typeof data; } catch { /* a refused upload may have no body */ }
     if (!response.ok || !data.background) {
-      throw new ApiError(data.error ?? 'A kép feltöltése nem sikerült.', response.status, data.code ?? (response.status === 413 ? 'image_too_large' : undefined));
+      throw new ApiError(data.error ?? 'Uploading the picture failed.', response.status, data.code ?? (response.status === 413 ? 'image_too_large' : undefined));
     }
     return data.background;
   }
@@ -1012,7 +1020,7 @@ export class CentralDataSource implements CentralApi {
 
   async addController(name: string) {
     const { response, body } = await post('/api/controllers/create', { name });
-    if (!response.ok) throw new ApiError(body.error ?? 'A vezérlő felvétele sikertelen.', response.status, body.code);
+    if (!response.ok) throw new ApiError(body.error ?? 'Adding the controller failed.', response.status, body.code);
   }
 
   async addRealController(name: string): Promise<PairingOffer> {

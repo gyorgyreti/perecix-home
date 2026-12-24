@@ -48,7 +48,7 @@ function save(name: string, blob: Blob) {
   URL.revokeObjectURL(url);
 }
 
-/** The device's name (models.json) and kind (strings.hu.json), as the app would show them. */
+/** The device's name (models.json) and kind (strings.hu.json, in English the manifest), as the app would show them. */
 function describe(id: string, files: Files): { name: string; kind: Localized } {
   let name = id;
   let kind: Localized = { hu: id, en: id };
@@ -57,7 +57,7 @@ function describe(id: string, files: Files): { name: string; kind: Localized } {
   } catch { /* the problems tab names the broken file */ }
   try {
     const label = JSON.parse(files['strings.hu.json']).name;
-    if (label) kind = { hu: label, en: label };
+    if (label) kind = { hu: label, en: JSON.parse(files['manifest.json']).name ?? id };
   } catch { /* optional */ }
   return { name, kind };
 }

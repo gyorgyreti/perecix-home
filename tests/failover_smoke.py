@@ -145,10 +145,10 @@ def main():
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             page.goto("http://127.0.0.1:%s/" % first_port)
             page.get_by_role("textbox", name="Email", exact=True).fill(USER)
-            page.get_by_role("textbox", name="Jelszó", exact=True).fill(PASSWORD)
-            page.get_by_role("button", name="Bejelentkezés").click()
-            expect(page.get_by_role("heading", name="Áttekintés", exact=True)).to_be_visible(timeout=15000)
-            expect(page.get_by_text("Elérhetetlen vezérlő")).to_have_count(0)
+            page.get_by_role("textbox", name="Password", exact=True).fill(PASSWORD)
+            page.get_by_role("button", name="Sign in").click()
+            expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible(timeout=15000)
+            expect(page.get_by_text("Unreachable controller")).to_have_count(0)
             step("   browser: signed in on port %s, no alert" % first_port)
             time.sleep(2)  # changes reach the standbys within about a second; a sign-in just before a crash may not
 
@@ -165,7 +165,7 @@ def main():
             return None
 
         if page:
-            expect(page.get_by_text("Megszakadt a kapcsolat a központtal")).to_be_visible(timeout=5000)
+            expect(page.get_by_text("Connection to the central lost")).to_be_visible(timeout=5000)
             step("   browser: 'connection lost' banner shown")
         taker = wait("a standby takes over", new_central, 30)
         took = time.monotonic() - killed_at
@@ -173,10 +173,10 @@ def main():
         step("4. %s took over the central role in %.1f s" % (taker, took))
         if page:
             page.wait_for_url("http://127.0.0.1:%s/**" % port, timeout=20000)
-            alert = page.get_by_role("alert").filter(has_text="Elérhetetlen vezérlő: Otthon 2")
+            alert = page.get_by_role("alert").filter(has_text="Unreachable controller: Home 2")
             expect(alert).to_be_visible(timeout=15000)
-            expect(page.get_by_text("Központváltás:")).to_be_visible(timeout=5000)
-            expect(page.get_by_text("Megszakadt a kapcsolat a központtal")).to_have_count(0)
+            expect(page.get_by_text("Central moved:")).to_be_visible(timeout=5000)
+            expect(page.get_by_text("Connection to the central lost")).to_have_count(0)
             page.screenshot(path=str(folder / "failover-alert.png"))
             step("   browser: moved to port %s after %.1f s, still signed in; big alert and takeover note shown (%s)" % (
                 port, time.monotonic() - killed_at, folder / "failover-alert.png"))
@@ -221,13 +221,13 @@ def main():
         step("7. Planned handover back to %s ..." % central_id)
         started = time.monotonic()
         if page:
-            page.goto("http://127.0.0.1:%s/#/vezerlo/%s" % (port, central_id))
-            make_central = page.get_by_role("button", name="Legyen ez a központ")
+            page.goto("http://127.0.0.1:%s/#/controller/%s" % (port, central_id))
+            make_central = page.get_by_role("button", name="Make this the central")
             expect(make_central).to_be_enabled(timeout=15000)
             make_central.click()
-            page.get_by_role("dialog").get_by_role("button", name="Átadás").click()
+            page.get_by_role("dialog").get_by_role("button", name="Hand over").click()
             page.wait_for_url("http://127.0.0.1:%s/**" % first_port, timeout=25000)
-            step("   browser: 'Legyen ez a központ' used on its page; page moved to port %s" % first_port)
+            step("   browser: 'Make this the central' used on its page; page moved to port %s" % first_port)
         else:
             client.call(port, "/api/admin/cluster/handover", {"id": central_id}, timeout=20)
         wait("the handover", lambda: (ping(client, first_port) or {}).get("role") == "central", 20)
@@ -240,9 +240,9 @@ def main():
             step("   FAIL: the previous central still answers")
         if page:
             page.goto("http://127.0.0.1:%s/" % first_port)
-            expect(page.get_by_role("heading", name="Áttekintés", exact=True)).to_be_visible(timeout=15000)
-            expect(page.get_by_text("Elérhetetlen vezérlő")).to_have_count(0, timeout=15000)
-            expect(page.get_by_text("Központváltás:")).to_have_count(0)
+            expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible(timeout=15000)
+            expect(page.get_by_text("Unreachable controller")).to_have_count(0, timeout=15000)
+            expect(page.get_by_text("Central moved:")).to_have_count(0)
             step("   browser: overview without an alert or takeover note (a handover is not news)")
     except AssertionError as error:
         failures += 1

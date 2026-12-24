@@ -3,6 +3,13 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.120.1
+
+**English everywhere in the code, and three texts that were Hungarian on the English screens.** Comments, names, developer
+messages, tests and sample data are English now. Users notice three things: errors from the central come in the
+language of the screen, a fault without a translation is readable ("Tip over"), and the addresses in the browser are
+English (`#/devices`); the old Hungarian ones still work. The controllers' protocol does not change.
+
 ## 0.120.0
 
 **The boot drive has a code of its own.** The first phone that opens a new drive's page shows it, and it is written on the

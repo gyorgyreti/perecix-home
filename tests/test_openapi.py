@@ -11,7 +11,7 @@ from drivers._core.catalog import default_catalog  # noqa: E402
 from server import api_v1, openapi
 
 STATE = {"edges": [{"id": "e", "devices": [
-    {"id": "d-000000000001", "name": "Aljzat", "kind": "switch", "on": True, "tags": ["Nappali"]}]}]}
+    {"id": "d-000000000001", "name": "Socket", "kind": "switch", "on": True, "tags": ["Living room"]}]}]}
 
 
 class Ctx:
@@ -27,7 +27,7 @@ class Ctx:
 
 def concrete(path):
     return path.replace("{device_id}", "d-000000000001").replace("{channel}", "1").replace("{capability}", "switch") \
-        .replace("{tag}", "Nappali").replace("{language}", "hu")
+        .replace("{tag}", "Living room").replace("{language}", "hu")
 
 
 class OpenApiTest(unittest.TestCase):
@@ -39,7 +39,7 @@ class OpenApiTest(unittest.TestCase):
                 operation = document["paths"][route.path][route.method.lower()]
                 self.assertEqual(operation["summary"], route.summary)
                 body = {"on": True} if route.path.endswith(("/live", "{tag}")) else \
-                    {"text": "hány fok van?"} if route.path == "/api/v1/assist" else {"set": {"on": True}}
+                    {"text": "how warm is it?"} if route.path == "/api/v1/assist" else {"set": {"on": True}}
                 ctx = Ctx(STATE, body)
                 answer = api_v1.dispatch(route.method, concrete(route.path), ctx)
                 # The MCP answers an AI token only (tests/test_mcp.py): to anyone else 403.

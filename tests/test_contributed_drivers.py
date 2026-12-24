@@ -40,7 +40,7 @@ def write_driver(root, driver_id, capabilities, connection=None, broken=False):
                 "discovery": [], "pairing": ["confirm_device"], "quality": "draft"}
     models = {"models": [{"match": {"model": driver_id}, "name": "Model %s" % driver_id,
                           "channels": [{"channel": 1, "capabilities": capabilities}]}]}
-    for path, text in skeleton.make_folder(manifest, models, "Aljzat").items():
+    for path, text in skeleton.make_folder(manifest, models, "Socket").items():
         target = Path(root) / driver_id / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
@@ -129,7 +129,7 @@ class ContributedDriverTest(unittest.TestCase):
         self.assertEqual(refused["error"], "driver_unavailable")
 
     def test_added_by_address_commanded_and_moved(self):
-        added = ok(self.devices.request({"op": "add", "driver": "dt_contrib", "address": "10.0.0.5", "name": "Asztali lámpa"}))
+        added = ok(self.devices.request({"op": "add", "driver": "dt_contrib", "address": "10.0.0.5", "name": "Desk lamp"}))
         device_id = added["device"]["id"]
         self.assertEqual((added["record"]["kind"], added["record"]["ip"], added["record"]["product"]), ("switch", "10.0.0.5", "Model dt_contrib"))
         device = self.state(self.devices, device_id, lambda item: "channels" in item)
@@ -159,7 +159,7 @@ class ContributedDriverTest(unittest.TestCase):
         offer = {item["driver"]: item for item in ok(self.devices.request({"op": "discover"}))["simulators"]}
         self.assertEqual(offer["dt_lamp"]["models"], ["Model dt_lamp"])
         self.assertNotIn("dt_broken", offer)
-        device_id = ok(self.devices.request({"op": "simulate", "driver": "dt_lamp", "model": "Model dt_lamp", "name": "Próba"}))["device"]["id"]
+        device_id = ok(self.devices.request({"op": "simulate", "driver": "dt_lamp", "model": "Model dt_lamp", "name": "Trial"}))["device"]["id"]
         self.state(self.devices, device_id, lambda item: "channels" in item)
         result = self.command(self.devices, device_id, {"channel": 1, "capability": "light", "set": {"brightness": 30}})
         self.assertTrue(result["ok"], result)

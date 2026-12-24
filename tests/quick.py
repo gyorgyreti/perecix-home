@@ -53,16 +53,16 @@ def main():
     took = time.monotonic() - started
     failed = [(command, output) for command, code, output, _ in results if code != 0]
     for command, output in failed:
-        print("HIBA: %s\n%s" % (" ".join(command[1:]), output[-3000:]))
+        print("FAILED: %s\n%s" % (" ".join(command[1:]), output[-3000:]))
     for command, _code, output, _ in results:
         if "--quick" in command:  # what the e2e smoke checked, in one line each for its failures and its result
-            print("\n".join(line for line in output.splitlines() if " HIBA " in line or line.startswith("EREDMÉNY")))
+            print("\n".join(line for line in output.splitlines() if " FAILED " in line or line.startswith("RESULT")))
     slowest = sorted(results, key=lambda item: -item[3])[:3]
-    print("leglassabbak: " + ", ".join("%s %.1fs" % (item[0][4] if "unittest" in item[0] else "ruff" if "ruff" in item[0] else "e2e", item[3]) for item in slowest))
+    print("slowest: " + ", ".join("%s %.1fs" % (item[0][4] if "unittest" in item[0] else "ruff" if "ruff" in item[0] else "e2e", item[3]) for item in slowest))
     over = took > LIMIT
-    print("%s: %d egységteszt-modul%s, %.1fs%s" % ("HIBA" if failed or over else "OK", len(modules),
-                                                  "" if args.no_e2e else " + e2e gyors smoke", took,
-                                                  " (több, mint %d s: egy modul kerüljön a SLOW közé)" % LIMIT if over else ""))
+    print("%s: %d unit test modules%s, %.1fs%s" % ("FAILED" if failed or over else "OK", len(modules),
+                                                  "" if args.no_e2e else " + the e2e's quick smoke", took,
+                                                  " (more than %d s: a module should go into SLOW)" % LIMIT if over else ""))
     return 1 if failed or over else 0
 
 

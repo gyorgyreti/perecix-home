@@ -14,7 +14,7 @@ from server.errors import ApiFailure  # noqa: E402
 
 ADMIN = {"id": "admin", "name": "Admin", "role": "admin"}
 ANNA = {"id": "anna", "name": "Anna", "role": "user"}
-BELA = {"id": "bela", "name": "Béla", "role": "user"}
+BELA = {"id": "bela", "name": "Bela", "role": "user"}
 
 
 class FakeAccounts:
@@ -42,10 +42,10 @@ class FakeAccounts:
 class AutomationsTest(unittest.TestCase):
     def setUp(self):
         self.devices = {
-            "lamp": {"id": "lamp", "name": "Lámpa", "kind": "lamp", "on": False, "brightness": 50, "online": True},
-            "switch": {"id": "switch", "name": "Kapcsoló", "kind": "switch", "on": True, "online": True},
+            "lamp": {"id": "lamp", "name": "Lamp", "kind": "lamp", "on": False, "brightness": 50, "online": True},
+            "switch": {"id": "switch", "name": "Switch", "kind": "switch", "on": True, "online": True},
             "tv": {"id": "tv", "name": "TV", "kind": "tv", "on": False, "online": True},
-            "weather": {"id": "weather", "name": "Időjárás", "kind": "weather_station", "online": True,
+            "weather": {"id": "weather", "name": "Weather", "kind": "weather_station", "online": True,
                         "readings": {"temperature_c": 22.0}},
         }
         self.edge_online = True
@@ -64,7 +64,7 @@ class AutomationsTest(unittest.TestCase):
         self.db.close()
 
     def state(self):
-        return {"edges": [{"id": "edge", "name": "Otthon", "online": self.edge_online, "system": self.system,
+        return {"edges": [{"id": "edge", "name": "Home", "online": self.edge_online, "system": self.system,
                            "devices": [dict(device) for device in self.devices.values()]}]}
 
     def send(self, target, device_id, operation):
@@ -80,15 +80,15 @@ class AutomationsTest(unittest.TestCase):
     def grant(self, user, device_id, level="control"):
         self.accounts.levels[(user["id"], "edge", device_id)] = level
 
-    def scene(self, *actions, name="Filmezés", user=ADMIN, shared=True):
+    def scene(self, *actions, name="Film night", user=ADMIN, shared=True):
         return self.auto.save_scene(user, {"name": name, "shared": shared, "actions": [
             {"target": "edge", "device_id": device_id, "state": state} for device_id, state in actions]})
 
     def notify_alert(self, user, recipients, **trigger):
         return self.auto.save_automation(user, {
-            "name": "Riasztás", "trigger": {"type": "device", "target": "edge", "device_id": "weather",
+            "name": "Alert", "trigger": {"type": "device", "target": "edge", "device_id": "weather",
                                             "property": "temperature_c", "operator": "gt", "value": 30, **trigger},
-            "actions": [{"type": "notify", "recipients": recipients, "message": "Meleg"}]})
+            "actions": [{"type": "notify", "recipients": recipients, "message": "Hot"}]})
 
     def switch_rule(self, name, when_on, set_on, user=ADMIN, **extra):
         """"If the switch is `when_on`, set it to `set_on`": two of these with opposite values start each other."""
@@ -98,14 +98,14 @@ class AutomationsTest(unittest.TestCase):
             "actions": [{"type": "device", "target": "edge", "device_id": "switch", "state": {"on": set_on}}], **extra})
 
     def test_a_tag_switches_its_devices_and_channels_as_they_are_when_it_runs(self):
-        """A scene "Karácsony ki": the tagged plug and the tagged relay of a 2PM; a lamp tagged later joins in."""
-        self.devices["switch"]["tags"] = ["Karácsony"]
+        """A scene "Christmas ki": the tagged plug and the tagged relay of a 2PM; a lamp tagged later joins in."""
+        self.devices["switch"]["tags"] = ["Christmas"]
         self.devices["2pm"] = {"id": "2pm", "name": "2PM", "kind": "switch", "on": True, "online": True, "channels": [
             {"index": 1, "tags": [], "capabilities": [{"type": "switch", "state": {"on": True}}]},
-            {"index": 2, "tags": ["karácsony"], "capabilities": [{"type": "switch", "state": {"on": True}}]}]}
-        scene = self.auto.save_scene(ADMIN, {"name": "Karácsony ki", "shared": True, "actions": [
-            {"type": "tag", "tag": "Karácsony", "state": {"on": False}}]})
-        self.devices["lamp"].update(tags=["KARÁCSONY"], on=True)
+            {"index": 2, "tags": ["christmas"], "capabilities": [{"type": "switch", "state": {"on": True}}]}]}
+        scene = self.auto.save_scene(ADMIN, {"name": "Christmas ki", "shared": True, "actions": [
+            {"type": "tag", "tag": "Christmas", "state": {"on": False}}]})
+        self.devices["lamp"].update(tags=["CHRISTMAS"], on=True)
         run = self.auto.run_scene(ADMIN, scene)
         self.assertTrue(run["ok"], run)
         self.assertEqual(sorted((device_id, json.dumps(operation, sort_keys=True)) for device_id, operation in self.commands), sorted([
@@ -117,7 +117,7 @@ class AutomationsTest(unittest.TestCase):
         self.devices["switch"]["on"] = True
         self.grant(ANNA, "switch")
         self.auto.run_scene(ADMIN, scene)
-        own = self.auto._apply_all(ANNA, [{"type": "tag", "tag": "karácsony", "state": {"on": False}}])
+        own = self.auto._apply_all(ANNA, [{"type": "tag", "tag": "christmas", "state": {"on": False}}])
         self.assertEqual(sorted((item["device_id"], item["ok"]) for item in own), [("2pm", False), ("lamp", False), ("switch", True)])
         with self.assertRaises(ApiFailure):
             self.auto.save_scene(ADMIN, {"name": "x", "actions": [{"type": "tag", "tag": " ", "state": {"on": True}}]})
@@ -149,7 +149,7 @@ class AutomationsTest(unittest.TestCase):
     def test_no_loop_when_the_action_does_not_start_the_other(self):
         self.switch_rule("Be marad", True, True)
         self.switch_rule("Ki marad", False, False)  # each keeps its own condition, neither makes the other's true
-        self.auto.save_automation(ADMIN, {"name": "Lámpa", "trigger": {"type": "device", "target": "edge", "device_id": "lamp",
+        self.auto.save_automation(ADMIN, {"name": "Lamp", "trigger": {"type": "device", "target": "edge", "device_id": "lamp",
                                                                        "property": "brightness", "operator": "gt", "value": 80},
                                           "actions": [{"type": "device", "target": "edge", "device_id": "switch", "state": {"on": False}}]})
 
@@ -162,11 +162,11 @@ class AutomationsTest(unittest.TestCase):
                     "events": ["single_push"]}, "state": {"event": None, "count": 0, "at": None}}]}]}
         buttons(0, None)
         trigger = {"type": "event", "target": "edge", "device_id": "i4", "channel": 3, "event": "double_push"}
-        rule = self.auto.save_automation(ADMIN, {"name": "Dupla nyomás", "trigger": trigger,
+        rule = self.auto.save_automation(ADMIN, {"name": "Double press", "trigger": trigger,
             "actions": [{"type": "device", "target": "edge", "device_id": "switch", "state": {"on": True}}]})
         for bad in (dict(trigger, event="btn_down"), dict(trigger, channel=9), dict(trigger, channel="3")):
             with self.subTest(trigger=bad), self.assertRaises(ApiFailure):
-                self.auto.save_automation(ADMIN, {"name": "Rossz", "trigger": bad, "actions": [
+                self.auto.save_automation(ADMIN, {"name": "Bad", "trigger": bad, "actions": [
                     {"type": "device", "target": "edge", "device_id": "switch", "state": {"on": True}}]})
         self.auto.first_tick = False
         now = time.time()
@@ -181,7 +181,7 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual(self.auto.tick(now + 8), [], "the controller started counting again: noted, not fired")
         buttons(2, "double_push")
         self.assertEqual(self.auto.tick(now + 10), [rule])
-        self.assertEqual(self.auto.device_usage("edge", "i4")["automations"], ["Dupla nyomás"])
+        self.assertEqual(self.auto.device_usage("edge", "i4")["automations"], ["Double press"])
 
     def test_a_limited_loop_is_paced_not_stopped(self):
         first = self.switch_rule("Loop #1.1", True, False)
@@ -203,7 +203,7 @@ class AutomationsTest(unittest.TestCase):
     def test_an_automation_running_too_often_is_stopped_and_needs_a_limit(self):
         """A loop no one could see in advance (here the switch flips by itself): the 8th run in a minute stops it."""
         rule = self.auto.save_automation(ADMIN, {
-            "name": "Ha be, lámpa", "trigger": {"type": "device", "target": "edge", "device_id": "switch", "property": "on",
+            "name": "When on, lamp", "trigger": {"type": "device", "target": "edge", "device_id": "switch", "property": "on",
                                                  "operator": "eq", "value": True},
             "actions": [{"type": "device", "target": "edge", "device_id": "lamp", "state": {"on": True, "brightness": 80}}]})
         self.auto.first_tick = False
@@ -217,7 +217,7 @@ class AutomationsTest(unittest.TestCase):
         self.assertFalse(stored["enabled"])
         self.assertTrue(stored["blocked_at"])
         self.assertEqual([item["id"] for item in self.auto.blocked_for(ADMIN)], [rule])
-        self.assertEqual(self.accounts.sent[-1], (["admin"], "automation_blocked", {"automation_id": rule, "name": "Ha be, lámpa"}))
+        self.assertEqual(self.accounts.sent[-1], (["admin"], "automation_blocked", {"automation_id": rule, "name": "When on, lamp"}))
         # Turned on again only with a limit; then it is paced and no longer stopped.
         data = {key: stored[key] for key in ("id", "name", "trigger", "actions")}
         with self.assertRaises(ApiFailure) as caught:
@@ -232,7 +232,7 @@ class AutomationsTest(unittest.TestCase):
         self.assertTrue(fired)
         self.assertEqual(self.auto.blocked_for(ADMIN), [])
 
-    def lamp_with_wait(self, wait, name="Lámpa ki később"):
+    def lamp_with_wait(self, wait, name="Lamp off later"):
         return self.auto.save_automation(ADMIN, {
             "name": name, "trigger": {"type": "time", "at": "07:00", "days": [0, 1, 2, 3, 4, 5, 6]},
             "actions": [{"type": "device", "target": "edge", "device_id": "lamp", "state": {"on": True}}, wait,
@@ -267,7 +267,7 @@ class AutomationsTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ApiFailure):
                 self.lamp_with_wait(bad)
         with self.assertRaises(ApiFailure) as caught:
-            self.auto.save_automation(ADMIN, {"name": "Csak vár", "trigger": {"type": "time", "at": "07:00", "days": [0]},
+            self.auto.save_automation(ADMIN, {"name": "Only waits", "trigger": {"type": "time", "at": "07:00", "days": [0]},
                                               "actions": [{"type": "wait", "amount": 5, "unit": "min"}]})
         self.assertEqual(caught.exception.code, "only_waits")
         tomorrow = (datetime.datetime.now() + datetime.timedelta(days=1)).strftime("%Y-%m-%dT08:00")
@@ -290,10 +290,10 @@ class AutomationsTest(unittest.TestCase):
         later = now + datetime.timedelta(hours=2)
         schedule = {str(later.weekday()): [later.hour]}
         rule = self.auto.save_automation(ADMIN, {
-            "name": "Csak később", "trigger": {"type": "device", "target": "edge", "device_id": "switch", "property": "on",
+            "name": "Only later", "trigger": {"type": "device", "target": "edge", "device_id": "switch", "property": "on",
                                                "operator": "eq", "value": False, "days": [0, 1, 2, 3, 4, 5, 6],
                                                "schedule": schedule},
-            "actions": [{"type": "notify", "recipients": "self", "message": "Kikapcsolt"}]})
+            "actions": [{"type": "notify", "recipients": "self", "message": "Disabled"}]})
         stored = next(item for item in self.auto.describe(ADMIN)["automations"] if item["id"] == rule)
         self.assertEqual(stored["trigger"]["schedule"], schedule)
         self.assertEqual(stored["trigger"]["days"], [later.weekday()], "its days follow from the schedule")
@@ -307,31 +307,31 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual(self.auto.tick(moment + 60), [rule], "in its hours")
         self.auto.save_automation(ADMIN, {"id": rule, "name": "Nyitva", "trigger": dict(stored["trigger"], schedule=self.OPENING),
                                           "actions": stored["actions"]})
-        for bad in ({"7": [8]}, {"0": [24]}, {"0": ["8"]}, {"0": []}, [8, 9], "munkaidő"):
+        for bad in ({"7": [8]}, {"0": [24]}, {"0": ["8"]}, {"0": []}, [8, 9], "working hours"):
             with self.subTest(bad=bad), self.assertRaises(ApiFailure):
-                self.auto.save_automation(ADMIN, {"name": "Rossz", "trigger": dict(stored["trigger"], schedule=bad),
+                self.auto.save_automation(ADMIN, {"name": "Bad", "trigger": dict(stored["trigger"], schedule=bad),
                                                   "actions": stored["actions"]})
 
     def test_a_measured_power_starts_it(self):
         """E.g. the washing machine is done: its plug's power falls below 5 W."""
         self.devices["switch"]["meter"] = {"power_w": 1800.0, "voltage_v": 230.0, "current_ma": 7800.0}
         rule = self.auto.save_automation(ADMIN, {
-            "name": "Kész a mosás", "trigger": {"type": "device", "target": "edge", "device_id": "switch", "property": "power_w",
+            "name": "The washing is done", "trigger": {"type": "device", "target": "edge", "device_id": "switch", "property": "power_w",
                                                 "operator": "lt", "value": 5, "for_minutes": 0},
-            "actions": [{"type": "notify", "recipients": "self", "message": "Kész a mosás"}]})
+            "actions": [{"type": "notify", "recipients": "self", "message": "The washing is done"}]})
         self.auto.first_tick = False
         now = time.time()
         self.assertEqual(self.auto.tick(now), [])
         self.devices["switch"]["meter"]["power_w"] = 2.1
         self.assertEqual(self.auto.tick(now + 2), [rule])
         with self.assertRaises(ApiFailure):  # a lamp has no power reading here
-            self.auto.save_automation(ADMIN, {"name": "Rossz", "trigger": {"type": "device", "target": "edge", "device_id": "lamp",
+            self.auto.save_automation(ADMIN, {"name": "Bad", "trigger": {"type": "device", "target": "edge", "device_id": "lamp",
                                               "property": "power_w", "operator": "lt", "value": 5},
                                               "actions": [{"type": "notify", "recipients": "self", "message": "x"}]})
 
     def test_any_channels_reading_or_state_starts_it(self):
         """AUT-H2: a power strip's second socket, a door sensor, a cover's state, a text, as conditions."""
-        self.devices["strip"] = {"id": "strip", "name": "Elosztó", "kind": "switch", "online": True, "channels": [
+        self.devices["strip"] = {"id": "strip", "name": "Power strip", "kind": "switch", "online": True, "channels": [
             {"index": 1, "name": "Socket 1", "capabilities": [{"type": "switch", "state": {"on": False}}]},
             {"index": 2, "name": "Socket 2", "capabilities": [
                 {"type": "switch", "state": {"on": False}}, {"type": "power_meter", "state": {"power": 0.0}}]},
@@ -355,11 +355,11 @@ class AutomationsTest(unittest.TestCase):
                 "type": "reading", "target": "edge", "device_id": "strip", "channel": channel, "capability": capability,
                 "property": prop, "operator": operator, "value": value},
                 "actions": [{"type": "notify", "recipients": "self", "message": name}]})
-        socket = rule("Aljzat", 2, "switch", "on", "eq", True)
-        power = rule("Fogyaszt", 2, "power_meter", "power", "gt", 100)
-        door = rule("Ajtó", 3, "sensor:contact", "value", "eq", True)
-        blind = rule("Redőny", 4, "cover", "state", "ne", "closed")
-        note = rule("Szöveg", 5, "text", "value", "eq", " busy ")
+        socket = rule("Socket", 2, "switch", "on", "eq", True)
+        power = rule("Consumes", 2, "power_meter", "power", "gt", 100)
+        door = rule("Door", 3, "sensor:contact", "value", "eq", True)
+        blind = rule("Blind", 4, "cover", "state", "ne", "closed")
+        note = rule("Text", 5, "text", "value", "eq", " busy ")
         triggers = {item["id"]: item["trigger"] for item in self.auto._automations()}
         self.assertEqual(triggers[note]["value"], "busy")
         self.auto.first_tick = False
@@ -376,17 +376,17 @@ class AutomationsTest(unittest.TestCase):
         self.devices["strip"]["online"] = False
         self.assertFalse(self.auto._condition(ADMIN, triggers[door],
                                               {("edge", "strip"): self.devices["strip"]}, {"edge": True}))
-        self.assertEqual(self.auto.device_usage("edge", "strip")["automations"], sorted(["Aljzat", "Fogyaszt", "Ajtó", "Redőny", "Szöveg"], key=str))
+        self.assertEqual(self.auto.device_usage("edge", "strip")["automations"], sorted(["Socket", "Consumes", "Door", "Blind", "Text"], key=str))
 
         bad = [(2, "switch", "on", "gt", 1), (2, "power_meter", "power", "eq", True), (4, "cover", "state", "eq", "flying"),
                (9, "switch", "on", "eq", True), (6, "event", "event", "eq", "single_push"), (5, "text", "value", "eq", "")]
         for channel, capability, prop, operator, value in bad:
             with self.assertRaises(ApiFailure, msg=(channel, capability, prop)):
-                rule("Rossz", channel, capability, prop, operator, value)
+                rule("Bad", channel, capability, prop, operator, value)
 
     def test_an_action_with_arguments_presses_a_key_launches_an_app_types_a_text(self):
         """AUT-H3: a TV's key, app, text, channel, a position, an address: given in the automation, checked when saved."""
-        self.devices["atv"] = {"id": "atv", "name": "Nappali TV", "kind": "tv", "online": True, "channels": [
+        self.devices["atv"] = {"id": "atv", "name": "Living room TV", "kind": "tv", "online": True, "channels": [
             {"index": 1, "capabilities": [{"type": "media", "options": {"keys": ["home", "vol_up"], "apps": ["youtube", "netflix"]},
                                            "state": {"on": True}}]}]}
         from server.automations import settable_features
@@ -403,7 +403,7 @@ class AutomationsTest(unittest.TestCase):
         self.auto.send_command = self.send
         rule = self.auto.save_automation(ADMIN, {
             "name": "Este", "trigger": {"type": "time", "at": "20:00"},
-            "actions": [act("key", {"key": "home"}), act("launch", {"app": "netflix"}), act("text", {"text": "híradó"}),
+            "actions": [act("key", {"key": "home"}), act("launch", {"app": "netflix"}), act("text", {"text": "news"}),
                         act("channel", {"number": 5}), act("play_media", {"url": "chime:doorbell", "title": ""})]})
         result = self.auto.run_automation(rule, ADMIN)
         self.assertTrue(result["ok"], result)
@@ -420,12 +420,12 @@ class AutomationsTest(unittest.TestCase):
         self.assertTrue(ran["ok"], ran)
         self.assertEqual([item["params"]["args"] for item in sent if "params" in item], [{"app": "youtube"}, {"key": "vol_up"}])
         with self.assertRaises(ApiFailure):
-            self.auto.save_scene(ADMIN, {"name": "Rossz", "shared": True, "actions": [act("launch", {"app": "hbo"})]})
+            self.auto.save_scene(ADMIN, {"name": "Bad", "shared": True, "actions": [act("launch", {"app": "hbo"})]})
         bad = [act("launch", {"app": "hbo"}), act("key", {}), act("text", {"text": "  "}), act("channel", {"number": 0}),
                act("play_media", {"url": "file:///etc/passwd", "title": ""}), act("rewind", {"x": 1})]
         for item in bad:
             with self.assertRaises(ApiFailure, msg=item["action"]):
-                self.auto.save_automation(ADMIN, {"name": "Rossz", "trigger": {"type": "time", "at": "20:00"}, "actions": [item]})
+                self.auto.save_automation(ADMIN, {"name": "Bad", "trigger": {"type": "time", "at": "20:00"}, "actions": [item]})
 
     def test_sun_times_for_budapest(self):
         sunrise, sunset = sun_times(datetime.date(2026, 6, 21), 47.4979, 19.0402)
@@ -446,15 +446,15 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual(self.commands, [], "already in the desired state: nothing is sent (the TV is not toggled off)")
 
     def test_a_scene_plays_on_a_media_player_and_stops_it(self):
-        self.devices["speaker"] = {"id": "speaker", "name": "Hangszóró", "kind": "media_player", "on": False, "online": True,
+        self.devices["speaker"] = {"id": "speaker", "name": "Speaker", "kind": "media_player", "on": False, "online": True,
                                    "channels": [{"index": 1, "capabilities": [{"type": "media", "state": {"on": False}}]}]}
-        play = {"on": True, "volume": 30, "play": {"url": "http://radio.invalid/live", "title": "Rádió"}}
+        play = {"on": True, "volume": 30, "play": {"url": "http://radio.invalid/live", "title": "Radio"}}
         scene_id = self.scene(("speaker", play))
         self.assertTrue(self.auto.run_scene(ADMIN, scene_id)["ok"])
         capability = lambda body: ("speaker", {"action": "capability", "params": {
             "channel": 1, "capability": "media", "instance": 1, **body}})
         self.assertEqual(self.commands, [capability({"set": {"volume": 30}}), capability(
-            {"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "Rádió"}})])
+            {"action": "play_media", "args": {"url": "http://radio.invalid/live", "title": "Radio"}})])
         self.commands.clear()
         self.devices["speaker"]["on"] = True
         self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("speaker", {"on": False}), name="Csend"))["ok"])
@@ -462,22 +462,22 @@ class AutomationsTest(unittest.TestCase):
         for bad in ({"on": True}, {"on": True, "play": {"url": "file:///etc/passwd"}}, {"on": False, "play": {"url": "chime:doorbell"}},
                     {"on": True, "play": {"url": "chime:doorbell"}, "volume": 101}):
             with self.subTest(state=bad), self.assertRaises(ApiFailure):
-                self.scene(("speaker", bad), name="Rossz")
+                self.scene(("speaker", bad), name="Bad")
         with self.assertRaises(ApiFailure):
-            self.scene(("lamp", {"on": True, "play": {"url": "chime:doorbell"}}), name="Lámpa")
-        self.assertTrue(self.scene(("speaker", {"on": True, "play": {"url": "chime:doorbell"}}), name="Csengő"))
+            self.scene(("lamp", {"on": True, "play": {"url": "chime:doorbell"}}), name="Lamp")
+        self.assertTrue(self.scene(("speaker", {"on": True, "play": {"url": "chime:doorbell"}}), name="Doorbell"))
         # A spoken announcement (CAST-13): the text goes as "say:<text>"; the central makes the sound (central.py).
         self.commands.clear()
         self.devices["speaker"]["on"] = False
-        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("speaker", {"on": True, "play": {"url": "say:Kész a vacsora"}}),
+        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("speaker", {"on": True, "play": {"url": "say:Dinner is ready"}}),
                                                               name="Vacsora"))["ok"])
-        self.assertEqual(self.commands, [capability({"action": "play_media", "args": {"url": "say:Kész a vacsora", "title": ""}})])
+        self.assertEqual(self.commands, [capability({"action": "play_media", "args": {"url": "say:Dinner is ready", "title": ""}})])
         for bad in ("say:", "say:   ", "say:" + "a" * 191, "say:egy\nketto"):
             with self.subTest(play=bad), self.assertRaises(ApiFailure):
-                self.scene(("speaker", {"on": True, "play": {"url": bad}}), name="Rossz bemondás")
+                self.scene(("speaker", {"on": True, "play": {"url": bad}}), name="Bad announcement")
 
     def test_a_baby_swing_is_changed_while_it_runs_but_never_started_by_an_automation(self):
-        swing = lambda on, moving: {"id": "swing", "name": "Babahinta", "kind": "baby_swing", "on": on, "online": True,
+        swing = lambda on, moving: {"id": "swing", "name": "Baby swing", "kind": "baby_swing", "on": on, "online": True,
                                     "channels": [{"index": 1, "capabilities": [{"type": "swing", "options": {
                                         "patterns": ["motion_1", "motion_5"], "tracks": ["track_1", "track_2"]},
                                         "state": {"on": on, "moving": moving}}]}]}
@@ -486,11 +486,11 @@ class AutomationsTest(unittest.TestCase):
         # Safety (MAMAROO-B1): starting its motion is refused when saved, with its own error code.
         with self.assertRaises(ApiFailure) as refused:
             self.devices["swing"] = swing(True, True)
-            self.scene(("swing", {"on": True, "moving": True}), name="Indítás")
+            self.scene(("swing", {"on": True, "moving": True}), name="Start")
         self.assertEqual(refused.exception.code, "swing_start_not_allowed")
         # While it runs: the music and the motion pattern change, nothing switches it on or starts it.
         lullaby = {"on": True, "pattern": "motion_5", "speed": 2, "sound": True, "track": "track_2", "volume": 3}
-        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("swing", lullaby), name="Altatás"))["ok"])
+        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("swing", lullaby), name="Lullaby"))["ok"])
         self.assertEqual(self.commands, [capability({"pattern": "motion_5", "speed": 2, "sound": True, "track": "track_2", "volume": 3})])
         # Standing by (off): an automation leaves it so, with a reason, and sends nothing.
         self.commands.clear()
@@ -499,16 +499,16 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual((result["ok"], result["results"][0]["error"], self.commands), (False, "swing_not_running", []))
         # Stopping and switching off are always allowed.
         self.devices["swing"] = swing(True, True)
-        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("swing", {"on": True, "moving": False}), name="Megáll"))["ok"])
+        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("swing", {"on": True, "moving": False}), name="Stops"))["ok"])
         self.devices["swing"] = swing(True, False)
         self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("swing", {"on": False}), name="Ki"))["ok"])
         self.assertEqual(self.commands, [capability({"moving": False}), capability({"on": False})])
         for bad in ({"on": True, "pattern": "jump"}, {"on": True, "speed": 9}, {"on": False, "track": "track_1"},
                     {"on": True, "sound": "yes"}):
             with self.subTest(state=bad), self.assertRaises(ApiFailure):
-                self.scene(("swing", bad), name="Rossz")
+                self.scene(("swing", bad), name="Bad")
         with self.assertRaises(ApiFailure):
-            self.scene(("lamp", {"on": True, "pattern": "motion_5"}), name="Lámpa")
+            self.scene(("lamp", {"on": True, "pattern": "motion_5"}), name="Lamp")
 
     def test_keys_left_behind_start_an_automation_that_beeps_a_key_finder(self):
         """A key finder (iTag): "in range" is a trigger value (on its channel 1); its beep (channel 2) an action."""
@@ -537,7 +537,7 @@ class AutomationsTest(unittest.TestCase):
 
     def test_an_automation_sets_a_devices_setting_or_presses_its_button(self):
         """AUT-H1: any setting a device reports writable (a LED, a timer, a limit, a preset, an effect) or a button."""
-        self.devices["plug"] = {"id": "plug", "name": "Aljzat", "kind": "switch", "driver": "tapo", "on": True, "online": True,
+        self.devices["plug"] = {"id": "plug", "name": "Socket", "kind": "switch", "driver": "tapo", "on": True, "online": True,
                                 "channels": [
             {"index": 1, "capabilities": [
                 {"type": "switch", "state": {"on": True}},
@@ -559,23 +559,23 @@ class AutomationsTest(unittest.TestCase):
                          (1, "light", 1, "color", "color"), (1, "light", 1, "brightness", "number"),
                          (99, "binary", 3, "value", "bool"), (99, "enum", 1, "value", "enum"), (99, "button", 1, "press", "press")} <= found)
         self.assertNotIn((99, "binary", 1, "value", "bool"), found, "read-only ones (the cloud) are not")
-        self.assertEqual(automations.scene_support("switch", self.devices["plug"]["channels"]), "van")
+        self.assertEqual(automations.scene_support("switch", self.devices["plug"]["channels"]), "yes")
         self.assertEqual(automations.scene_support("switch", [{"index": 1, "capabilities": [
-            {"type": "sensor:temperature", "state": {"value": 21}}]}]), "nem értelmezhető")
+            {"type": "sensor:temperature", "state": {"value": 21}}]}]), "not applicable")
         self.assertEqual(automations.scene_reason([{"index": 1, "capabilities": [
             {"type": "event", "state": {}}, {"type": "sensor:temperature", "state": {"value": 21}}]}]),
-            "nincs mit kapcsolni rajta, csak mér és gombeseményt ad")
+            "nothing to switch on it, it only measures and sends button events")
         self.assertEqual(automations.scene_support("switch", [{"index": 1, "capabilities": [
-            {"type": "cover", "state": {"position": 10}}]}]), "van")  # its position by a "setting" row (AUT-H4)
+            {"type": "cover", "state": {"position": 10}}]}]), "yes")  # its position by a "setting" row (AUT-H4)
         support, missing = automations.automation_support("tv", [{"index": 1, "capabilities": [
             {"type": "media", "options": {"apps": ["youtube"]}, "state": {"on": True}}]}])
-        self.assertEqual((support, missing), ("van", []))  # AUT-H3: an app's launch with its argument
+        self.assertEqual((support, missing), ("yes", []))  # AUT-H3: an app's launch with its argument
         self.assertEqual(automations.automation_support("switch", [{"index": 1, "capabilities": [
-            {"type": "switch", "state": {"on": True}}, {"type": "power_meter", "state": {"power": 1}}]}]), ("van", []))
+            {"type": "switch", "state": {"on": True}}, {"type": "power_meter", "state": {"power": 1}}]}]), ("yes", []))
         setting = lambda **own: {"type": "setting", "target": "edge", "device_id": "plug", "channel": 99,
                                  "capability": "binary", "instance": 3, "property": "value", "value": False, **own}
         rule = self.auto.save_automation(ADMIN, {
-            "name": "Éjjel", "trigger": {"type": "time", "at": "22:00", "days": [0, 1, 2, 3, 4, 5, 6]},
+            "name": "At night", "trigger": {"type": "time", "at": "22:00", "days": [0, 1, 2, 3, 4, 5, 6]},
             "actions": [setting(), setting(channel=1, capability="number", value=30),
                         setting(channel=1, capability="light", instance=1, property="effect", value=None),
                         setting(capability="button", instance=1, property=None)]})
@@ -593,7 +593,7 @@ class AutomationsTest(unittest.TestCase):
         self.grant(ANNA, "plug", "view")
         with self.assertRaises(ApiFailure):  # only with control
             self.auto.save_automation(ANNA, {"name": "X", "trigger": {"type": "time", "at": "22:00", "days": [0]}, "actions": [setting()]})
-        self.assertEqual(self.auto.device_usage("edge", "plug")["automations"], ["Éjjel"])
+        self.assertEqual(self.auto.device_usage("edge", "plug")["automations"], ["At night"])
 
     def test_an_installers_setting_is_set_by_an_admin_only(self):
         """DY-21: a grid protection limit (option "installer") in an automation or a scene: an admin's, never a user's,
@@ -614,7 +614,7 @@ class AutomationsTest(unittest.TestCase):
             self.auto.save_automation(ANNA, timed(limit))
         self.assertEqual(refused.exception.code, "invalid_setting")
         with self.assertRaises(ApiFailure):
-            self.auto.save_scene(ANNA, {"name": "Rács", "shared": False, "actions": [limit]})
+            self.auto.save_scene(ANNA, {"name": "Grid", "shared": False, "actions": [limit]})
         self.assertTrue(self.auto.save_automation(ANNA, timed(sell)), "her other settings stay hers")
         self.assertTrue(self.auto.save_automation(ADMIN, timed(limit)))
         from drivers._core import legacy
@@ -625,7 +625,7 @@ class AutomationsTest(unittest.TestCase):
         self.assertFalse(legacy.installer_setting(self.devices["inverter"], command(77)), "an unknown one is not")
 
     def test_a_scene_sets_an_air_conditioner_and_a_trigger_reads_its_room(self):
-        self.devices["ac"] = {"id": "ac", "name": "Klíma", "kind": "climate", "on": False, "online": True,
+        self.devices["ac"] = {"id": "ac", "name": "AC", "kind": "climate", "on": False, "online": True,
                               "channels": [{"index": 1, "capabilities": [{"type": "climate", "options": {
                                   "fan_modes": ["auto", "low", "high"], "swing_modes": ["default", "full_swing"],
                                   "preset_modes": ["none", "eco", "sleep"]}, "state": {
@@ -644,15 +644,15 @@ class AutomationsTest(unittest.TestCase):
         self.commands.clear()
         night = {"on": True, "mode": "cool", "fan_mode": "low", "swing_mode": "full_swing", "preset_mode": "sleep",
                  "display_light": False, "quiet": True}
-        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("ac", night), name="Éjszaka"))["ok"])
+        self.assertTrue(self.auto.run_scene(ADMIN, self.scene(("ac", night), name="Night"))["ok"])
         self.assertEqual(self.commands, [capability(night)])
         for bad in ({"on": False, "mode": "cool"}, {"on": True, "mode": "turbo"}, {"on": True, "target_temperature": 60},
                     {"on": True, "fan_mode": "turbo"}, {"on": True, "preset_mode": "away"}, {"on": False, "quiet": True},
                     {"on": True, "xfan": "yes"}):
             with self.subTest(state=bad), self.assertRaises(ApiFailure):
-                self.scene(("ac", bad), name="Rossz")
+                self.scene(("ac", bad), name="Bad")
         with self.assertRaises(ApiFailure):
-            self.scene(("lamp", {"on": True, "mode": "cool"}), name="Lámpa")
+            self.scene(("lamp", {"on": True, "mode": "cool"}), name="Lamp")
         from server import automations
         self.assertEqual(automations.climate_room(self.devices["ac"]), 28)
         self.assertIn("climate", automations.PROPERTIES["room_temperature_c"][1])
@@ -679,7 +679,7 @@ class AutomationsTest(unittest.TestCase):
         with self.assertRaises(ApiFailure):
             self.auto.run_scene(ANNA, scene_id)
         self.grant(ANNA, "switch")
-        self.assertEqual([scene["name"] for scene in self.auto.visible_scenes(ANNA)], ["Filmezés"])
+        self.assertEqual([scene["name"] for scene in self.auto.visible_scenes(ANNA)], ["Film night"])
         self.assertTrue(self.auto.run_scene(ANNA, scene_id)["ok"])
         self.assertEqual([run["started_by"] for run in self.auto.describe(ANNA)["runs"]], ["Anna"], "she sees her own run")
 
@@ -694,10 +694,10 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual([(scene["name"], scene["shared"], scene["mine"]) for scene in listed], [("Anna esti", False, True)],
                          "a user cannot share a scene")
         self.grant(BELA, "lamp")
-        self.assertEqual(self.auto.visible_scenes(BELA), [], "Béla does not see Anna's private scene")
+        self.assertEqual(self.auto.visible_scenes(BELA), [], "Bela does not see Anna's private scene")
         with self.assertRaises(ApiFailure):
             self.auto.run_scene(BELA, own)
-        for change in (lambda: self.auto.save_scene(BELA, {"id": own, "name": "Enyém", "actions": [
+        for change in (lambda: self.auto.save_scene(BELA, {"id": own, "name": "Mine", "actions": [
                 {"target": "edge", "device_id": "lamp", "state": {"on": False}}]}),
                 lambda: self.auto.delete_scene(BELA, own)):
             with self.assertRaises(ApiFailure) as refused:
@@ -717,7 +717,7 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual(self.accounts.sent[-1][0], ["anna"])
         with self.assertRaises(ApiFailure) as other:
             self.notify_alert(BELA, "self")
-        self.assertEqual(other.exception.code, "invalid_device", "Béla cannot watch a device he cannot see")
+        self.assertEqual(other.exception.code, "invalid_device", "Bela cannot watch a device he cannot see")
         with self.assertRaises(ApiFailure):
             self.auto.run_automation(alert_id, BELA)
         self.assertEqual(self.auto.describe(BELA)["automations"], [])
@@ -744,7 +744,7 @@ class AutomationsTest(unittest.TestCase):
 
         def alert(user, camera):
             return self.auto.save_automation(user, {
-                "name": "Csengő", "trigger": {"type": "time", "at": "07:00"},
+                "name": "Doorbell", "trigger": {"type": "time", "at": "07:00"},
                 "actions": [{"type": "notify", "recipients": "self", "message": "Valaki van a kapuban", "camera": camera}]})
         rule = alert(ADMIN, {"target": "edge", "device_id": "cam"})
         self.assertTrue(self.auto.run_automation(rule, ADMIN)["ok"])
@@ -785,7 +785,7 @@ class AutomationsTest(unittest.TestCase):
         result = self.auto.run_scene(ADMIN, scene_id)
         self.assertEqual((result["ok"], result["results"][0]["error"]), (False, "offline"))
         runs = self.auto.describe(ADMIN)["runs"]
-        self.assertEqual((runs[0]["name"], runs[0]["ok"], runs[0]["started_by"]), ("Filmezés", False, "Admin"))
+        self.assertEqual((runs[0]["name"], runs[0]["ok"], runs[0]["started_by"]), ("Film night", False, "Admin"))
 
     def test_time_trigger_runs_once_in_its_minute(self):
         scene_id = self.scene(("switch", {"on": False}))
@@ -824,11 +824,11 @@ class AutomationsTest(unittest.TestCase):
         self.assertEqual(self.auto.tick(now + 1501), [alert_id], "fires again after it went back to normal")
         self.assertTrue(self.auto.run_automation(alert_id, None)["ok"])
         self.assertEqual(self.accounts.sent[-1], (["admin"], "automation",
-                                                  {"automation_id": alert_id, "name": "Riasztás", "text": "Meleg"}))
+                                                  {"automation_id": alert_id, "name": "Alert", "text": "Hot"}))
 
     def test_a_condition_already_true_at_startup_does_not_fire(self):
         self.auto.save_automation(ADMIN, {"name": "Offline", "trigger": {"type": "controller", "target": "edge", "for_minutes": 0},
-                                          "actions": [{"type": "notify", "recipients": "self", "message": "Leállt"}]})
+                                          "actions": [{"type": "notify", "recipients": "self", "message": "It stopped"}]})
         self.edge_online = False
         self.assertEqual(self.auto.tick(), [], "it was already offline when the central started")
         self.edge_online = True
@@ -839,7 +839,7 @@ class AutomationsTest(unittest.TestCase):
     def test_controller_health_alert(self):
         alert_id = self.auto.save_automation(ADMIN, {"name": "Meleg Pi", "trigger": {
             "type": "system", "target": "edge", "property": "cpu_temp_c", "operator": "gt", "value": 75, "for_minutes": 5},
-            "actions": [{"type": "notify", "recipients": "admins", "message": "Forró a vezérlő"}]})
+            "actions": [{"type": "notify", "recipients": "admins", "message": "The controller is hot"}]})
         now = time.time()
         self.auto.first_tick = False
         self.assertEqual(self.auto.tick(now), [])
@@ -870,7 +870,7 @@ class AutomationsTest(unittest.TestCase):
             self.assertEqual(failure.exception.code, code)
 
     def test_automation_validation(self):
-        base = {"name": "X", "actions": [{"type": "notify", "recipients": "admins", "message": "Hé"}]}
+        base = {"name": "X", "actions": [{"type": "notify", "recipients": "admins", "message": "Hey"}]}
         cases = [
             ({"type": "time", "at": "25:00"}, "invalid_time"),
             ({"type": "time", "at": "07:00", "days": []}, "invalid_days"),
@@ -880,15 +880,15 @@ class AutomationsTest(unittest.TestCase):
               "operator": "gt", "value": 1}, "invalid_property"),
             ({"type": "device", "target": "edge", "device_id": "lamp", "property": "on", "operator": "gt", "value": 1},
              "invalid_value"),
-            ({"type": "controller", "target": "nincs"}, "invalid_controller"),
+            ({"type": "controller", "target": "missing"}, "invalid_controller"),
         ]
         for trigger, code in cases:
             with self.subTest(code=code), self.assertRaises(ApiFailure) as failure:
                 self.auto.save_automation(ADMIN, dict(base, trigger=trigger))
             self.assertEqual(failure.exception.code, code)
-        for action, code in [({"type": "notify", "recipients": ["senki"], "message": "Hé"}, "invalid_recipients"),
+        for action, code in [({"type": "notify", "recipients": ["nobody"], "message": "Hey"}, "invalid_recipients"),
                              ({"type": "notify", "recipients": "admins", "message": " "}, "invalid_message"),
-                             ({"type": "scene", "scene_id": "nincs"}, "invalid_scene")]:
+                             ({"type": "scene", "scene_id": "missing"}, "invalid_scene")]:
             with self.subTest(code=code), self.assertRaises(ApiFailure) as failure:
                 self.auto.save_automation(ADMIN, dict(base, trigger={"type": "time", "at": "07:00"}, actions=[action]))
             self.assertEqual(failure.exception.code, code)

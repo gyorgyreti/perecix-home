@@ -464,15 +464,20 @@ if [ "$(uname -s)" = "Darwin" ]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleIdentifier</key><string>hu.georgehome.controller</string>
   <key>CFBundleName</key><string>George Home</string>
   <key>CFBundleDisplayName</key><string>George Home</string>
   <key>CFBundleExecutable</key><string>GeorgeHome</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSUIElement</key><true/>
-  <key>NSBluetoothAlwaysUsageDescription</key><string>A George Home vezérlő Bluetooth-on éri el a közeli eszközöket (pl. LED-szalag, hőmérő).</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>The George Home controller reaches nearby devices over Bluetooth (e.g. an LED strip, a thermometer).</string>
 </dict></plist>
 PLIST
+    mkdir -p "$APP/Contents/Resources/hu.lproj"
+    cat > "$APP/Contents/Resources/hu.lproj/InfoPlist.strings" <<STRINGS
+"NSBluetoothAlwaysUsageDescription" = "A George Home vezérlő Bluetooth-on éri el a közeli eszközöket (pl. LED-szalag, hőmérő).";
+STRINGS
     codesign --force --sign - "$APP" >/dev/null 2>&1 || true
   fi
   # Only if the app's Python works (it finds its libraries and packages); otherwise as before, without Bluetooth.

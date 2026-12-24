@@ -8,8 +8,8 @@ import type { AdminUser, AiApproval, CatalogController, CentralApi, SettableFeat
 import { AutomationsPanel, ScenesPanel } from './AutomationsPanel';
 import { isProposal } from './AiApprovals';
 
-export const SCENES_ROUTE = '#/jelenetek';
-export const AUTOMATIONS_ROUTE = '#/automatizmusok';
+export const SCENES_ROUTE = '#/scenes';
+export const AUTOMATIONS_ROUTE = '#/automations';
 export type AutomationView = 'scenes' | 'automations';
 
 export function readAutomationRoute(hash: string): AutomationView | undefined {

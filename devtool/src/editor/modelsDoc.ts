@@ -3,7 +3,9 @@
  * form parses it, changes a copy and writes it back. A model's channels are its own or a template's ("uses"); a
  * change to a template's channels changes every model that uses it, as it would on a controller.
  */
+import type { Language } from '@george-home/shared-ui';
 import modelsSchema from '../../schemas/models.schema.json';
+import { schemaDescription, schemaLabel, type CapabilityWords } from './schemaTexts';
 
 export type Capability = Record<string, unknown> & { type: string; instance?: number };
 export interface Channel { channel: number; label?: string; capabilities: Capability[]; [key: string]: unknown }
@@ -102,16 +104,16 @@ function resolveSnippet(value: unknown): unknown {
 }
 
 /** Everything the palette offers: every capability of the catalogue, each sensor class on its own. */
-export function paletteItems(): PaletteItem[] {
+export function paletteItems(words: CapabilityWords): PaletteItem[] {
   return VARIANTS.flatMap((variant): PaletteItem[] => {
     const type = variant.properties.type;
     const body = (resolveSnippet(variant.defaultSnippets?.[0]?.body ?? {}) as Capability);
     if (type.oneOf) {
-      return type.oneOf.map(option => ({ type: option.const, label: option.description ?? option.const, group: 'sensors' as const,
+      return type.oneOf.map(option => ({ type: option.const, label: schemaLabel(words, option.const, option.description ?? option.const), group: 'sensors' as const,
         body: { type: option.const } }));
     }
     const name = String(type.const);
-    return [{ type: name, label: variant.title, group: GENERIC.includes(name) ? 'generic' as const : 'features' as const,
+    return [{ type: name, label: schemaLabel(words, name, variant.title), group: GENERIC.includes(name) ? 'generic' as const : 'features' as const,
       body: { ...body, type: name } }];
   });
 }
@@ -120,12 +122,12 @@ export type FieldKind = 'select' | 'multi' | 'list' | 'number' | 'integer' | 'te
 export interface Field { key: string; kind: FieldKind; options?: string[]; description?: string; required: boolean }
 
 /** The fields of a capability for the Inspector, from its schema; "type" and the driver's own "driver" excluded. */
-export function fieldsOf(type: string): Field[] {
+export function fieldsOf(type: string, language: Language): Field[] {
   const variant = VARIANTS.find(item => item.properties.type.const === type || item.properties.type.oneOf?.some(option => option.const === type));
   if (!variant) return [];
   return Object.entries(variant.properties).filter(([key]) => key !== 'type' && key !== 'driver').map(([key, property]) => {
     const required = variant.required?.includes(key) ?? false;
-    const base = { key, description: property.description, required };
+    const base = { key, description: schemaDescription(language, key, property.description), required };
     if (property.enum) return { ...base, kind: 'select', options: property.enum.map(String) };
     if (property.type === 'array' && property.items?.enum) return { ...base, kind: 'multi', options: property.items.enum };
     if (property.type === 'array') return { ...base, kind: 'list' };
@@ -137,6 +139,6 @@ export function fieldsOf(type: string): Field[] {
 }
 
 /** The capability's name in the palette's words (its title or its sensor class). */
-export function capabilityLabel(type: string) {
-  return paletteItems().find(item => item.type === type)?.label ?? type;
+export function capabilityLabel(words: CapabilityWords, type: string) {
+  return paletteItems(words).find(item => item.type === type)?.label ?? type;
 }

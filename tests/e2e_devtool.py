@@ -32,8 +32,8 @@ TIMEOUT_MS = 20_000
 # the driver accepts: a switch or a button on the tile, else one in the full view). Some drivers also show a
 # Hungarian label of their own (from strings.hu.json).
 HU_LABELS = {"itag": "Hatótávon belül"}
-TRY_MS = 4_000  # how long a control's command may take to be "elfogadva" (accepted) before the next is tried
-HEADER_BUTTONS = re.compile(r"^(Teljes nézet|Műveletek|Szimulált vezérlő|Vissza|Bezárás)")
+TRY_MS = 4_000  # how long a control's command may take to be "accepted" before the next is tried
+HEADER_BUTTONS = re.compile(r"^(Full view|Actions|Simulated controller|Back|Close)")
 
 
 def repository_drivers():
@@ -41,12 +41,9 @@ def repository_drivers():
 
 
 def models_of(driver_id):
-    """[(model name, how the UI names it in Hungarian)] of a driver's models.json."""
-    folder = ROOT / "drivers" / driver_id
-    names = [model["name"] for model in json.loads((folder / "models.json").read_text(encoding="utf-8"))["models"]]
-    strings = folder / "strings.hu.json"
-    hungarian = (json.loads(strings.read_text(encoding="utf-8")).get("models") or {}) if strings.exists() else {}
-    return [(name, hungarian.get(name) or name) for name in names]
+    """The model names of a driver's models.json."""
+    models = json.loads((ROOT / "drivers" / driver_id / "models.json").read_text(encoding="utf-8"))["models"]
+    return [model["name"] for model in models]
 
 
 results = []
@@ -54,7 +51,7 @@ results = []
 
 def report(ok, text):
     results.append((ok, text))
-    print(("  OK   " if ok else "  HIBA ") + text, flush=True)
+    print(("  OK   " if ok else "  FAILED ") + text, flush=True)
 
 
 def port_open(port):
@@ -66,9 +63,9 @@ def port_open(port):
 def start_server():
     """The Dev Tool's dev server, unless one already runs; returns the process to stop (or None)."""
     if port_open(5180):
-        print("A Dev Tool szervere már fut (5180).", flush=True)
+        print("The Dev Tool's server already runs (5180).", flush=True)
         return None
-    print("A Dev Tool szerverének indítása (npm run dev:devtool)…", flush=True)
+    print("Starting the Dev Tool's server (npm run dev:devtool)…", flush=True)
     process = subprocess.Popen("npm run dev:devtool", cwd=ROOT, shell=True,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(120):
@@ -76,7 +73,7 @@ def start_server():
             return process
         time.sleep(0.5)
     stop_server(process)
-    raise SystemExit("A Dev Tool szervere nem indult el 60 s alatt.")
+    raise SystemExit("The Dev Tool's server did not start in 60 s.")
 
 
 def stop_server(process):
@@ -90,16 +87,16 @@ def stop_server(process):
 
 def check_list(page, ids):
     page.goto(URL + "#/docs/start")
-    page.get_by_role("button", name="Saját gépen", exact=True).click()  # the header's way there (dev server only)
+    page.get_by_role("button", name="On my machine", exact=True).click()  # the header's way there (dev server only)
     expect(page).to_have_url(re.compile(r"#/local$"), timeout=TIMEOUT_MS)
-    report(True, "fejléc: a „Saját gépen” gomb a #/local oldalra visz")
+    report(True, "header: the “On my machine” button leads to the #/local page")
     for driver_id in ids:
         locator = page.get_by_text(f"drivers/{driver_id}/", exact=True)
         try:
             expect(locator).to_be_visible(timeout=TIMEOUT_MS)
-            report(True, f"lista: drivers/{driver_id}/ látszik")
+            report(True, f"list: drivers/{driver_id}/ shows")
         except AssertionError:
-            report(False, f"lista: drivers/{driver_id}/ nem látszik")
+            report(False, f"list: drivers/{driver_id}/ does not show")
 
 
 def first_switch(scope):
@@ -125,7 +122,7 @@ def try_controls(page, scope, controls, where):
         while time.monotonic() < deadline:
             now = log_text(page)
             if now != before:
-                verdict = next((text for text in now.splitlines() if "elfogadva" in text or "elutasítva" in text), None)
+                verdict = next((text for text in now.splitlines() if "accepted" in text or "rejected" in text), None)
                 if verdict:
                     return f"{where}: {verdict[:130]}"
             page.wait_for_timeout(150)
@@ -147,67 +144,71 @@ def candidates(scope, full):
     return found[:12]
 
 
-def check_model(page, driver_id, model, shown_name, several):
+def check_model(page, driver_id, model, several):
     if several:
-        picker = page.get_by_label("Modell", exact=True)
+        picker = page.get_by_label("Model", exact=True)
         picker.click()
         page.get_by_role("option", name=model, exact=True).click()
-    card = page.locator("section").filter(has_text="Szimulált vezérlő").first
+    card = page.locator("section").filter(has_text="Simulated controller").first
     try:
-        expect(card.get_by_text(shown_name, exact=True).first).to_be_visible(timeout=TIMEOUT_MS)
+        expect(card.get_by_text(model, exact=True).first).to_be_visible(timeout=TIMEOUT_MS)
     except AssertionError:
         failure = page.locator(".MuiAlert-colorError").first
         detail = failure.inner_text()[:200] if failure.count() else card.inner_text()[:120]
-        report(False, f"{driver_id} / {model}: a csempén nem ez a modell ({detail})")
+        report(False, f"{driver_id} / {model}: the tile has another model ({detail})")
         return
     controls = candidates(card, False)
     tried = len(controls)
-    done = try_controls(page, card, controls, "csempe")
+    done = try_controls(page, card, controls, "tile")
     if done is None:
-        card.get_by_role("button", name=re.compile("^Teljes nézet")).click()
+        card.get_by_role("button", name=re.compile("^Full view")).click()
         dialog = page.get_by_role("dialog")
         expect(dialog).to_be_visible(timeout=TIMEOUT_MS)
         controls = candidates(dialog, True)
         tried += len(controls)
-        done = try_controls(page, dialog, controls, "teljes nézet")
+        done = try_controls(page, dialog, controls, "full view")
         if dialog.is_visible():
             page.keyboard.press("Escape")
             expect(dialog).to_be_hidden(timeout=TIMEOUT_MS)
     if done is None:
         values = " ".join(card.inner_text().split())[:90]
         if not tried:  # nothing to set anywhere (a sensor, a weather station): what it measures is shown
-            # A number with its unit, or a state in words (a door "Zárva", a smoke sensor "Rendben").
-            shown = re.search(r"\d", values) or re.search(r"Zárva|Nyitva|mozgás|Mozgás|Rendben|Füst|Száraz|Szivárgás", values)
-            report(shown is not None, f"{driver_id} / {model}: nincs állítható funkciója, a méréseit mutatja ({values})")
+            # A number with its unit, or a state in words (a door "Closed", a smoke sensor "OK").
+            shown = re.search(r"\d", values) or re.search(r"Closed|Open|motion|Motion|OK|Smoke|Dry|Leak", values)
+            report(shown is not None, f"{driver_id} / {model}: it has nothing to set, it shows its readings ({values})")
         else:
-            report(False, f"{driver_id} / {model}: egy funkciójára sem válaszolt a meghajtó (a csempe: {values})")
+            report(False, f"{driver_id} / {model}: the driver answered to none of its functions (the tile: {values})")
     else:
         report(True, f"{driver_id} / {model}: {done}")
 
 
 def check_driver(page, driver_id):
     page.goto(URL + f"#/local/{driver_id}")
-    ready = page.get_by_text(re.compile(r"Python [\d.]+ a böngészőben"))
+    ready = page.get_by_text(re.compile(r"Python [\d.]+ in the browser"))
     try:
         expect(ready).to_be_visible(timeout=PYTHON_LOAD_MS)
     except AssertionError:
         error = page.locator(".MuiAlert-standardError, .MuiAlert-colorError").first
-        detail = error.inner_text()[:300] if error.count() else "nincs hibaüzenet"
-        report(False, f"{driver_id}: nem töltött be a böngésző Pythonjában ({detail})")
+        detail = error.inner_text()[:300] if error.count() else "no error message"
+        report(False, f"{driver_id}: did not load in the browser's Python ({detail})")
         return
-    valid = page.get_by_text("Megfelel a bekötési szabályoknak", exact=True)
-    report(valid.is_visible(), f"{driver_id}: betöltött a böngésző Pythonjában, megfelel a bekötési szabályoknak")
+    valid = page.get_by_text("Meets the integration rules", exact=True)
+    report(valid.is_visible(), f"{driver_id}: loaded in the browser's Python, it keeps the driver rules")
     if driver_id in HU_LABELS:
+        page.get_by_role("combobox").filter(has_text="English").first.click()
+        page.get_by_role("option", name="Magyar").click()
         card = page.locator("section").filter(has_text="Szimulált vezérlő").first
         card.get_by_role("button", name=re.compile("^Teljes nézet")).click()
         shown = page.get_by_role("dialog").get_by_text(HU_LABELS[driver_id], exact=True).first
-        report(shown.count() > 0 and shown.is_visible(), f"{driver_id}: magyar felirat a strings.hu.json-ból („{HU_LABELS[driver_id]}”)")
+        report(shown.count() > 0 and shown.is_visible(), f"{driver_id}: a Hungarian label from strings.hu.json (“{HU_LABELS[driver_id]}”)")
         page.keyboard.press("Escape")
         expect(page.get_by_role("dialog")).to_be_hidden(timeout=TIMEOUT_MS)
+        page.get_by_role("combobox").filter(has_text="Magyar").first.click()
+        page.get_by_role("option", name="English").click()
     models = models_of(driver_id)
-    for model, shown_name in models:
+    for model in models:
         try:
-            check_model(page, driver_id, model, shown_name, len(models) > 1)
+            check_model(page, driver_id, model, len(models) > 1)
         except Exception as error:  # noqa: BLE001
             report(False, f"{driver_id} / {model}: {str(error).splitlines()[0][:160]}")
             page.keyboard.press("Escape")
@@ -216,7 +217,7 @@ def check_driver(page, driver_id):
 # ---- the integration editor (#/editor) -------------------------------------------------------------------------
 # The editor's checks: ED-A1, ED-B6, ED-B8, ED-C10, ED-C13 so far.
 
-NEW_NAME = "E2E teszt lámpa"
+NEW_NAME = "E2E test lamp"
 
 
 def step(name, action):
@@ -240,7 +241,7 @@ def status_chip(page, text):
 
 
 def tile_switch(page):
-    card = page.locator("section").filter(has_text="Szimulált vezérlő").first
+    card = page.locator("section").filter(has_text="Simulated controller").first
     return first_switch(card)
 
 
@@ -255,50 +256,50 @@ def open_in_editor(page, path):
 
 def save(page):
     page.keyboard.press("Control+S")
-    expect(page.get_by_text(re.compile(r"^Nem mentett"))).to_have_count(0, timeout=TIMEOUT_MS)
+    expect(page.get_by_text(re.compile(r"^Unsaved"))).to_have_count(0, timeout=TIMEOUT_MS)
 
 
 def editor_new(page):
     """ED-A1: a new integration from the wizard: its folder, running on its mock, its tile switched."""
     page.goto(URL + "#/editor")
-    page.get_by_text("Új bekötés").first.click(timeout=PYTHON_LOAD_MS)
+    page.get_by_text("New integration").first.click(timeout=PYTHON_LOAD_MS)
     dialog = page.get_by_role("dialog")
-    dialog.get_by_label(re.compile("^Eszköz neve")).fill(NEW_NAME)
-    dialog.get_by_label(re.compile("^Kapcsolat")).click()
+    dialog.get_by_label(re.compile("^Device name")).fill(NEW_NAME)
+    dialog.get_by_label(re.compile("^Connection")).click()
     page.get_by_role("option", name="Wi-Fi").click()
-    dialog.get_by_label(re.compile("^Eszköz típusa")).click()
-    page.get_by_role("option", name="Lámpa, LED-szalag").click()
-    dialog.get_by_role("button", name="Következő").click()
-    dialog.get_by_role("button", name="Létrehozás").click()
+    dialog.get_by_label(re.compile("^Device type")).click()
+    page.get_by_role("option", name="Lamp, LED strip").click()
+    dialog.get_by_role("button", name="Next").click()
+    dialog.get_by_role("button", name="Create").click()
     expect(dialog).to_be_hidden(timeout=TIMEOUT_MS)  # while it closes, the page behind it is aria-hidden
-    expect(page.get_by_text("drivers/e2e_teszt_lampa/", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
+    expect(page.get_by_text("drivers/e2e_test_lamp/", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
     files = [name for name in ("manifest.json", "models.json", "protocol.py", "connection.py", "driver.py", "mock.py",
                                "strings.hu.json", "diagnostics.py", "NOTES.md")
              if page.get_by_role("button", name=re.compile(f"^{re.escape(name)}")).count() == 0]
-    report(not files, "szerkesztő (ED-A1): a varázsló a teljes mappát létrehozta" + (f" – hiányzik: {files}" if files else ""))
+    report(not files, "editor (ED-A1): the wizard made the whole folder" + (f" – missing: {files}" if files else ""))
     switch = tile_switch(page)
     expect(switch).to_be_checked(timeout=TIMEOUT_MS)
     switch.click()
-    expect(page.locator("pre").get_by_text("elfogadva", exact=False).first).to_be_visible(timeout=TIMEOUT_MS)
+    expect(page.locator("pre").get_by_text("accepted", exact=False).first).to_be_visible(timeout=TIMEOUT_MS)
     expect(switch).not_to_be_checked(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-A1): az új bekötés fut a mockján, a csempe kapcsolója a meghajtón át kikapcsolta")
+    report(True, "editor (ED-A1): the new driver runs on its mock, the tile's switch turned it off through the driver")
 
 
 def editor_keeps_state(page):
-    """ED-B8: a saved file reloads the driver and the simulated device keeps its state; "Kezdőállapot" resets it."""
+    """ED-B8: a saved file reloads the driver and the simulated device keeps its state; "Starting state" resets it."""
     switch = tile_switch(page)
     expect(switch).not_to_be_checked(timeout=TIMEOUT_MS)  # switched off by ED-A1
     open_in_editor(page, "driver.py")
     page.keyboard.type("\n# e2e: a saved change\n")
-    expect(page.get_by_text(re.compile(r"^Nem mentett"))).to_be_visible(timeout=TIMEOUT_MS)
+    expect(page.get_by_text(re.compile(r"^Unsaved"))).to_be_visible(timeout=TIMEOUT_MS)
     save(page)
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
     expect(tile_switch(page)).not_to_be_checked(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B8): mentés után újratöltött, a szimulált eszköz kikapcsolva maradt")
-    page.get_by_role("button", name="Kezdőállapot").click()
+    report(True, "editor (ED-B8): loaded again after saving, the simulated device stayed off")
+    page.get_by_role("button", name="Starting state").click()
     expect(tile_switch(page)).to_be_checked(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B8): a „Kezdőállapot” visszakapcsolta (a mock kezdőállapota)")
+    report(True, "editor (ED-B8): “Starting state” turned it on again (the mock's starting state)")
 
 
 def editor_python_error(page):
@@ -306,42 +307,42 @@ def editor_python_error(page):
     open_in_editor(page, "driver.py")
     page.keyboard.type("\nbroken = = 1\n")
     save(page)
-    expect(status_chip(page, "Hiba")).to_be_visible(timeout=TIMEOUT_MS)
-    problems = page.get_by_role("tab", name=re.compile("^Problémák"))
+    expect(status_chip(page, "Error")).to_be_visible(timeout=TIMEOUT_MS)
+    problems = page.get_by_role("tab", name=re.compile("^Problems"))
     problems.click()
-    where = page.get_by_text(re.compile(r"driver\.py.*\d+\. sor")).first
+    where = page.get_by_text(re.compile(r"driver\.py.*line \d+")).first
     expect(where).to_be_visible(timeout=TIMEOUT_MS)
-    tree_mark = page.get_by_role("button", name=re.compile(r"^driver\.py")).filter(has_text="hiba")
-    report(tree_mark.count() > 0, f"szerkesztő (ED-B6): a Python-hiba a Problémák fülön ({where.inner_text()[:80]}) és a fájlfán")
+    tree_mark = page.get_by_role("button", name=re.compile(r"^driver\.py")).filter(has_text="error")
+    report(tree_mark.count() > 0, f"editor (ED-B6): the Python error on the Problems tab ({where.inner_text()[:80]}) and in the file tree")
     open_in_editor(page, "driver.py")
     for _ in range(12):  # undone step by step (Monaco groups typing its own way) until the driver runs again
         page.keyboard.press(KEY_UNDO)
         save(page)
-        if status_chip(page, "Fut").is_visible():
+        if status_chip(page, "Running").is_visible():
             break
         page.wait_for_timeout(300)
-        if status_chip(page, "Fut").is_visible():
+        if status_chip(page, "Running").is_visible():
             break
         page.locator(".monaco-editor").filter(visible=True).first.locator(".view-lines").click()
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B6): a hiba visszavonva, a bekötés újra fut")
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
+    report(True, "editor (ED-B6): the error undone, the driver runs again")
 
 
 def editor_zip_round_trip(page, folder):
     """ED-C10: the integration downloaded as a zip opens again in the editor and runs."""
     with page.expect_download() as download:
-        page.get_by_role("button", name=re.compile("^Bekötés letöltése")).click()
+        page.get_by_role("button", name=re.compile("^Download the integration")).click()
     path = Path(folder) / download.value.suggested_filename
     download.value.save_as(path)
-    report(path.stat().st_size > 0, f"szerkesztő (ED-C10): a zip letöltve ({path.name}, {path.stat().st_size} bájt)")
+    report(path.stat().st_size > 0, f"editor (ED-C10): the zip downloaded ({path.name}, {path.stat().st_size} bytes)")
     page.goto(URL + "#/editor")
     page.reload()
     with page.expect_file_chooser() as chooser:
-        page.get_by_text("Zip megnyitása").first.click(timeout=PYTHON_LOAD_MS)
+        page.get_by_text("Open a zip").first.click(timeout=PYTHON_LOAD_MS)
     chooser.value.set_files(path)
-    expect(page.get_by_text("drivers/e2e_teszt_lampa/", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-C10): a letöltött zip újra megnyílt, és fut")
+    expect(page.get_by_text("drivers/e2e_test_lamp/", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
+    report(True, "editor (ED-C10): the downloaded zip opened again, and runs")
 
 
 def editor_repository_driver(page, folder, driver_id="itag"):
@@ -354,22 +355,22 @@ def editor_repository_driver(page, folder, driver_id="itag"):
             if item.is_file() and "__pycache__" not in item.parts and item.suffix in (".py", ".json", ".md"):
                 archive.write(item, f"drivers/{driver_id}/{item.relative_to(source).as_posix()}")
     with page.expect_file_chooser() as chooser:
-        page.get_by_role("button", name="Zip megnyitása").click()
+        page.get_by_role("button", name="Open a zip").click()
     chooser.value.set_files(path)
     expect(page.get_by_text(f"drivers/{driver_id}/", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
-    page.get_by_role("button", name="Ellenőrzés", exact=True).click()
-    passed = page.get_by_text(re.compile("^Minden ellenőrzés rendben"))
-    failed = page.get_by_text(re.compile("^Nem minden ellenőrzés sikerült"))
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
+    page.get_by_role("button", name="Check", exact=True).click()
+    passed = page.get_by_text(re.compile("^Every check passed"))
+    failed = page.get_by_text(re.compile("^Not every check passed"))
     expect(passed.or_(failed)).to_be_visible(timeout=60_000)
     if passed.is_visible():
-        report(True, f"szerkesztő (ED-C13): drivers/{driver_id} zipként megnyitva, az Ellenőrzés minden lépése zöld")
+        report(True, f"editor (ED-C13): drivers/{driver_id} opened as a zip, every step of the Check is green")
     else:
-        detail = page.locator(".MuiAlert-root").filter(has_text="Nem minden").first.inner_text()[:200]
-        report(False, f"szerkesztő (ED-C13): drivers/{driver_id}: az Ellenőrzés nem zöld ({detail})")
+        detail = page.locator(".MuiAlert-root").filter(has_text="Not every").first.inner_text()[:200]
+        report(False, f"editor (ED-C13): drivers/{driver_id}: the Check is not green ({detail})")
 
 
-CUSTOM_NAME, CUSTOM_ID = "E2E saját eszköz", "e2e_sajat_eszkoz"
+CUSTOM_NAME, CUSTOM_ID = "E2E own device", "e2e_own_device"
 # The browser's confirm dialogs ("discard unsaved changes?"): accepted unless a check asks to dismiss them; each
 # message is kept, so a check can see that it was asked.
 DIALOGS = {"answer": "accept", "seen": []}
@@ -398,43 +399,43 @@ def editor_text(page):
 
 
 def preview_card(page):
-    return page.locator("section").filter(has_text="Szimulált vezérlő").first
+    return page.locator("section").filter(has_text="Simulated controller").first
 
 
 def editor_custom_feature(page):
     """ED-A2: a generic feature of its own (a number with its name, range and unit) from the wizard, on the tile."""
-    page.get_by_text("Új bekötés", exact=True).first.click()  # the header's button, or the start screen's card
+    page.get_by_text("New integration", exact=True).first.click()  # the header's button, or the start screen's card
     dialog = page.get_by_role("dialog")
-    dialog.get_by_label(re.compile("^Eszköz neve")).fill(CUSTOM_NAME)
-    dialog.get_by_label(re.compile("^Kapcsolat")).click()
+    dialog.get_by_label(re.compile("^Device name")).fill(CUSTOM_NAME)
+    dialog.get_by_label(re.compile("^Connection")).click()
     page.get_by_role("option", name="Wi-Fi").click()
-    dialog.get_by_label(re.compile("^Eszköz típusa")).click()
-    page.get_by_role("option", name="Egyéb").click()
-    dialog.get_by_role("button", name="Következő").click()
-    dialog.get_by_role("button", name="Saját funkció").click()
-    dialog.get_by_label(re.compile("^Fajta")).last.click()
-    page.get_by_role("option", name="Szám").click()
-    dialog.get_by_label(re.compile("^Név")).last.fill("Időzítő")
+    dialog.get_by_label(re.compile("^Device type")).click()
+    page.get_by_role("option", name="Other").click()
+    dialog.get_by_role("button", name="Next").click()
+    dialog.get_by_role("button", name="Custom feature").click()
+    dialog.get_by_label(re.compile("^Kind")).last.click()
+    page.get_by_role("option", name="Number").click()
+    dialog.get_by_label(re.compile("^Name")).last.fill("Timer")
     dialog.get_by_label(re.compile("^Minimum")).last.fill("0")
     dialog.get_by_label(re.compile("^Maximum")).last.fill("120")
-    dialog.get_by_label(re.compile("^Lépésköz")).last.fill("5")
-    dialog.get_by_label(re.compile("^Mértékegység")).last.fill("perc")
-    dialog.get_by_role("button", name="Létrehozás").click()
+    dialog.get_by_label(re.compile("^Step")).last.fill("5")
+    dialog.get_by_label(re.compile("^Unit")).last.fill("minutes")
+    dialog.get_by_role("button", name="Create").click()
     expect(dialog).to_be_hidden(timeout=TIMEOUT_MS)
     expect(page.get_by_text(f"drivers/{CUSTOM_ID}/", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
     # One channel: its row on the tile says the feature's own name, not the device's (DT-H7), as in the app.
     card = preview_card(page)
-    expect(card.get_by_text(re.compile(r"\d+ perc")).first).to_be_visible(timeout=TIMEOUT_MS)
-    row = card.get_by_text("Időzítő", exact=True)
-    report(row.count() >= 1, "szerkesztő (ED-A2, DT-H7): a saját funkció a csempén a saját nevével („Időzítő”, … perc)")
+    expect(card.get_by_text(re.compile(r"\d+ minutes")).first).to_be_visible(timeout=TIMEOUT_MS)
+    row = card.get_by_text("Timer", exact=True)
+    report(row.count() >= 1, "editor (ED-A2, DT-H7): the custom function on the tile by its own name (“Timer”, … minutes)")
     full = full_view_text(page)
-    report("Időzítő" in full, "szerkesztő (ED-A2): a saját funkció neve („Időzítő”) a teljes nézetben is")
+    report("Timer" in full, "editor (ED-A2): the custom function's name (“Timer”) in the full view too")
 
 
 def full_view_text(page):
     """The preview's full view: its text, closed again."""
-    preview_card(page).get_by_role("button", name=re.compile("^Teljes nézet")).click()
+    preview_card(page).get_by_role("button", name=re.compile("^Full view")).click()
     dialog = page.get_by_role("dialog")
     expect(dialog).to_be_visible(timeout=TIMEOUT_MS)
     page.wait_for_timeout(300)
@@ -446,106 +447,111 @@ def full_view_text(page):
 
 def editor_check_skeleton(page):
     """ED-A3: the editor's check on a new skeleton: its real link (protocol.py, connection.py) is not written yet."""
-    page.get_by_role("button", name="Ellenőrzés", exact=True).click()
-    expect(page.get_by_text(re.compile("^Nem minden ellenőrzés sikerült"))).to_be_visible(timeout=60_000)
-    row = page.get_by_text("A valódi kapcsolat megírva", exact=False).first
+    page.get_by_role("button", name="Check", exact=True).click()
+    expect(page.get_by_text(re.compile("^Not every check passed"))).to_be_visible(timeout=60_000)
+    row = page.get_by_text("The real link is written", exact=False).first
     expect(row).to_be_visible(timeout=TIMEOUT_MS)
-    others_ok = page.get_by_text("rendben", exact=True).count()
-    report(True, f"szerkesztő (ED-A3): az Ellenőrzés jelzi, hogy a valódi kapcsolat még nincs megírva ({others_ok} lépés rendben)")
+    others_ok = page.get_by_text("passed", exact=True).count()
+    report(True, f"editor (ED-A3): the Check tells that the real link is not written yet ({others_ok} steps fine)")
 
 
 def editor_form_palette(page):
     """ED-B4: a feature from the palette in the models.json form: in the JSON view too, and on the tile once saved."""
     page.get_by_role("button", name=re.compile(r"^models\.json")).first.click()
-    page.get_by_role("button", name="Űrlap", exact=True).click()
-    page.get_by_role("button", name="Hozzáadás: sensor:temperature", exact=True).click()
-    expect(page.get_by_text(re.compile(r"^Nem mentett"))).to_be_visible(timeout=TIMEOUT_MS)
+    page.get_by_role("button", name="Form", exact=True).click()
+    page.get_by_role("button", name="Add: sensor:temperature", exact=True).click()
+    expect(page.get_by_text(re.compile(r"^Unsaved"))).to_be_visible(timeout=TIMEOUT_MS)
     page.get_by_role("button", name="JSON", exact=True).click()
     expect(page.locator(".monaco-editor").filter(visible=True).first).to_contain_text("sensor:temperature", timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B4): a palettáról az űrlapra tett funkció a JSON-nézetben is ott van")
-    page.get_by_role("button", name="Mentés", exact=True).click()
-    expect(page.get_by_text(re.compile(r"^Nem mentett"))).to_have_count(0, timeout=TIMEOUT_MS)
-    page.wait_for_timeout(500)  # the reload after saving
-    full = full_view_text(page)
-    # The label may be shown in capitals.
-    report("hőmérséklet" in full.lower() and "°C" in full, "szerkesztő (ED-B4): mentés után a szimulált eszközön is (teljes nézet: Hőmérséklet, °C)")
+    report(True, "editor (ED-B4): the function put on the form from the palette is in the JSON view too")
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page.get_by_text(re.compile(r"^Unsaved"))).to_have_count(0, timeout=TIMEOUT_MS)
+    # The reload after saving takes a moment. A reading alone on its channel has no name in the full view, only its icon.
+    for _ in range(10):
+        page.wait_for_timeout(500)
+        full = full_view_text(page)
+        if "°C" in full:
+            break
+    ok = re.search(r"\d\s*°C", full) is not None
+    report(ok, "editor (ED-B4): after saving on the simulated device too (full view: … °C)"
+           + ("" if ok else f" – it shows: {' '.join(full.split())[:300]}"))
 
 
 def editor_json_to_form(page):
     """ED-B5: a name changed in the JSON view shows in the form at once, and on the tile once saved."""
-    renamed = "E2E átnevezett"
+    renamed = "E2E renamed"
     monaco_replace(page, CUSTOM_NAME, renamed)
-    page.get_by_role("button", name="Űrlap", exact=True).click()
-    expect(page.get_by_label(re.compile("^Modell neve"))).to_have_value(renamed, timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B5): a JSON-ban átírt név azonnal az űrlapon")
-    page.get_by_role("button", name="Mentés", exact=True).click()  # every unsaved file (the form has no Ctrl+S)
+    page.get_by_role("button", name="Form", exact=True).click()
+    expect(page.get_by_label(re.compile("^Model name"))).to_have_value(renamed, timeout=TIMEOUT_MS)
+    report(True, "editor (ED-B5): the name rewritten in the JSON is on the form at once")
+    page.get_by_role("button", name="Save", exact=True).click()  # every unsaved file (the form has no Ctrl+S)
     expect(preview_card(page).get_by_text(renamed).first).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B5): mentés után a csempe neve is")
+    report(True, "editor (ED-B5): and the tile's name after saving")
 
 
 def editor_schema_error(page):
-    """ED-B7: a value the manifest's schema refuses: marked while typing, "Hiba" once saved; put back, it runs."""
+    """ED-B7: a value the manifest's schema refuses: marked while typing, "Error" once saved; put back, it runs."""
     page.get_by_role("button", name=re.compile(r"^manifest\.json")).first.click()
     monaco_replace(page, '"wifi"', '"wifo"')
     marker = page.locator(".monaco-editor").filter(visible=True).first.locator(".squiggly-error, .squiggly-warning")
     expect(marker.first).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B7): a séma-hibát gépelés közben jelöli (mentés előtt)")
+    report(True, "editor (ED-B7): it marks the schema error while typing (before saving)")
     page.keyboard.press("Control+S")
-    expect(status_chip(page, "Hiba")).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B7): mentés után a fejlécben „Hiba”")
+    expect(status_chip(page, "Error")).to_be_visible(timeout=TIMEOUT_MS)
+    report(True, "editor (ED-B7): “Error” in the header after saving")
     monaco_replace(page, '"wifo"', '"wifi"')
     page.keyboard.press("Control+S")
-    expect(status_chip(page, "Fut")).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B7): visszaírva újra fut")
+    expect(status_chip(page, "Running")).to_be_visible(timeout=TIMEOUT_MS)
+    report(True, "editor (ED-B7): written back, it runs again")
 
 
 def editor_unsaved_asks(page):
     """ED-B9: closing a file or starting anew with unsaved changes asks first; "no" keeps the work."""
     open_in_editor(page, "driver.py")
     page.keyboard.type("\n# e2e: not saved\n")
-    expect(page.get_by_text(re.compile(r"^Nem mentett"))).to_be_visible(timeout=TIMEOUT_MS)
+    expect(page.get_by_text(re.compile(r"^Unsaved"))).to_be_visible(timeout=TIMEOUT_MS)
     DIALOGS.update(answer="dismiss", seen=[])
     try:
         tab = page.get_by_role("tab", name=re.compile(r"^driver\.py"))
-        tab.get_by_role("button", name="Bezárás").click()
-        page.get_by_role("button", name="Új bekötés", exact=True).click()
+        tab.get_by_role("button", name="Close").click()
+        page.get_by_role("button", name="New integration", exact=True).click()
         page.wait_for_timeout(500)
     finally:
         DIALOGS["answer"] = "accept"
     asked = DIALOGS["seen"]
-    report(len(asked) == 2 and "driver.py" in asked[0], f"szerkesztő (ED-B9): bezáráskor és új bekötéskor rákérdezett ({len(asked)}×)")
+    report(len(asked) == 2 and "driver.py" in asked[0], f"editor (ED-B9): it asked at closing and at a new driver ({len(asked)}×)")
     expect(page.get_by_role("tab", name=re.compile(r"^driver\.py"))).to_be_visible(timeout=TIMEOUT_MS)
-    expect(page.get_by_text(re.compile(r"^Nem mentett"))).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-B9): „Mégse” után a fájl nyitva és a változás megvan")
+    expect(page.get_by_text(re.compile(r"^Unsaved"))).to_be_visible(timeout=TIMEOUT_MS)
+    report(True, "editor (ED-B9): after “Cancel” the file is open and the change is there")
 
 
 def editor_continue(page):
     """ED-C12: after a reload the kept integrations are listed (with unsaved changes); one is forgotten."""
     page.reload()
-    expect(page.get_by_text("Folytatás", exact=True)).to_be_visible(timeout=PYTHON_LOAD_MS)
+    expect(page.get_by_text("Continue", exact=True)).to_be_visible(timeout=PYTHON_LOAD_MS)
     kept = page.locator(".MuiCard-root").filter(has_text=f"drivers/{CUSTOM_ID}/")
     expect(kept).to_be_visible(timeout=TIMEOUT_MS)
-    report(kept.get_by_text("van nem mentett változás", exact=False).count() > 0,
-           "szerkesztő (ED-C12): újratöltés után a „Folytatás” listában, a nem mentett változással")
-    page.get_by_role("button", name=f"Törlés a böngészőből: {NEW_NAME}").click()
-    expect(page.locator(".MuiCard-root").filter(has_text="drivers/e2e_teszt_lampa/")).to_have_count(0, timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-C12): a „Törlés a böngészőből” (megerősítés után) eltávolította")
+    report(kept.get_by_text("has unsaved changes", exact=False).count() > 0,
+           "editor (ED-C12): after a reload in the “Continue” list, with the unsaved change")
+    page.get_by_role("button", name=f"Remove from the browser: {NEW_NAME}").click()
+    expect(page.locator(".MuiCard-root").filter(has_text="drivers/e2e_test_lamp/")).to_have_count(0, timeout=TIMEOUT_MS)
+    report(True, "editor (ED-C12): “Remove from the browser” (after a confirmation) removed it")
 
 
 def editor_bad_zips(page, folder):
-    """ED-C11: a file that is not a zip, and a zip without manifest.json: told in Hungarian."""
+    """ED-C11: a file that is not a zip, and a zip without manifest.json: told in words."""
     import zipfile
-    not_zip = Path(folder) / "nem-zip.zip"
+    not_zip = Path(folder) / "not-a-zip.zip"
     not_zip.write_bytes(b"this is not a zip")
-    no_manifest = Path(folder) / "manifest-nelkul.zip"
+    no_manifest = Path(folder) / "without-manifest.zip"
     with zipfile.ZipFile(no_manifest, "w") as archive:
-        archive.writestr("drivers/valami/driver.py", "# nothing\n")
-    for path, text in ((not_zip, "Ez a fájl nem zip."), (no_manifest, "A zipben nincs manifest.json")):
+        archive.writestr("drivers/something/driver.py", "# nothing\n")
+    for path, text in ((not_zip, "This file is not a zip."), (no_manifest, "The zip has no manifest.json")):
         with page.expect_file_chooser() as chooser:
-            page.get_by_text("Zip megnyitása").first.click()
+            page.get_by_text("Open a zip").first.click()
         chooser.value.set_files(path)
         expect(page.get_by_text(text, exact=False).first).to_be_visible(timeout=TIMEOUT_MS)
-        report(True, f"szerkesztő (ED-C11): {path.name}: „{text}”")
+        report(True, f"editor (ED-C11): {path.name}: “{text}”")
 
 
 def editor_phone(page):
@@ -555,28 +561,28 @@ def editor_phone(page):
     try:
         phone.goto(URL + "#/editor")
         phone.locator(".MuiCard-root").filter(has_text=f"drivers/{CUSTOM_ID}/").click(timeout=PYTHON_LOAD_MS)
-        expect(phone.get_by_text("Telefonon a bekötést csak megnézni lehet", exact=False)).to_be_visible(timeout=TIMEOUT_MS)
+        expect(phone.get_by_text("On a phone the integration can only be viewed", exact=False)).to_be_visible(timeout=TIMEOUT_MS)
         editors = phone.locator(".monaco-editor").filter(visible=True).count()
-        report(editors == 0, f"szerkesztő (ED-D14): telefon-méretben csak olvasható (kódszerkesztő: {editors})")
+        report(editors == 0, f"editor (ED-D14): read-only at a phone's size (code editors: {editors})")
     finally:
         phone.close()
 
 
 def editor_language(page):
-    """ED-D15: in English the editor and the wizard speak English; back to Hungarian."""
-    language = page.get_by_role("combobox").filter(has_text="Magyar").first
+    """ED-D15: in Hungarian the editor and the wizard speak Hungarian; back to English."""
+    language = page.get_by_role("combobox").filter(has_text="English").first
     language.click()
-    page.get_by_role("option", name="English").click()
-    expect(page.get_by_role("heading", name="Integration editor")).to_be_visible(timeout=TIMEOUT_MS)
-    page.get_by_text("New integration", exact=True).first.click()
-    dialog = page.get_by_role("dialog")
-    expect(dialog.get_by_label(re.compile("^Device name"))).to_be_visible(timeout=TIMEOUT_MS)
-    expect(dialog.get_by_text("Device details", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
-    report(True, "szerkesztő (ED-D15): angolul a szerkesztő és a varázsló is angol")
-    dialog.get_by_role("button", name="Close").click()
-    page.get_by_role("combobox").filter(has_text="English").first.click()
     page.get_by_role("option", name="Magyar").click()
     expect(page.get_by_role("heading", name="Bekötés-szerkesztő")).to_be_visible(timeout=TIMEOUT_MS)
+    page.get_by_text("Új bekötés", exact=True).first.click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog.get_by_label(re.compile("^Eszköz neve"))).to_be_visible(timeout=TIMEOUT_MS)
+    expect(dialog.get_by_text("Eszköz adatai", exact=True)).to_be_visible(timeout=TIMEOUT_MS)
+    report(True, "editor (ED-D15): in Hungarian the editor and the wizard are Hungarian too")
+    dialog.get_by_role("button", name="Bezárás").click()
+    page.get_by_role("combobox").filter(has_text="Magyar").first.click()
+    page.get_by_role("option", name="English").click()
+    expect(page.get_by_role("heading", name="Integration editor")).to_be_visible(timeout=TIMEOUT_MS)
 
 
 def check_editor(page, folder):
@@ -589,7 +595,7 @@ def check_editor(page, folder):
                          ("ED-B7", lambda: editor_schema_error(page)), ("ED-B9", lambda: editor_unsaved_asks(page)),
                          ("ED-C12", lambda: editor_continue(page)), ("ED-C11", lambda: editor_bad_zips(page, folder)),
                          ("ED-D14", lambda: editor_phone(page)), ("ED-D15", lambda: editor_language(page))):
-        step(f"szerkesztő ({name})", action)
+        step(f"editor ({name})", action)
 
 
 def main():
@@ -618,8 +624,8 @@ def main():
                     if "Executable doesn't exist" not in str(error) and "is not found" not in str(error):
                         raise
             if browser is None:
-                raise SystemExit("Nincs böngésző: sem a Playwright Chromiuma, sem Chrome, sem Edge.")
-            context = browser.new_context(locale="hu-HU", viewport={"width": 1500, "height": 950}, accept_downloads=True)
+                raise SystemExit("There is no browser: neither Playwright's Chromium, nor Chrome, nor Edge.")
+            context = browser.new_context(locale="en-GB", viewport={"width": 1500, "height": 950}, accept_downloads=True)
             page = context.new_page()
             print("Dev Tool e2e:", URL, flush=True)
             if args.only != "editor":
@@ -635,7 +641,7 @@ def main():
     finally:
         stop_server(server)
     failed = [text for ok, text in results if not ok]
-    print(f"\n{len(results) - len(failed)} / {len(results)} rendben" + (": HIBA" if failed else ""), flush=True)
+    print(f"\n{len(results) - len(failed)} / {len(results)} passed" + (": FAILED" if failed else ""), flush=True)
     sys.exit(1 if failed else 0)
 
 

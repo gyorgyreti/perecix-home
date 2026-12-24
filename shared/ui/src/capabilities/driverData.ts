@@ -116,12 +116,12 @@ export function driverSetupText(driver: string | undefined, model: string | null
   return language === 'hu' && hungarian ? hungarian : english;
 }
 
-/** A driver's own name for its devices (strings.hu.json "name", e.g. "Shelly relé"), or undefined. */
+/** A driver's own name for its devices (strings.hu.json "name", in Hungarian), or undefined. */
 export function driverName(driver: string | undefined): string | undefined {
   return driver ? stringsOf(driver)?.name : undefined;
 }
 
-/** A driver's own name for a channel by its label ("th:2" -> "2. hő- és páramérő", strings.hu.json "channels"). */
+/** A driver's own name for a channel by its label ("th:2" -> "Thermo-hygrometer 2"; in Hungarian from strings.hu.json "channels"). */
 export function driverChannelName(driver: string | undefined, label: string | null | undefined): string | undefined {
   const names = driver && label ? stringsOf(driver)?.channels : undefined;
   if (!names || !label) return undefined;
@@ -130,7 +130,7 @@ export function driverChannelName(driver: string | undefined, label: string | nu
 }
 
 /** A channel's heading from its label when it is one of the driver's own words (in its strings "channels" or
- * "labels", e.g. a meter's "Gas meter" / "Gázóra"), not a machine id ("switch:0"); else undefined. */
+ * "labels", e.g. a meter's "Gas meter"), not a machine id ("switch:0"); else undefined. */
 export function driverChannelHeading(driver: string | undefined, label: string | null | undefined): string | undefined {
   if (!driver || !label) return undefined;
   const own = driverChannelName(driver, label);
@@ -232,8 +232,8 @@ export function driverDifficulty(driver: string | undefined, model?: string | nu
   return found ? { level: found.level, note: driverLabel(driver, found.note, language) } : undefined;
 }
 
-/** A short name for a new device from a model's name: without its trailing list in brackets ("Ecowitt átjáró
- * (GW1100/GW1200/GW2000/GW3000)" -> "Ecowitt átjáró"); the model itself is shown under the name anyway. */
+/** A short name for a new device from a model's name: without its trailing list in brackets ("Ecowitt gateway
+ * (GW1100/GW1200/GW2000/GW3000)" -> "Ecowitt gateway"); the model itself is shown under the name anyway. */
 export function shortDeviceName(modelName: string): string {
   const short = modelName.replace(/\s*\([^()]*\/[^()]*\)\s*$/, '').trim();
   return short || modelName;

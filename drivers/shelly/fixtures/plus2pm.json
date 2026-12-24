@@ -61,7 +61,7 @@
     "wifi": {
       "sta_ip": "192.168.0.80",
       "status": "got ip",
-      "ssid": "Otthon",
+      "ssid": "Home",
       "rssi": -58
     }
   }

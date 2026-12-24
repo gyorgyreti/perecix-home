@@ -84,7 +84,7 @@ class MockDevice(ABC):
 
     def simulations(self):
         """What a person could do at the device itself (a button pressed on it, a wall switch flipped, a knob
-        turned): [{"id", "label": {"hu", "en"}}]. A simulated device's full view offers them ("Szimuláció"), and
+        turned): [{"id", "label": {"hu", "en"}}]. A simulated device's full view offers them ("Simulation"), and
         `simulate(id)` does one: the device changes and tells it (report) as the real one would."""
         return []
 

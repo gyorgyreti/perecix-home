@@ -23,7 +23,7 @@
       {
         "id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
         "md": "Nest Audio",
-        "fn": "Nappali hangszóró",
+        "fn": "Living room speaker",
         "ca": "199172",
         "rs": ""
       }
@@ -44,7 +44,7 @@
       {
         "id": "aa11bb22-cc33-dd44-ee55-ff6677889900",
         "md": "Google Cast Group",
-        "fn": "Egész ház",
+        "fn": "Whole house",
         "ca": "199204"
       }
     ]
@@ -102,9 +102,9 @@
           "duration": 214.5,
           "metadata": {
             "metadataType": 3,
-            "title": "Esti jazz",
-            "artist": "Demo rádió",
-            "albumName": "Hangolódás",
+            "title": "Evening jazz",
+            "artist": "Demo radio",
+            "albumName": "Tuning in",
             "images": [
               {
                 "url": "https://example.invalid/cover.jpg"
@@ -122,7 +122,7 @@
       "devices": [
         {
           "deviceId": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
-          "name": "Nappali hangszóró",
+          "name": "Living room speaker",
           "volume": {
             "level": 0.4,
             "muted": false
@@ -130,7 +130,7 @@
         },
         {
           "deviceId": "1a2b3c4d5e6f708192a3b4c5d6e7f809",
-          "name": "Konyha hangszóró",
+          "name": "Kitchen speaker",
           "volume": {
             "level": 0.25,
             "muted": true

@@ -9,7 +9,7 @@ import { useLiveControl } from './liveControl';
 
 type ActuatorView = DeviceViewProps<ActuatorDevice>;
 
-/** "Bekapcsolva", "Folyamatban · BE", "Utolsó: KI" (offline) … in the current language. */
+/** "On", "In progress · ON", "Last: OFF" (offline) … in the current language. */
 export function usePowerStatus() {
   const t = useMessages(platformMessages);
   return useCallback(({ device, online, pending, pendingLabel }: ActuatorView) => {
@@ -20,7 +20,7 @@ export function usePowerStatus() {
   }, [t]);
 }
 
-/** The on/off switch; its accessible name is "<device name> kapcsoló" / "… switch". */
+/** The on/off switch; its accessible name is "<device name> switch". */
 export function PowerSwitch({ view, size }: { view: ActuatorView; size?: SwitchProps['size'] }) {
   const t = useMessages(platformMessages);
   const { device, send } = view;

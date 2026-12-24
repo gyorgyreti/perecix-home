@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { DeviceGallery } from '@george-home/shared-ui';
 import { switchDefinition } from './index';
 
-const device = { id: 'switch', name: 'Fali kapcsoló', kind: 'switch' as const, on: true };
+const device = { id: 'switch', name: 'Wall switch', kind: 'switch' as const, on: true };
 
 const meta = {
-  title: 'Devices/Kapcsoló',
+  title: 'Devices/Switch',
   component: DeviceGallery,
   args: { definition: switchDefinition, device },
 } satisfies Meta<typeof DeviceGallery>;

@@ -1,6 +1,6 @@
 # A simple one, which a switch may carry over.
-- id: "minta_este"
-  alias: Este felkapcsol
+- id: "sample_evening"
+  alias: On in the evening
   triggers:
     - trigger: time
       at: "18:30:00"
@@ -9,11 +9,11 @@
       target:
         entity_id: light.ceiling_lights
 # One with a template and a wait, which stays in the backup.
-- id: "minta_osszetett"
-  alias: Vendég üdvözlése
+- id: "sample_complex"
+  alias: Welcome guests
   triggers:
     - trigger: state
-      entity_id: input_boolean.vendegek
+      entity_id: input_boolean.guests
       to: "on"
   conditions:
     - condition: template

@@ -66,9 +66,9 @@ class MirrorTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.mkdtemp()
         self.controllers = Controllers(folder)
-        self.edges = [{"id": "edge-a", "name": "Nappali", "online": True, "central": False, "devices": [camera_device()]},
-                      {"id": "edge-b", "name": "Padlás", "online": True, "central": True, "devices": []},
-                      {"id": "edge-c", "name": "Garázs", "online": True, "central": False, "devices": []}]
+        self.edges = [{"id": "edge-a", "name": "Living room", "online": True, "central": False, "devices": [camera_device()]},
+                      {"id": "edge-b", "name": "Attic", "online": True, "central": True, "devices": []},
+                      {"id": "edge-c", "name": "Garage", "online": True, "central": False, "devices": []}]
         db = sqlite3.connect(":memory:", check_same_thread=False)
         db.row_factory = sqlite3.Row
         self.mirror = CameraMirror(db, threading.RLock(), self.controllers, lambda: self.edges, log=lambda *args: None)
@@ -160,7 +160,7 @@ class MirrorTest(unittest.TestCase):
         self.mirror.tick()
         self.assertEqual(len(self.controllers.copies["edge-b"].recordings(CAMERA)), 1)
         listed = merge(self.controllers.own["edge-a"].recordings(CAMERA), self.mirror.copies("edge-a", CAMERA))
-        self.assertEqual(listed[0]["copy"], "Padlás")
+        self.assertEqual(listed[0]["copy"], "Attic")
         self.assertEqual(listed[0]["copy_target"], "edge-b")
         self.mirror.delete_copies("edge-a", CAMERA, "1796000000000")
         self.assertEqual(self.controllers.copies["edge-b"].recordings(CAMERA), [])
@@ -171,7 +171,7 @@ class MirrorTest(unittest.TestCase):
         self.mirror.tick()
         listed = merge(self.controllers.own["edge-a"].recordings(CAMERA), self.mirror.copies("edge-a", CAMERA))
         self.assertEqual([item["id"] for item in listed], ["1796000300000", "1796000000000"], "newest first")
-        self.assertTrue(all(item["mirrored"] == "Padlás" and "copy" not in item for item in listed))
+        self.assertTrue(all(item["mirrored"] == "Attic" and "copy" not in item for item in listed))
 
     def test_a_copy_from_the_network_is_checked(self):
         store = self.controllers.copies["edge-b"]

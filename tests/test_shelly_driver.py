@@ -24,7 +24,7 @@ class ShellyDriverTest(unittest.TestCase):
         self.shelly = MockShelly()
         self.driver = ShellyDriver()
         self.device = {"id": "d-2pm", "ip": self.shelly.address, "app": "Plus2PM",
-                       "channel_names": {"1": "Konyhai lámpa", "2": "Páraelszívó"}}
+                       "channel_names": {"1": "Kitchen lamp", "2": "Cooker hood"}}
 
     def tearDown(self):
         self.shelly.close()
@@ -33,7 +33,7 @@ class ShellyDriverTest(unittest.TestCase):
         model = self.driver.read_state(self.device)
         self.assertEqual((model.model, model.online, len(model.channels)), ("Shelly Plus 2PM", True, 3))
         first, second, own = model.channels
-        self.assertEqual((first.name, first.label, second.name, own.index, own.name), ("Konyhai lámpa", "switch:0", "Páraelszívó", 99, "Device"))
+        self.assertEqual((first.name, first.label, second.name, own.index, own.name), ("Kitchen lamp", "switch:0", "Cooker hood", 99, "Device"))
         self.assertEqual([item.type for item in first.capabilities if item.category == "main"], ["switch", "power_meter"])
         self.assertEqual(first.capabilities[0].state, {"on": True})
         meter = first.capabilities[1].state
@@ -80,8 +80,8 @@ class ShellyDriverTest(unittest.TestCase):
         first = self.driver.pair_step("confirm_device", {"ip": self.shelly.address})
         self.assertEqual((first.kind, first.step, first.data["channels"], first.data["model"]),
                          ("next", "choose_channels", [1, 2], "Shelly Plus 2PM"))
-        done = self.driver.pair_step("choose_channels", dict(first.data, channel_names={"1": "Lámpa"}))
-        self.assertEqual((done.kind, done.data["app"], done.data["channel_names"]), ("done", "Plus2PM", {"1": "Lámpa"}))
+        done = self.driver.pair_step("choose_channels", dict(first.data, channel_names={"1": "Lamp"}))
+        self.assertEqual((done.kind, done.data["app"], done.data["channel_names"]), ("done", "Plus2PM", {"1": "Lamp"}))
         self.shelly.device_info["gen"] = 1
         self.assertEqual(self.driver.pair_step("confirm_device", {"ip": self.shelly.address}).code, "unsupported",
                          "a Gen1 device speaks another protocol")
@@ -183,7 +183,7 @@ class ShellyFamiliesTest(unittest.TestCase):
         mock, driver, device = self.run_device("PlusI4")
         model = driver.read_state(device)
         self.assertEqual([(channel.name, self.main(model)[channel.index]) for channel in model.channels[:2]],
-                         [("Ajtó", {"binary": {"value": True}}), ("Input 2", {"binary": {"value": False}})])
+                         [("Door", {"binary": {"value": True}}), ("Input 2", {"binary": {"value": False}})])
         own = model.channels[-1]
         self.assertEqual(own.capabilities[3].state, {"value": "1.6.0"}, "a new firmware is offered")
         driver.execute(device, Address(device["id"], 99, "button", 1), {"action": "press", "args": {}})
@@ -295,7 +295,7 @@ class ShellySettingsScriptsVirtualTest(unittest.TestCase):
     def test_virtual_components_and_scripts(self):
         driver = self.driver_for("Pro1PM")
         virtual = self.items(driver, 2)
-        self.assertEqual(virtual[("binary", 1)].options["label"], "Vendégmód")
+        self.assertEqual(virtual[("binary", 1)].options["label"], "Guest mode")
         self.assertEqual(virtual[("binary", 2)].options["access"], ["read"], "a label view only shows")
         self.assertEqual((virtual[("number", 1)].options["min"], virtual[("number", 1)].options["max"],
                           virtual[("number", 1)].options["unit"]), (15, 30, "°C"))
@@ -304,19 +304,19 @@ class ShellySettingsScriptsVirtualTest(unittest.TestCase):
         address = lambda kind, instance=1, channel=2: Address(self.device["id"], channel, kind, instance)
         driver.execute(self.device, address("binary"), {"set": {"value": True}})
         driver.execute(self.device, address("number"), {"set": {"value": 25.5}})
-        driver.execute(self.device, address("text"), {"set": {"value": "Helló"}})
+        driver.execute(self.device, address("text"), {"set": {"value": "Hello"}})
         driver.execute(self.device, address("enum"), {"set": {"value": "option_3"}})
         driver.execute(self.device, address("button"), {"action": "press"})
         status = self.shelly.device.status
         self.assertEqual((status["boolean:200"]["value"], status["number:200"]["value"], status["text:200"]["value"],
-                          status["enum:200"]["value"]), (True, 25.5, "Helló", "Távol"))
+                          status["enum:200"]["value"]), (True, 25.5, "Hello", "Café"))
         self.assertEqual(self.shelly.device.triggered, [(200, "single_push")])
         with self.assertRaises(DriverError):
             driver.execute(self.device, address("binary", 2), {"set": {"value": False}})
         with self.assertRaises(DriverError):
             driver.execute(self.device, address("number"), {"set": {"value": 40}})
         scripts = self.items(driver, 3)
-        self.assertEqual([scripts[("binary", n)].options["label"] for n in (1, 2)], ["Running: Éjszakai lekapcsolás", "Running: Szellőztetés"])
+        self.assertEqual([scripts[("binary", n)].options["label"] for n in (1, 2)], ["Running: Night switch-off", "Running: Ventilating"])
         driver.execute(self.device, address("binary", 2, channel=3), {"set": {"value": True}})
         driver.execute(self.device, address("binary", 1, channel=3), {"set": {"value": False}})
         self.assertEqual((status["script:1"]["running"], status["script:2"]["running"]), (False, True))
@@ -438,7 +438,7 @@ class ShellySettingsScriptsVirtualTest(unittest.TestCase):
     def test_a_presence_sensor_has_its_zones(self):
         driver = self.driver_for("PresenceG4")
         zones = {channel.label: channel for channel in driver.read_state(self.device).channels}
-        self.assertEqual((zones["presencezone:200"].name, zones["presencezone:201"].name), ("Szoba", "Zone 2"))
+        self.assertEqual((zones["presencezone:200"].name, zones["presencezone:201"].name), ("Room", "Zone 2"))
         value = lambda label: [item.state["value"] for item in zones[label].capabilities]
         self.assertEqual((value("presencezone:200"), value("presencezone:201"), value("illuminance:0")), ([True, 1], [False, 0], ["twilight"]))
         self.shelly.device.simulate("enter:201")
@@ -576,7 +576,7 @@ class ShellySettingsScriptsVirtualTest(unittest.TestCase):
     def test_infrared_codes_are_sent_and_heard(self):
         driver = self.driver_for("IR")
         found = self.items(driver, 1)
-        self.assertEqual((found[("button", 2)].options["label"], found[("button", 1)].state["available"]), ("TV be / ki", False))
+        self.assertEqual((found[("button", 2)].options["label"], found[("button", 1)].state["available"]), ("TV on / off", False))
         self.send(driver, 1, "button", {"action": "press"}, 3)
         self.assertEqual(self.shelly.device.emitted, [1])
         with self.assertRaises(DriverError):
@@ -624,7 +624,7 @@ class ShellyGen1SleepExtenderTest(unittest.TestCase):
         self.assertEqual((done.data["gen"], done.data["address"]), (1, "shellyswitch25-a4cf12f45678"))
         device = {"id": "d-g1", "ip": shelly.address, "app": "SHSW-25", "gen": 1, "key": "titok", "address": done.data["address"]}
         state = driver.read_state(device)
-        self.assertEqual((state.online, state.channels[0].name, state.channels[0].capabilities[0].state["on"]), (True, "Konyha", True))
+        self.assertEqual((state.online, state.channels[0].name, state.channels[0].capabilities[0].state["on"]), (True, "Kitchen", True))
         driver.execute(device, Address("d-g1", 2, "switch"), {"set": {"on": True}})
         self.assertTrue(shelly.device.status["relays"][1]["ison"])
         self.assertEqual(shelly.device.calls[-1], ("/relay/1", {"turn": "on"}))
@@ -706,12 +706,12 @@ class ShellyGen1SleepExtenderTest(unittest.TestCase):
         driver = ShellyDriver()
         device = {"id": "d-gw", "ip": shelly.address, "app": "BluGwG3", "address": "x"}
         channels = {channel.name: channel for channel in driver.read_state(device).channels}
-        self.assertEqual([item.type for item in channels["Hálószoba H&T"].capabilities],
+        self.assertEqual([item.type for item in channels["Bedroom H&T"].capabilities],
                          ["sensor:temperature", "sensor:humidity", "sensor:battery", "sensor:signal"])
-        self.assertEqual(channels["BLU gomb"].capabilities[0].type, "event")
-        driver.execute(device, Address("d-gw", channels["Nappali radiátor"].index, "climate"), {"set": {"target_temperature": 23}})
+        self.assertEqual(channels["BLU button"].capabilities[0].type, "event")
+        driver.execute(device, Address("d-gw", channels["Living room radiator"].index, "climate"), {"set": {"target_temperature": 23}})
         self.assertEqual(shelly.device.status["blutrv:200"]["target_C"], 23)
-        driver.execute(device, Address("d-gw", channels["Nappali radiátor"].index, "button"), {"action": "press"})
+        driver.execute(device, Address("d-gw", channels["Living room radiator"].index, "button"), {"action": "press"})
         self.assertEqual(shelly.device.status["blutrv:200"]["calibrated"], 1)
         display = self.serve("WallDisplay")
         device = {"id": "d-wd", "ip": display.address, "app": "WallDisplay", "address": "y"}

@@ -15,7 +15,7 @@ class MockTag(MockDevice):
         self.link_loss = "off"
         self.writes = []
 
-    # ---- the tag itself (simulated devices' "Szimuláció") ---------------------------------------------------
+    # ---- the tag itself (simulated devices' "Simulation") ---------------------------------------------------
 
     def simulations(self):
         return [{"id": "press", "label": {"hu": "A gomb megnyomása", "en": "Press its button"}},

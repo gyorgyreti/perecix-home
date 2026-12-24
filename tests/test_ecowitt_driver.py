@@ -122,7 +122,7 @@ class EcowittDriverTest(unittest.TestCase):
         model = self.driver.read_state(self.device)
         by_label = {channel.label: channel for channel in model.channels}
         self.assertTrue({"th:1", "th:2", "soil:1", "pm25:1", "leak:1", "co2", "lightning"} <= set(by_label))
-        self.assertEqual(by_label["th:1"].name, "Hálószoba")
+        self.assertEqual(by_label["th:1"].name, "Bedroom")
         self.assertIsNone(by_label["th:2"].name, "no name of its own: the UI names it by its label")
         found = values(model)
         self.assertEqual((found[(11, "sensor:temperature")], found[(11, "sensor:humidity")]), (20.4, 52.0))

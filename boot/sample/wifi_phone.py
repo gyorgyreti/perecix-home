@@ -54,7 +54,7 @@ def name_leads_to_the_page():
         return socket.inet_ntoa(link.recv(512)[-4:])
 
 
-for password in ("rossz-jelszo", "helyes-jelszo"):
+for password in ("wrong-password", "right-password"):
     print("the phone is on", join_setup_network(), flush=True)
     for _attempt in range(20):
         try:
@@ -67,7 +67,7 @@ for password in ("rossz-jelszo", "helyes-jelszo"):
         sys.exit("the page did not answer")
     print("it sees", [network["ssid"] for network in state["networks"]], "said:", state.get("error"), "names lead to", name_leads_to_the_page(), flush=True)
     request = urllib.request.Request("http://10.42.0.1/api/join", json.dumps(seal(
-        {"ssid": "Otthon", "password": password, "country": "HU", "hidden": False}, base64.b64decode(state["key"]))).encode(),
+        {"ssid": "Home", "password": password, "country": "HU", "hidden": False}, base64.b64decode(state["key"]))).encode(),
         {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=10) as answer:
         print("the choice was sent:", answer.status, flush=True)

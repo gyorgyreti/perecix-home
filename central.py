@@ -56,6 +56,7 @@ from server import api_v1, event_log, remote, routes
 from server import ha_import as ha_import_module
 from server import plugins as plugins_module
 from server import screens as screens_module
+from server import voice as voice_module
 from server.accounts import Accounts, ApiFailure
 from server.api_router import NoRoute
 from server.automations import (
@@ -109,12 +110,12 @@ real_edge_ids = set(config.get("real_edge_ids", []))
 if not real_edge_ids <= fixed_edge_ids:
     raise ValueError("real_edge_ids must be configured controllers")
 fixed_display_names = {
-    "edge-nappali": "Otthon (mock)",
-    "edge-halo": "Nyaraló (mock)",
-    "edge-otthon": "Otthon (mock)",
-    "edge-nyaralo": "Nyaraló (mock)",
-    "edge-otthon-2": "Otthon 2",
-    "edge-dev": "Fejlesztői gép",  # the developer's own machine ("Dev machine" in the English UI)
+    "edge-nappali": "Home (mock)",
+    "edge-halo": "Holiday home (mock)",
+    "edge-otthon": "Home (mock)",
+    "edge-nyaralo": "Holiday home (mock)",
+    "edge-otthon-2": "Home 2",
+    "edge-dev": "Dev machine",  # the developer's own machine (the Hungarian UI has its own word for it)
 }
 if home_machine and config.get("central_edge_id"):
     fixed_display_names[config["central_edge_id"]] = "Perecix Home"  # until its admin gives it another name
@@ -415,7 +416,6 @@ def initialize_database():
         enabled=lambda: copilot_module.PLUGIN in plugins.enabled()))
     ai_chat = ai_chat_module.AiChat(db, lock, lambda: mailer.fernet, api_tokens, copilot=copilot_bridge)
     # "Hé, Perec": both voice plugins on the central's own controller, turned on; the listening's own settings.
-    from server import voice as voice_module
 
     def voice_plugin(pid):
         return own_plugins.path(pid) if pid in plugins.enabled() else None
@@ -438,7 +438,7 @@ def initialize_database():
             return False
         name = {"anna": "Anna", "berta": "Berta", "imre": "Imre"}.get(settings.get("voice"), "Anna")
         plugin_standard.activate_python(piper)
-        voice_module.piper_say(piper, "Szia, %s vagyok. Így fogok válaszolni." % name, settings)
+        voice_module.piper_say(piper, voice_module.spoken("sample") % name, settings)
         return True
     def announce_wav(text):
         """An announcement (CAST-13) as WAV: a Piper voice when that plugin is here, else the machine's own (macOS),
@@ -640,16 +640,16 @@ def describe_remote():
 
 
 REMOTE_MESSAGES = {
-    "no_device_claim": "Ennek a Pi-nek nincs eszközkódja (a címkéjén lévő kód), ezért nem regisztrálhat.",
-    "unknown_device": "A távoli elérés szervere nem ismeri ezt az eszközt.",
-    "unauthorized": "A távoli elérés szervere nem fogadta el az otthon azonosítóját.",
-    "relay_unreachable": "A távoli elérés szervere most nem érhető el.",
+    "no_device_claim": "This Pi has no device code (the code on its label), so it cannot register.",
+    "unknown_device": "The remote access server does not know this device.",
+    "unauthorized": "The remote access server did not accept the home's identity.",
+    "relay_unreachable": "The remote access server cannot be reached right now.",
 }
 
 
 def remote_failure(error):
     return ApiFailure(502 if error.code == "relay_unreachable" else 409, error.code,
-                      REMOTE_MESSAGES.get(error.code, "A távoli elérés szervere elutasította a kérést."))
+                      REMOTE_MESSAGES.get(error.code, "The remote access server refused the request."))
 
 
 def store_remote(registered, enabled=True):
@@ -665,7 +665,7 @@ def set_remote(data):
     """Turns remote access on or off. The first time the home registers at the relays with this Pi's label
     (serial + claim code) and gets a random address from them; it is not chosen here."""
     if not remote_config:
-        raise ApiFailure(404, "not_available", "A távoli elérés ebben a telepítésben nincs beállítva.")
+        raise ApiFailure(404, "not_available", "Remote access is not set up in this installation.")
     enabled = data.get("enabled")
     if type(enabled) is not bool or set(data) - {"enabled"}:
         raise ValueError("Invalid remote access settings")
@@ -693,7 +693,7 @@ def rotate_remote():
     with remote_lock:
         stored = dict(remote_cache) if remote_cache else None
     if not remote_config or stored is None:
-        raise ApiFailure(409, "not_registered", "A távoli elérés még nincs bekapcsolva.")
+        raise ApiFailure(409, "not_registered", "Remote access is not turned on yet.")
     try:
         registered = remote.rotate(remote_config, remote_ca_file, stored["home"], stored["token"])
     except remote.RemoteError as error:
@@ -764,7 +764,7 @@ def summarize_usage(reports, now=None):
 def remote_usage():
     """Remote traffic of this home as counted by the relays (the Pi cannot change these numbers)."""
     if not remote_config:
-        raise ApiFailure(404, "not_available", "A távoli elérés ebben a telepítésben nincs beállítva.")
+        raise ApiFailure(404, "not_available", "Remote access is not set up in this installation.")
     with remote_lock:
         stored = dict(remote_cache) if remote_cache else None
     if stored is None:
@@ -873,15 +873,15 @@ def handover(target):
         row = db.execute("SELECT standby FROM cluster_nodes WHERE id = ?", (target,)).fetchone()
         ws = edge_sockets.get(target)
         if row is None:
-            raise ApiFailure(404, "unknown_controller", "Ez a vezérlő nem veheti át a központ szerepét.")
+            raise ApiFailure(404, "unknown_controller", "This controller cannot take over the central's role.")
         if target == central_edge_id:
-            raise ApiFailure(409, "already_central", "Ez a vezérlő már a központ.")
+            raise ApiFailure(409, "already_central", "This controller is the central already.")
         if not row["standby"]:
-            raise ApiFailure(409, "not_standby", "A vezérlő nincs tartalék központnak jelölve.")
+            raise ApiFailure(409, "not_standby", "The controller is not marked as a standby central.")
         if ws is None:
-            raise ApiFailure(409, "controller_offline", "A vezérlő offline.")
+            raise ApiFailure(409, "controller_offline", "The controller is offline.")
         if handing_over:
-            raise ApiFailure(409, "handover_running", "Az átadás már folyamatban van.")
+            raise ApiFailure(409, "handover_running", "The handover is already in progress.")
         handing_over = True
     waiter = {"event": threading.Event(), "ok": False}
     try:
@@ -889,15 +889,15 @@ def handover(target):
         deadline = time.monotonic() + 8
         while (replica_acks.get(target) or {}).get("seq") != seq:
             if time.monotonic() > deadline:
-                raise ApiFailure(504, "handover_timeout", "A vezérlő nem igazolta vissza az adatokat.")
+                raise ApiFailure(504, "handover_timeout", "The controller did not confirm the data.")
             time.sleep(0.05)
         promote_waiters[target] = waiter
         ws.send(json.dumps({"type": "promote", "epoch": epoch + 1, "seq": seq}))
         if not waiter["event"].wait(5) or not waiter["ok"]:
-            raise ApiFailure(502, "handover_refused", "A vezérlő nem vette át a központ szerepét.")
+            raise ApiFailure(502, "handover_refused", "The controller did not take over the central's role.")
     except ConnectionClosed:
         handing_over = False
-        raise ApiFailure(409, "controller_offline", "A vezérlő offline.")
+        raise ApiFailure(409, "controller_offline", "The controller is offline.")
     except BaseException:
         handing_over = False
         raise
@@ -1040,7 +1040,7 @@ def catalog():
 
 def valid_name(value):
     if not isinstance(value, str) or not value.strip() or len(value.strip()) > 80:
-        raise ValueError("A név 1–80 karakter hosszú legyen")
+        raise ValueError("The name must be 1–80 characters long")
     return value.strip()
 
 
@@ -1094,7 +1094,7 @@ def update_edge(edge_id, message):
         job = device.get("job")
         if job is not None and (not isinstance(job, dict) or len(json.dumps(job)) > 2000):
             raise ValueError("Invalid device job")
-        # A simulated device's "physical" events (its full view's "Szimuláció"): ids and their names.
+        # A simulated device's "physical" events (its full view's "Simulation"): ids and their names.
         simulations = device.get("simulations")
         if simulations is not None and (not isinstance(simulations, list) or len(simulations) > 40 or any(
                 not isinstance(item, dict) or not isinstance(item.get("id"), str) or not 0 < len(item["id"]) <= 64
@@ -1666,7 +1666,7 @@ def ask_edge(target, message, timeout=6):
         if ws is not None:
             controller_waiters[request_id] = waiter
     if ws is None:
-        return None, (503, {"error": "A vezérlő offline.", "code": "controller_offline"})
+        return None, (503, {"error": "The controller is offline.", "code": "controller_offline"})
     try:
         ws.send(json.dumps({**message, "id": request_id}))
         answered = waiter["event"].wait(timeout=timeout)
@@ -1676,7 +1676,7 @@ def ask_edge(target, message, timeout=6):
         with lock:
             controller_waiters.pop(request_id, None)
     if not answered:
-        return None, (504, {"error": "A vezérlő nem válaszolt időben.", "code": "controller_timeout"})
+        return None, (504, {"error": "The controller did not answer in time.", "code": "controller_timeout"})
     return waiter["reply"], None
 
 
@@ -1738,7 +1738,7 @@ def queue_device_command(target, device_id, operation):
         if device_state is None:
             return (404, {"error": "Unknown device"})
         if device_state and device_state.get("kind") == "weather_station":
-            return (400, {"error": "A(z) időjárás-állomás csak olvasható."})
+            return (400, {"error": "The weather station is read-only."})
         params = operation.get("params") or {}
         # A TV in deep standby looks offline: switching it on (its power key) still goes, the controller wakes it
         # over Cast (a simulated TV too).
@@ -1746,9 +1746,9 @@ def queue_device_command(target, device_id, operation):
             operation.get("on") is True or params.get("key") == "power"
             or params.get("capability") == "media" and isinstance(params.get("set"), dict) and params["set"].get("on") is True))
         if device_state and not device_state.get("online", True) and not waking:
-            return (409, {"error": "Az eszköz offline."})
+            return (409, {"error": "The device is offline."})
         if device_state and device_state.get("protected"):
-            return (409, {"error": "Az eszköz védett: nem kapcsolható.", "code": "protected"})
+            return (409, {"error": "The device is protected: it cannot be switched.", "code": "protected"})
         if has_brightness and (device_state is None or device_state.get("kind") != "lamp"):
             return (404, {"error": "Brightness is only supported by known lamps"})
         colour_lamp = bool(device_state and device_state.get("kind") == "lamp" and device_state.get("real")
@@ -1758,16 +1758,16 @@ def queue_device_command(target, device_id, operation):
             if not channel_model:
                 return (404, {"error": "This device takes no capability commands"})
         elif has_action and operation["action"] in ("color", "effect") and not colour_lamp:
-            return (404, {"error": "Ennek a lámpának nem állítható a színe."})
+            return (404, {"error": "This lamp's colour cannot be set."})
         if has_action and operation["action"] not in ("color", "effect", "capability") and (device_state is None
                                                               or device_state.get("kind") != "tv"):
             return (404, {"error": "Remote keys are only supported by known TVs"})
         real_tv = bool(device_state and device_state.get("kind") == "tv" and device_state.get("real"))
         if has_action and operation["action"] not in ("key", "color", "effect", "capability") and not real_tv:
-            return (404, {"error": "Ezt csak egy valódi TV tudja."})
+            return (404, {"error": "Only a real TV can do this."})
         # A real TV is switched on and off too (scenes, automations); the simulated one by its remote keys only.
         if not has_action and device_state and device_state.get("kind") == "tv" and not (real_tv and has_on):
-            return (400, {"error": "A TV távirányító-gombokkal vezérelhető."})
+            return (400, {"error": "The TV is controlled with remote control keys."})
         pending = db.execute("""SELECT id, status, action, brightness_value FROM commands
             WHERE edge_id = ? AND device_id = ? AND status IN ('queued','delivered')""", (target, device_id)).fetchall()
         # Dragging a colour or brightness sends a stream: the newest wins. One not yet sent is replaced by it
@@ -1869,7 +1869,7 @@ def voice_user():
     return user if user and user.get("role") == "admin" else None
 
 
-VOICE_TALK_SECONDS = 300  # spoken commands this close to each other are one conversation ("legyen inkább sárga")
+VOICE_TALK_SECONDS = 300  # spoken commands this close to each other are one conversation ("make it yellow instead")
 voice_talk = {"user": None, "assist": None, "ai": None, "at": 0.0}
 voice_turns = collections.deque(maxlen=40)  # the spoken conversation, in memory only: the chat shows it to its user
 
@@ -1880,7 +1880,7 @@ def voice_answer(text):
     VOICE_TALK_SECONDS of each other go on one conversation, as typed ones do in the chat."""
     user = voice_user()
     if user is None:
-        return "Nincs admin, akinek a nevében válaszolhatnék."
+        return voice_module.spoken("no_admin")
     now = time.time()
     if voice_talk["user"] != user["id"] or now - voice_talk["at"] > VOICE_TALK_SECONDS:
         voice_talk.update(user=user["id"], assist=None, ai=None)
@@ -1913,7 +1913,7 @@ def voice_answer(text):
                 reply = ask_ai()
     except Exception as error:  # told aloud; the listening goes on
         print("voice: no answer: %s: %s" % (type(error).__name__, error), flush=True)
-        reply = "Ezt most nem tudom megválaszolni."
+        reply = voice_module.spoken("no_answer")
     turn.setdefault("by", "assistant")
     turn.update(answer=reply or "", answered_at=time.time(), updated=time.time(), pending=False)
     changed()
@@ -1948,7 +1948,7 @@ def satellite_answer(row, text, conversation):
     (ai_policy.kept_from_voice). The user's own AI is not asked: what is said in a room stays at home."""
     user, now = satellite_user(row), time.time()
     if user is None:
-        return "Ennek a hangszatellitnek nincs felhasználója.", None, False
+        return voice_module.spoken("no_satellite_user"), None, False
     turn = {"id": uuid.uuid4().hex[:12], "user_id": user["id"], "at": now, "updated": now, "heard": text, "pending": True,
             "satellite": {"name": row["name"], "room": row["room"]}, "by": "assistant"}
     voice_turns.append(turn)
@@ -1961,7 +1961,7 @@ def satellite_answer(row, text, conversation):
         turn.update(answer_detail=answer, conversation=conversation)
     except Exception as error:  # told aloud
         print("satellite: no answer: %s: %s" % (type(error).__name__, error), flush=True)
-        reply = "Ezt most nem tudom megválaszolni."
+        reply = voice_module.spoken("no_answer")
     turn.update(answer=reply or "", answered_at=time.time(), updated=time.time(), pending=False)
     changed()
     if events is not None:  # that there was one and where, never what was said
@@ -2810,7 +2810,7 @@ class CentralHandler(Handler):
             try:
                 return self.send(200, pairing.bundle(platform), "application/gzip")
             except ValueError:
-                return self.send(404, {"error": "Ez a gép még nem támogatott.", "code": "unsupported_platform"})
+                return self.send(404, {"error": "This machine is not supported yet.", "code": "unsupported_platform"})
         if path.startswith("/.well-known/oauth-") or path == "/oauth/authorize":
             return self.oauth_get(path, query)
         if not path.startswith("/api/"):
@@ -2842,7 +2842,7 @@ class CentralHandler(Handler):
         except ai_oauth_module.OAuthError as error:
             return self.send(error.status, ("Perecix Home: %s (%s)" % (error.description, error.code)).encode("utf-8"),
                              "text/plain; charset=utf-8")
-        return self.send(302, b"", "text/plain", {"Location": "/#/ai-engedely/" + request_id})
+        return self.send(302, b"", "text/plain", {"Location": "/#/ai-access/" + request_id})
 
     def dispatch(self, method, path, query=None, data=None):
         """Answers an /api/ request through its route (server/routes; the public API through api_v1)."""
@@ -2867,7 +2867,7 @@ class CentralHandler(Handler):
 
     def route_post(self, data):
         if handing_over:
-            return self.send(503, {"error": "A központ éppen átköltözik egy másik vezérlőre.", "code": "handover"})
+            return self.send(503, {"error": "The central is just moving to another controller.", "code": "handover"})
         return self.dispatch("POST", urlsplit(self.path).path, data=data)
 
     def api_v1(self, method, user, data=None):

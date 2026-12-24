@@ -20,7 +20,7 @@ KEY = "Q7xLm2Pa9Rt4Vw6Z"  # the unit's own key, as bind gives it
 
 
 class MockGreeDevice(MockDevice):
-    def __init__(self, on=False, mode=1, target=24, fan=0, room=27.0, gcm=False, mac=MAC, key=KEY, name="Nappali klíma",
+    def __init__(self, on=False, mode=1, target=24, fan=0, room=27.0, gcm=False, mac=MAC, key=KEY, name="Living room AC",
                  model="Pular", firmware="V1.2.1"):
         super().__init__()
         self.columns = {"Pow": 1 if on else 0, "Mod": mode, "SetTem": target, "WdSpd": fan, "TemUn": 0, "Tur": 0,
@@ -49,7 +49,7 @@ class MockGreeDevice(MockDevice):
             raise DriverError("protocol_error", "the unit did not bind")
         return self.key
 
-    # ---- what a person does at the unit (simulated devices' "Szimuláció") -------------------------------
+    # ---- what a person does at the unit (simulated devices' "Simulation") -------------------------------
 
     def simulations(self):
         return [{"id": "remote_power", "label": {"hu": "Távirányító: be / ki", "en": "Remote control: on / off"}},

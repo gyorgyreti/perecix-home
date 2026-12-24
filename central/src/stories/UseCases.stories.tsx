@@ -34,15 +34,15 @@ const lamp = (id: string, name: string, item: object, extra: Partial<Device> = {
 }) as unknown as Device;
 
 const LIGHTS: Fixture[] = [
-  { note: 'Színes lámpa, bekapcsolva', device: lamp('d-l1', 'Nappali szalag', light(true, ['rgb'])) },
-  { note: 'Színes lámpa, kikapcsolva', device: lamp('d-l2', 'Konyhapult', light(false, ['rgb'])) },
-  { note: 'Csak fényerős lámpa (nincs színválasztó)', device: lamp('d-l3', 'Szobalámpa', light(true, ['brightness'])) },
-  { note: 'Csak be/ki lámpa', device: lamp('d-l4', 'Lépcső', light(false, ['onoff'])) },
-  { note: 'Folyamatban (a parancs úton van)', pending: true, device: lamp('d-l5', 'Előszoba', light(true, ['rgb'])) },
-  { note: 'Offline: az utolsó ismert állapot', online: false, device: lamp('d-l6', 'Kert', light(true, ['rgb']), { online: false }) },
-  { note: 'Védett: senki nem kapcsolhatja', device: lamp('d-l7', 'Szerverszoba', light(true, ['brightness']), { protected: true }) },
-  { note: 'Csak megtekintési jog', readOnly: true, device: lamp('d-l8', 'Gyerekszoba', light(true, ['rgb']), { access: 'view' }) },
-  { note: 'LED BLE szalag fehér LED-del, nagy', size: 'large', device: lamp('d-l9', 'Ágy alatti szalag', light(true, ['rgb', 'white'], { white: 40 }), { driver: 'triones' }) },
+  { note: 'Colour lamp, on', device: lamp('d-l1', 'Living room strip', light(true, ['rgb'])) },
+  { note: 'Colour lamp, off', device: lamp('d-l2', 'Kitchen counter', light(false, ['rgb'])) },
+  { note: 'Lamp with brightness only (no colour picker)', device: lamp('d-l3', 'Room lamp', light(true, ['brightness'])) },
+  { note: 'On/off lamp', device: lamp('d-l4', 'Stairs', light(false, ['onoff'])) },
+  { note: 'In progress (the command is on its way)', pending: true, device: lamp('d-l5', 'Hall', light(true, ['rgb'])) },
+  { note: 'Offline: the last known state', online: false, device: lamp('d-l6', 'Garden', light(true, ['rgb']), { online: false }) },
+  { note: 'Protected: nobody can switch it', device: lamp('d-l7', 'Server room', light(true, ['brightness']), { protected: true }) },
+  { note: 'View access only', readOnly: true, device: lamp('d-l8', "Children's room", light(true, ['rgb']), { access: 'view' }) },
+  { note: 'LED BLE strip with white LEDs, large', size: 'large', device: lamp('d-l9', 'Under-bed strip', light(true, ['rgb', 'white'], { white: 40 }), { driver: 'triones' }) },
 ];
 
 const plug = (id: string, name: string, on: boolean, power: number | null, extra: Partial<Device> = {}) => ({
@@ -59,16 +59,16 @@ const shelly = (id: string, name: string, first: { name: string; on: boolean; ta
 }) as unknown as Device;
 
 const SWITCHES: Fixture[] = [
-  { note: 'Okosaljzat mérővel', device: plug('d-s1', 'Mosógép', true, 412.5) },
-  { note: 'Okosaljzat mérő nélkül', device: plug('d-s2', 'Ventilátor', false, null) },
-  { note: 'Shelly 2PM: saját relénevek', device: shelly('d-s3', 'Konyha 2PM', { name: 'Konyhai lámpa', on: true, tags: ['Konyha'] },
-    { name: 'Páraelszívó', on: false, tags: ['Konyha', 'Üres ház'] }) },
-  { note: 'Shelly 2PM, közepes', size: 'medium', device: shelly('d-s4', 'Fürdő 2PM', { name: 'Tükörvilágítás', on: true },
-    { name: 'Szellőző', on: true }) },
-  { note: 'Shelly 2PM, nagy: mérések relénként', size: 'large', device: shelly('d-s5', 'Garázs 2PM', { name: 'Kapu', on: false },
-    { name: 'Lámpa', on: true }) },
-  { note: 'Egyik relé csak megtekinthető (jog csatornára)', device: shelly('d-s6', 'Előtér 2PM',
-    { name: 'Csengő', on: false, access: 'view' }, { name: 'Lámpa', on: true, access: 'control' }) },
+  { note: 'Smart plug with a meter', device: plug('d-s1', 'Washing machine', true, 412.5) },
+  { note: 'Smart plug without a meter', device: plug('d-s2', 'Fan', false, null) },
+  { note: "Shelly 2PM: its relays' own names", device: shelly('d-s3', 'Kitchen 2PM', { name: 'Kitchen lamp', on: true, tags: ['Kitchen'] },
+    { name: 'Cooker hood', on: false, tags: ['Kitchen', 'Empty house'] }) },
+  { note: 'Shelly 2PM, medium', size: 'medium', device: shelly('d-s4', 'Bathroom 2PM', { name: 'Mirror light', on: true },
+    { name: 'Ventilation', on: true }) },
+  { note: 'Shelly 2PM, large: readings per relay', size: 'large', device: shelly('d-s5', 'Garage 2PM', { name: 'Gate', on: false },
+    { name: 'Lamp', on: true }) },
+  { note: 'One relay can only be viewed (access per channel)', device: shelly('d-s6', 'Entrance 2PM',
+    { name: 'Doorbell', on: false, access: 'view' }, { name: 'Lamp', on: true, access: 'control' }) },
 ];
 
 const station = (id: string, name: string, outdoor: [string, number][], indoor: [string, number][] = []) => ({
@@ -81,10 +81,10 @@ const FULL_STATION: [string, number][] = [['temperature', 15.9], ['humidity', 58
   ['wind_gust', 18.4], ['wind_direction', 238], ['rainfall', 0], ['precipitation', 1.2], ['irradiance', 143.2], ['uv_index', 1]];
 
 const OTHERS: Fixture[] = [
-  { note: 'Időjárás-állomás, közepes', device: station('d-w1', 'Időjárás-állomás', FULL_STATION, [['temperature', 22.8], ['humidity', 48]]) },
-  { note: 'Időjárás-állomás, nagy', size: 'large', device: station('d-w2', 'Időjárás-állomás', FULL_STATION, [['temperature', 22.8], ['humidity', 48]]) },
-  { note: 'Csak hőmérő és pára (nincs szél, eső)', size: 'small', device: station('d-w3', 'Erkély', [['temperature', 9.4], ['humidity', 71]]) },
-  { note: 'TV', device: { id: 'd-t1', name: 'Nappali TV', kind: 'tv', driver: 'androidtv', real: true, on: true,
+  { note: 'Weather station, medium', device: station('d-w1', 'Weather station', FULL_STATION, [['temperature', 22.8], ['humidity', 48]]) },
+  { note: 'Weather station, large', size: 'large', device: station('d-w2', 'Weather station', FULL_STATION, [['temperature', 22.8], ['humidity', 48]]) },
+  { note: 'Temperature and humidity only (no wind, no rain)', size: 'small', device: station('d-w3', 'Balcony', [['temperature', 9.4], ['humidity', 71]]) },
+  { note: 'TV', device: { id: 'd-t1', name: 'Living room TV', kind: 'tv', driver: 'androidtv', real: true, on: true,
     channels: [{ index: 1, capabilities: [{ type: 'media', device_class: 'tv', category: 'main',
       options: { apps: ['youtube', 'netflix'], keys: ['power', 'vol_up', 'vol_down'] },
       state: { on: true, volume: 18, muted: false, app: 'Netflix', source: null } }] }] } as unknown as Device },
@@ -140,21 +140,21 @@ function FullView({ device }: { device: Device }) {
   const definition = resolveDefinition(registry, current);
   return (
     <Box p={2} maxWidth={1100}>
-      <DeviceFullView definition={definition} name={current.name} locationName="Otthon" onBack={() => undefined}
+      <DeviceFullView definition={definition} name={current.name} locationName="Home" onBack={() => undefined}
         view={{ device: current, online: true, pending: false, send: command => setCurrent(value => apply(value, command)) }} />
     </Box>
   );
 }
 
 const TAGGED = [...LIGHTS.slice(0, 3), ...SWITCHES.slice(0, 3)].map((fixture, index) => ({
-  ...fixture, device: { ...fixture.device, tags: index % 2 ? ['Karácsony'] : ['Nappali', 'Üres ház'] } as Device }));
+  ...fixture, device: { ...fixture.device, tags: index % 2 ? ['Christmas'] : ['Living room', 'Empty house'] } as Device }));
 
 function TagsUseCase() {
-  const [selected, setSelected] = useState<string | null>('Karácsony');
+  const [selected, setSelected] = useState<string | null>('Christmas');
   const shown = TAGGED.filter(fixture => !selected || (fixture.device.tags ?? []).includes(selected));
   return (
     <Stack p={2} gap={1} maxWidth={1000}>
-      <TagBar tags={['Karácsony', 'Nappali', 'Üres ház']} selected={selected} count={shown.length}
+      <TagBar tags={['Christmas', 'Living room', 'Empty house']} selected={selected} count={shown.length}
         onSelect={setSelected} onSwitchAll={() => undefined} />
       <Gallery fixtures={shown} />
     </Stack>
@@ -163,13 +163,13 @@ function TagsUseCase() {
 
 const noBackend = { setDeviceLabels: async () => undefined } as unknown as CentralApi;
 
-const meta: Meta = { title: 'Használati esetek' };
+const meta: Meta = { title: 'Use cases' };
 export default meta;
 
 const media = (deviceClass: string, state: Record<string, unknown>, supported = ['pause', 'seek', 'volume', 'mute', 'next', 'previous', 'play', 'stop']) => ({
   type: 'media', device_class: deviceClass, category: 'main', options: { supported },
-  state: { on: true, volume: 35, muted: false, app: 'Médialejátszó', source: null, playback: 'playing', title: 'Esti jazz',
-    artist: 'Demo rádió', album: 'Hangolódás', image: null, position: 61, duration: 214, ...state },
+  state: { on: true, volume: 35, muted: false, app: 'Media player', source: null, playback: 'playing', title: 'Evening jazz',
+    artist: 'Demo radio', album: 'Tuning in', image: null, position: 61, duration: 214, ...state },
 });
 const speaker = (id: string, name: string, item: object, members: [string, number][] = []) => ({
   id, name, kind: 'media_player', driver: 'cast', real: true, on: (item as { state: { on: boolean } }).state.on,
@@ -179,14 +179,14 @@ const speaker = (id: string, name: string, item: object, members: [string, numbe
 }) as unknown as Device;
 
 const PLAYERS: Fixture[] = [
-  { note: 'Cast hangszóró, kicsi', size: 'small', device: speaker('d-m1', 'Nappali hangszóró', media('speaker', {})) },
-  { note: 'Cast hangszóró, közepes', device: speaker('d-m2', 'Nappali hangszóró', media('speaker', {})) },
-  { note: 'Szünetel, nagy', size: 'large', device: speaker('d-m3', 'Konyha', media('speaker', { playback: 'paused' })) },
-  { note: 'Élő rádió: nincs léptetés', device: speaker('d-m4', 'Dolgozó', media('speaker', { title: 'Rádió', artist: null, duration: null },
+  { note: 'Cast speaker, small', size: 'small', device: speaker('d-m1', 'Living room speaker', media('speaker', {})) },
+  { note: 'Cast speaker, medium', device: speaker('d-m2', 'Living room speaker', media('speaker', {})) },
+  { note: 'Paused, large', size: 'large', device: speaker('d-m3', 'Kitchen', media('speaker', { playback: 'paused' })) },
+  { note: 'Live radio: no skipping', device: speaker('d-m4', 'Study', media('speaker', { title: 'Radio', artist: null, duration: null },
     ['pause', 'volume', 'mute', 'play', 'stop'])) },
-  { note: 'Csend (nem szól semmi)', device: speaker('d-m5', 'Háló', media('speaker', { on: false, playback: null, title: null, artist: null, app: null })) },
-  { note: 'Speaker group, nagy: tagok hangereje', size: 'large', device: speaker('d-m6', 'Egész ház', media('group', {}),
-    [['Nappali', 40], ['Konyha', 25], ['Hálószoba', 20]]) },
+  { note: 'Silence (nothing plays)', device: speaker('d-m5', 'Bedroom', media('speaker', { on: false, playback: null, title: null, artist: null, app: null })) },
+  { note: "Speaker group, large: its members' volume", size: 'large', device: speaker('d-m6', 'Whole house', media('group', {}),
+    [['Living room', 40], ['Kitchen', 25], ['Bedroom', 20]]) },
   { note: 'Offline', online: false, device: speaker('d-m7', 'Terasz', media('speaker', {})) },
 ];
 
@@ -212,13 +212,13 @@ function ScreenUseCase({ type, background, tiles, clear = false }: {
       <ScreenBoard type={type} background={builtinBackgroundSource(background)} label="Screen" tileStyle={clear ? 'clear' : 'frosted'}
         items={tiles.map((tile, index) => ({ key: String(index), col: tile.col, row: tile.row, size: tile.size,
           node: tile.device === 'clock' ? <GlassTile><ClockTile size={tile.size} /></GlassTile>
-            : tile.device ? <ScreenTile device={tile.device} size={tile.size} /> : <NoAccessTile text="Nincs hozzáférés" /> }))} />
+            : tile.device ? <ScreenTile device={tile.device} size={tile.size} /> : <NoAccessTile text="No access" /> }))} />
     </Box>
   );
 }
 
 export const ScreenTablet: StoryObj = {
-  name: 'Screen: fekvő tablet (Sarki fény)',
+  name: 'Screen: landscape tablet (Northern lights)',
   render: () => <ScreenUseCase type="tablet_landscape" background="aurora" tiles={[
     { device: LIGHTS[0].device, col: 0, row: 0, size: 'large' },
     { device: PLAYERS[1].device, col: 2, row: 0, size: 'large' },
@@ -228,8 +228,8 @@ export const ScreenTablet: StoryObj = {
     { col: 3, row: 2, size: 'small' },
   ]} />,
 };
-export const ScreenTabletAtlatszo: StoryObj = {
-  name: 'Screen: átlátszó üveg csempék (Sarki fény)',
+export const ScreenTabletClear: StoryObj = {
+  name: 'Screen: clear glass tiles (Northern lights)',
   render: () => <ScreenUseCase type="tablet_landscape" background="aurora" clear tiles={[
     { device: LIGHTS[0].device, col: 0, row: 0, size: 'large' },
     { device: PLAYERS[1].device, col: 2, row: 0, size: 'large' },
@@ -239,8 +239,8 @@ export const ScreenTabletAtlatszo: StoryObj = {
     { col: 3, row: 2, size: 'small' },
   ]} />,
 };
-export const ScreenTvAtlatszo: StoryObj = {
-  name: 'Screen: átlátszó üveg csempék világos háttéren (Pala)',
+export const ScreenTvClear: StoryObj = {
+  name: 'Screen: clear glass tiles on a light background (Slate)',
   render: () => <ScreenUseCase type="tv" background="slate" clear tiles={[
     { device: PLAYERS[5].device, col: 0, row: 0, size: 'large' },
     { device: OTHERS[0].device, col: 2, row: 0, size: 'large' },
@@ -248,8 +248,8 @@ export const ScreenTvAtlatszo: StoryObj = {
     { device: SWITCHES[2].device, col: 6, row: 0, size: 'large' },
   ]} />,
 };
-export const ScreenTelefon: StoryObj = {
-  name: 'Screen: telefon (Alkonyat)',
+export const ScreenPhone: StoryObj = {
+  name: 'Screen: phone (Dusk)',
   render: () => <ScreenUseCase type="phone" background="dusk" tiles={[
     { device: PLAYERS[0].device, col: 0, row: 0, size: 'large' },
     { device: LIGHTS[0].device, col: 0, row: 2, size: 'medium' },
@@ -276,17 +276,17 @@ const hueLamp = (index: number, name: string, modes: string[], state: Record<str
 const hue = (id: string, name: string) => ({
   id, name, kind: 'lamp', driver: 'hue', real: true, on: true,
   channels: [
-    hueLamp(1, 'Nappali mennyezet', ['rgb', 'color_temp'], { on: true, brightness: 80, color: '#ff9a3c', color_temp: null }),
-    hueLamp(2, 'Konyhapult', ['rgb', 'color_temp'], { on: true, brightness: 55, color: '#3c7dff', color_temp: null }),
-    hueLamp(3, 'Hálószoba', ['color_temp'], { on: true, brightness: 40, color_temp: 2700 }),
-    hueLamp(5, 'Folyosó', ['brightness'], { on: false, brightness: 100 }),
+    hueLamp(1, 'Living room ceiling', ['rgb', 'color_temp'], { on: true, brightness: 80, color: '#ff9a3c', color_temp: null }),
+    hueLamp(2, 'Kitchen counter', ['rgb', 'color_temp'], { on: true, brightness: 55, color: '#3c7dff', color_temp: null }),
+    hueLamp(3, 'Bedroom', ['color_temp'], { on: true, brightness: 40, color_temp: 2700 }),
+    hueLamp(5, 'Corridor', ['brightness'], { on: false, brightness: 100 }),
   ],
 }) as unknown as Device;
 
 const HUE: Fixture[] = [
   { note: 'Hue Bridge, kicsi', size: 'small', device: hue('d-h1', 'Hue') },
-  { note: 'Hue Bridge, közepes', device: hue('d-h2', 'Hue') },
-  { note: 'Hue Bridge, nagy: fényerő lámpánként', size: 'large', device: hue('d-h3', 'Hue') },
+  { note: 'Hue Bridge, medium', device: hue('d-h2', 'Hue') },
+  { note: 'Hue Bridge, large: brightness per lamp', size: 'large', device: hue('d-h3', 'Hue') },
 ];
 
 const gree = (id: string, name: string, state: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
@@ -304,25 +304,25 @@ const gree = (id: string, name: string, state: Record<string, unknown>, extra: R
 }) as unknown as Device;
 
 const CLIMATE: Fixture[] = [
-  { note: 'Klíma hűt, kicsi', size: 'small', device: gree('d-g1', 'Nappali klíma', { on: true, mode: 'cool', target_temperature: 23, current_temperature: 26 }) },
-  { note: 'Klíma kikapcsolva, közepes', device: gree('d-g2', 'Háló klíma', {}) },
-  { note: 'Klíma fűt, nagy: üzemmód és ventilátor', size: 'large', device: gree('d-g3', 'Iroda klíma', { on: true, mode: 'heat', target_temperature: 22, current_temperature: 19, fan_mode: 'medium', swing_mode: 'swing_middle', swing_horizontal_mode: 'center', preset_mode: 'eco', quiet: true }) },
-  { note: 'Klíma, nem elérhető', size: 'medium', device: gree('d-g4', 'Garázs klíma', { on: null, mode: null, target_temperature: null, current_temperature: null, fan_mode: null }, { online: false }) },
+  { note: 'AC cooling, small', size: 'small', device: gree('d-g1', 'Living room AC', { on: true, mode: 'cool', target_temperature: 23, current_temperature: 26 }) },
+  { note: 'AC off, medium', device: gree('d-g2', 'Bedroom AC', {}) },
+  { note: 'AC heating, large: mode and fan', size: 'large', device: gree('d-g3', 'Office AC', { on: true, mode: 'heat', target_temperature: 22, current_temperature: 19, fan_mode: 'medium', swing_mode: 'swing_middle', swing_horizontal_mode: 'center', preset_mode: 'eco', quiet: true }) },
+  { note: 'AC, unavailable', size: 'medium', device: gree('d-g4', 'Garage AC', { on: null, mode: null, target_temperature: null, current_temperature: null, fan_mode: null }, { online: false }) },
 ];
 
-export const Lampak: StoryObj = { name: 'Lámpák', render: () => <Gallery fixtures={LIGHTS} /> };
+export const Lamps: StoryObj = { name: 'Lamps', render: () => <Gallery fixtures={LIGHTS} /> };
 const SHELLY_FAMILIES = shellyFamilies as unknown as Fixture[];
-export const ShellyCsaladok: StoryObj = { name: 'Shelly-családok (redőny, dimmer, RGBW, 3EM, i4, H&T)', render: () => <Gallery fixtures={SHELLY_FAMILIES} /> };
-export const TeljesNezetRedony: StoryObj = { name: 'Teljes nézet: Shelly redőny lamellával', render: () => <FullView device={SHELLY_FAMILIES[0].device} /> };
-export const TeljesNezet3EM: StoryObj = { name: 'Teljes nézet: Shelly Pro 3EM', render: () => <FullView device={SHELLY_FAMILIES[3].device} /> };
-export const Kapcsolok: StoryObj = { name: 'Kapcsolók és relék', render: () => <Gallery fixtures={SWITCHES} /> };
-export const TvEsIdojaras: StoryObj = { name: 'TV és időjárás-állomás', render: () => <Gallery fixtures={OTHERS} /> };
-export const Lejatszok: StoryObj = { name: 'Médialejátszók (Cast)', render: () => <Gallery fixtures={PLAYERS} /> };
-export const TeljesNezetCsoport: StoryObj = { name: 'Teljes nézet: hangszórócsoport', render: () => <FullView device={PLAYERS[5].device} /> };
-export const HueLampak: StoryObj = { name: 'Philips Hue: több lámpa egy eszközben', render: () => <Gallery fixtures={HUE} /> };
-export const TeljesNezetHue: StoryObj = { name: 'Teljes nézet: Hue Bridge', render: () => <FullView device={HUE[0].device} /> };
-export const Klima: StoryObj = { name: 'Klíma (Gree)', render: () => <Gallery fixtures={CLIMATE} /> };
-function KlimaAutomatizalasDemo() {
+export const ShellyFamilies: StoryObj = { name: 'Shelly families (cover, dimmer, RGBW, 3EM, i4, H&T)', render: () => <Gallery fixtures={SHELLY_FAMILIES} /> };
+export const FullViewCover: StoryObj = { name: 'Full view: Shelly cover with slats', render: () => <FullView device={SHELLY_FAMILIES[0].device} /> };
+export const FullView3EM: StoryObj = { name: 'Full view: Shelly Pro 3EM', render: () => <FullView device={SHELLY_FAMILIES[3].device} /> };
+export const Switches: StoryObj = { name: 'Switches and relays', render: () => <Gallery fixtures={SWITCHES} /> };
+export const TvAndWeather: StoryObj = { name: 'TV and weather station', render: () => <Gallery fixtures={OTHERS} /> };
+export const Players: StoryObj = { name: 'Media players (Cast)', render: () => <Gallery fixtures={PLAYERS} /> };
+export const FullViewGroup: StoryObj = { name: 'Full view: speaker group', render: () => <FullView device={PLAYERS[5].device} /> };
+export const HueLamps: StoryObj = { name: 'Philips Hue: several lamps in one device', render: () => <Gallery fixtures={HUE} /> };
+export const FullViewHue: StoryObj = { name: 'Full view: Hue Bridge', render: () => <FullView device={HUE[0].device} /> };
+export const AirConditioner: StoryObj = { name: 'Air conditioner (Gree)', render: () => <Gallery fixtures={CLIMATE} /> };
+function AirConditionerAutomationDemo() {
   const [value, setValue] = useState<Record<string, unknown>>({ mode: 'cool', preset_mode: 'sleep', quiet: true, display_light: false });
   const climate = (CLIMATE[2].device as unknown as { channels: { capabilities: { options: Record<string, string[]> }[] }[] }).channels[0].capabilities[0].options;
   return (
@@ -343,16 +343,16 @@ const swing = (id: string, name: string, state: Record<string, unknown>, extra: 
 }) as unknown as Device;
 
 const SWING: Fixture[] = [
-  { note: 'Hinta készenlétben, kicsi', size: 'small', device: swing('d-s1', 'Babahinta', {}) },
-  { note: 'Hinta hintázik, kicsi', size: 'small', device: swing('d-s2', 'Babahinta', { on: true, moving: true, pattern: 'motion_5', auto_off: 212 }) },
-  { note: 'Hinta hintázik zenével, nagy', size: 'large', device: swing('d-s3', 'Babahinta', { on: true, moving: true, sound: true, track: 'track_4', volume: 3, speed: 3, timer: 30, auto_off: 28 }) },
-  { note: 'Hinta, nem elérhető', size: 'small', device: swing('d-s4', 'Babahinta', { on: null, moving: null }, { online: false }) },
+  { note: 'Swing on standby, small', size: 'small', device: swing('d-s1', 'Baby swing', {}) },
+  { note: 'Swing swinging, small', size: 'small', device: swing('d-s2', 'Baby swing', { on: true, moving: true, pattern: 'motion_5', auto_off: 212 }) },
+  { note: 'Swing swinging with music, large', size: 'large', device: swing('d-s3', 'Baby swing', { on: true, moving: true, sound: true, track: 'track_4', volume: 3, speed: 3, timer: 30, auto_off: 28 }) },
+  { note: 'Swing, unavailable', size: 'small', device: swing('d-s4', 'Baby swing', { on: null, moving: null }, { online: false }) },
 ];
 
-export const Babahinta: StoryObj = { name: 'Babahinta (4moms mamaRoo)', render: () => <Gallery fixtures={SWING} /> };
-export const TeljesNezetBabahinta: StoryObj = { name: 'Teljes nézet: babahinta', render: () => <FullView device={SWING[2].device} /> };
+export const BabySwing: StoryObj = { name: 'Baby swing (4moms mamaRoo)', render: () => <Gallery fixtures={SWING} /> };
+export const FullViewBabySwing: StoryObj = { name: 'Full view: baby swing', render: () => <FullView device={SWING[2].device} /> };
 
-function BabahintaAutomatizalasDemo() {
+function BabySwingAutomationDemo() {
   const [value, setValue] = useState<Record<string, unknown>>({ track: 'track_2', volume: 2 });
   return (
     <Box sx={{ maxWidth: 720, p: 2 }}>
@@ -362,24 +362,24 @@ function BabahintaAutomatizalasDemo() {
     </Box>
   );
 }
-export const BabahintaAutomatizalas: StoryObj = { name: 'Babahinta egy automatizálásban', render: () => <BabahintaAutomatizalasDemo /> };
+export const BabySwingAutomation: StoryObj = { name: 'Baby swing in an automation', render: () => <BabySwingAutomationDemo /> };
 
-export const KlimaAutomatizalas: StoryObj = { name: 'Klíma egy automatizálásban', render: () => <KlimaAutomatizalasDemo /> };
-export const TeljesNezetKlima: StoryObj = { name: 'Teljes nézet: klíma', render: () => <FullView device={CLIMATE[2].device} /> };
-export const Tagek: StoryObj = { name: 'Tagsáv: szűrés tag szerint', render: () => <TagsUseCase /> };
-export const TagekParbeszed: StoryObj = {
-  name: 'Tagek és csatornák párbeszéd (2PM)',
-  render: () => <LabelsDialog target="edge" device={SWITCHES[2].device} knownTags={['Karácsony', 'Konyha', 'Nappali', 'Üres ház']}
+export const AirConditionerAutomation: StoryObj = { name: 'Air conditioner in an automation', render: () => <AirConditionerAutomationDemo /> };
+export const FullViewAirConditioner: StoryObj = { name: 'Full view: air conditioner', render: () => <FullView device={CLIMATE[2].device} /> };
+export const Tags: StoryObj = { name: 'Tag bar: filtering by tag', render: () => <TagsUseCase /> };
+export const TagsDialog: StoryObj = {
+  name: 'Tags and channels dialog (2PM)',
+  render: () => <LabelsDialog target="edge" device={SWITCHES[2].device} knownTags={['Christmas', 'Kitchen', 'Living room', 'Empty house']}
     api={noBackend} onClose={() => undefined} onSaved={() => undefined} />,
 };
-export const TeljesNezetLampa: StoryObj = { name: 'Teljes nézet: színes lámpa', render: () => <FullView device={LIGHTS[0].device} /> };
-export const TeljesNezetLedBle: StoryObj = { name: 'Teljes nézet: LED BLE szalag fehér LED-del', render: () => <FullView device={LIGHTS[8].device} /> };
-export const TeljesNezetRele: StoryObj = { name: 'Teljes nézet: 2PM', render: () => <FullView device={SWITCHES[2].device} /> };
-export const TeljesNezetTv: StoryObj = { name: 'Teljes nézet: Android TV (saját alkalmazásokkal)', render: () => <FullView device={{ ...OTHERS[3].device,
+export const FullViewLamp: StoryObj = { name: 'Full view: colour lamp', render: () => <FullView device={LIGHTS[0].device} /> };
+export const FullViewLedBle: StoryObj = { name: 'Full view: LED BLE strip with white LEDs', render: () => <FullView device={LIGHTS[8].device} /> };
+export const FullViewRelay: StoryObj = { name: 'Full view: 2PM', render: () => <FullView device={SWITCHES[2].device} /> };
+export const FullViewTv: StoryObj = { name: 'Full view: Android TV (with its own apps)', render: () => <FullView device={{ ...OTHERS[3].device,
   custom_apps: [{ app: 'com.disney.disneyplus', name: 'Disney+', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3Crect width=%221%22 height=%221%22 fill=%22%23113ccf%22/%3E%3C/svg%3E' }, { app: 'https://www.youtube.com/@bluey', name: 'Bluey (YouTube)' }] } as Device} /> };
-export const TeljesNezetAllomas: StoryObj = { name: 'Teljes nézet: időjárás-állomás', render: () => <FullView device={OTHERS[0].device} /> };
-export const Valtozatok: StoryObj = {
-  name: 'Minden méretben',
+export const FullViewWeather: StoryObj = { name: 'Full view: weather station', render: () => <FullView device={OTHERS[0].device} /> };
+export const Variants: StoryObj = {
+  name: 'In every size',
   render: () => (
     <Stack gap={3} p={2}>
       {(['small', 'medium', 'large'] as WidgetSize[]).map(size => (

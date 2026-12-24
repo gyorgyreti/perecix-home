@@ -106,10 +106,10 @@ class WireFormatTest(unittest.TestCase):
         records = [
             ("192.168.0.249", androidtv.SERVICE_REMOTE, "PTR", "KIVI 4K Android TV." + androidtv.SERVICE_REMOTE),
             ("192.168.0.249", androidtv.SERVICE_CAST, "PTR", "KIVI-4K-x." + androidtv.SERVICE_CAST),
-            ("192.168.0.249", "KIVI-4K-x." + androidtv.SERVICE_CAST, "TXT", {"id": ADDRESS.upper(), "fn": "Nappali", "md": "KIVI 4K"}),
+            ("192.168.0.249", "KIVI-4K-x." + androidtv.SERVICE_CAST, "TXT", {"id": ADDRESS.upper(), "fn": "Living room", "md": "KIVI 4K"}),
             ("192.168.0.30", androidtv.SERVICE_CAST, "PTR", "Speaker." + androidtv.SERVICE_CAST),  # no remote: not a TV
         ]
-        self.assertEqual(androidtv._tvs(records), [{"address": ADDRESS, "ip": "192.168.0.249", "name": "Nappali",
+        self.assertEqual(androidtv._tvs(records), [{"address": ADDRESS, "ip": "192.168.0.249", "name": "Living room",
                                                     "model": "KIVI 4K", "port": 6466}])
 
     def test_mdns_packet_is_parsed(self):
@@ -160,7 +160,7 @@ class TvControllerTest(unittest.TestCase):
     def pair(self, devices=None, code=CODE):
         devices = devices or self.devices
         ok(devices.request({"op": "pair_start", "address": ADDRESS}))
-        return devices.request({"op": "pair_finish", "address": ADDRESS, "code": code, "name": "Nappali TV"})
+        return devices.request({"op": "pair_finish", "address": ADDRESS, "code": code, "name": "Living room TV"})
 
     def command(self, device_id, **operation):
         command = {"id": "c%d" % len(TV["keys"]), "device_id": device_id, "expires_at": 10 ** 12, **operation}
@@ -279,7 +279,7 @@ class TvControllerTest(unittest.TestCase):
         ok(self.devices.settings({"device_id": device_id, "op": "action", "action": "tv_pair_start"}))
         ok(self.devices.settings({"device_id": device_id, "op": "action", "action": "tv_pair", "params": {"code": CODE}}))
         state = next(item for item in self.devices.snapshot() if item["id"] == device_id)
-        self.assertEqual((state["online"], state["problem"], state["name"]), (True, None, "Nappali TV"))
+        self.assertEqual((state["online"], state["problem"], state["name"]), (True, None, "Living room TV"))
         new_key = self.devices.db.execute("SELECT key FROM devices WHERE id = ?", (device_id,)).fetchone()["key"]
         self.assertNotEqual(new_key, old_key)
         self.assertIsNot(self.devices.tvs[device_id], remote, "a new remote link with the new certificate")

@@ -28,20 +28,20 @@ class ToHomeAssistantTest(unittest.TestCase):
 
     def test_the_home_and_every_device_is_in_the_plan_once(self):
         self.assertEqual([self.plan[key] for key in ("location_name", "time_zone", "language", "rooms")],
-                         ["Minta otthon", "Europe/Budapest", "hu", ["Hálószoba", "Konyha", "Nappali"]])
+                         ["Sample home", "Europe/Budapest", "hu", ["Bedroom", "Kitchen", "Living room"]])
         moved = [device["name"] for entry in self.plan["entries"] for device in entry["devices"]]
         self.assertEqual(sorted(moved + [device["name"] for device in self.plan["left_out"]]),
                          sorted(device[0] for device in sample.devices("", "", "")))
 
     def test_devices_go_with_their_room_and_key(self):
-        hue = self.entry("Hue híd")
-        self.assertEqual((hue["data"]["api_key"], hue["devices"][0]["room"]), ("minta-kulcs", "Nappali"))
-        self.assertEqual(self.entry("Kikapcsolt relé")["answers"]["credentials"], {"username": "admin", "password": "titkos"})
-        self.assertNotIn("credentials", self.entry("Konyhai kapcsoló")["answers"])
+        hue = self.entry("Hue bridge")
+        self.assertEqual((hue["data"]["api_key"], hue["devices"][0]["room"]), ("sample-key", "Living room"))
+        self.assertEqual(self.entry("Relay off")["answers"]["credentials"], {"username": "admin", "password": "secret"})
+        self.assertNotIn("credentials", self.entry("Kitchen switch")["answers"])
 
     def test_what_is_left_has_its_reason_and_no_account_is_in_the_plan(self):
         self.assertEqual({device["name"]: device["reason"] for device in self.plan["left_out"]},
-                         {"Tévé": "pair_again", "Pihenőszék": "not_in_ha", "Kipróbált lámpa": "simulated"})
+                         {"TV": "pair_again", "Rocker": "not_in_ha", "Tried lamp": "simulated"})
         self.assertNotIn(sample.ACCOUNT["email"], json.dumps(self.plan))
 
     def test_only_a_new_home_assistant_takes_it(self):

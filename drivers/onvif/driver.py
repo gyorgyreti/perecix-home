@@ -1,4 +1,4 @@
-"""ONVIF cameras: the capability layer (docs: "Kamera – induló funkciókészlet", v1).
+"""ONVIF cameras: the capability layer (docs/driver-standard.md, the cameras' starting feature set, v1).
 
 One channel: the `camera` capability (switched on, privacy mode, motion detection, its streams; the picture is asked
 for by the controller through snapshot()), the camera's events (`event`), its pan/tilt/zoom with presets (`ptz`)
