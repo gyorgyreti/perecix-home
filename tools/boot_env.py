@@ -66,6 +66,12 @@ def workshop(script, *options, **kwargs):
     return docker("run", "--rm", *options, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", script, **kwargs)
 
 
+def workshop_beside(script, *options, check=False):
+    """The same, without waiting for it: its output is read with communicate()."""
+    return subprocess.Popen(["docker", "run", "--rm", *options, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", script],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+
 def setup(_args=None):
     print("The workshop container…", flush=True)
     docker("build", "-q", "-t", WORKSHOP, str(BOOT / "docker"))
@@ -171,6 +177,82 @@ def drive_image(_args=None):
 
 def offline(_args=None):
     return workshop((BOOT / "image" / "offline.sh").read_text(encoding="utf-8"), "--privileged", "--network", "none", check=False).returncode == 0
+
+
+# --- the home updates itself ----------------------------------------------------------------------------------------
+
+UPDATE_TRIAL = "perecix-update-trial"
+UPDATE_ASK = """u=/var/lib/perecix-home/update; install -d -o perecix -g perecix $u
+install -o perecix -g perecix /root/updates/$NAME.update $u/download.update
+echo '{"op": "install_download"}' > $u/new; chown perecix $u/new; mv $u/new $u/request.json"""
+
+
+def update(_args=None):
+    """The image as a running machine with its real services: a good update stays; one that crashes and one that never
+    answers go back, with the account kept; and the home starts from the disk of every power cut in between."""
+    inside = ("--privileged", "--network", "none", "-v", "%s:/src:ro" % ROOT)
+
+    def machine(script, *options, quiet=True):
+        return docker("exec", "-w", "/", *options, UPDATE_TRIAL, "sh", "-c", script, check=False, quiet=quiet).stdout
+
+    def cuts(what, *numbers, run=workshop, more=()):
+        return run("sh /src/boot/sample/update_cuts.sh %s %s" % (what, " ".join(map(str, numbers))), *inside, *more, check=False)
+
+    def wait_for(what, script, good, seconds):
+        until = time.monotonic() + seconds
+        while time.monotonic() < until:
+            said = machine(script)
+            if good in said:
+                return
+            time.sleep(1)
+        raise SystemExit("%s did not come; the last answer: %s\n%s" % (what, said, machine("journalctl -u 'perecix-*' --no-pager | tail -40")))
+
+    def alive(version):
+        wait_for("Version " + version, "curl -s -m 3 http://127.0.0.1/api/alive; curl -s -m 3 http://127.0.0.1/api/setup",
+                 '{"version": "%s", "controller": true}{"needed": false' % version, 90)
+
+    def result(state, version):
+        wait_for("The result", "cat /var/lib/perecix-update/state.json", '"result": {"state": "%s", "version": "%s"' % (state, version), 180)
+
+    def clean():
+        docker("rm", "-f", UPDATE_TRIAL, check=False, quiet=True)
+        workshop("sh /src/boot/sample/update_clean.sh", *inside, check=False, quiet=True)
+
+    clean()
+    looks = []
+    try:
+        docker("run", "-d", "--name", UPDATE_TRIAL, "--privileged", "--network", "none", "--cgroupns", "private", "-v", WORK + ":/work",
+               "-v", "%s:/src:ro" % ROOT, WORKSHOP, "sh", "/src/boot/sample/update.sh", quiet=True)
+        wait_for("The home", "curl -s -m 3 http://127.0.0.1/api/alive", '"controller": true', 180)
+        machine("""curl -s -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1' -d '{"email":"first@example.com",
+            "password":"%s","language":"en","timezone":"Europe/Budapest"}' http://127.0.0.1/api/setup; sync""" % secrets.token_urlsafe(12))
+        together = ("--pid", "container:" + UPDATE_TRIAL)
+        machine(UPDATE_ASK, "-e", "NAME=good")
+        cuts("take", 1, 6, 1, "installing", more=together)
+        cuts("take", 7, 14, 0.1, "stopping", more=together)
+        cuts("take", 15, 16, 2, "trying", more=together)
+        result("updated", "900.0.0")
+        alive("900.0.0")
+        print("A good update: it stays.", flush=True)
+        machine(UPDATE_ASK, "-e", "NAME=crashes")
+        cuts("take", 17, 18, 2, "trying", more=together)
+        cuts("take", 19, 26, 0.1, "back", more=together)
+        result("went_back", "900.0.1")
+        alive("900.0.0")
+        print("One that crashes: back to the version before it.", flush=True)
+        machine(UPDATE_ASK, "-e", "NAME=silent")
+        # Side by side, each in a container of its own, while the machine waits for the silent one.
+        looks = [cuts("look", first, last, run=workshop_beside, more=("-e", "BROKEN=900.0.1")) for first, last in ((1, 8), (9, 16), (17, 21), (22, 26))]
+        result("went_back", "900.0.2")
+        alive("900.0.0")
+        print("One that never answers: back to the version before it.", flush=True)
+        said = [look.communicate()[0] for look in looks]
+        print("".join(said), end="")
+        return not any(look.returncode for look in looks)
+    finally:
+        for look in looks:
+            look.wait()
+        clean()
 
 
 # --- the emulator -------------------------------------------------------------------------------------------------
@@ -552,7 +634,7 @@ def shell(_args=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("setup", setup), ("image", image), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
+    for name, run in (("setup", setup), ("payload", payload), ("image", image), ("update", update), ("drive-image", drive_image), ("drive-starts", drive_starts), ("offline", offline), ("emulate", emulate), ("ha", ha), ("ha-stop", ha_stop), ("wifi", wifi), ("move", move), ("take", take), ("disks", disks), ("drive", drive), ("check", check),
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)

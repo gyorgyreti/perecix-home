@@ -4,8 +4,11 @@ that is made here and thrown away. In the workshop container.
     good      a newer version that works
     crashes   one whose program ends at once
     silent    one that runs but never answers
+
+The updater in them waits only 45 s for an answer instead of 10 minutes.
 """
 
+import base64
 import json
 import sys
 import tarfile
@@ -15,6 +18,7 @@ sys.path.insert(0, "/src")
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
 
 from boot.update import package  # noqa: E402
+from controller.release_signature import key_id  # noqa: E402
 from tools import release_signing  # noqa: E402
 
 OUT = Path("/work/updates")
@@ -27,9 +31,6 @@ def main():
     OUT.mkdir(exist_ok=True)
     private = Ed25519PrivateKey.generate()
     keys = OUT / "release_keys.json"
-    import base64
-
-    from controller.release_signature import key_id
     raw = release_signing.public_bytes(private)
     keys.write_text(json.dumps({"keys": [{"id": key_id(raw), "name": "trial", "public": base64.b64encode(raw).decode()}]}))
     about = json.loads(Path("/work/payload.json").read_text())
@@ -37,6 +38,10 @@ def main():
     with tarfile.open("/work/payload.tar.gz") as archive:
         archive.extractall(folder, filter="data")
     (folder / "app/controller/release_keys.json").write_bytes(keys.read_bytes())
+    updater = folder / "app/boot/update/machine.py"
+    text = updater.read_text(encoding="utf-8")
+    assert "\nLIMIT_SECONDS = 600" in text
+    updater.write_text(text.replace("\nLIMIT_SECONDS = 600", "\nLIMIT_SECONDS = 45"), encoding="utf-8")
     edge = (folder / "app/edge.py").read_text(encoding="utf-8")
     for name, version in VERSIONS.items():
         (folder / "app/VERSION").write_text(version + "\n")
