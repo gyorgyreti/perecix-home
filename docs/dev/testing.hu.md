@@ -84,7 +84,7 @@ a meghajtót fedi le minden modellen.
   csak szimulált vezérlők), és a végén leállítja. A `--url http://127.0.0.1:8795/` helyette a futó dev-stacked ellen
   futtatja. Ehhez kell a `GEORGE_HOME_USER` és a `GEORGE_HOME_PASSWORD`.
 - Minden `MOCK_DEVICES`-bejegyzést **a felületről** vesz fel szimulált eszközként, és az ellenőrző függvénye minden
-  fő funkciót egyszer kipróbál. A felület magyarul fut, ezért a vezérlőket a magyar feliratukkal keresd.
+  fő funkciót egyszer kipróbál. A felület angolul fut, ezért a vezérlőket az angol feliratukkal keresd.
 - A `--keep` megtartja a stack mappáját (a naplóit) egy pillantásra; a `--slow 400` `--headless` nélkül lassítva
   mutatja.
 - **A szimulált hálózat** (`--models "Simulated network"` a gyors smoke-ban): minden `SIMNET_DEVICES`-bejegyzést az

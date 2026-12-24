@@ -80,7 +80,7 @@ catalogue (type, range, write access), so you never validate values by hand.
    are reading, not downloading); ask the owner before cloning or installing anything.
 3. **Write the result into the driver's `NOTES.md`** (the skeleton makes it, see step 2). Use these sections:
    sources, comparison (who does what, what we take as an idea), decisions, quirks (per model or firmware), open
-   questions. English or Hungarian are both fine.
+   questions. Write it in English; a Hungarian twin (`NOTES.hu.md`) goes beside it when the owner maintains the driver.
 4. **Make a capability table per model, and show it to the owner before any code.** One row per feature the device
    has (whether we support it or not): the feature, where it lives in the protocol (e.g. the MIoT `siid.piid`, a
    register, a command), its values or range, the value read from the real device if one is at hand (**read
@@ -88,8 +88,8 @@ catalogue (type, range, write access), so you never validate values by hand.
    protocol's own description (e.g. the MIoT spec of the exact model), Home Assistant and the other integrations,
    their issue trackers. A model that differs (other values, a missing service) gets its own column or table. The
    table goes into `NOTES.md`; development starts when the owner has seen it.
-5. **Add the feature rows to `docs/devices-and-features.md`.** This is a Hungarian document. Add a new section
-   **before** "A következő eszközök" and renumber that section. Remove the device from its numbered list if it is
+5. **Add the feature rows to `docs/devices-and-features.md`** and to its Hungarian twin (`devices-and-features.hu.md`). Add a
+   new section **before** "The next devices" and renumber that section. Remove the device from its numbered list if it is
    there. The format:
 
    ```markdown
@@ -97,27 +97,26 @@ catalogue (type, range, write access), so you never validate values by hand.
 
    HA: the `acme` integration (switch, power sensors, LED, child lock, firmware update). Details: `drivers/acme/NOTES.md`.
 
-   | Azonosító | Funkció | Leírás | Perecix Home |
+   | Id | Feature | Description | Perecix Home |
    |---|---|---|---|
-   | ACME-01 | On/off | `switch.turn_on/off`. | Igen (on the tile; in scenes and automations) |
-   | ACME-02 | Power metering | W, V, A, kWh sensors. | Nem |
+   | ACME-01 | On/off | `switch.turn_on/off`. | Yes (on the tile; in scenes and automations) |
+   | ACME-02 | Power metering | W, V, A, kWh sensors. | No |
    | ACME-03 | Scenes | Not offered by this device. | – |
 
-   Saját ötletek: ACME-S1 …
+   Our own ideas: ACME-S1 …
 
-   Valódi eszközön: még nem.
+   On a real device: not yet.
    ```
 
    - The section title **must contain `` (`drivers/<id>`) ``**. That is how the status table finds it.
-   - Row ids are `PREFIX-NN` (an upper-case prefix of your choice). The last column starts with **`Igen`**
-     (yes: visible and settable in the UI **and** working on the simulated device), **`Nem`** (no: missing or only
+   - Row ids are `PREFIX-NN` (an upper-case prefix of your choice). The last column starts with **`Yes`**
+     (visible and settable in the UI **and** working on the simulated device), **`No`** (missing or only
      half done) or **`–`** (not applicable; it does not count). Write the rest of the cell freely. Start with
-     `Nem` and change rows to `Igen` as you finish them.
-   - Your own ideas beyond Home Assistant go under "Saját ötletek" with ids `PREFIX-S1`, …. They do not count in
+     `No` and change rows to `Yes` as you finish them.
+   - Your own ideas beyond Home Assistant go under "Our own ideas" with ids `PREFIX-S1`, …. They do not count in
      the readiness.
-   - "Valódi eszközön" (on a real device) is a status, not a condition. Write "még nem" (not yet) if you could not
-     try it.
-   - Also add a row to the summary table ("Összesítés") at the top of the file.
+   - "On a real device" is a status, not a condition. Write "not yet" if you could not try it.
+   - Also add a row to the summary table ("Summary") at the top of the file.
 
 ## Step 2: generate the skeleton
 
@@ -356,9 +355,9 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
   ```
 
   `tests/test_status_table.py` fails while it is stale, or when your driver has no section in the feature list.
-  What only a person knows goes into `docs/driver-status.json`, e.g. `"real": {"acme": "nem"}` ("nem" = not
-  tried on a real device; "igen (2026-12-06, P1, fw 1.2)" when it was).
-- **The feature list:** set each row of your section to `Igen` / `Nem` as it really is, and fill in the summary row.
+  What only a person knows goes into `docs/driver-status.json`, e.g. `"real": {"acme": "no"}` ("no" = not
+  tried on a real device; "yes (2026-12-06, P1, fw 1.2)" when it was).
+- **The feature list:** set each row of your section to `Yes` / `No` as it really is, and fill in the summary row.
 - **NOTES.md:** the decisions and quirks you found while writing the code.
 
 ## Step 12: version, changelog and the final run
@@ -375,7 +374,7 @@ python tests/e2e_smoke.py --quick --headless --models "Acme P1 smart plug"
 ## Definition of done
 
 A device is **done** when every point below holds. List anything missing in the feature list as missing. The
-Hungarian original is the KÉSZ list in `docs/driver-standard.md`.
+original is the DONE list in `docs/driver-standard.md`.
 
 **Survey**
 - [ ] Home Assistant's feature set for the device is reviewed (docs and code, as protocol knowledge).

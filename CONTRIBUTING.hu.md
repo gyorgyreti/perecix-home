@@ -18,9 +18,9 @@ lépésről lépésre végigviszi.
 | [docs/dev/releases.hu.md](docs/dev/releases.hu.md) | aláírt kiadások: a kulcsok, az aláírás, a kulcscsere |
 | [CLAUDE.md](CLAUDE.md) | a tulajdonossal egyeztetett munkaszabályok (AI-asszisztenseknek írva; mindenkire vonatkoznak) |
 
-A fenti fejlesztői dokumentumok angolul vannak, mindegyik mellett magyar ikerpárral (`*.hu.md`). A `docs/` sok
-belső dokumentuma csak magyar, köztük a funkciólista (`docs/devices-and-features.hu.md`) és a meghajtó-szabvány
-(`docs/driver-standard.hu.md`). Az útmutatók elmagyarázzák belőlük azt, ami kell.
+Minden dokumentum angolul van, mindegyik mellett magyar ikerpárral (`*.hu.md`): a fentiek, a `docs/` dokumentumai (köztük
+a funkciólista, `docs/devices-and-features.hu.md`, és a meghajtó-szabvány, `docs/driver-standard.hu.md`) és a meghajtók
+jegyzetei (`drivers/<id>/NOTES.hu.md`). A kettőt együtt módosítsd; az állapottábla (`docs/driver-status.md`) generált, csak angolul van.
 
 ## Telepítés
 

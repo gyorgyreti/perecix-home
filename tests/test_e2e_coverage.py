@@ -1,4 +1,4 @@
-"""Every model of every driver has its app e2e (CLAUDE.md, the KÉSZ-lista): tests/e2e_smoke.py MOCK_DEVICES adds it
+"""Every model of every driver has its app e2e (CLAUDE.md, the DONE list): tests/e2e_smoke.py MOCK_DEVICES adds it
 from the UI as a simulated device and tries its main features. A model without one is listed in STILL_MISSING
 until it gets one; the list may only shrink, and it is kept exact both ways."""
 import ast

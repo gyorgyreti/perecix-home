@@ -87,7 +87,7 @@ küldi, amit a kamera maga is küld**: ugyanazt a kodeket, mintavételt és csom
 kiolvasva (a kodekazonosítója, a flagjei, egy Opus-csomag TOC-bájtja), nem a böngésző formátumát és nem azt, amit
 egy másik projekt küld. A kamera hibajelzés nélkül elnyelheti a rossz formátumot, és néma marad: egy Xiaomi CW100
 a 8 kHz-es, 20 ms-os Opusra így tett, a 16 kHz-es, 40 ms-os csomagokban jövő CELT-et pedig lejátszotta, ahogy maga
-is küldi (`drivers/xiaomi/NOTES.md`). Ezért:
+is küldi (`drivers/xiaomi/NOTES.hu.md`). Ezért:
 
 - a talker nyitáskor naplózza a választott formátumot, és hogy a kamera visszaigazolta-e a hangszórót (a hiányzó
   visszaigazolás nyom: a Xiaomié megvolt, csak váratlan bájtsorrendben);

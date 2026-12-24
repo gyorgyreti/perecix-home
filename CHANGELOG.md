@@ -3,6 +3,20 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.121.1
+
+**The documents in English too, and English ids for the simulated controllers.** Nothing changes for users.
+
+- Every document is in English with its Hungarian twin (`*.hu.md`): the user guide, how it works, the architecture, the
+  driver standard, the device and feature list, and each driver's notes. Their file names are English
+  (`docs/user-guide.md`, `docs/how-it-works.md`, `docs/devices-and-features.md`, `docs/driver-standard.md`,
+  `docs/driver-status.md`). The status table is made from the English list; `tests/test_docs.py` compares every pair.
+- The simulated controllers of the dev stack are `edge-home`, `edge-home-2` and `edge-holiday-home` (they were `edge-otthon`,
+  `edge-otthon-2` and `edge-nyaralo`). `python -m tools.dev` moves an existing dev setup over with its data before it
+  starts anything, after a backup; without it: `python -m tools.rename_controller --old-names`.
+
+The controllers' protocol does not change.
+
 ## 0.121.0
 
 **An installed Perecix Home can update itself, and goes back by itself when the new version does not work.** Not turned on

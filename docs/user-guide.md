@@ -65,6 +65,14 @@ A voice satellite is a microphone with a speaker in another room. You add one on
 - **Security:** the sound goes to the central encrypted, and is not kept. A gate or a garage can't be opened from a voice satellite,
   and safety and baby features can't be started, whichever user's rights it works with.
 
+## Updating Perecix Home
+
+The **Admin → Update** page shows which version runs. The home looks for a new one every day, and a dot on the tab tells you when it has found one. It doesn't install anything by itself: you start it with the **Update** button.
+
+- **What happens meanwhile:** the home stops for a few minutes. Your data and settings are kept. Don't unplug the machine; if the power does go out, the machine puts things right by itself afterwards.
+- **If the new version doesn't work:** the machine goes back to the one before by itself, with the data from before the update, and the page tells you what the trouble was.
+- **Without internet:** download the update file on a computer, copy it to a USB stick (not into a folder), plug the stick into the central, and press the **Look on the USB stick** button.
+
 ## If the central or a controller drops out
 
 If a Pi drops out (a power cut, a pulled cable, a fault), a big red alert appears at the top of the home page. It shows the Pi's name and when it last reported. Until it is back, its devices can't be controlled and the rules running on it don't work either, so look at it as soon as you can: does it have power, and does it reach the network?

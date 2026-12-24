@@ -1,4 +1,4 @@
-"""The developer documents: each English one has its Hungarian twin with the same content (the same headings, code
+"""The documents: each English one has its Hungarian twin with the same content (the same headings, code
 blocks and tables), and every relative link and anchor in them leads somewhere."""
 
 import re
@@ -6,9 +6,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# English document -> its Hungarian twin.
-TWINS = {ROOT / "README.md": ROOT / "README.hu.md", ROOT / "CONTRIBUTING.md": ROOT / "CONTRIBUTING.hu.md",
-         **{path: path.with_suffix(".hu.md") for path in (ROOT / "docs" / "dev").glob("*.md") if not path.name.endswith(".hu.md")}}
+GENERATED = {ROOT / "docs" / "driver-status.md"}  # made by devtool/python/status_table.py, in English only
+# English document -> its Hungarian twin. A driver from outside may come with English notes only.
+TWINS = {path: path.with_suffix(".hu.md")
+         for path in [ROOT / "README.md", ROOT / "CONTRIBUTING.md", *(ROOT / "docs").glob("*.md"), *(ROOT / "docs" / "dev").glob("*.md")]
+         if not path.name.endswith(".hu.md") and path not in GENERATED}
+TWINS.update({path.with_name("NOTES.md"): path for path in (ROOT / "drivers").glob("*/NOTES.hu.md")})
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -30,9 +33,9 @@ def anchors(text):
 
 class DocsTest(unittest.TestCase):
     def test_every_english_document_has_its_hungarian_twin_with_the_same_outline(self):
-        self.assertGreaterEqual(len(TWINS), 6)
+        self.assertGreaterEqual(len(TWINS), 30)
         for english, hungarian in TWINS.items():
-            with self.subTest(document=english.name):
+            with self.subTest(document=str(english.relative_to(ROOT))):
                 self.assertTrue(hungarian.exists(), "%s has no Hungarian twin" % english.name)
                 self.assertEqual(outline(english.read_text(encoding="utf-8")), outline(hungarian.read_text(encoding="utf-8")),
                                  "the English and the Hungarian version differ in their outline")
@@ -45,7 +48,7 @@ class DocsTest(unittest.TestCase):
             for target in LINK.findall(text):
                 if target.startswith(("http://", "https://", "mailto:")):
                     continue
-                with self.subTest(document=path.name, link=target):
+                with self.subTest(document=str(path.relative_to(ROOT)), link=target):
                     file_part, _, anchor = target.partition("#")
                     linked = (path.parent / file_part).resolve() if file_part else path
                     self.assertTrue(linked.exists(), "no such file")

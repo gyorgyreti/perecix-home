@@ -3,7 +3,7 @@
 [Magyar változat](architecture.hu.md)
 
 An overview for developers: the parts, the path of a command and of a state, where a driver fits, and where the
-code is. The longer Hungarian description is in [docs/architecture.md](../architecture.md) (partly older).
+code is. The longer description is in [docs/architecture.md](../architecture.md) (partly older).
 
 ## The parts
 
@@ -98,7 +98,7 @@ device state:  controller polls YourDriver.read_state() about every 5 s (push dr
 | `devtool/` | the Dev Tool (web) and its Python (`devtool/python/`: skeleton, Check, simulator, status table, schemas) |
 | `tools/` | developer commands: `python -m tools.dev` (the dev stack), `tools.new_driver`, `tools.setup_dev` |
 | `tests/` | unit tests (`test_*.py`), the e2e tests (`e2e_smoke.py`, `e2e_devtool.py`), the quick test (`quick.py`) |
-| `docs/` | documents; `docs/dev/` for developers (English, with Hungarian twins), the rest mostly Hungarian |
+| `docs/` | documents; `docs/dev/` for developers; in English, each with a Hungarian twin |
 | `data/` | the dev stack's data (not in git) |
 
 ## The assistant

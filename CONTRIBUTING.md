@@ -18,9 +18,9 @@ step.
 | [docs/dev/releases.md](docs/dev/releases.md) | signed releases: the keys, signing, replacing a key |
 | [CLAUDE.md](CLAUDE.md) | the working rules agreed with the owner (written for AI assistants; they bind everyone) |
 
-The developer documents above are in English, each with a Hungarian twin (`*.hu.md`). Many internal documents in
-`docs/` are Hungarian only, among them the feature list (`docs/devices-and-features.md`) and the driver standard
-(`docs/driver-standard.md`). The guides explain the parts of them you need.
+Every document is in English, each with a Hungarian twin (`*.hu.md`): the ones above, the ones in `docs/` (among them
+the feature list, `docs/devices-and-features.md`, and the driver standard, `docs/driver-standard.md`) and the drivers'
+notes (`drivers/<id>/NOTES.md`). Change both together; the status table (`docs/driver-status.md`) is generated, in English only.
 
 ## Setup
 
