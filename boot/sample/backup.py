@@ -44,22 +44,21 @@ async def main():
         signed = {"headers": {"Authorization": "Bearer " + token}}
         lamp, switch = entity("light", LAMP), entity("switch", SWITCH)
 
-        async def state(item):
-            async with session.get(URL + "/api/states/" + item["entity_id"], **signed) as answer:
-                return await answer.json()
+        async def becomes(item, wanted, brightness=None):
+            for _ in range(20):
+                async with session.get(URL + "/api/states/" + item["entity_id"], **signed) as answer:
+                    now = await answer.json()
+                if now["state"] == wanted and brightness in (None, now["attributes"].get("brightness")):
+                    return
+                await asyncio.sleep(0.5)
+            raise SystemExit("what came over does not work: %s is not %s %s but %s" % (item["entity_id"], wanted, brightness or "", now))
         # What came over works: the scene sets the devices, the automation of a tag switches what has it.
-        await post("/api/services/switch/turn_on", {"json": {"entity_id": switch["entity_id"]}}, **signed)
-        await post("/api/services/scene/turn_on", {"json": {"entity_id": "scene.evening_light"}}, **signed)
-        await asyncio.sleep(3)
-        lit, scene_off = await state(lamp), await state(switch)
-        await post("/api/services/switch/turn_on", {"json": {"entity_id": switch["entity_id"]}}, **signed)
-        await asyncio.sleep(2)
-        before = await state(switch)
-        await post("/api/services/automation/trigger", {"json": {"entity_id": "automation.kitchen_off"}}, **signed)
-        await asyncio.sleep(3)
-        told = (lit["state"], lit["attributes"].get("brightness"), scene_off["state"], before["state"], (await state(switch))["state"])
-        if told != ("on", 102, "off", "on", "off"):
-            raise SystemExit("what came over does not work: %s" % (told,))
+        for service, data, wanted in (("switch/turn_on", switch["entity_id"], "on"), ("scene/turn_on", "scene.evening_light", "off"),
+                                      ("switch/turn_on", switch["entity_id"], "on"), ("automation/trigger", "automation.kitchen_off", "off")):
+            await post("/api/services/" + service, {"json": {"entity_id": data}}, **signed)
+            await becomes(switch, wanted)
+            if service == "scene/turn_on":
+                await becomes(lamp, "on", 102)
         for key, config in own(lamp, switch).items():
             await post("/api/config/automation/config/" + key, {"json": config}, **signed)
         for _ in range(200):  # it writes its registry later, up to three minutes after a start; a real home has run for longer

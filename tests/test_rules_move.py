@@ -4,6 +4,7 @@ python -m tools.boot_env move, and take."""
 
 import copy
 import json
+import random
 import sqlite3
 import sys
 import threading
@@ -349,6 +350,38 @@ class FromHomeAssistantTest(Both):
         self.files.update({"automations.yaml": "!include_dir_list x", "scripts.yaml": {"bell": {"alias": "Bell", "sequence": []}, "other": None}})
         self.assertEqual({(item["kind"], item["name"], item["reason"]) for item in self.bring()["left"]}, {
             ("automation", "In a package", "elsewhere"), ("automation", "automation.without_id", "elsewhere"), ("script", "Bell", "script"), ("script", "other", "script")})
+
+    def test_anything_in_the_place_of_anything_stops_only_that_rule(self):
+        dice = random.Random(7)
+        odd = [None, True, -1, 5, float("inf"), float("nan"), "", "on", "x" * 500, [], [[]], {}, {"a": {"b": [1]}}, ["light.first", 3], {1: 2}, 10 ** 400]
+        good = [{"alias": "A", "triggers": [{"trigger": "state", "entity_id": "binary_sensor.hall", "to": "on", "for": {"minutes": 2}}],
+                 "conditions": [{"condition": "time", "after": "18:00:00", "weekday": ["mon"]}],
+                 "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.first"}, "data": {"brightness_pct": 40, "rgb_color": [1, 2, 3]}}, {"delay": "00:01:00"},
+                             {"action": "media_player.play_media", "target": {"entity_id": "media_player.speaker"}, "data": {"media": {"media_content_id": "http://a.example.com/x.mp3", "media_content_type": "music"}}}]},
+                {"alias": "B", "triggers": [{"trigger": "event.received", "target": {"entity_id": "event.button"}, "options": {"event_type": ["long_press"]}}],
+                 "actions": [{"action": "climate.set_temperature", "target": {"entity_id": "climate.air"}, "data": {"temperature": 21, "hvac_mode": "heat"}}, {"scene": "scene.film"}]},
+                {"alias": "C", "triggers": [{"trigger": "numeric_state", "entity_id": "sensor.power", "above": 10}], "actions": [{"action": "persistent_notification.create", "data": {"message": "x"}}]},
+                {"name": "S", "entities": {"light.first": {"state": "on", "brightness": 77, "color_mode": "hs", "hs_color": [30, 100]}, "climate.air": {"state": "heat", "temperature": 21}}}]
+
+        def places(value):
+            for key, item in list(value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()):
+                yield value, key
+                yield from places(item)
+        for _ in range(1500):
+            rule = copy.deepcopy(dice.choice(good))
+            inside, key = dice.choice(list(places(rule)))
+            inside[key] = dice.choice(odd)
+            home = ha_rules.of_home({"core.entity_registry": {"entities": self.items}, "core.config": {}}, {(name, None): index for index, name in enumerate(self.devices)})
+            home["files"]["scenes.yaml" if "entities" in rule or "name" in rule else "automations.yaml"] = [rule]
+            ha_rules.outlook(home, dict(enumerate(NAMES.values())))
+            here = ha_rules.Home(self.auto, ADMIN, dict(enumerate(self.devices.values())), lambda *_: None)
+            result = ha_rules.bring(home, here)
+            self.assertEqual(len(result["moved"]) + len(result["left"]), 1)
+            json.dumps(self.auto.describe(ADMIN), allow_nan=False)  # and what was kept can be shown
+            for item in self.auto._automations():
+                self.auto.delete_automation(ADMIN, item["id"])
+            for item in self.auto._scenes():
+                self.auto.delete_scene(ADMIN, item["id"])
 
     def test_a_fahrenheit_home_and_a_broken_file_change_nothing(self):
         self.files["automations.yaml"] = [{"id": "1", "alias": "Warm", "triggers": [{"trigger": "time", "at": "07:30:00"}], "actions": [

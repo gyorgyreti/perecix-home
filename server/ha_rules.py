@@ -510,6 +510,8 @@ class Rules:
         days, schedule = _week(allowed)
         when = {"days": days, "schedule": schedule}
         if kind == "event.received":
+            if set(said) - {"target", "options"}:
+                raise Stays("trigger")
             options, entities = said.get("options") or {}, _targets(said)
             events = options.get("event_type") if isinstance(options, dict) and set(options) == {"event_type"} else None
             events = [events] if isinstance(events, str) else events
@@ -794,7 +796,8 @@ def _each(rules, keep, left):
             if isinstance(config, Stays):
                 raise config
             made = keep(kind, key, name, config)
-        except (Stays, ApiFailure, RecursionError) as error:
+        # Somebody's file may hold anything in the place of anything: that rule stays, the others go on.
+        except (Stays, ApiFailure, RecursionError, TypeError, ValueError, KeyError, AttributeError, IndexError, OverflowError) as error:
             why = error if isinstance(error, Stays) else Stays("loop" if getattr(error, "code", "") == "loop_detected" else "not_accepted")
             left.append({"kind": kind, "name": name, "reason": why.reason, "what": why.what})
             made = rules.scenes.get(entity["entity_id"], why) if entity else why  # one that is here in its own version can be run

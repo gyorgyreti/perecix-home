@@ -96,7 +96,7 @@ def main():
                 return 200, {"id": 1, "result": SHELLY_MORE[request[1]]}
             told = answer(request)
             if request[1] == "Switch.Set":  # a real device tells its subscribers at once; Home Assistant asks only once a minute
-                threading.Timer(0.2, mock.notify, ("NotifyStatus", {"ts": time.time(), "switch:0": dict(mock.status["switch:0"])})).start()
+                threading.Timer(0.2, lambda: mock.notify("NotifyStatus", {"ts": time.time(), "switch:0": dict(mock.status["switch:0"])})).start()
             return told
         mock.device.respond = respond
         push = int(mock.start_push().rsplit(":", 1)[1])
