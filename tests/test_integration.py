@@ -302,14 +302,14 @@ class IntegrationTest(unittest.TestCase):
             base = "http://127.0.0.1:%s" % central_port
             config = {
                 "central_port": central_port, "central_url": base, "websocket_port": ws_port,
-                "edge_ids": ["edge-otthon", "edge-nyaralo"], "username": "dev",
+                "edge_ids": ["edge-home", "edge-holiday-home"], "username": "dev",
                 "secrets_file": "secrets.json", "database_file": "state.sqlite3",
             }
             salt = bytes.fromhex("0123456789abcdef0123456789abcdef")
             credentials = {
                 "password_salt": salt.hex(),
                 "password_hash": hashlib.pbkdf2_hmac("sha256", b"test-password", salt, 600000).hex(),
-                "edge_tokens": {"edge-otthon": "token-otthon", "edge-nyaralo": "token-nyaralo"},
+                "edge_tokens": {"edge-home": "token-home", "edge-holiday-home": "token-holiday-home"},
             }
             config_path = Path(temp) / "config.json"
             config_path.write_text(json.dumps(config), encoding="utf-8")
@@ -318,13 +318,13 @@ class IntegrationTest(unittest.TestCase):
             database = sqlite3.connect(db_path)
             with database:
                 database.execute("CREATE TABLE edges (id TEXT PRIMARY KEY, seen REAL NOT NULL, devices TEXT NOT NULL)")
-                database.execute("INSERT INTO edges VALUES (?, 0, '[]')", ("edge-otthon",))
+                database.execute("INSERT INTO edges VALUES (?, 0, '[]')", ("edge-home",))
                 database.execute("INSERT INTO edges VALUES (?, 0, '[]')", ("sim-custom",))
                 # What a central of 0.35 kept of the mock cloud: gone at the next start.
                 database.execute("INSERT INTO edges VALUES ('cloud', 0, '[{\"id\": \"cloud-lamp\"}]')")
                 database.execute("CREATE TABLE controller_names (id TEXT PRIMARY KEY, name TEXT NOT NULL)")
                 database.executemany("INSERT INTO controller_names VALUES (?, ?)",
-                                     [("edge-otthon", "Earlier home"), ("edge-nyaralo", "Earlier cottage"),
+                                     [("edge-home", "Earlier home"), ("edge-holiday-home", "Earlier cottage"),
                                       ("sim-custom", "Own controller")])
                 database.execute("CREATE TABLE simulated_controllers (id TEXT PRIMARY KEY, token TEXT NOT NULL)")
                 database.execute("INSERT INTO simulated_controllers VALUES ('sim-custom', 'custom-token')")
@@ -341,25 +341,25 @@ class IntegrationTest(unittest.TestCase):
                 http(base + "/api/login", {"email": "dev@george-home.local", "password": "test-password"})
                 state = http(base + "/api/state")
                 groups = {item["id"]: item for item in state["edges"]}
-                self.assertEqual(groups["edge-otthon"]["name"], "Home (mock)")
-                self.assertEqual(groups["edge-nyaralo"]["name"], "Holiday home (mock)")
+                self.assertEqual(groups["edge-home"]["name"], "Home (mock)")
+                self.assertEqual(groups["edge-holiday-home"]["name"], "Holiday home (mock)")
                 self.assertEqual(groups["sim-custom"]["name"], "Own controller")
                 self.assertNotIn("cloud", state)
                 self.assertNotIn("cloud", groups)
                 with self.assertRaises(urllib.error.HTTPError) as forbidden:
-                    http(base + "/api/controllers/rename", {"id": "edge-otthon", "name": "Another name"})
+                    http(base + "/api/controllers/rename", {"id": "edge-home", "name": "Another name"})
                 self.assertEqual(forbidden.exception.code, 403)
                 database = sqlite3.connect(db_path)
                 try:
-                    self.assertEqual(database.execute("SELECT name FROM controller_names WHERE id = 'edge-otthon'").fetchone()[0],
+                    self.assertEqual(database.execute("SELECT name FROM controller_names WHERE id = 'edge-home'").fetchone()[0],
                                      "Earlier home")
                     self.assertIsNone(database.execute("SELECT 1 FROM edges WHERE id = 'cloud'").fetchone())
                 finally:
                     database.close()
                 # A simulated controller starts with devices from the drivers' own mocks (once).
-                start("edge.py", "--id", "edge-otthon")
+                start("edge.py", "--id", "edge-home")
                 def otthon():
-                    return next(e for e in http(base + "/api/state")["edges"] if e["id"] == "edge-otthon")
+                    return next(e for e in http(base + "/api/state")["edges"] if e["id"] == "edge-home")
                 wait_for(lambda: otthon()["online"] and len(otthon()["devices"]) == 9
                          and all("channels" in device for device in otthon()["devices"]))
                 devices = {device["name"]: device for device in otthon()["devices"]}
@@ -369,7 +369,7 @@ class IntegrationTest(unittest.TestCase):
                                   "Weather station": "ecowitt", "Living room speaker": "cast", "Hue Bridge": "hue", "Living room AC": "gree", "Baby swing": "mamaroo", "Entrance buttons": "shelly"})
                 self.assertIsNotNone(devices["Weather station"].get("readings"))
                 self.assertTrue(all(device["simulated"] for device in devices.values()))
-                result = http(base + "/api/command", {"target": "edge-otthon", "device_id": devices["Lamp"]["id"], "on": True})
+                result = http(base + "/api/command", {"target": "edge-home", "device_id": devices["Lamp"]["id"], "on": True})
                 wait_for(lambda: next((c for c in http(base + "/api/state")["commands"]
                                       if c["id"] == result["id"] and c["status"] == "completed"), None))
                 wait_for(lambda: next(d for d in otthon()["devices"] if d["name"] == "Lamp")["on"] is True)

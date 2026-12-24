@@ -1,12 +1,16 @@
 """Renames a configured controller's id everywhere. Stop every Perecix Home process first.
 
-    python -m tools.rename_controller --old edge-masik-otthon --new edge-otthon-2
+    python -m tools.rename_controller --old edge-other-home --new edge-home-2
+
+    python -m tools.rename_controller --old-names      the simulated controllers' old Hungarian ids (OLD_NAMES)
+
+tools/dev.py does the second by itself before it starts anything.
 
 What changes, after a backup into migration-backup-<random>/:
 - config.json: edge_ids, central_edge_id, cluster.nodes; the secrets file: the controller's token key,
 - the central's database and every controller's copy of it (cluster-data/*/george-home.sqlite3): every text
   value equal to the id, and the id inside JSON values (orders, scenes, automations, notifications, ...),
-- the controller's own files in mock-state/ (named after a hash of the id): state, history, settings,
+- the controller's own files in mock-state/ (named after a hash of the id): state, history, settings, devices, log,
 - cluster-data/<old>/ -> cluster-data/<new>/, and the id inside the JSON files there.
 """
 
@@ -21,15 +25,17 @@ import uuid
 from contextlib import closing
 from pathlib import Path
 
+# The simulated controllers' ids until December 2026 and their names since: a config.json made then still holds them.
+OLD_NAMES = {"edge-otthon": "edge-home", "edge-nyaralo": "edge-holiday-home", "edge-otthon-2": "edge-home-2"}
+
 
 def digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def state_files(state_dir, edge_id):
-    return [state_dir / ("edge-%s.sqlite3" % digest(edge_id)),
-            state_dir / ("analytics-%s.sqlite3" % digest(edge_id)[:16]),
-            state_dir / ("settings-%s.sqlite3" % digest(edge_id)[:16])]
+    return [state_dir / ("edge-%s.sqlite3" % digest(edge_id))] + [
+        state_dir / ("%s-%s.sqlite3" % (kind, digest(edge_id)[:16])) for kind in ("analytics", "settings", "devices", "controller")]
 
 
 def rename_in_json_text(text, old, new):
@@ -102,8 +108,9 @@ def migrate(config_path, old, new):
                 closing(sqlite3.connect(backup / ("database-%d.sqlite3" % index))) as target:
             source.backup(target)
     for path in old_files:
-        if path.exists():
-            shutil.copy2(path, backup / path.name)
+        for file in (path, path.with_name(path.name + "-wal")):
+            if file.exists():
+                shutil.copy2(file, backup / file.name)
     if (data / "cluster-data").is_dir():
         shutil.copytree(data / "cluster-data", backup / "cluster-data",
                         ignore=shutil.ignore_patterns("*.sqlite3", "*.sqlite3-wal", "*.sqlite3-shm"))
@@ -114,6 +121,9 @@ def migrate(config_path, old, new):
     for path in databases:
         print("%s: %d values" % (path.relative_to(base), migrate_database(path, old, new)))
     for source, target in zip(old_files, new_files):
+        for log in ("-wal", "-shm"):  # what a stopped process had not written into the file yet goes with it
+            if source.with_name(source.name + log).exists():
+                source.with_name(source.name + log).rename(target.with_name(target.name + log))
         if source.exists():
             source.rename(target)
             print("%s -> %s" % (source.name, target.name))
@@ -144,13 +154,27 @@ def migrate(config_path, old, new):
     print("Renamed %s -> %s. Backup: %s" % (old, new, backup))
 
 
+def migrate_old_names(config_path):
+    """The simulated controllers' old ids get their new names; returns the renamed ones ([] when there are none)."""
+    found = [old for old in json.loads(Path(config_path).read_text(encoding="utf-8"))["edge_ids"] if old in OLD_NAMES]
+    for old in found:
+        migrate(Path(config_path), old, OLD_NAMES[old])
+    return found
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default="config.json")
-    parser.add_argument("--old", required=True)
-    parser.add_argument("--new", required=True)
+    parser.add_argument("--old")
+    parser.add_argument("--new")
+    parser.add_argument("--old-names", action="store_true", help="every old id of the simulated controllers")
     args = parser.parse_args()
+    if not args.old_names and not (args.old and args.new):
+        parser.error("give --old and --new, or --old-names")
     try:
-        migrate(Path(args.config), args.old, args.new)
+        if args.old_names:
+            print("Renamed: %s" % (", ".join(migrate_old_names(args.config)) or "nothing, there is no old name"))
+        else:
+            migrate(Path(args.config), args.old, args.new)
     except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError) as error:
         raise SystemExit("Rename failed: %s" % error)

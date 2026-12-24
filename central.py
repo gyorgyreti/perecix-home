@@ -110,11 +110,9 @@ real_edge_ids = set(config.get("real_edge_ids", []))
 if not real_edge_ids <= fixed_edge_ids:
     raise ValueError("real_edge_ids must be configured controllers")
 fixed_display_names = {
-    "edge-nappali": "Home (mock)",
-    "edge-halo": "Holiday home (mock)",
-    "edge-otthon": "Home (mock)",
-    "edge-nyaralo": "Holiday home (mock)",
-    "edge-otthon-2": "Home 2",
+    "edge-home": "Home (mock)",
+    "edge-holiday-home": "Holiday home (mock)",
+    "edge-home-2": "Home 2",
     "edge-dev": "Dev machine",  # the developer's own machine (the Hungarian UI has its own word for it)
 }
 if home_machine and config.get("central_edge_id"):

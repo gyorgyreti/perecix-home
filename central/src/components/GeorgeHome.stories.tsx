@@ -6,7 +6,7 @@ import { GeorgeHome } from './GeorgeHome';
 const fixture: DashboardState = {
   edges: [
     {
-      id: 'edge-otthon',
+      id: 'edge-home',
       name: 'Home (mock)',
       fixed: true,
       created_in_ui: false,
@@ -25,7 +25,7 @@ const fixture: DashboardState = {
       ],
     },
     {
-      id: 'sim-nyaralo',
+      id: 'sim-holiday-home',
       name: 'Simulated controller',
       fixed: false,
       created_in_ui: true,
@@ -117,7 +117,7 @@ export const EdgeCommandPending: Story = {
       async load() {
         return {
           ...fixture,
-          commands: [{ id: 'local-fixture-command', edge_id: 'edge-otthon', device_id: 'lamp', on: false,
+          commands: [{ id: 'local-fixture-command', edge_id: 'edge-home', device_id: 'lamp', on: false,
             status: 'delivered', created_at: 1700000000, expires_at: 4102444800 }],
         };
       },

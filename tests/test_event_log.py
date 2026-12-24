@@ -29,11 +29,11 @@ def make_log():
 
 class EventLogTest(unittest.TestCase):
     def test_only_the_allowed_fields_are_kept_and_never_a_secret(self):
-        kept = event_log.details_of({"target": "edge-otthon", "device_id": "d-1", "name": "Pult", "password": "titok",
+        kept = event_log.details_of({"target": "edge-home", "device_id": "d-1", "name": "Pult", "password": "titok",
                                      "key": "abc", "code": "1234-5678", "token": "t",
                                      "set": {"on": True, "api_key": "x", "brightness": 40}, "name_long": "x" * 500})
         self.assertEqual(kept, {"device_id": "d-1", "name": "Pult", "set": {"on": True, "brightness": 40},
-                                "target": "edge-otthon"})
+                                "target": "edge-home"})
         self.assertEqual(len(event_log.details_of({"name": "x" * 500})["name"]), 80)
         self.assertEqual(event_log.details_of(None), {})
 
@@ -42,7 +42,7 @@ class EventLogTest(unittest.TestCase):
         user = {"id": "u-1", "name": "Anna"}
         for index in range(130):
             clock.now += 60
-            log.record("device", "command", actor=user, target="edge-otthon", device_id="d-%d" % (index % 2),
+            log.record("device", "command", actor=user, target="edge-home", device_id="d-%d" % (index % 2),
                        details={"on": index % 2 == 0})
         log.record("account", "login", actor="nobody@example.com", ok=False, ip="10.0.0.9", details={"reason": "invalid_credentials"})
         log.record("automation", "automation_triggered", actor="Evening lights", source="automation")

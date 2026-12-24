@@ -10,10 +10,10 @@ from server import api_v1  # noqa: E402
 
 STATE = {
     "edges": [
-        {"id": "edge-otthon", "devices": [
+        {"id": "edge-home", "devices": [
             {"id": "lamp", "name": "Lamp", "kind": "lamp", "on": True, "brightness": 40, "online": True, "access": "control"},
             {"id": "switch", "name": "Switch", "kind": "switch", "on": False, "online": True, "access": "view"}]},
-        {"id": "edge-nyaralo", "devices": [
+        {"id": "edge-holiday-home", "devices": [
             {"id": "lamp", "name": "Cottage lamp", "kind": "lamp", "on": False, "brightness": 100, "online": False}]},
         {"id": "edge-dev", "devices": [
             {"id": "d-abc123def456", "name": "PC aljzat", "kind": "switch", "driver": "tuya", "real": True,
@@ -81,7 +81,7 @@ class ApiV1Test(unittest.TestCase):
         status, body = get("/api/v1/devices")
         self.assertEqual((status, body["api_version"]), (200, 1))
         ids = [device["id"] for device in body["devices"]]
-        self.assertEqual(ids, ["edge-otthon--lamp", "edge-otthon--switch", "edge-nyaralo--lamp", "d-abc123def456",
+        self.assertEqual(ids, ["edge-home--lamp", "edge-home--switch", "edge-holiday-home--lamp", "d-abc123def456",
                                "d-led000000001"])
         plug = body["devices"][3]
         self.assertEqual((plug["controller"], plug["protected"], plug["driver"]), ("edge-dev", True, "tuya"))
@@ -99,11 +99,11 @@ class ApiV1Test(unittest.TestCase):
                     Address(device["id"], channel["index"], item["type"])
 
     def test_one_device_and_unknown_paths(self):
-        status, body = get("/api/v1/devices/edge-nyaralo--lamp")
+        status, body = get("/api/v1/devices/edge-holiday-home--lamp")
         self.assertEqual((status, body["device"]["name"]), (200, "Cottage lamp"))
         self.assertEqual(get("/api/v1/devices/nope", STATE)[0], 404)
         self.assertEqual(get("/api/v1/nothing-here", STATE)[0], 404)
-        self.assertEqual(get("/api/v1/devices/edge-nyaralo--lamp/1/light", STATE)[0], 405, "only POST there")
+        self.assertEqual(get("/api/v1/devices/edge-holiday-home--lamp/1/light", STATE)[0], 405, "only POST there")
         status, body = get("/api/v1")
         self.assertEqual(status, 200)
         self.assertIn("POST /api/v1/devices/{device_id}/{channel}/{capability}", body["endpoints"])
@@ -125,8 +125,8 @@ class ApiV1WriteTest(unittest.TestCase):
         kind, request = post("/api/v1/devices/d-led000000001/1/light", {"set": {"color": "#00FF00"}})
         self.assertEqual((kind, request), ("command", {"target": "edge-dev", "device_id": "d-led000000001",
                                                        "action": "color", "params": {"rgb": "#00ff00"}}))
-        kind, request = post("/api/v1/devices/edge-otthon--lamp/1/light", {"set": {"on": False}})
-        self.assertEqual((kind, request), ("command", {"target": "edge-otthon", "device_id": "lamp", "on": False}))
+        kind, request = post("/api/v1/devices/edge-home--lamp/1/light", {"set": {"on": False}})
+        self.assertEqual((kind, request), ("command", {"target": "edge-home", "device_id": "lamp", "on": False}))
         kind, request = post("/api/v1/devices/d-abc123def456/1/switch", {"set": {"on": False}})
         self.assertEqual(request["device_id"], "d-abc123def456")  # protection is checked by the central after this
 
@@ -187,7 +187,7 @@ class ApiV1WriteTest(unittest.TestCase):
         self.assertEqual(len(events), 5)
         events, seen = api_v1.event_changes(seen, STATE)
         self.assertEqual(events, [])
-        changed = {"edges": [{"id": "edge-otthon", "devices": [dict(STATE["edges"][0]["devices"][0], on=False)]}]}
+        changed = {"edges": [{"id": "edge-home", "devices": [dict(STATE["edges"][0]["devices"][0], on=False)]}]}
         events, _ = api_v1.event_changes(seen, changed)
         self.assertEqual(events[0][0], "device")
         self.assertEqual(sorted(name for name, _ in events).count("removed"), 4)

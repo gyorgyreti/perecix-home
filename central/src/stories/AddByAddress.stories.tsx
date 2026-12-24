@@ -23,7 +23,7 @@ const api = {
 const meta: Meta<typeof AddByAddress> = {
   title: 'Devices/Add by address',
   component: AddByAddress,
-  args: { target: 'edge-otthon', drivers, api, onAdded: () => undefined },
+  args: { target: 'edge-home', drivers, api, onAdded: () => undefined },
   decorators: [Story => <Box sx={{ maxWidth: 560, p: 2 }}><Story /></Box>],
 };
 export default meta;

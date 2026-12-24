@@ -54,7 +54,7 @@ HUE = ("hue", "Philips Hue Bridge")
 GREE = ("gree", "Gree air conditioner")
 SWING = ("mamaroo", "4moms mamaRoo")
 BUTTONS = ("shelly", "Shelly Plus i4")
-BIG_HOME_ID = "edge-otthon-2"
+BIG_HOME_ID = "edge-home-2"
 
 
 # Raised when a starting device is added later: a controller that already started gets only the newer ones.
@@ -70,7 +70,7 @@ def seed_for(edge_id):
                                               "Bedroom lamp", "Bathroom lamp")] + \
                [spec(PLUG, name) for name in ("Garden lights", "Garage switch", "Fan")]
     devices = [spec(LAMP, "Lamp"), spec(PLUG, "Switch")]
-    if edge_id == "edge-otthon":
+    if edge_id == "edge-home":
         devices += [spec(TV, "Living room TV"), spec(WEATHER, "Weather station", since=2),
                     spec(SPEAKER, "Living room speaker", since=3), spec(HUE, "Hue Bridge", since=4),
                     spec(GREE, "Living room AC", since=5), spec(SWING, "Baby swing", since=6),

@@ -24,12 +24,15 @@ import json
 import os
 import shutil
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
 import time
 from datetime import datetime
 from pathlib import Path
+
+from tools import rename_controller
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config.json"
@@ -53,6 +56,15 @@ def ensure_credentials(config):
           % config["username"])
     if subprocess.run([sys.executable, "-m", "tools.setup_dev"], cwd=ROOT).returncode != 0:
         raise SystemExit("tools/setup_dev.py failed")
+
+
+def ensure_new_names():
+    """A config.json made before 2027 may name the simulated controllers in Hungarian: renamed with their data."""
+    try:
+        rename_controller.migrate_old_names(CONFIG)
+    except (OSError, sqlite3.Error, ValueError, RuntimeError, KeyError) as error:
+        raise SystemExit("The simulated controllers could not get their new names: %s" % error)
+    return json.loads(CONFIG.read_text(encoding="utf-8"))
 
 
 def ensure_build():
@@ -173,6 +185,7 @@ def main():
 
     config = ensure_config()
     ensure_credentials(config)
+    config = ensure_new_names()
     ensure_build()
     available = commands(config)
     unknown = set(args.names) - {name for name, _ in available}
