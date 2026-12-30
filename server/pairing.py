@@ -214,39 +214,60 @@ fi
 say "Installing the Perecix Home controller to: $DIR" "Perecix Home vezérlő telepítése ide: $DIR"
 mkdir -p "$DIR"
 cd "$DIR"
-if [ -f uninstall.sh ]; then sh ./uninstall.sh --keep-data >/dev/null 2>&1 || true; fi
-
 say "1/4 Downloading the package from the central…" "1/4 A csomag letöltése a központtól…"
-rm -rf download && mkdir download
-curl -fsSL "$BASE/install/bundle.tar.gz?platform=$PLATFORM" | tar -xzf - -C download
-VERSION="$(cat download/version)"
-rm -rf app venv wheels python "releases/$VERSION"   # an older layout, or this release again
-mkdir -p "releases/$VERSION" runtimes
-tar -xzf download/app.tar.gz -C "releases/$VERSION"
+stage="$(mktemp -d ./install.XXXXXXXX)"
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+invalid() { say "Invalid controller package." "Hibás vezérlőcsomag."; exit 1; }
+mkdir "$stage/download" "$stage/release"
+bundle="$stage/download"
+curl -fsSL "$BASE/install/bundle.tar.gz?platform=$PLATFORM" -o "$stage/bundle.tar.gz"
+tar -xzf "$stage/bundle.tar.gz" -C "$bundle"
+VERSION="$(cat "$bundle/version")"
+case "$VERSION" in *[!0-9.]*) invalid ;; esac
+printf '%s\n' "$VERSION" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+$' || invalid
+tar -xzf "$bundle/app.tar.gz" -C "$stage/release"
+app="$stage/release/app"
+[ -f "$app/edge.py" ] && [ -f "$app/controller/controller_pair.py" ] &&
+  [ -f "$app/requirements-controller.txt" ] && [ "$(tr -d '\r' < "$app/VERSION")" = "$VERSION" ] || invalid
+if [ -f "$bundle/runtime-id" ]; then
+  RUNTIME="$(cat "$bundle/runtime-id")"
+  case "$RUNTIME" in *[!0-9a-f]*) invalid ;; esac
+  [ "${#RUNTIME}" = 16 ] || invalid
+  mkdir "$stage/runtime"
+  tar -xzf "$bundle/runtime.tar.gz" -C "$stage/runtime"
+  tar -xzf "$stage/runtime/python.tar.gz" -C "$stage/runtime"
+  rm "$stage/runtime/python.tar.gz"
+  [ -x "$stage/runtime/python/bin/python3" ] && [ -d "$stage/runtime/wheels" ] &&
+    [ -f "$stage/runtime/requirements-controller.txt" ] || invalid
+else
+  [ ! -e "$bundle/runtime-id" ] && [ ! -e "$bundle/runtime.tar.gz" ] || invalid
+  RUNTIME="system"
+  PY="$(command -v python3 || true)"
+  if [ -z "$PY" ]; then say "The package has no Python for this machine, and the machine has no python3 either." "Nincs Python ehhez a géphez a csomagban, és a gépen sincs python3."; exit 1; fi
+fi
+
+if [ -f uninstall.sh ]; then sh ./uninstall.sh --keep-data >/dev/null 2>&1 || true; fi
+rm -rf app venv wheels python "releases/$VERSION"
+mkdir -p releases runtimes
+mv "$stage/release" "releases/$VERSION"
 echo "$PLATFORM" > platform
 
 say "2/4 Its own Python and packages (nothing system-wide)…" "2/4 Saját Python és a függőségek (rendszerszintű telepítés nélkül)…"
-if [ -f download/runtime-id ]; then
-  RUNTIME="$(cat download/runtime-id)"
+if [ "$RUNTIME" != system ]; then
   if [ ! -x "runtimes/$RUNTIME/venv/bin/python" ]; then
-    rm -rf "runtimes/$RUNTIME" && mkdir -p "runtimes/$RUNTIME"
-    tar -xzf download/runtime.tar.gz -C "runtimes/$RUNTIME"
-    (cd "runtimes/$RUNTIME" && tar -xzf python.tar.gz && rm -f python.tar.gz)
+    rm -rf "runtimes/$RUNTIME"
+    mv "$stage/runtime" "runtimes/$RUNTIME"
     "runtimes/$RUNTIME/python/bin/python3" -m venv "runtimes/$RUNTIME/venv"
     "runtimes/$RUNTIME/venv/bin/python" -m pip install --quiet --no-index --find-links "runtimes/$RUNTIME/wheels"       -r "runtimes/$RUNTIME/requirements-controller.txt"
     rm -rf "runtimes/$RUNTIME/wheels"
   fi
 else
-  # No Python for this machine in the package: the machine's own python3 (updates then need a reinstall).
-  RUNTIME="system"
-  PY="$(command -v python3 || true)"
-  if [ -z "$PY" ]; then say "The package has no Python for this machine, and the machine has no python3 either." "Nincs Python ehhez a géphez a csomagban, és a gépen sincs python3."; exit 1; fi
   rm -rf runtimes/system
   "$PY" -m venv runtimes/system/venv
   runtimes/system/venv/bin/python -m pip install --quiet -r "releases/$VERSION/app/requirements-controller.txt"
 fi
 echo "$RUNTIME" > "releases/$VERSION/runtime"
-rm -rf download
 echo "$VERSION" > current
 rm -f previous pending rolled_back
 cat > run.sh <<'RUNSH'
@@ -336,34 +357,56 @@ function Read-Text($Name) { (Get-Content -LiteralPath (Join-Path $Dir $Name) -Ra
 Write-Host "Installing the Perecix Home controller to / Perecix Home vezerlo telepitese ide: $Dir"
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 Set-Location -LiteralPath $Dir
-if (Test-Path -LiteralPath (Join-Path $Dir 'uninstall.ps1')) { & (Join-Path $Dir 'uninstall.ps1') -KeepData }
-
 Write-Host '1/4 Downloading the package from the central / A csomag letoltese a kozponttol...'
-Remove-Item -LiteralPath (Join-Path $Dir 'download') -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Path (Join-Path $Dir 'download') | Out-Null
-Invoke-WebRequest -UseBasicParsing -Uri "$Base/install/bundle.tar.gz?platform=$Platform" -OutFile (Join-Path $Dir 'download\bundle.tar.gz')
-tar.exe -xzf (Join-Path $Dir 'download\bundle.tar.gz') -C (Join-Path $Dir 'download')
-if ($LASTEXITCODE) { throw 'The package could not be unpacked.' }
-$Version = Read-Text 'download\version'
-Remove-Item -LiteralPath (Join-Path $Dir "releases\$Version") -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force -Path (Join-Path $Dir "releases\$Version"), (Join-Path $Dir 'runtimes') | Out-Null
-tar.exe -xzf (Join-Path $Dir 'download\app.tar.gz') -C (Join-Path $Dir "releases\$Version")
-if ($LASTEXITCODE) { throw 'The package could not be unpacked.' }
-Write-Text 'platform' $Platform
+$Stage = Join-Path $Dir ([IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory -Path $Stage | Out-Null
+try {
+  $Bundle = Join-Path $Stage 'download'
+  $App = Join-Path $Stage 'release'
+  $Python = Join-Path $Stage 'runtime'
+  New-Item -ItemType Directory -Path $Bundle, $App, $Python | Out-Null
+  $Invalid = 'Invalid controller package. / Hibas vezerlocsomag.'
+  function Expand-Package($Archive, $Destination) {
+    tar.exe -xzf $Archive -C $Destination
+    if ($LASTEXITCODE) { throw $Invalid }
+  }
+  $Archive = Join-Path $Stage 'bundle.tar.gz'
+  Invoke-WebRequest -UseBasicParsing -Uri "$Base/install/bundle.tar.gz?platform=$Platform" -OutFile $Archive
+  Expand-Package $Archive $Bundle
+  $Version = [IO.File]::ReadAllText((Join-Path $Bundle 'version'))
+  $Runtime = [IO.File]::ReadAllText((Join-Path $Bundle 'runtime-id'))
+  if ($Version -cnotmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -or $Runtime -cnotmatch '\A[0-9a-f]{16}\z') { throw $Invalid }
+  Expand-Package (Join-Path $Bundle 'app.tar.gz') $App
+  foreach ($File in 'app\edge.py', 'app\controller\controller_pair.py', 'app\requirements-controller.txt') {
+    if (-not (Test-Path -LiteralPath (Join-Path $App $File) -PathType Leaf)) { throw $Invalid }
+  }
+  if ([IO.File]::ReadAllText((Join-Path $App 'app\VERSION')).Trim() -ne $Version) { throw $Invalid }
+  Expand-Package (Join-Path $Bundle 'runtime.tar.gz') $Python
+  Expand-Package (Join-Path $Python 'python.tar.gz') $Python
+  Remove-Item -LiteralPath (Join-Path $Python 'python.tar.gz')
+  foreach ($File in 'python\python.exe', 'requirements-controller.txt') {
+    if (-not (Test-Path -LiteralPath (Join-Path $Python $File) -PathType Leaf)) { throw $Invalid }
+  }
+  if (-not (Test-Path -LiteralPath (Join-Path $Python 'wheels') -PathType Container)) { throw $Invalid }
+
+  if (Test-Path -LiteralPath (Join-Path $Dir 'uninstall.ps1')) { & (Join-Path $Dir 'uninstall.ps1') -KeepData }
+  $Release = Join-Path $Dir "releases\$Version"
+  New-Item -ItemType Directory -Force -Path (Join-Path $Dir 'releases'), (Join-Path $Dir 'runtimes') | Out-Null
+  if (Test-Path -LiteralPath $Release) { Remove-Item -LiteralPath $Release -Recurse -Force }
+  Move-Item -LiteralPath $App -Destination $Release
+  Write-Text 'platform' $Platform
+  $RuntimeDir = Join-Path $Dir "runtimes\$Runtime"
+  $Build = -not (Test-Path -LiteralPath (Join-Path $RuntimeDir 'venv\Scripts\python.exe'))
+  if ($Build) {
+    if (Test-Path -LiteralPath $RuntimeDir) { Remove-Item -LiteralPath $RuntimeDir -Recurse -Force }
+    Move-Item -LiteralPath $Python -Destination $RuntimeDir
+  }
+} finally {
+  Remove-Item -LiteralPath $Stage -Recurse -Force
+}
 
 Write-Host '2/4 Its own Python and packages (nothing system-wide) / Sajat Python es a fuggosegek...'
-if (-not (Test-Path -LiteralPath (Join-Path $Dir 'download\runtime-id'))) {
-  throw 'The central has no Python package for Windows yet (dist/windows-x64).'
-}
-$Runtime = Read-Text 'download\runtime-id'
-$RuntimeDir = Join-Path $Dir "runtimes\$Runtime"
-if (-not (Test-Path -LiteralPath (Join-Path $RuntimeDir 'venv\Scripts\python.exe'))) {
-  Remove-Item -LiteralPath $RuntimeDir -Recurse -Force -ErrorAction SilentlyContinue
-  New-Item -ItemType Directory -Path $RuntimeDir | Out-Null
-  tar.exe -xzf (Join-Path $Dir 'download\runtime.tar.gz') -C $RuntimeDir
-  tar.exe -xzf (Join-Path $RuntimeDir 'python.tar.gz') -C $RuntimeDir
-  if ($LASTEXITCODE) { throw 'The Python package could not be unpacked.' }
-  Remove-Item -LiteralPath (Join-Path $RuntimeDir 'python.tar.gz') -Force
+if ($Build) {
   & (Join-Path $RuntimeDir 'python\python.exe') -m venv (Join-Path $RuntimeDir 'venv')
   if ($LASTEXITCODE) { throw 'The Python environment could not be made.' }
   & (Join-Path $RuntimeDir 'venv\Scripts\python.exe') -m pip install --quiet --no-index --find-links (Join-Path $RuntimeDir 'wheels') -r (Join-Path $RuntimeDir 'requirements-controller.txt')
@@ -371,7 +414,6 @@ if (-not (Test-Path -LiteralPath (Join-Path $RuntimeDir 'venv\Scripts\python.exe
   Remove-Item -LiteralPath (Join-Path $RuntimeDir 'wheels') -Recurse -Force
 }
 Write-Text "releases\$Version\runtime" $Runtime
-Remove-Item -LiteralPath (Join-Path $Dir 'download') -Recurse -Force
 Write-Text 'current' $Version
 foreach ($Name in 'previous', 'pending', 'rolled_back') {
   Remove-Item -LiteralPath (Join-Path $Dir $Name) -Force -ErrorAction SilentlyContinue
