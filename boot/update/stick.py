@@ -49,6 +49,13 @@ def mounted(path):
             subprocess.run(["umount", folder], check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
 
 
+def import_controllers(folder, version):
+    """Import from an already mounted stick, before leaving mounted()."""
+    from boot.update import offline
+
+    offline.transfer(folder, version)
+
+
 def look(folder, out, keys, installed, python):
     """The newest update on one stick that this home may take, copied to `out`; gives its version. Refused with the most
     telling reason when there is none."""

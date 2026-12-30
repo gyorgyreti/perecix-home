@@ -3,6 +3,11 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.132.0
+
+- Stage signed controller packages from a read-only USB mount and hand them
+  to the central user for offline import.
+
 ## 0.131.0
 
 - Add an unprivileged import helper for signed offline controller packages

@@ -40,17 +40,28 @@ def _sync_directory(path):
         os.close(fd)
 
 
-def _copy(source, target, limit):
+def copy_checked(source, target, limit, *, pin=None):
     info = companion.plain(source)
     companion.require(0 < info.st_size <= limit)
+    if pin is not None:
+        companion.require(info.st_size == pin["size"])
+        digest = hashlib.sha256()
     snapshot = companion.identity(info)
-    with source.open("rb") as reader, target.open("xb") as writer:
+
+    def open_source(path, flags):
+        return os.open(path, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+
+    with open(source, "rb", opener=open_source) as reader, target.open("xb") as writer:
         companion.require(companion.identity(os.fstat(reader.fileno())) == snapshot)
         remaining = info.st_size
         while remaining:
             block = reader.read(min(remaining, companion.BLOCK))
             companion.require(block and writer.write(block) == len(block))
+            if pin is not None:
+                digest.update(block)
             remaining -= len(block)
+        if pin is not None:
+            companion.require(digest.hexdigest() == pin["sha256"])
         companion.require(not reader.read(1) and companion.identity(os.fstat(reader.fileno())) == snapshot)
         writer.flush()
         os.fsync(writer.fileno())
@@ -100,7 +111,7 @@ def lookup(data_dir, trusted_keys, version, *, serving=False):
 def import_offline(staging_dir, *, version, data_dir):
     """Import from stationary staging as the central user. Propagate all failures."""
     if hasattr(os, "geteuid") and os.geteuid() == 0:
-        raise PermissionError("Root import refused / Rootként nem importálható")
+        raise PermissionError("Root import refused / RootkĂ©nt nem importĂˇlhatĂł")
     companion.require_version(version)
     companion.require(version != "0.0.0")
     keys = sig.load_keys()
@@ -124,7 +135,7 @@ def admit(source, data_dir, trusted_keys, version):
     stage = Path(tempfile.mkdtemp(dir=root, prefix=".incoming-"))
     try:
         for name, limit in LIMITS.items():
-            _copy(source / name, stage / name, limit)
+            copy_checked(source / name, stage / name, limit)
         receipts = companion.verify(stage, trusted_keys, version)
         _sync_directory(stage)
         # Verification also restricts version to three numeric components.

@@ -513,7 +513,7 @@ class Artifacts(unittest.TestCase):
             for bad in (last[:-1], last + b"x", b"!" + last[1:], TimeoutError(), FileNotFoundError()):
                 with self.assertRaises((ValueError, OSError)):
                     fetch(**{names[-1]: bad})
-            with patch.object(store, "_copy", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            with patch.object(store, "copy_checked", side_effect=OSError("disk full")), self.assertRaises(OSError):
                 fetch()
             self.assertEqual(list(old.parent.iterdir()), [old])
             self.assertFalse(list(data.glob(".download-*")))
@@ -656,6 +656,137 @@ class Artifacts(unittest.TestCase):
             self.assertEqual(store.admit(source, data, self.keys, VERSION), target)
             self.assertEqual(target.stat().st_ino, original.st_ino)
             self.assertEqual(list(root.iterdir()), [target])
+
+    def test_confirmed_importer(self):
+        import stat
+        from types import SimpleNamespace
+
+        from boot.update import offline
+
+        release = offline.OPT / "releases/1.0.0"
+        python = release / "venv/bin/python"
+        app = release / "app"
+        info = SimpleNamespace(st_uid=0, st_mode=stat.S_IFREG | 0o755)
+        with patch.object(os, "readlink", return_value="releases/1.0.0") as link, \
+                patch.object(Path, "lstat", return_value=info), patch.object(os, "access", return_value=True), \
+                patch.object(Path, "resolve", return_value=python), \
+                patch.object(offline.companion, "plain", return_value=info) as plain:
+            self.assertEqual(offline.confirmed(), (app, python))
+            plain.assert_any_call(python, False)
+            plain.assert_any_call(app / "boot/update/offline.py", False)
+            plain.assert_any_call(app / "controller" / sig.KEYS_FILE, False)
+            link.return_value = "../other/1.0.0"
+            with self.assertRaises(ValueError):
+                offline.confirmed()
+            link.return_value = "releases/1.0.0"
+            for uid, mode in [(123, 0o755), (0, 0o775)]:
+                info.st_uid, info.st_mode = uid, mode
+                with self.assertRaises(ValueError):
+                    offline.confirmed()
+
+    def test_stick_transport(self):
+        from contextlib import ExitStack, nullcontext
+
+        from boot.update import offline, stick
+
+        with ExitStack() as stack:
+            base = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+            data = base / "data"
+            data.mkdir()
+            mount = base / "stick"
+            mount.mkdir()
+            source = mount / f"perecix-controller-{VERSION}"
+            source.mkdir()
+            self._companion(source)
+            app = base / "confirmed/app"
+            python = app.parent / "venv/bin/python"
+            temp = tempfile.TemporaryDirectory
+            stages = []
+
+            def private(**kwargs):
+                self.assertEqual(kwargs["dir"], "/tmp")
+                folder = temp(dir=base)
+                stages.append(Path(folder.name))
+                return folder
+
+            def child(args, **opts):
+                self.assertEqual(args, [str(python), "-I", "-B", "-c", offline.ENTRY, str(stages[-1]), VERSION])
+                self.assertEqual(opts, dict(cwd=app, env={}, user=123, group=456, extra_groups=(),
+                                            umask=0o077, stdin=subprocess.DEVNULL, check=True, timeout=600, shell=False))
+                self.assertEqual(set(stages[-1].iterdir()), {stages[-1] / source.name})
+                with patch.object(sys, "argv", ["-c", *args[-2:]]), patch.object(sys, "path", sys.path.copy()):
+                    with self.assertRaises(PermissionError):
+                        offline.receive(*args[-2:])
+                    with patch.object(os, "geteuid", return_value=123):
+                        exec(args[4], {})
+
+            enter = stack.enter_context
+            enter(patch.object(offline, "DATA", data))
+            enter(patch.object(offline, "account", return_value=(123, 456)))
+            enter(patch.object(offline, "confirmed", return_value=(app, python)))
+            enter(patch.object(tempfile, "TemporaryDirectory", side_effect=private))
+            enter(patch.object(os, "geteuid", return_value=0, create=True))
+            enter(patch.object(os, "getegid", return_value=456, create=True))
+            keys = enter(patch.object(sig, "load_keys", return_value=self.keys))
+            run = enter(patch.object(subprocess, "run", side_effect=child))
+            enter(patch.object(stick, "mounted", side_effect=lambda part: nullcontext(mount)))
+
+            def attempt(version=VERSION):
+                try:
+                    with stick.mounted("fake") as folder:
+                        stick.import_controllers(folder, version)
+                finally:
+                    self.assertFalse(any(path.exists() for path in stages))
+
+            def reject(version=VERSION):
+                with self.assertRaises((ValueError, OSError, sig.Refused)):
+                    attempt(version)
+                run.assert_not_called()
+                self.assertFalse(list(data.iterdir()))
+
+            reject("../1.2.3")
+            reject("1.2.4")
+            source.rename(mount / "perecix-controller-1.2.4")
+            reject("1.2.4")
+            (mount / "perecix-controller-1.2.4").rename(source)
+            extra = source / "extra"
+            extra.touch()
+            reject()
+            extra.unlink()
+            archive = source / "app.tar.gz"
+            original = archive.read_bytes()
+            archive.unlink()
+            reject()
+            archive.mkdir()
+            reject()
+            archive.rmdir()
+            archive.write_bytes(original[:-1])
+            reject()
+            archive.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+            reject()
+            archive.write_bytes(original)
+            import stat
+            from types import SimpleNamespace
+
+            lstat = Path.lstat
+            for unsafe, info in [(archive, SimpleNamespace(st_mode=stat.S_IFLNK)),
+                                 (source, SimpleNamespace(st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT))]:
+                with patch.object(Path, "lstat", lambda path, info=info, unsafe=unsafe: info if path == unsafe else lstat(path)):
+                    reject()
+            with patch.object(shutil, "disk_usage") as usage:
+                usage.return_value.free = 0
+                reject()
+            with patch.object(sig, "load_keys", return_value={}):
+                reject()
+            run.side_effect = subprocess.TimeoutExpired("python", 600)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                attempt()
+            self.assertFalse(list(data.iterdir()))
+            run.side_effect = child
+            keys.reset_mock()
+            attempt()
+            self.assertEqual([c.args for c in keys.call_args_list], [(app / "controller" / sig.KEYS_FILE,), ()])
+            self.assertEqual((data / "controller-packages" / VERSION / archive.name).read_bytes(), original)
 
     def test_offline_import(self):
         from server import controller_store as store
