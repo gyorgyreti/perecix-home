@@ -74,7 +74,7 @@ from server.device_directory import DeviceDirectory
 from server.home_update import HomeUpdate
 from server.labels import apply_labels
 from server.mailer import Mailer
-from server.pairing import Pairing, install_script, install_script_windows
+from server.pairing import PLATFORMS, Pairing, install_script, install_script_windows
 from server.two_factor import TwoFactor
 
 # This module itself: the web UI's routes (server/routes) reach the central's services and state through it.
@@ -297,6 +297,13 @@ def end_sessions(user_id, keep=None):
                    (user_id, token_hash(keep) if keep else ""))
 
 
+def initialize_pairing():
+    directory = data_paths["dir"] if central_edge_id else config_path.parent / config.get("data_dir", ".")
+    service = Pairing(db, lock, config_path.parent, directory, releases=controller_releases)
+    service.initialize()
+    return service
+
+
 def initialize_database():
     global db, accounts, mailer, automations, directory, pairing, api_tokens, screens, events, two_factor, camera_mirror, ai_policy, ai_guard, ai_oauth, ai_chat, plugins, voice, voice_sample, announce_wav, satellites
     data_paths["db"].parent.mkdir(parents=True, exist_ok=True)
@@ -487,8 +494,7 @@ def initialize_database():
     camera_mirror = CameraMirror(db, lock, directory, lambda: controllers_state()["edges"],
                                  log=lambda text: print(text, flush=True))
     camera_mirror.initialize()
-    pairing = Pairing(db, lock, config_path.parent, data_paths["dir"] if central_edge_id else config_path.parent / config.get("data_dir", "."))
-    pairing.initialize()
+    pairing = initialize_pairing()
 
 
 def device_keys():
@@ -1437,6 +1443,8 @@ def offer_update(edge_id, ws):
         return
     last = update_offers.get(edge_id)
     if not install:
+        if installed_home and not pairing.releases.available():
+            return
         # Run from the source: nothing to send; it reloads itself if its folder has this version.
         if not last or last[0] != version or time.time() - last[1] >= UPDATE_OFFER_SECONDS:
             update_offers[edge_id] = (version, time.time())
@@ -2825,6 +2833,11 @@ class CentralHandler(Handler):
                 return self.send(503, b"Perecix Home: the web UI is not built (cd central && npm run build).",
                                  "text/plain; charset=utf-8")
             return self.send(200, built_app.read_bytes(), "text/html; charset=utf-8")
+        if path in ("/install.sh", "/install.ps1") and not self.remote_address:
+            try:
+                pairing.require_available()
+            except ApiFailure as failure:
+                return self.send(failure.status, failure.body())
         if path == "/install.sh" and not self.remote_address:
             host = self.headers.get("Host", "")
             try:
@@ -2845,6 +2858,8 @@ class CentralHandler(Handler):
             try:
                 bundle = pairing.bundle(platform)
             except ValueError:
+                if installed_home and platform in PLATFORMS:
+                    return self.send(503, {"error": "Controller installer unavailable", "code": "installer_unavailable"})
                 return self.send(404, {"error": "This machine is not supported yet.", "code": "unsupported_platform"})
             if isinstance(bundle, bytes):
                 return self.send(200, bundle, "application/gzip")
@@ -2953,11 +2968,20 @@ def restore(path):
         meta["central"], time.strftime("%Y-%m-%d %H:%M", time.localtime(meta["created_at"] or 0)), central_edge_id))
 
 
-if __name__ == "__main__":
-    # The release this central runs is what it hands out (not files changed on the disk later).
+def capture_controllers():
     from server import updates
     from server.pairing import CONTROLLER_FILES
-    updates.capture(Path(__file__).resolve().parent, CONTROLLER_FILES)
+
+    project = Path(__file__).resolve().parent
+    if installed_home:
+        return updates.Releases.installed(project, config_path.parent, APP_VERSION)
+    updates.capture(project, CONTROLLER_FILES)
+    return None
+
+
+controller_releases = None
+if __name__ == "__main__":
+    controller_releases = capture_controllers()
     if args.restore:
         restore(args.restore)
     elif args.serve or node_config is None:

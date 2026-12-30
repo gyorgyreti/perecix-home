@@ -566,6 +566,8 @@ def create_controller(req, app):
     """A simulated controller, or a real machine to pair (with a pairing code)."""
     name = app.valid_name(req.data["name"])
     real = req.data.get("real") is True
+    if real:
+        app.pairing.require_available()
     controller_id = ("edge-" + uuid.uuid4().hex[:10]) if real else "sim-" + uuid.uuid4().hex
     token = secrets.token_urlsafe(32)
     with app.lock:

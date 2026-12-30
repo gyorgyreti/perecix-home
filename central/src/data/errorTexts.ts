@@ -5,6 +5,7 @@ import { uiLocale } from '@george-home/shared-ui';
 const HUNGARIAN: Readonly<Record<string, string>> = {
   'Adding the controller failed.': 'A vezérlő felvétele sikertelen.',
   'Analytics could not be loaded.': 'Az analitikát nem sikerült betölteni.',
+  'Controller installer unavailable': 'A vezérlő telepítője nem érhető el.',
   'Choose another controller.': 'Válassz egy másik vezérlőt.',
   'Delete failed.': 'A törlés sikertelen.',
   'Device settings failed.': 'Az eszköz beállítása sikertelen.',

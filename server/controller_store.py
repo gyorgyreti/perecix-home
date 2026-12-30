@@ -144,7 +144,7 @@ class Companion:
         self.invalid = False
 
     def check(self, version):
-        companion.require(not self.invalid and version != "0.0.0")
+        companion.require(bool(self.keys) and not self.invalid and version != "0.0.0")
         if self.folder is None:
             folder, verified = lookup(self.data, self.keys, version, serving=True)
             self.files, self.release, self.pins = verified

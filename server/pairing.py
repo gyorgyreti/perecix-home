@@ -24,6 +24,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
 from controller.updater import RUN_PS1, RUN_SH
+from server.errors import ApiFailure
 from server.updates import PLATFORMS, Releases
 
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -88,9 +89,9 @@ def make_certificate():
 
 
 class Pairing:
-    def __init__(self, db, lock, root, data_dir):
+    def __init__(self, db, lock, root, data_dir, *, releases=None):
         self.db, self.lock, self.root, self.data_dir = db, lock, Path(root), Path(data_dir)
-        self.releases = Releases(self.root, CONTROLLER_FILES)  # the installer and the automatic updates
+        self.releases = releases or Releases(self.root, CONTROLLER_FILES)  # the installer and the automatic updates
 
     def initialize(self):
         with self.lock, self.db:
@@ -129,7 +130,12 @@ class Pairing:
         context.load_cert_chain(path)
         return context
 
+    def require_available(self):
+        if not self.releases.available():
+            raise ApiFailure(503, "installer_unavailable", "Controller installer unavailable")
+
     def create_code(self, edge_id):
+        self.require_available()
         code = new_code()
         with self.lock, self.db:
             self.db.execute("DELETE FROM pairing_codes WHERE edge_id = ? OR expires_at < ?", (edge_id, time.time()))
@@ -138,6 +144,7 @@ class Pairing:
 
     def redeem(self, code):
         """The controller id of a valid code (used once), or None."""
+        self.require_available()
         if not isinstance(code, str) or len(code) > 20:
             return None
         with self.lock, self.db:

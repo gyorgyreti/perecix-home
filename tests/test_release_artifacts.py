@@ -201,6 +201,7 @@ class Artifacts(unittest.TestCase):
         return source, name, release, app, runtime
 
     def test_installer_http(self):
+        import sqlite3
         from contextlib import closing
         from http.client import HTTPConnection
         from http.server import HTTPServer
@@ -208,7 +209,7 @@ class Artifacts(unittest.TestCase):
         from unittest.mock import MagicMock
 
         from server import controller_store as store
-        from server.pairing import Pairing
+        from server.errors import ApiFailure
 
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)
@@ -222,10 +223,27 @@ class Artifacts(unittest.TestCase):
 
             platform = PLATFORMS[0]
             source, name, release, app, runtime = self._installer_source(data, platform)
-            pairing = Pairing(None, None, data, data)
-            pairing.releases = Releases(data, [], companion=store.Companion(data, self.keys))
+            (data / "VERSION").write_text("9.9.9")
+            with patch.object(central, "installed_home", False), patch("server.updates.capture") as capture:
+                self.assertIsNone(central.capture_controllers())
+                capture.assert_called_once()
+            db = sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            with patch.object(central, "config_path", config), patch.object(central, "db", db), \
+                    patch.object(central, "installed_home", True), patch.object(central, "APP_VERSION", VERSION), \
+                    patch.object(central, "__file__", str(self.root / "central.py")), \
+                    patch.object(Releases, "_build_app", side_effect=AssertionError):
+                releases = central.capture_controllers()
+                with patch.object(central, "controller_releases", releases):
+                    pairing = central.initialize_pairing()
+            self.assertTrue(pairing.certificate())
+            self.assertEqual(releases.version(), VERSION)
+            self.assertFalse(pairing.ready(platform))
+            with self.assertRaises(ApiFailure):
+                pairing.create_code("one")
             remote = dict(enabled=True, hostname="remote.example")
-            with patch.object(central, "pairing", pairing), patch.object(central, "remote_cache", remote), \
+            with patch.object(central, "installed_home", True), patch.object(central, "pairing", pairing), \
+                    patch.object(central, "remote_cache", remote), \
                     HTTPServer(("127.0.0.1", 0), central.CentralHandler) as http:
                 thread = Thread(target=http.serve_forever)
                 thread.start()
@@ -247,14 +265,35 @@ class Artifacts(unittest.TestCase):
                                         return {m.name: hashlib.file_digest(archive.extractfile(m), "sha256").digest()
                                                 for m in archive}
 
-                    fetch(platform, 404)
+                    fetch(platform, 503)
                     folder = store.admit(source, data, self.keys, VERSION)
                     fetch(platform, 404, {"Host": remote["hostname"], "X-George-Tunnel": central.tunnel_secret})
                     fetch("unknown", 404)
+                    with patch.object(central, "edge_systems", {"one": {"version": "0.1.0", "install": {"platform": platform}}}), \
+                            patch.object(central, "update_offers", {}):
+                        ws = MagicMock()
+                        central.offer_update("one", ws)
+                        self.assertEqual(json.loads(ws.send.call_args.args[0])["version"], VERSION)
+                    self.assertTrue(pairing.ready(platform))
+                    self.assertTrue(pairing.ready("linux-arm64"))
+                    self.assertIsNone(releases.offer("linux-arm64"))
+                    self.assertEqual(releases.offer(platform)["version"], VERSION)
+                    code, _ = pairing.create_code("one")
+                    self.assertEqual(pairing.redeem(code), "one")
+                    bad = data / "bad-app"
+                    (bad / "controller").mkdir(parents=True)
+                    for content in (None, "broken", '{"keys":[]}'):
+                        if content:
+                            (bad / FILES[1]).write_text(content)
+                        unavailable = Releases.installed(bad, data, VERSION)
+                        self.assertFalse(unavailable.ready(platform))
+                        self.assertIsNone(unavailable.offer(platform))
+                        with self.assertRaises(ValueError):
+                            unavailable.install_bundle(platform)
                     with patch.object(pairing.releases, "companion", store.Companion(data, {"other": bytes(32)})):
-                        fetch(platform, 404)
+                        fetch(platform, 503)
                     with patch("server.updates.tempfile.TemporaryFile", side_effect=OSError):
-                        fetch(platform, 404)
+                        fetch(platform, 503)
                     streams = []
 
                     def disconnect(stream, destination, length):
@@ -285,7 +324,7 @@ class Artifacts(unittest.TestCase):
                         output.seek(-1, 2)
                         output.write(b"X")
                     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
-                    fetch(platform, 404)
+                    fetch(platform, 503)
                 finally:
                     http.shutdown()
                     thread.join()

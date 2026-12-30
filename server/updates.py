@@ -20,6 +20,7 @@ import gzip
 import hashlib
 import io
 import json
+import logging
 import tarfile
 import tempfile
 import threading
@@ -76,8 +77,44 @@ def _member(archive, name, size, stream):
     archive.addfile(info, stream)
 
 
+SERVING_ERRORS = (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError, release_signature.Refused)
+
+
 class Releases:
-    def __init__(self, root, files, *, companion=None):
+    @classmethod
+    def installed(cls, project, data, version):
+        from server.controller_store import Companion
+
+        try:
+            keys = release_signature.load_keys(project / "controller" / release_signature.KEYS_FILE)
+        except RecursionError:
+            keys = None
+        return cls(project, (), companion=Companion(data, keys or {}), running_version=version)
+
+    def _check(self, version):
+        try:
+            self.companion.check(version)
+        except SERVING_ERRORS as error:
+            reason = "invalid release keys" if not self.companion.keys else type(error).__name__
+            if self.failure != reason:
+                logging.getLogger(__name__).warning("Controller packages unavailable for %s (%s)", version, reason)
+                self.failure = reason
+            raise
+        self.failure = None
+
+    def available(self):
+        if self.companion is None:
+            return True
+        with self.lock:
+            try:
+                self._check(self.version())
+                return True
+            except SERVING_ERRORS:
+                return False
+
+    def __init__(self, root, files, *, companion=None, running_version=None):
+        self.failure = None
+        self.running_version = running_version
         # Optional controller_store.Companion for updates and installation.
         self.companion = companion
         self.root, self.files = Path(root), files
@@ -89,6 +126,8 @@ class Releases:
 
     def version(self):
         """The version this central runs (what it offers); the file's when nothing was captured (tests)."""
+        if self.running_version is not None:
+            return self.running_version
         taken = self._captured()
         return taken["version"] if taken else read_version(self.root)
 
@@ -130,12 +169,15 @@ class Releases:
         return self._cached("app", [path for _, path in entries], lambda: _package(entries))
 
     def ready(self, platform):
+        """Installed homes can install on Linux without offering a bundled runtime."""
+        if self.companion is not None:
+            return platform in PLATFORMS and self.available()
         folder = self.root / "dist" / platform
         return platform in PLATFORMS and (folder / "python.tar.gz").is_file() and (folder / "wheels").is_dir()
 
     def runtime(self, platform):
         """Python and the dependencies of one machine type, or None if they are not built for it."""
-        if not self.ready(platform):
+        if self.companion is not None or not self.ready(platform):
             return None
         entries = self.runtime_entries(platform)
         part = self._cached("runtime-" + platform, [path for _, path in entries], lambda: _package(entries))
@@ -159,7 +201,7 @@ class Releases:
             try:
                 require(platform in RUNTIMES)
                 version = self.version()
-                source.check(version)
+                self._check(version)
                 runtime = RUNTIMES[platform]
                 if request is None:
                     meta = source.files[runtime]
@@ -168,9 +210,9 @@ class Releases:
                 require(request.get("version") == version)
                 name = {"app": APP, "runtime": runtime}[request.get("part")]
                 data = source.read(name, request.get("offset"))
-                source.check(version)
+                self._check(version)
                 return data
-            except (OSError, ValueError, TypeError, KeyError, release_signature.Refused):
+            except SERVING_ERRORS:
                 return None
 
     def chunk(self, platform, message):
@@ -199,7 +241,7 @@ class Releases:
         with self.lock:
             require(platform in RUNTIMES or platform in ("linux-arm64", "linux-x64"))
             version = self.version()
-            source.check(version)
+            self._check(version)
             parts = {APP: APP}
             metadata = {"version": version.encode("ascii"),
                         release_signature.STATEMENT_FILE: json.dumps(source.release).encode("utf-8")}
@@ -212,7 +254,7 @@ class Releases:
                     _member(archive, member, source.files[name]["size"], _VerifiedReader(source, name))
                 for member, data in metadata.items():
                     _member(archive, member, len(data), io.BytesIO(data))
-            source.check(version)
+            self._check(version)
 
     def install_bundle(self, platform):
         """Legacy bytes or a complete verified archive at EOF, owned by the caller."""
@@ -226,7 +268,7 @@ class Releases:
                 except BaseException:
                     output.close()
                     raise
-            except (OSError, ValueError, TypeError, KeyError, release_signature.Refused) as error:
+            except SERVING_ERRORS as error:
                 raise ValueError("Installer unavailable") from error
         runtime, app = self.runtime(platform), self.app()
         raw = io.BytesIO()
