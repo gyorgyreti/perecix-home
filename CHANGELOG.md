@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.122.2
+
+Isolate Dev Tool browser tests and scope synthetic update trials to a disposable guest.
+
 ## 0.122.1
 
 Avoid rebuilding an existing Pi payload when making an image. Export unsigned controller packages from the installer inputs.

@@ -5,7 +5,10 @@
 #   look FIRST LAST                 starts the home from each as the machine would. BROKEN is a release that cannot
 #                                   start: the machine is started again until the updater gives it up.
 set -eu
-name=perecix-update-trial
+. /src/boot/sample/update_scope.sh
+owned_loop "$name.img"
+owned_dm "$name"
+owned_dm "$name-disk"
 under=$(dmsetup info -c --noheadings --separator : -o major,minor $name-disk)
 size=$(dmsetup table $name | cut -d' ' -f2)
 recover() {
@@ -17,13 +20,18 @@ take)
   for i in $(seq 0 127); do [ -e "/dev/loop$i" ] || mknod "/dev/loop$i" b 7 "$i"; done
   mkdir -p cuts
   last=$(($# / 4 * 4 - 2)); eval "last=\${$last}"
-  for i in $(seq "$1" "$last"); do truncate -s 1500M "cuts/$i"; losetup -f --show "cuts/$i" > "/tmp/$i"; done
+  for i in $(seq "$1" "$last"); do truncate -s 1500M "cuts/$i"; losetup -f --show "cuts/$i" > "cuts/$i.loop"; owned_loop "cuts/$i"; done
   echo ready
   while [ $# -gt 0 ]; do
-    for _ in $(seq 6000); do grep -q "\"phase\": \"$4\"" /proc/1/root/var/lib/perecix-update/state.json 2>/dev/null && break; sleep 0.01; done
+    reached=no
+    for _ in $(seq 6000); do
+      if grep -q "\"phase\": \"$4\"" /proc/1/root/var/lib/perecix-update/state.json 2>/dev/null; then reached=yes; break; fi
+      sleep 0.01
+    done
+    [ "$reached" = yes ] || { echo "Missing phase $4"; exit 1; }
     for i in $(seq "$1" "$2"); do
       dmsetup suspend --nolockfs $name  # nothing is flushed first: a power cut does not wait either
-      echo "0 $size snapshot $under $(cat "/tmp/$i") N 8" | dmsetup create "$name-cut-$i" --noudevsync || { dmsetup resume $name; exit 1; }
+      echo "0 $size snapshot $under $(cat "cuts/$i.loop") N 8" | dmsetup create "$name-cut-$i" --uuid "$name-cut-$i" --noudevsync || { dmsetup resume $name; exit 1; }
       dmsetup resume $name
       sleep "$3"
     done
@@ -32,6 +40,8 @@ take)
 look)
   mkdir -p /m; bad=0
   for i in $(seq "$2" "$3"); do
+    owned_dm "$name-cut-$i"
+    owned_loop "cuts/$i"
     dmsetup mknodes "$name-cut-$i"
     mount "/dev/mapper/$name-cut-$i" /m
     mount -t proc proc /m/proc; mount --bind /dev /m/dev; mount -t tmpfs tmpfs /m/tmp
@@ -48,8 +58,9 @@ look)
     echo "cut $i: phase ${phase:-none}, $now, after $starts start(s) $then: $ok"
     chroot /m pkill -KILL -u perecix || true; wait || true
     for _ in $(seq 20); do umount -R /m 2>/dev/null && break; sleep 0.5; done
+    owned_dm "$name-cut-$i"
     dmsetup remove "$name-cut-$i"
-    losetup -a | grep "/cuts/$i)" | cut -d: -f1 | xargs -r losetup -d; rm "cuts/$i"  # they grow as the machine works on
+    detach "cuts/$i"  # they grow as the machine works on
   done
   exit $bad;;
 esac

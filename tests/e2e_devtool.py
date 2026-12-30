@@ -6,6 +6,7 @@ repository driver passing the check.
     python tests/e2e_devtool.py [--headless] [--slow 400] [--drivers tuya,triones,...] [--only live|editor]
 
 Starts the Dev Tool's dev server (npm run dev:devtool, port 5180) when it is not running, and stops it at the end.
+With --isolated it starts its own Vite child on a dynamic port and never probes 5180.
 A first try of the idea (CLAUDE.md: the full e2e covers the Dev Tool too, per model); one check per driver for now.
 """
 
@@ -58,6 +59,42 @@ def port_open(port):
     with socket.socket() as sock:
         sock.settimeout(0.5)
         return sock.connect_ex(("127.0.0.1", port)) == 0
+
+
+def isolated_server():
+    """Only our child may announce readiness. Never probe an existing listener."""
+    global URL
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    if port == 5180:
+        raise SystemExit("Reserved development port")
+    with tempfile.TemporaryDirectory() as tmp:
+        ready = Path(tmp) / "ready"
+        child = subprocess.Popen(["node", str(ROOT / "tests/devtool_server.mjs"), str(port), str(ready)],
+                                 cwd=ROOT / "devtool")
+        try:
+            for _ in range(600):
+                if child.poll() is not None:
+                    raise SystemExit("Isolated Vite exited")
+                if ready.exists():
+                    URL = f"http://127.0.0.1:{port}/"
+                    return child
+                time.sleep(0.1)
+            raise SystemExit("Isolated Vite timed out")
+        except BaseException:
+            stop_child(child)
+            raise
+
+
+def stop_child(child):
+    if child.poll() is None:
+        child.terminate()
+        try:
+            child.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
 
 
 def start_server():
@@ -606,11 +643,12 @@ def main():
     parser.add_argument("--slow", type=int, default=400, help="ms between steps (to watch it)")
     parser.add_argument("--drivers", default="", help="comma-separated driver ids (default: every driver of the repository)")
     parser.add_argument("--only", choices=("live", "editor"), help="only the live preview (#/local) or the editor (#/editor)")
+    parser.add_argument("--isolated", action="store_true", help="start a private loopback server")
     args = parser.parse_args()
     wanted = [item for item in args.drivers.split(",") if item]
     drivers = [driver_id for driver_id in repository_drivers() if not wanted or driver_id in wanted]
 
-    server = start_server()
+    server = isolated_server() if args.isolated else start_server()
     try:
         with sync_playwright() as playwright:
             browser = None
@@ -639,7 +677,10 @@ def main():
                 page.wait_for_timeout(2000)
             browser.close()
     finally:
-        stop_server(server)
+        if args.isolated:
+            stop_child(server)
+        else:
+            stop_server(server)
     failed = [text for ok, text in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} passed" + (": FAILED" if failed else ""), flush=True)
     sys.exit(1 if failed else 0)

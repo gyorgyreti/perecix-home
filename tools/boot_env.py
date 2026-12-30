@@ -2,7 +2,7 @@
 
     python -m tools.boot_env setup          the workshop container, the Raspberry Pi image and Home Assistant (downloads)
     python -m tools.boot_env payload        a release of a home: its program, its web pages and its Python packages
-    python -m tools.boot_env update         a home from the image updates itself, and goes back from a bad release
+    python -m tools.boot_env update --trial-id ID --manifest FILE   synthetic rollback in a disposable guest
     python -m tools.boot_env update-stick   the same from a USB stick without internet, in the emulator (half an hour)
     python -m tools.boot_env image          makes the Perecix Home image (perecix-home.img in the volume)
     python -m tools.boot_env offline        starts the home from its image without any network, first account included
@@ -182,7 +182,7 @@ def image(args=None):
         workshop(VERIFY_PAYLOAD, *options)
         base_image(reuse=False)
         workshop(VERIFY_PAYLOAD + script, *options, "--privileged")
-        workshop("test -s perecix-home.img && cp perecix-home.img /out/", "-v", "%s:/out" % STATE)
+        workshop("test -s perecix-home.img && test $(df -B1 --output=avail /out | tail -1) -gt $(stat -c %s perecix-home.img) && cp --sparse=always perecix-home.img /out/", "-v", "%s:/out" % STATE)
     else:
         payload()
         workshop(script, "--privileged")
@@ -215,37 +215,43 @@ def offline(_args=None):
 
 # --- the home updates itself ----------------------------------------------------------------------------------------
 
-UPDATE_TRIAL = "perecix-update-trial"
 UPDATE_ASK = """u=/var/lib/perecix-home/update; install -d -o perecix -g perecix $u
 install -o perecix -g perecix /root/updates/$NAME.update $u/download.update
 echo '{"op": "install_download"}' > $u/new; chown perecix $u/new; mv $u/new $u/request.json"""
 
 
-def update(_args=None):
+def update(args):
+    from tools.update_trial import Trial
+
+    trial = Trial(args.trial_id, args.manifest, ROOT)
+    return run_trial(trial)
+
+
+def run_trial(trial):
     """The image as a running machine with its real services: a good update stays; one that crashes and one that never
     answers go back, with the account kept; and the home starts from the disk of every power cut in between."""
-    inside = ("--privileged", "--network", "none", "-v", "%s:/src:ro" % ROOT)
-
     def machine(script, *options, quiet=True):
-        return docker("exec", "-w", "/", *options, UPDATE_TRIAL, "sh", "-c", script, check=False, quiet=quiet).stdout
+        return docker(*trial.docker[1:], "exec", "-w", "/", *options, trial.cid, "sh", "-c", script, check=False, quiet=quiet).stdout
 
     def cuts(what, *more_of_it, more=()):
-        return workshop_beside("sh /src/boot/sample/update_cuts.sh %s %s" % (what, " ".join(map(str, more_of_it))), *inside, *more)
+        return trial.cuts(what, *more_of_it, options=more)
 
     def ask(name, *moments):
         """Hands an update over as the home does, and cuts the power at these moments of it."""
-        taking = cuts("take", *moments, more=("--pid", "container:" + UPDATE_TRIAL)) if moments else None
+        taking = cuts("take", *moments, more=("--pid", "container:" + trial.cid)) if moments else None
         if taking and taking.stdout.readline().strip() != "ready":
             raise SystemExit("The power cuts could not be made: " + taking.stdout.read())
         machine(UPDATE_ASK, "-e", "NAME=" + name)
-        return taking and taking.wait()
+        if taking and taking.wait():
+            raise SystemExit("Power cut failed")
 
     def look(*groups):
         """Side by side, each in a container of its own; before the next update, so the kept disks do not fill Docker's."""
         looks = [cuts("look", first, last, more=("-e", "BROKEN=900.0.1")) for first, last in groups]
         for one in looks:
             print(one.communicate()[0], end="", flush=True)
-            good.append(one.returncode == 0)
+            if one.returncode:
+                raise SystemExit("Snapshot recovery failed")
 
     def wait_for(what, script, answer, seconds):
         until = time.monotonic() + seconds
@@ -263,15 +269,8 @@ def update(_args=None):
     def result(state, version):
         wait_for("The result", "cat /var/lib/perecix-update/state.json", '"result": {"state": "%s", "version": "%s"' % (state, version), 180)
 
-    def clean():
-        docker("rm", "-f", UPDATE_TRIAL, check=False, quiet=True)
-        workshop("sh /src/boot/sample/update_clean.sh", *inside, check=False, quiet=True)
-
-    clean()
-    good = []
     try:
-        docker("run", "-d", "--name", UPDATE_TRIAL, "--privileged", "--network", "none", "--cgroupns", "private", "-v", WORK + ":/work",
-               "-v", "%s:/src:ro" % ROOT, WORKSHOP, "sh", "/src/boot/sample/update.sh", quiet=True)
+        trial.start()
         wait_for("The home", "curl -s -m 3 http://127.0.0.1/api/alive", '"controller": true', 180)
         machine("""curl -s -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1' -d '{"email":"first@example.com",
             "password":"%s","language":"en","timezone":"Europe/Budapest"}' http://127.0.0.1/api/setup; sync""" % secrets.token_urlsafe(12))
@@ -289,9 +288,9 @@ def update(_args=None):
         result("went_back", "900.0.2")
         alive("900.0.0")
         print("One that never answers: back to the version before it.", flush=True)
-        return all(good)
+        return True
     finally:
-        clean()
+        trial.clean()
 
 
 UPDATE_STICK = r"""
@@ -732,6 +731,9 @@ def main():
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)
+        if name == "update":
+            command.add_argument("--trial-id", required=True)
+            command.add_argument("--manifest", type=Path, required=True)
         if name == "image":
             command.add_argument("--reuse-payload", action="store_true", help="verify the tagged volume against data/boot and export the image")
         if name in ("emulate", "check"):
