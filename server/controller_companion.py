@@ -135,10 +135,14 @@ def identity(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, changed, info.st_nlink
 
 
+def require_version(version):
+    require(isinstance(version, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version))
+
+
 def verify(folder, trusted_keys, version):
     """Return original byte receipts only after checking the whole signed set."""
     folder = Path(folder).absolute()
-    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version))
+    require_version(version)
     for parent in reversed(folder.parents):
         plain(parent, True)
     plain(folder, True)

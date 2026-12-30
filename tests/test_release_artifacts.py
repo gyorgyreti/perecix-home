@@ -177,6 +177,49 @@ class Artifacts(unittest.TestCase):
         for platform, name in contract.RUNTIMES.items():
             shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
 
+    def test_controller_store_lookup(self):
+        from server import controller_store as store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            old = store.admit(source, data, self.keys, VERSION)
+            original = store.companion.verify(old, self.keys, VERSION)
+            newer = "1.2.4"
+            with self.assertRaises(FileNotFoundError):
+                store.lookup(data, self.keys, newer)
+            with self.assertRaises(ValueError):
+                store.lookup(data, self.keys, "../" + VERSION)
+            with self.assertRaises(sig.Refused):
+                store.lookup(data, {"other": bytes(32)}, VERSION)
+
+            project = data / "project"
+            for name in FILES:
+                (project / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(self.root / name, project / name)
+            (project / "VERSION").write_text(newer)
+            releases = Releases(project, FILES)
+            statement = source / sig.STATEMENT_FILE
+            body = json.loads(json.loads(statement.read_bytes())["statement"])
+            body.update(version=newer, app=signer._contents(releases.app_entries()))
+            statement.write_text(json.dumps(signer.signature_of(json.dumps(body), [self.private])))
+            (source / store.companion.APP).write_bytes(releases.app()["data"])
+            current = store.admit(source, data, self.keys, newer)
+            with self.assertRaises(FileNotFoundError):
+                store.lookup(data, self.keys, "1.2.2")
+            self.assertEqual(store.lookup(data, self.keys, VERSION), old)
+            self.assertEqual(store.lookup(data, self.keys, releases.version()), current)
+            shutil.copyfile(old / sig.STATEMENT_FILE, current / sig.STATEMENT_FILE)
+            with self.assertRaises(sig.Refused):
+                store.lookup(data, self.keys, newer)
+            shutil.copyfile(statement, current / sig.STATEMENT_FILE)
+            (current / store.companion.APP).write_bytes(b"bad")
+            with self.assertRaises(sig.Refused):
+                store.lookup(data, self.keys, newer)
+            self.assertEqual(store.companion.verify(old, self.keys, VERSION), original)
+
     def test_controller_store(self):
         from server import controller_store as store
 

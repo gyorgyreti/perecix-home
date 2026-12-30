@@ -55,15 +55,30 @@ def _copy(source, target, limit):
     companion.require(companion.identity(companion.plain(source)) == snapshot)
 
 
+def _protected(path):
+    info = companion.plain(path, True)
+    if os.name == "posix":
+        companion.require(info.st_uid == os.geteuid() and not info.st_mode & 0o077)
+
+
+def lookup(data_dir, trusted_keys, version):
+    """Use the central's captured version and independent keys. Propagate any failure."""
+    companion.require_version(version)
+    root = _directory(data_dir) / "controller-packages"
+    _protected(root)
+    target = root / version
+    _protected(target)
+    companion.verify(target, trusted_keys, version)
+    return target
+
+
 def admit(source, data_dir, trusted_keys, version):
     """Publish once. The caller supplies stationary input and an independent keyring."""
     source = _directory(source)
     root = _directory(data_dir) / "controller-packages"
     companion.require({p.name for p in source.iterdir()} == LIMITS.keys())
     root.mkdir(mode=0o700, exist_ok=True)
-    info = companion.plain(root, True)
-    if os.name == "posix":
-        companion.require(info.st_uid == os.geteuid() and not info.st_mode & 0o077)
+    _protected(root)
     _sync_directory(root.parent)
     stage = Path(tempfile.mkdtemp(dir=root, prefix=".incoming-"))
     try:
