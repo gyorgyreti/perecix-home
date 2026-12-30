@@ -21,12 +21,13 @@ import hashlib
 import io
 import tarfile
 import threading
+from copy import deepcopy
 from pathlib import Path
 
 from controller import release_signature
 from controller.updater import read_version
+from server.controller_companion import APP, CHUNK_BYTES, RUNTIMES, require
 
-CHUNK_BYTES = 512 * 1024
 captured = {}  # project folder -> {"version", "app"}: what this process runs (see capture)
 PLATFORMS = ("macos-arm64", "macos-x64", "linux-arm64", "linux-x64", "windows-x64")
 
@@ -55,7 +56,9 @@ def capture(root, files):
 
 
 class Releases:
-    def __init__(self, root, files):
+    def __init__(self, root, files, *, companion=None):
+        # Optional controller_store.Companion, exclusively for offer/chunk serving.
+        self.companion = companion
         self.root, self.files = Path(root), files
         self.lock = threading.Lock()
         self.cache = {}
@@ -119,6 +122,8 @@ class Releases:
 
     def offer(self, platform):
         """The update offer for a controller of this machine type (None if it cannot be served)."""
+        if self.companion is not None:
+            return self._companion_update(platform)
         runtime = self.runtime(platform)
         if runtime is None:
             return None
@@ -127,13 +132,42 @@ class Releases:
                 "app": {"sha256": app["sha256"], "size": app["size"]},
                 "runtime": {"id": runtime["id"], "sha256": runtime["sha256"], "size": runtime["size"]}}
 
+    def _companion_update(self, platform, request=None):
+        source = self.companion
+        with self.lock:
+            try:
+                require(platform in RUNTIMES)
+                version = self.version()
+                source.check(version)
+                runtime = RUNTIMES[platform]
+                if request is None:
+                    meta = source.files[runtime]
+                    return dict(type="update_offer", version=version, release=deepcopy(source.release),
+                                app=source.files[APP].copy(), runtime=dict(meta, id=meta["sha256"][:16]))
+                require(request.get("version") == version)
+                name = {"app": APP, "runtime": runtime}[request.get("part")]
+                data = source.read(name, request.get("offset"))
+                source.check(version)
+                return data
+            except (OSError, ValueError, TypeError, KeyError, release_signature.Refused):
+                return None
+
     def chunk(self, platform, message):
         """The answer to an `update_chunk_request` ({"version", "part", "offset"})."""
         import base64
         part_name, offset = message.get("part"), message.get("offset")
         reply = {"type": "update_chunk", "part": part_name, "offset": offset}
-        if message.get("version") != self.version():
+        try:
+            version = self.version()
+        except ValueError:
             return dict(reply, error="version_changed")
+        if message.get("version") != version:
+            return dict(reply, error="version_changed")
+        if self.companion is not None:
+            data = self._companion_update(platform, message)
+            if data is None:
+                return dict(reply, error="invalid_request")
+            return dict(reply, data=base64.b64encode(data).decode("ascii"))
         part = self.app() if part_name == "app" else self.runtime(platform) if part_name == "runtime" else None
         if part is None or type(offset) is not int or not 0 <= offset < part["size"]:
             return dict(reply, error="invalid_request")
@@ -141,6 +175,8 @@ class Releases:
 
     def install_bundle(self, platform):
         """What the installer downloads: both packages and their ids (tar.gz)."""
+        if self.companion is not None:
+            raise NotImplementedError("Companion installer unavailable")
         runtime, app = self.runtime(platform), self.app()
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode="w") as archive:

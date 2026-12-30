@@ -43,6 +43,7 @@ def safe_names(files):
             require(not reserved)
 
 
+CHUNK_BYTES = 512 * 1024
 BLOCK = 65536
 MAX_MEMBERS = 16384
 MAX_KEYS = 65536
@@ -55,12 +56,21 @@ class ReceiptReader:
         self.stream = stream
         self.remaining = size
         self.digest = hashlib.sha256()
+        self.blocks = []
+        self.pending = bytearray()
 
     def read(self, count):
         data = self.stream.read(min(count, self.remaining + 1, BLOCK))
         self.remaining -= len(data)
         require(self.remaining >= 0)
         self.digest.update(data)
+        self.pending.extend(data)
+        if len(self.pending) >= CHUNK_BYTES:
+            self.blocks.append(hashlib.sha256(self.pending[:CHUNK_BYTES]).digest())
+            del self.pending[:CHUNK_BYTES]
+        if not self.remaining and self.pending:
+            self.blocks.append(hashlib.sha256(self.pending).digest())
+            self.pending.clear()
         return data
 
 
@@ -139,7 +149,7 @@ def require_version(version):
     require(isinstance(version, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version))
 
 
-def verify(folder, trusted_keys, version):
+def verify(folder, trusted_keys, version, *, serving=False):
     """Return original byte receipts only after checking the whole signed set."""
     folder = Path(folder).absolute()
     require_version(version)
@@ -150,6 +160,7 @@ def verify(folder, trusted_keys, version):
     files = {}
 
     snapshots = {}
+    pins = {}
 
     def read(name, limit, expected=None):
         path = folder / name
@@ -167,6 +178,8 @@ def verify(folder, trusted_keys, version):
             require(reader.remaining == 0 and not reader.read(1))
             require(identity(os.fstat(stream.fileno())) == snapshots[path])
         files[name] = dict(size=size, sha256=reader.digest.hexdigest())
+        if serving:
+            pins[name] = (snapshots[path], reader.blocks)
         return data
 
     release = json.loads(read(sig.STATEMENT_FILE, 262144).decode("utf-8"))
@@ -180,7 +193,7 @@ def verify(folder, trusted_keys, version):
         read(name, updater.MAX_RUNTIME_BYTES, statement["runtimes"][platform])
     for path, snapshot in snapshots.items():
         require(identity(plain(path)) == snapshot)
-    return files
+    return (files, release, pins) if serving else files
 
 
 def main():

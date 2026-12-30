@@ -1,6 +1,7 @@
 """Local admission under the central's persistent, trusted data directory."""
 
 import errno
+import hashlib
 import os
 import shutil
 import tempfile
@@ -80,15 +81,20 @@ def _publication_lock(root):
         os.close(fd)
 
 
-def lookup(data_dir, trusted_keys, version):
+def _target(data_dir, version):
     """Use the central's captured version and independent keys. Propagate any failure."""
     companion.require_version(version)
     root = _directory(data_dir) / "controller-packages"
     _protected(root)
     target = root / version
     _protected(target)
-    companion.verify(target, trusted_keys, version)
     return target
+
+
+def lookup(data_dir, trusted_keys, version, *, serving=False):
+    target = _target(data_dir, version)
+    files = companion.verify(target, trusted_keys, version, serving=serving)
+    return (target, files) if serving else target
 
 
 def admit(source, data_dir, trusted_keys, version):
@@ -126,3 +132,45 @@ def admit(source, data_dir, trusted_keys, version):
     finally:
         if stage is not None:
             shutil.rmtree(stage)
+
+
+class Companion:
+    """One verified, immutable version per source. Keys come from outside the store."""
+
+    def __init__(self, data_dir, trusted_keys):
+        self.data = Path(data_dir).absolute()
+        self.keys = dict(trusted_keys)
+        self.folder = None
+        self.invalid = False
+
+    def check(self, version):
+        companion.require(not self.invalid and version != "0.0.0")
+        if self.folder is None:
+            folder, verified = lookup(self.data, self.keys, version, serving=True)
+            self.files, self.release, self.pins = verified
+            self.folder = folder
+        companion.require(self.folder == _target(self.data, version))
+        for name, (snapshot, _) in self.pins.items():
+            companion.require(companion.identity(companion.plain(self.folder / name)) == snapshot)
+
+    def read(self, name, offset):
+        snapshot, blocks = self.pins[name]
+        size = self.files[name]["size"]
+        companion.require(type(offset) is int and 0 <= offset < size)
+        width = companion.CHUNK_BYTES
+        index, skip = divmod(offset, width)
+        with (self.folder / name).open("rb") as stream:
+            companion.require(companion.identity(os.fstat(stream.fileno())) == snapshot)
+            stream.seek(index * width)
+            result = bytearray()
+            while len(result) < width and index < len(blocks):
+                block = stream.read(width)
+                # Windows allows restoring mtime after an in-place write.
+                if hashlib.sha256(block).digest() != blocks[index]:
+                    self.invalid = True
+                    companion.require(False)
+                result.extend(block[skip:skip + width - len(result)])
+                skip = 0
+                index += 1
+            companion.require(companion.identity(os.fstat(stream.fileno())) == snapshot)
+        return result

@@ -1,5 +1,6 @@
 """Offline cross-check against the existing producers and installed verifiers."""
 
+import base64
 import gzip
 import hashlib
 import io
@@ -179,6 +180,69 @@ class Artifacts(unittest.TestCase):
         shutil.copyfile(self.cache / contract.APP, folder / companion.APP)
         for platform, name in contract.RUNTIMES.items():
             shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
+
+    def test_companion_updates(self):
+        from server import controller_store as store
+        from server import updates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            platform = PLATFORMS[0]
+            name = store.companion.RUNTIMES[platform]
+            payload = os.urandom(9 * 1024 * 1024)
+            (data / "python").write_bytes(payload)
+            runtime = _package([("python.tar.gz", data / "python")])
+            (source / name).write_bytes(runtime)
+            body = sig.statement_of(sig.read_statement(source))
+            body["runtimes"][platform] = sig.contents_hash([("python.tar.gz", payload)])
+            release = signer.signature_of(json.dumps(body), [self.private])
+            (source / sig.STATEMENT_FILE).write_text(json.dumps(release))
+            app = (source / store.companion.APP).read_bytes()
+            (data / "VERSION").write_text(VERSION)
+            with patch.dict(updates.captured):
+                updates.capture(data, [])
+                (data / "VERSION").write_text("1.2.4")
+                server = Releases(data, [], companion=store.Companion(data, self.keys))
+                request = dict(version=VERSION, part="runtime", offset=0)
+                self.assertIsNone(server.offer(platform))
+                self.assertIn("error", server.chunk(platform, request))
+                folder = store.admit(source, data, self.keys, VERSION)
+                wrong = Releases(data, [], companion=store.Companion(data, {"other": bytes(32)}))
+                self.assertIsNone(wrong.offer(platform))
+                self.assertIsNone(server.offer("linux-x64"))
+                digest = hashlib.sha256(runtime).hexdigest()
+                width = updates.CHUNK_BYTES
+                with patch.object(store.companion, "verify", wraps=store.companion.verify) as verify:
+                    tracemalloc.start()
+                    try:
+                        offer = server.offer(platform)
+                        self.assertEqual(offer, dict(type="update_offer", version=VERSION, release=release,
+                            app=dict(size=len(app), sha256=hashlib.sha256(app).hexdigest()),
+                            runtime=dict(size=len(runtime), sha256=digest, id=digest[:16])))
+                        for part, raw in (("app", app), ("runtime", runtime)):
+                            for offset in [1, *range(0, len(raw), width)]:
+                                reply = server.chunk(platform, dict(request, part=part, offset=offset))
+                                self.assertEqual(reply, dict(type="update_chunk", part=part, offset=offset,
+                                    data=base64.b64encode(raw[offset:offset + width]).decode("ascii")))
+                        self.assertLess(tracemalloc.get_traced_memory()[1], len(runtime) // 2)
+                    finally:
+                        tracemalloc.stop()
+                    verify.assert_called_once()
+                for change in (dict(version="1.2.4"), dict(offset=True), dict(offset=len(runtime)), dict(part="x")):
+                    self.assertIn("error", server.chunk(platform, dict(request, **change)))
+                path = folder / name
+                before = path.stat()
+                with path.open("r+b") as output:
+                    output.write(b"X")
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                self.assertIn("error", server.chunk(platform, request))
+                self.assertIsNone(server.offer(platform))
+                (folder / sig.STATEMENT_FILE).unlink()
+                self.assertIsNone(server.offer(platform))
+                self.assertIn("error", server.chunk(platform, dict(request, part="app")))
 
     def test_controller_store_lookup(self):
         from server import controller_store as store
