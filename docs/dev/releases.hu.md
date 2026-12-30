@@ -107,3 +107,13 @@ egy párosító kóddal.
 - **Maga a központ** és a forráskódból futó vezérlők: a mappájukban lévő fájlokat futtatják.
 - **Visszatartás.** A központ visszatarthat egy újabb kiadást a vezérlőktől, de régebbire nem viheti vissza őket.
 - **Amit a központ amúgy is megtehet:** vezérelheti a vezérlői eszközeit.
+
+## Vezérlőcsomagok hálózat nélkül
+
+USB-ről vagy jóváhagyott GitHub-kiadási fájlokból másold üres, saját mappába az eredeti `RELEASE.json`,
+`app.tar.gz` és a három eredeti `runtime.tar.gz` fájlt. Utóbbiak neve `macos-arm64-runtime.tar.gz`,
+`macos-x64-runtime.tar.gz`, `windows-x64-runtime.tar.gz`. Ellenőrzés közben ne változzon a mappa.
+Megbízható Home forrásból futtasd a `python -m server.controller_companion FOLDER VERSION TRUSTED_KEYS` parancsot.
+A várt verziót és a megbízható nyilvános kulcsfájlt az átadástól függetlenül add meg. Nincs hálózat vagy telepítés.
+Az aláírás a tartalmat igazolja. A bájtpontos egyezéshez vesd össze a kiírt méreteket és SHA-256 értékeket
+az eredeti építési és aláírási bizonylatokkal. Hiba vagy eltérés esetén állj meg.

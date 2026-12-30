@@ -169,9 +169,12 @@ def check_app(statement, data, limit):
             raise ValueError("an empty list")
     except (KeyError, ValueError):
         raise Refused("invalid_keys")
+    return files
 
 
 def check_runtime(statement, platform, data, limit):
     """The runtime package (Python and the dependencies) of this machine type is what was signed."""
-    if contents_hash(package_contents(data, limit).items()) != statement["runtimes"].get(platform):
+    files = package_contents(data, limit)
+    if contents_hash(files.items()) != statement["runtimes"].get(platform):
         raise Refused("not_as_signed")
+    return files

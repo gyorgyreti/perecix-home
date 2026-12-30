@@ -4,6 +4,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -162,3 +163,75 @@ class Artifacts(unittest.TestCase):
             self.assert_invalid_inventory()
         finally:
             extra.unlink()
+
+    def test_companion(self):
+        from server import controller_companion as companion
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            release = folder / sig.STATEMENT_FILE
+            shutil.copyfile(self.root / sig.STATEMENT_FILE, release)
+            shutil.copyfile(self.cache / contract.APP, folder / companion.APP)
+            for platform, name in contract.RUNTIMES.items():
+                shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
+
+            def check(keys=self.keys, version=VERSION):
+                return companion.verify(folder, keys, version)
+
+            self.assertEqual(len(check()), 5)
+            for keys, version in (({}, VERSION), ({"other": bytes(32)}, VERSION), (self.keys, "1.2.4")):
+                with self.assertRaises(sig.Refused):
+                    check(keys, version)
+            extra = folder / "extra"
+            extra.mkdir()
+            with self.assertRaises(ValueError):
+                check()
+            extra.rmdir()
+            for path in list(folder.iterdir()):
+                data = path.read_bytes()
+                path.unlink()
+                with self.assertRaises(ValueError):
+                    check()
+                path.write_bytes(data)
+                if path != release:
+                    path.write_bytes(b"bad")
+                    with self.assertRaises(sig.Refused):
+                        check()
+                    path.write_bytes(data)
+            signed = sig.read_statement(folder)
+            app = folder / companion.APP
+            original = app.read_bytes()
+            for name in ("app/../escape", "app/VERSION"):
+                entries = [("app/" + n, self.root / n) for n in FILES]
+                entries.append((name, self.root / "edge.py"))
+                app.write_bytes(_package(entries))
+                statement = sig.statement_of(signed)
+                statement["app"] = sig.contents_hash((n, p.read_bytes()) for n, p in entries)
+                release.write_text(json.dumps(signer.signature_of(json.dumps(statement), [self.private])))
+                with self.assertRaises(ValueError):
+                    check()
+            shutil.copyfile(self.root / sig.STATEMENT_FILE, release)
+            with tarfile.open(app, "w:gz") as archive:
+                link = tarfile.TarInfo("app/edge.py")
+                link.type, link.linkname = tarfile.SYMTYPE, "../outside"
+                archive.addfile(link)
+            with self.assertRaises(sig.Refused):
+                check()
+            app.write_bytes(original)
+            signed["signatures"][0]["signature"] = "AAAA"
+            release.write_text(json.dumps(signed))
+            with self.assertRaises(sig.Refused):
+                check()
+            for platform in (*PLATFORMS, "extra"):
+                statement = sig.statement_of(signed)
+                statement["runtimes"][platform] = "0"*64
+                release.write_text(json.dumps(signer.signature_of(json.dumps(statement), [self.private])))
+                with self.assertRaises((ValueError, sig.Refused)):
+                    check()
+            with release.open("wb") as stream:
+                stream.truncate(262145)
+            with self.assertRaises(ValueError):
+                check()
+            for name in ("../x", "/x", "C:/x", "app/../x", "app/CON", "app/a\\b"):
+                with self.assertRaises(ValueError):
+                    companion.safe_names({name: b""})

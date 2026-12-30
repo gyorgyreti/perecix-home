@@ -104,3 +104,13 @@ pairing code.
 - **The central itself**, and controllers run from the source: they run the files in their folder.
 - **Holding back.** A central can keep a newer release from its controllers; it cannot make them go back to an older one.
 - **What a central may do anyway:** command the devices of its controllers.
+
+## Offline controller packages
+
+Copy the original `RELEASE.json`, `app.tar.gz` and the three original `runtime.tar.gz` files
+(named `macos-arm64-runtime.tar.gz`, `macos-x64-runtime.tar.gz`, `windows-x64-runtime.tar.gz`)
+from USB or approved GitHub release assets into an empty private folder. Keep it unchanged during verification.
+From the trusted Home checkout run `python -m server.controller_companion FOLDER VERSION TRUSTED_KEYS`.
+Supply the expected version and trusted public key file independently of the transfer. No network or installation.
+The signature covers contents. Compare the printed sizes and SHA-256 hashes with the original build and signing
+receipts to confirm byte identity. Reject any error or mismatch.
