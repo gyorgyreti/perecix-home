@@ -395,6 +395,49 @@ class Artifacts(unittest.TestCase):
         (source / store.companion.APP).write_bytes(releases.app()["data"])
         return statement
 
+    def test_controller_download_startup(self):
+        import sys
+        from unittest.mock import MagicMock, call
+
+        from server import controller_download as download
+
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "config.json"
+            config.write_text(json.dumps(dict(edge_ids=["one"], secrets_file="tokens.json", database_file="test.db")))
+            config.with_name("tokens.json").write_text(json.dumps(dict(edge_tokens=dict(one="test"))))
+            with patch.dict(sys.modules, {"server.ha_rules": MagicMock()}), patch.object(
+                    sys, "argv", ["central", "--config", str(config)]):
+                import central
+
+            services = {name: MagicMock() for name in (
+                "socket", "threading", "initialize_database", "accounts", "mailer", "automations", "camera_mirror",
+                "serve_websocket", "pairing", "satellites", "load_remote", "HomeUpdate")}
+            started = []
+
+            def thread(**kwargs):
+                return MagicMock(start=lambda: started.append(kwargs))
+
+            services["threading"].Thread = thread
+            with patch.dict(vars(central), **services, config_path=config, APP_VERSION=VERSION, listen_addresses=[],
+                            config={"websocket_port": 9000}, node_config=None, remote_config=None), patch("builtins.print"):
+                for installed in (False, True):
+                    central.installed_home = installed
+                    started.clear()
+                    central.initialize_services()
+                    workers = [w for w in started if w["target"] is download.prepare]
+                    self.assertEqual(len(workers), int(installed))
+                self.assertIn(central.home_update.follow, [w["target"] for w in started])
+                worker = workers[0]
+                self.assertTrue(worker["daemon"])
+                central.APP_VERSION = "9.9.9"
+                failures = [OSError("https://example.invalid/secret") for _ in range(8)]
+                with patch.object(download, "ensure", side_effect=[*failures, Path(tmp)]) as ensure, patch.object(
+                        download.time, "sleep") as sleep, patch("builtins.print") as log:
+                    worker["target"](*worker["args"])
+                self.assertEqual(ensure.call_args_list, [call(config.parent, VERSION)] * 9)
+                self.assertEqual(sleep.call_args_list, [call(n) for n in (60, 120, 240, 480, 960, 1920, 3600, 3600)])
+                self.assertNotIn("secret", str(log.call_args_list))
+
     def test_controller_download(self):
         from server import controller_download as download
         from server import controller_store as store

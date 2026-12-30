@@ -3,6 +3,11 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.130.0
+
+- Installed homes now prepare the running version's controller package in the background
+  at startup and retry with increasing delays if it is unavailable.
+
 ## 0.129.0
 
 - Add an exact-version downloader for signed controller packages. It checks signed archive sizes

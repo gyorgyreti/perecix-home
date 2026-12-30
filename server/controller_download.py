@@ -3,6 +3,7 @@
 import hashlib
 import json
 import tempfile
+import time
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, build_opener
 
@@ -11,6 +12,20 @@ from server import controller_companion as companion
 from server import controller_store as store
 
 BASE = "https://github.com/gyorgyreti/perecix-home/releases/download/v"
+
+
+def prepare(data_dir, version):
+    """One startup worker retries only the release this process is running."""
+    delay = 60
+    while True:
+        try:
+            ensure(data_dir, version)
+            return
+        except Exception as error:
+            # HTTP errors can contain signed redirect URLs.
+            print(f"Controller package unavailable ({type(error).__name__}), retrying in {delay}s", flush=True)
+        time.sleep(delay)
+        delay = min(delay * 2, 3600)
 
 
 class _ReleaseRedirect(HTTPRedirectHandler):
