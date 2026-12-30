@@ -4,6 +4,7 @@ import errno
 import os
 import shutil
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from controller import release_signature as sig
@@ -59,6 +60,24 @@ def _protected(path):
     info = companion.plain(path, True)
     if os.name == "posix":
         companion.require(info.st_uid == os.geteuid() and not info.st_mode & 0o077)
+    return info
+
+
+@contextmanager
+def _publication_lock(root):
+    if os.name == "nt":
+        # Windows rename already refuses an existing destination.
+        yield
+        return
+    import fcntl
+
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        companion.require(os.path.samestat(os.fstat(fd), _protected(root)))
+        yield
+    finally:
+        os.close(fd)
 
 
 def lookup(data_dir, trusted_keys, version):
@@ -88,12 +107,19 @@ def admit(source, data_dir, trusted_keys, version):
         _sync_directory(stage)
         # Verification also restricts version to three numeric components.
         destination = root / version
-        try:
-            destination.lstat()
-        except FileNotFoundError:
-            stage.rename(destination)
-            stage = None
-        else:
+        with _publication_lock(root):
+            try:
+                destination.lstat()
+            except FileNotFoundError:
+                try:
+                    stage.rename(destination)
+                except FileExistsError:
+                    # A concurrent Windows writer won. Verify its package below.
+                    pass
+                else:
+                    stage = None
+        if stage is not None:
+            _protected(destination)
             companion.require(companion.verify(destination, trusted_keys, version) == receipts)
         _sync_directory(root)
         return destination

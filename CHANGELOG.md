@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.125.1
+
+- Serialize concurrent controller package publication on POSIX and verify the winning package on retry.
+
 ## 0.125.0
 
 - Verify and locate the exact central version in the controller package store without fallback.

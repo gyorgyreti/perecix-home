@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -11,7 +12,9 @@ import tarfile
 import tempfile
 import tracemalloc
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -219,6 +222,71 @@ class Artifacts(unittest.TestCase):
             with self.assertRaises(sig.Refused):
                 store.lookup(data, self.keys, newer)
             self.assertEqual(store.companion.verify(old, self.keys, VERSION), original)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX directory lock")
+    def test_controller_store_publication_lock(self):
+        import fcntl
+
+        from server import controller_store as store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            root = data / "controller-packages"
+            target = root / VERSION
+            rename = Path.rename
+            lstat = Path.lstat
+            checks = []
+
+            def probe():
+                fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    checks.append(True)
+                finally:
+                    os.close(fd)
+
+            def check(path):
+                if path == target:
+                    probe()
+                return lstat(path)
+
+            def publish(path, destination):
+                probe()
+                return rename(path, destination)
+
+            with patch.object(Path, "lstat", check), patch.object(Path, "rename", publish):
+                self.assertEqual(store.admit(source, data, self.keys, VERSION), target)
+            self.assertEqual(len(checks), 2)
+
+    def test_controller_store_concurrent(self):
+        from server import controller_store as store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            root = data / "controller-packages"
+            target = root / VERSION
+            ready = Barrier(2, timeout=5)
+            sync = store._sync_directory
+
+            def synchronize(path):
+                sync(path)
+                if path.name.startswith(".incoming-"):
+                    ready.wait()
+
+            with patch.object(store, "_sync_directory", synchronize), ThreadPoolExecutor(2) as pool:
+                writers = [pool.submit(store.admit, source, data, self.keys, VERSION) for _ in range(2)]
+                self.assertEqual([writer.result() for writer in writers], [target, target])
+            original = target.stat()
+            self.assertEqual(store.admit(source, data, self.keys, VERSION), target)
+            self.assertEqual(target.stat().st_ino, original.st_ino)
+            self.assertEqual(list(root.iterdir()), [target])
 
     def test_controller_store(self):
         from server import controller_store as store
