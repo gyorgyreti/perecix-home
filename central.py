@@ -14,6 +14,7 @@ import os
 import queue
 import re
 import secrets
+import shutil
 import socket
 import sqlite3
 import sys
@@ -2839,12 +2840,30 @@ class CentralHandler(Handler):
             except ValueError:
                 return self.send(400, {"error": "Invalid address or pairing code", "code": "invalid_request"})
             return self.send(200, script.encode("utf-8"), "text/plain; charset=utf-8")
-        if path == "/install/bundle.tar.gz" and not self.remote_address:
+        if path == "/install/bundle.tar.gz" and self.remote_address is None:
             platform = query.get("platform", [""])[0]
             try:
-                return self.send(200, pairing.bundle(platform), "application/gzip")
+                bundle = pairing.bundle(platform)
             except ValueError:
                 return self.send(404, {"error": "This machine is not supported yet.", "code": "unsupported_platform"})
+            if isinstance(bundle, bytes):
+                return self.send(200, bundle, "application/gzip")
+            with bundle:
+                try:
+                    length = bundle.tell()
+                    bundle.seek(0)
+                except OSError:
+                    return self.send(503, {"error": "Installer unavailable"})
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/gzip")
+                    self.send_header("Content-Length", str(length))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    shutil.copyfileobj(bundle, self.wfile, length=65536)
+                except OSError:
+                    self.close_connection = True
+            return
         if path.startswith("/.well-known/oauth-") or path == "/oauth/authorize":
             return self.oauth_get(path, query)
         if not path.startswith("/api/"):

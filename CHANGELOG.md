@@ -3,6 +3,11 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.127.0
+
+- Stream complete installer bundles from an explicitly supplied verified store, including the signed
+  statement and the original packages. Linux uses system Python and receives only the app and metadata.
+
 ## 0.126.0
 
 - Serve controller update offers and bounded chunks from an explicitly supplied, verified package store

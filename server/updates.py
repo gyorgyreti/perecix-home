@@ -19,7 +19,9 @@ about the release (controller/release_signature.py); a controller from before si
 import gzip
 import hashlib
 import io
+import json
 import tarfile
+import tempfile
 import threading
 from copy import deepcopy
 from pathlib import Path
@@ -55,9 +57,28 @@ def capture(root, files):
     return captured[root]
 
 
+class _VerifiedReader:
+    """TarFile copies in CHUNK_BYTES blocks with one shorter final read."""
+
+    def __init__(self, source, name):
+        self.source, self.name, self.offset = source, name, 0
+
+    def read(self, size):
+        block = self.source.read(self.name, self.offset)
+        require(len(block) == size)
+        self.offset += size
+        return block
+
+
+def _member(archive, name, size, stream):
+    info = tarfile.TarInfo(name)
+    info.size = size
+    archive.addfile(info, stream)
+
+
 class Releases:
     def __init__(self, root, files, *, companion=None):
-        # Optional controller_store.Companion, exclusively for offer/chunk serving.
+        # Optional controller_store.Companion for updates and installation.
         self.companion = companion
         self.root, self.files = Path(root), files
         self.lock = threading.Lock()
@@ -173,10 +194,40 @@ class Releases:
             return dict(reply, error="invalid_request")
         return dict(reply, data=base64.b64encode(part["data"][offset:offset + CHUNK_BYTES]).decode("ascii"))
 
+    def _write_bundle(self, output, platform):
+        source = self.companion
+        with self.lock:
+            require(platform in RUNTIMES or platform in ("linux-arm64", "linux-x64"))
+            version = self.version()
+            source.check(version)
+            parts = {APP: APP}
+            metadata = {"version": version.encode("ascii"),
+                        release_signature.STATEMENT_FILE: json.dumps(source.release).encode("utf-8")}
+            if platform in RUNTIMES:
+                runtime = RUNTIMES[platform]
+                parts["runtime.tar.gz"] = runtime
+                metadata["runtime-id"] = source.files[runtime]["sha256"][:16].encode("ascii")
+            with tarfile.open(fileobj=output, mode="w:gz", compresslevel=1, copybufsize=CHUNK_BYTES) as archive:
+                for member, name in parts.items():
+                    _member(archive, member, source.files[name]["size"], _VerifiedReader(source, name))
+                for member, data in metadata.items():
+                    _member(archive, member, len(data), io.BytesIO(data))
+            source.check(version)
+
     def install_bundle(self, platform):
-        """What the installer downloads: both packages and their ids (tar.gz)."""
+        """Legacy bytes or a complete verified archive at EOF, owned by the caller."""
         if self.companion is not None:
-            raise NotImplementedError("Companion installer unavailable")
+            try:
+                output = tempfile.TemporaryFile()
+                try:
+                    self._write_bundle(output, platform)
+                    output.flush()
+                    return output
+                except BaseException:
+                    output.close()
+                    raise
+            except (OSError, ValueError, TypeError, KeyError, release_signature.Refused) as error:
+                raise ValueError("Installer unavailable") from error
         runtime, app = self.runtime(platform), self.app()
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode="w") as archive:

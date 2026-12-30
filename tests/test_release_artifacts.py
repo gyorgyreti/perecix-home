@@ -181,27 +181,123 @@ class Artifacts(unittest.TestCase):
         for platform, name in contract.RUNTIMES.items():
             shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
 
+    def _installer_source(self, data, platform):
+        from server import controller_store as store
+
+        source = data / "source"
+        source.mkdir()
+        self._companion(source)
+        name = store.companion.RUNTIMES[platform]
+        payload = os.urandom(9 * 1024 * 1024)
+        (data / "python").write_bytes(payload)
+        runtime = _package([("python.tar.gz", data / "python")])
+        (source / name).write_bytes(runtime)
+        body = sig.statement_of(sig.read_statement(source))
+        body["runtimes"][platform] = sig.contents_hash([("python.tar.gz", payload)])
+        release = signer.signature_of(json.dumps(body), [self.private])
+        (source / sig.STATEMENT_FILE).write_text(json.dumps(release))
+        app = (source / store.companion.APP).read_bytes()
+        (data / "VERSION").write_text(VERSION)
+        return source, name, release, app, runtime
+
+    def test_installer_http(self):
+        from contextlib import closing
+        from http.client import HTTPConnection
+        from http.server import HTTPServer
+        from threading import Thread
+        from unittest.mock import MagicMock
+
+        from server import controller_store as store
+        from server.pairing import Pairing
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            config = data / "config.json"
+            config.write_text(json.dumps(dict(edge_ids=["one"], secrets_file="tokens.json", database_file="test.db")))
+            (data / "tokens.json").write_text(json.dumps(dict(edge_tokens=dict(one="test"))))
+            # Keep the optional YAML importer out of this isolated HTTP fixture.
+            with patch.dict(sys.modules, {"server.ha_rules": MagicMock()}), \
+                    patch.object(sys, "argv", ["central", "--config", str(config)]):
+                import central
+
+            platform = PLATFORMS[0]
+            source, name, release, app, runtime = self._installer_source(data, platform)
+            pairing = Pairing(None, None, data, data)
+            pairing.releases = Releases(data, [], companion=store.Companion(data, self.keys))
+            remote = dict(enabled=True, hostname="remote.example")
+            with patch.object(central, "pairing", pairing), patch.object(central, "remote_cache", remote), \
+                    HTTPServer(("127.0.0.1", 0), central.CentralHandler) as http:
+                thread = Thread(target=http.serve_forever)
+                thread.start()
+                try:
+                    def fetch(target, status, headers=None):
+                        with closing(HTTPConnection(*http.server_address, timeout=15)) as client:
+                            client.request("GET", "/install/bundle.tar.gz?platform=" + target, headers=headers or {})
+                            with client.getresponse() as response:
+                                self.assertEqual(response.status, status)
+                                if status != 200:
+                                    self.assertIn("application/json", response.getheader("Content-Type"))
+                                    return
+                                self.assertEqual(response.getheader("Content-Type"), "application/gzip")
+                                with tempfile.TemporaryFile() as output:
+                                    shutil.copyfileobj(response, output)
+                                    self.assertEqual(output.tell(), int(response.getheader("Content-Length")))
+                                    output.seek(0)
+                                    with tarfile.open(fileobj=output) as archive:
+                                        return {m.name: hashlib.file_digest(archive.extractfile(m), "sha256").digest()
+                                                for m in archive}
+
+                    fetch(platform, 404)
+                    folder = store.admit(source, data, self.keys, VERSION)
+                    fetch(platform, 404, {"Host": remote["hostname"], "X-George-Tunnel": central.tunnel_secret})
+                    fetch("unknown", 404)
+                    with patch.object(pairing.releases, "companion", store.Companion(data, {"other": bytes(32)})):
+                        fetch(platform, 404)
+                    with patch("server.updates.tempfile.TemporaryFile", side_effect=OSError):
+                        fetch(platform, 404)
+                    streams = []
+
+                    def disconnect(stream, destination, length):
+                        streams.append(stream)
+                        raise ConnectionResetError
+
+                    with patch.object(central.shutil, "copyfileobj", disconnect):
+                        with closing(HTTPConnection(*http.server_address, timeout=15)) as client:
+                            client.request("GET", "/install/bundle.tar.gz?platform=linux-arm64")
+                            with client.getresponse() as response:
+                                self.assertEqual(response.status, 200)
+                                self.assertEqual(response.read(1), b"")
+                    self.assertTrue(streams[0].closed)
+                    expected = {"version": VERSION.encode(), "app.tar.gz": app,
+                                sig.STATEMENT_FILE: json.dumps(release).encode()}
+                    self.assertEqual(fetch("linux-x64", 200), {k: hashlib.sha256(v).digest() for k, v in expected.items()})
+                    expected.update({"runtime.tar.gz": runtime, "runtime-id": hashlib.sha256(runtime).hexdigest()[:16].encode()})
+                    tracemalloc.start()
+                    try:
+                        actual = fetch(platform, 200)
+                        self.assertLess(tracemalloc.get_traced_memory()[1], len(runtime) // 2)
+                    finally:
+                        tracemalloc.stop()
+                    self.assertEqual(actual, {k: hashlib.sha256(v).digest() for k, v in expected.items()})
+                    path = folder / name
+                    before = path.stat()
+                    with path.open("r+b") as output:
+                        output.seek(-1, 2)
+                        output.write(b"X")
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                    fetch(platform, 404)
+                finally:
+                    http.shutdown()
+                    thread.join()
+
     def test_companion_updates(self):
         from server import controller_store as store
         from server import updates
 
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)
-            source = data / "source"
-            source.mkdir()
-            self._companion(source)
             platform = PLATFORMS[0]
-            name = store.companion.RUNTIMES[platform]
-            payload = os.urandom(9 * 1024 * 1024)
-            (data / "python").write_bytes(payload)
-            runtime = _package([("python.tar.gz", data / "python")])
-            (source / name).write_bytes(runtime)
-            body = sig.statement_of(sig.read_statement(source))
-            body["runtimes"][platform] = sig.contents_hash([("python.tar.gz", payload)])
-            release = signer.signature_of(json.dumps(body), [self.private])
-            (source / sig.STATEMENT_FILE).write_text(json.dumps(release))
-            app = (source / store.companion.APP).read_bytes()
-            (data / "VERSION").write_text(VERSION)
+            source, name, release, app, runtime = self._installer_source(data, platform)
             with patch.dict(updates.captured):
                 updates.capture(data, [])
                 (data / "VERSION").write_text("1.2.4")
