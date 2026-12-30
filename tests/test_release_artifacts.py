@@ -379,6 +379,97 @@ class Artifacts(unittest.TestCase):
                 self.assertIsNone(server.offer(platform))
                 self.assertIn("error", server.chunk(platform, dict(request, part="app")))
 
+    def _change_version(self, data, source, newer):
+        from server import controller_store as store
+
+        project = data / "project"
+        for name in FILES:
+            (project / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.root / name, project / name)
+        (project / "VERSION").write_text(newer)
+        releases = Releases(project, FILES)
+        statement = source / sig.STATEMENT_FILE
+        body = json.loads(json.loads(statement.read_bytes())["statement"])
+        body.update(version=newer, app=signer._contents(releases.app_entries()))
+        statement.write_text(json.dumps(signer.signature_of(json.dumps(body), [self.private])))
+        (source / store.companion.APP).write_bytes(releases.app()["data"])
+        return statement
+
+    def test_controller_download(self):
+        from server import controller_download as download
+        from server import controller_store as store
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sig, "load_keys", return_value=self.keys) as keys:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            old = store.admit(source, data, self.keys, VERSION)
+            original = store.lookup(data, self.keys, VERSION, serving=True)
+            version = "1.2.4"
+            self._change_version(data, source, version)
+            names = ["app.tar.gz", "macos-arm64-runtime.tar.gz", "macos-x64-runtime.tar.gz",
+                     "windows-x64-runtime.tar.gz"]
+            assets = {name: (source / name).read_bytes() for name in names}
+            pins = {name: dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest()) for name, raw in assets.items()}
+            body = sig.statement_of(sig.read_statement(source))
+
+            def signed(**changes):
+                return json.dumps(signer.signature_of(json.dumps(dict(body, **changes)), [self.private])).encode()
+
+            metadata = signed(downloads=pins)
+            base = "https://github.com/gyorgyreti/perecix-home/releases/download/v1.2.4/"
+            calls = []
+
+            def fetch(meta=metadata, **overrides):
+                calls.clear()
+                files = {"RELEASE.json": meta, **assets, **overrides}
+
+                def opener(url, *, timeout):
+                    self.assertTrue(0 < timeout <= 30)
+                    calls.append(url)
+                    raw = files[url.split("/")[-1]]
+                    if isinstance(raw, Exception):
+                        raise raw
+                    stream = io.BytesIO(raw)
+                    stream.status, stream.headers = 200, {}
+                    return stream
+
+                return download.ensure(data, version, opener=opener)
+
+            for bad in (b"{}", b"{", b"x" * 262145, signed(), signed(version=VERSION, downloads=pins),
+                        metadata.replace(b"1.2.4", b"1.2.5"), signed(downloads={**pins, names[-1]: {}}),
+                        signed(downloads={**pins, names[-1]: dict(size=True, sha256="0"*64)})):
+                with self.assertRaises((ValueError, sig.Refused)):
+                    fetch(bad)
+                self.assertEqual(calls, [base + "RELEASE.json"])
+            with self.assertRaises(ValueError):
+                download.ensure(data, "../latest", opener=self.fail)
+            with self.assertRaises(ValueError):
+                download._ReleaseRedirect().redirect_request(None, None, 302, "", {}, "https://example.org/")
+            # Correct transport hashes cannot override the signed package contents.
+            with self.assertRaises(sig.Refused):
+                fetch(signed(downloads=pins, app="0"*64))
+            last = assets[names[-1]]
+            for bad in (last[:-1], last + b"x", b"!" + last[1:], TimeoutError(), FileNotFoundError()):
+                with self.assertRaises((ValueError, OSError)):
+                    fetch(**{names[-1]: bad})
+            with patch.object(store, "_copy", side_effect=OSError("disk full")), self.assertRaises(OSError):
+                fetch()
+            self.assertEqual(list(old.parent.iterdir()), [old])
+            self.assertFalse(list(data.glob(".download-*")))
+            self.assertEqual(store.lookup(data, self.keys, VERSION, serving=True), original)
+            current = fetch()
+            self.assertEqual(calls, [base + name for name in ["RELEASE.json", *names]])
+            self.assertEqual(fetch(), current)
+            self.assertEqual(calls, [])
+            keys.assert_called_with()
+            keys.return_value = {"other": bytes(32)}
+            with self.assertRaises(sig.Refused):
+                fetch()
+            self.assertEqual(calls, [])
+
+
     def test_controller_store_lookup(self):
         from server import controller_store as store
 
@@ -397,22 +488,12 @@ class Artifacts(unittest.TestCase):
             with self.assertRaises(sig.Refused):
                 store.lookup(data, {"other": bytes(32)}, VERSION)
 
-            project = data / "project"
-            for name in FILES:
-                (project / name).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(self.root / name, project / name)
-            (project / "VERSION").write_text(newer)
-            releases = Releases(project, FILES)
-            statement = source / sig.STATEMENT_FILE
-            body = json.loads(json.loads(statement.read_bytes())["statement"])
-            body.update(version=newer, app=signer._contents(releases.app_entries()))
-            statement.write_text(json.dumps(signer.signature_of(json.dumps(body), [self.private])))
-            (source / store.companion.APP).write_bytes(releases.app()["data"])
+            statement = self._change_version(data, source, newer)
             current = store.admit(source, data, self.keys, newer)
             with self.assertRaises(FileNotFoundError):
                 store.lookup(data, self.keys, "1.2.2")
             self.assertEqual(store.lookup(data, self.keys, VERSION), old)
-            self.assertEqual(store.lookup(data, self.keys, releases.version()), current)
+            self.assertEqual(store.lookup(data, self.keys, newer), current)
             shutil.copyfile(old / sig.STATEMENT_FILE, current / sig.STATEMENT_FILE)
             with self.assertRaises(sig.Refused):
                 store.lookup(data, self.keys, newer)
