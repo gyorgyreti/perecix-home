@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.134.0
+
+- Online Home updates now require verified controller packages for both the running and proposed versions before requesting installation.
+
 ## 0.133.0
 
 - Import verified controller packages during USB search, either for the

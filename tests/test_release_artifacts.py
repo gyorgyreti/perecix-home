@@ -452,6 +452,74 @@ class Artifacts(unittest.TestCase):
                 self.assertEqual(sleep.call_args_list, [call(n) for n in (60, 120, 240, 480, 960, 1920, 3600, 3600)])
                 self.assertNotIn("secret", str(log.call_args_list))
 
+    def test_online_home_controller_packages(self):
+        from threading import enumerate as threads
+
+        from server import controller_download as download
+        from server import controller_store as store
+        from server import home_update
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sig, "load_keys", return_value=self.keys):
+            data = Path(tmp)
+            old = "1.2.2"
+            files = {home_update.NEWEST: self.sidecar.read_bytes(),
+                     home_update.FILE % (VERSION, package.file_name(VERSION)): self.update.read_bytes()}
+            source = data / "assets"
+            source.mkdir()
+            self._companion(source)
+            for version in (VERSION, old):
+                if version == old:
+                    self._change_version(data, source, old)
+                files.update({download.BASE + version + "/" + p.name: p.read_bytes() for p in source.iterdir()})
+
+            calls, announced = [], []
+
+            def opener(url, timeout):
+                calls.append(url)
+                raw = files[url]
+                if isinstance(raw, Exception):
+                    raise raw
+                stream = io.BytesIO(raw)
+                stream.status, stream.headers = 200, {}
+                return stream
+
+            home = home_update.HomeUpdate(data, old, "3.13", lambda: False, None, announced.append,
+                                          updater=data / "state", opener=opener, log=lambda _: None,
+                                          ensure_controller=lambda d, v: download.ensure(d, v, opener=opener))
+            self.assertEqual(home.look()["available"]["version"], VERSION)
+            home.inbox.mkdir()
+            ready = home.inbox / "download.update"
+
+            def install():
+                calls.clear()
+                home.install()
+                for thread in threads():
+                    if thread.name == "home-update":
+                        thread.join(10)
+                self.assertIsNone(home.view()["download"])
+
+            rollback = download.BASE + old + "/" + sig.STATEMENT_FILE
+            candidate = download.BASE + VERSION + "/app.tar.gz"
+            for url, problem in ((rollback, FileNotFoundError()), (candidate, TimeoutError()), (candidate, b"bad")):
+                ready.write_bytes(b"stale")
+                with patch.dict(files, {url: problem}):
+                    install()
+                self.assertEqual(calls.count(url), 1)
+                self.assertEqual(home.view()["failure"], "controller_download")
+                self.assertEqual(home.view()["version"], old)
+                self.assertFalse(announced or home.waiting() or ready.exists() or (home.inbox / "download.part").exists())
+                if url == candidate:
+                    store.lookup(data, self.keys, old)
+
+            install()
+            self.assertNotIn(rollback, calls)
+            self.assertIsNone(home.view()["failure"])
+            self.assertEqual(announced, [VERSION])
+            self.assertEqual(json.loads((home.inbox / "request.json").read_bytes()), {"op": "install_download"})
+            self.assertEqual(ready.read_bytes(), self.update.read_bytes())
+            for version in (old, VERSION):
+                store.lookup(data, self.keys, version)
+
     def test_controller_download(self):
         from server import controller_download as download
         from server import controller_store as store
@@ -808,7 +876,8 @@ class Artifacts(unittest.TestCase):
 
             def search(installed):
                 machine.linked = lambda name: installed
-                home = HomeUpdate(data, installed, "3.13", lambda: False, None, keys=self.keys, updater=machine.own)
+                home = HomeUpdate(data, installed, "3.13", lambda: False, None, keys=self.keys, updater=machine.own,
+                                  ensure_controller=lambda *_: self.fail("unexpected online download"))
                 out.write_bytes(b"stale")
                 home.look_on_stick()
                 request = home.inbox / "request.json"

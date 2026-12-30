@@ -1675,7 +1675,7 @@ def initialize_services():
             from server import controller_download
 
             home_update = HomeUpdate(config_path.parent, APP_VERSION, "%d.%d" % sys.version_info[:2], daily_look, set_daily_look,
-                                     announce_home_update, log=lambda text: print(text, flush=True))
+                                     announce_home_update, ensure_controller=controller_download.ensure, log=lambda text: print(text, flush=True))
             threading.Thread(target=home_update.follow, daemon=True, name="home-update").start()
             threading.Thread(target=controller_download.prepare, args=(config_path.parent, APP_VERSION),
                              daemon=True, name="controller-download").start()

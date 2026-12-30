@@ -36,11 +36,12 @@ def write_whole(path, text):
 
 class HomeUpdate:
     def __init__(self, folder, version, python, load, save, announce=lambda version: None, keys=None, updater=UPDATER,
-                 opener=urllib.request.urlopen, log=print):
+                 opener=urllib.request.urlopen, log=print, *, ensure_controller):
         """`load()`/`save(bool)`: whether it looks by itself every day; `announce(version)`: everybody's page shows that
         an update runs (None: it does not any more)."""
         self.inbox, self.version, self.python = Path(folder) / "update", version, python
         self.load, self.save, self.announce, self.updater, self.opener, self.log = load, save, announce, Path(updater), opener, log
+        self.ensure_controller = ensure_controller
         self.keys = release_signature.load_keys() if keys is None else keys
         self.lock = threading.Lock()
         self.available = None    # (the signed statement's contents) of a newer version
@@ -108,8 +109,10 @@ class HomeUpdate:
 
     def _fetch(self, found):
         part = self.inbox / "download.part"
+        ready = self.inbox / "download.update"
         try:
             self.inbox.mkdir(exist_ok=True)
+            ready.unlink(missing_ok=True)
             address = FILE % (found["version"], package.file_name(found["version"]))
             limit, done = found["size"] + package.MAX_HEAD + 64, 0
             with self.opener(address, timeout=60) as answer, open(part, "wb") as out:
@@ -120,13 +123,26 @@ class HomeUpdate:
                     out.write(piece)
                     with self.lock:
                         self.download = {"version": found["version"], "progress": min(99, done * 100 // found["size"])}
-            os.replace(part, self.inbox / "download.update")
+            # Keep the download private until rollback and candidate are both usable.
+            for version in (self.version, found["version"]):
+                try:
+                    self.ensure_controller(self.inbox.parent, version)
+                except Exception as error:
+                    # Redirect errors may contain temporary credentials.
+                    if getattr(error, "errno", None) == 28:
+                        raise Refused("no_room") from None
+                    raise Refused("controller_download") from None
+            os.replace(part, ready)
             self._ask("install_download", found["version"])
         except (Refused, OSError, ValueError) as error:
             self.log("the update to %s was not downloaded: %s" % (found["version"], error))
-            part.unlink(missing_ok=True)
             with self.lock:
                 self.failure = str(error) if isinstance(error, Refused) else "no_room" if getattr(error, "errno", None) == 28 else "no_internet"
+            for path in (part, ready):
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    self.log("could not remove " + path.name)
         finally:
             with self.lock:
                 self.download = None

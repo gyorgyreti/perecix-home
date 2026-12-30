@@ -485,7 +485,8 @@ class HomeSideTest(HomeUpdateCase):
                 raise OSError("no internet")
             return io.BytesIO(self.files[address])
         return home_update.HomeUpdate(self.found.data, OLD, "3.13", lambda: self.daily[0], lambda on: self.daily.__setitem__(0, on),
-                                      self.announced.append, trusted(self.first) if keys is None else keys, self.found.own, opener, log=lambda text: None)
+                                      self.announced.append, trusted(self.first) if keys is None else keys, self.found.own, opener,
+                                      log=lambda text: None, ensure_controller=lambda data, version: None)
 
     def publish(self, path):
         with open(path, "rb") as file:
