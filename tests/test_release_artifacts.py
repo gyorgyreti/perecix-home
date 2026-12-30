@@ -68,12 +68,16 @@ class Artifacts(unittest.TestCase):
         size = package.pack(payload, [("app/" + n, root / n) for n in HOME] + [("wheels/test.whl", dist / "wheels/test.whl")])
         (boot / "payload.json").write_bytes(package.statement(VERSION, "3.13", payload, size).encode())
         signer.sign([private], root, FILES, say=lambda *_: None)
+        cls.legacy = sig.read_statement(root)
         cls.update, cls.sidecar = signer.sign_home([private], payload, root, root, HOME)
         shutil.rmtree(root / "dist")
         cls.pins = dict(sha=sha, version=VERSION, run_id="a"*32, producer_id="b"*32,
                         root=root, app_files=FILES, home_files=HOME)
         cls.manifest = cls.seal()
         cls.pins["manifest_sha256"] = cls.manifest["manifest_sha256"]
+
+        text, _ = contract.statements(cache, cls.manifest, **cls.pins)
+        (root / sig.STATEMENT_FILE).write_text(json.dumps(signer.signature_of(text, [private])))
 
     @classmethod
     def seal(cls):
@@ -89,6 +93,8 @@ class Artifacts(unittest.TestCase):
     def test_exact(self):
         self.verify()
         statement = sig.verify(sig.read_statement(self.root), self.keys, VERSION)
+        legacy = sig.verify(self.legacy, self.keys, VERSION)
+        self.assertEqual(legacy, {k: v for k, v in statement.items() if k != "downloads"})
         sig.check_app(statement, (self.cache / contract.APP).read_bytes(), 10000)
         for platform in PLATFORMS:
             sig.check_runtime(statement, platform, (self.cache / contract.RUNTIMES[platform]).read_bytes(), 10000)
@@ -180,8 +186,6 @@ class Artifacts(unittest.TestCase):
         shutil.copyfile(self.cache / contract.APP, folder / companion.APP)
         for platform, name in contract.RUNTIMES.items():
             shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
-
-        self._sign_companion(folder, sig.statement_of(sig.read_statement(folder)))
 
     def _sign_companion(self, folder, body):
         body["downloads"] = {

@@ -13,6 +13,7 @@ from boot.update import package
 from controller import release_signature as sig
 from controller import updater
 from devtool.python.build_runtime import TARGETS
+from server import controller_companion as companion
 from server.updates import Releases
 from tools import release_signing
 
@@ -96,7 +97,10 @@ def controller_text(cache, files, root, version, app_files):
         require(all(wheel(w) and parts[w] for w in wheels))
         runtimes[platform] = sig.contents_hash(parts.items())
         del parts
-    return json.dumps(dict(product=sig.PRODUCT, version=version, app=sig.contents_hash(app.items()),
+    downloads = {companion.APP: files[APP]}
+    downloads.update({companion.RUNTIMES[p]: files[name] for p, name in RUNTIMES.items()})
+    companion.download_pins({"downloads": downloads})
+    return json.dumps(dict(downloads=downloads, product=sig.PRODUCT, version=version, app=sig.contents_hash(app.items()),
                            runtimes=runtimes), sort_keys=True)
 
 
