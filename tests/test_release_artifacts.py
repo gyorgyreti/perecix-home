@@ -1,13 +1,18 @@
 """Offline cross-check against the existing producers and installed verifiers."""
 
+import gzip
 import hashlib
+import io
 import json
 import shutil
 import subprocess
+import sys
 import tarfile
+import tracemalloc
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -178,7 +183,27 @@ class Artifacts(unittest.TestCase):
             def check(keys=self.keys, version=VERSION):
                 return companion.verify(folder, keys, version)
 
-            self.assertEqual(len(check()), 5)
+            receipts = check()
+            self.assertEqual(len(receipts), 5)
+            output = subprocess.check_output([sys.executable, "-m", "server.controller_companion",
+                                              folder, VERSION, self.root / FILES[1]])
+            self.assertEqual(json.loads(output), receipts)
+            runtime = folder / companion.RUNTIMES[PLATFORMS[0]]
+            data = runtime.read_bytes()
+            self.assertEqual(receipts[runtime.name], dict(size=len(data), sha256=hashlib.sha256(data).hexdigest()))
+            with patch.object(companion.updater, "MAX_RUNTIME_BYTES", len(data) - 1):
+                with self.assertRaises(ValueError):
+                    check()
+            for broken in (data[:-1], data[:len(data)//2], data[:-8] + bytes(8)):
+                runtime.write_bytes(broken)
+                with self.assertRaises(sig.Refused):
+                    check()
+            runtime.write_bytes(data)
+            changed = bytearray(data)
+            changed[4] ^= 1
+            runtime.write_bytes(changed)
+            self.assertEqual(check()[runtime.name]["sha256"], hashlib.sha256(changed).hexdigest())
+            runtime.write_bytes(data)
             for keys, version in (({}, VERSION), ({"other": bytes(32)}, VERSION), (self.keys, "1.2.4")):
                 with self.assertRaises(sig.Refused):
                     check(keys, version)
@@ -211,12 +236,13 @@ class Artifacts(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check()
             shutil.copyfile(self.root / sig.STATEMENT_FILE, release)
-            with tarfile.open(app, "w:gz") as archive:
-                link = tarfile.TarInfo("app/edge.py")
-                link.type, link.linkname = tarfile.SYMTYPE, "../outside"
-                archive.addfile(link)
-            with self.assertRaises(sig.Refused):
-                check()
+            for kind in (tarfile.SYMTYPE, tarfile.LNKTYPE):
+                with tarfile.open(app, "w:gz") as archive:
+                    link = tarfile.TarInfo("app/edge.py")
+                    link.type, link.linkname = kind, "../outside"
+                    archive.addfile(link)
+                with self.assertRaises(sig.Refused):
+                    check()
             app.write_bytes(original)
             signed["signatures"][0]["signature"] = "AAAA"
             release.write_text(json.dumps(signed))
@@ -235,3 +261,40 @@ class Artifacts(unittest.TestCase):
             for name in ("../x", "/x", "C:/x", "app/../x", "app/CON", "app/a\\b"):
                 with self.assertRaises(ValueError):
                     companion.safe_names({name: b""})
+
+    def test_streaming(self):
+        from server import controller_companion as companion
+
+        payload = b"x" * (8 * 1024 * 1024)
+        entries = [("z", payload), ("a" * 140, b"wheel")]
+        expected = sig.contents_hash(entries)
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w") as archive:
+            for name, data in entries:
+                member = tarfile.TarInfo(name)
+                member.size = len(data)
+                archive.addfile(member, io.BytesIO(data))
+        raw = buffer.getvalue()
+        compressed = gzip.compress(raw)
+
+        def verify(data=compressed):
+            return companion.package(companion.ReceiptReader(io.BytesIO(data), len(data)), expected, False)
+
+        tracemalloc.start()
+        try:
+            with patch.object(Path, "read_bytes", side_effect=AssertionError):
+                self.assertEqual(verify(), {})
+            self.assertLess(tracemalloc.get_traced_memory()[1], len(payload) // 2)
+        finally:
+            tracemalloc.stop()
+        with patch.object(companion, "MAX_MEMBERS", 1), self.assertRaises(ValueError):
+            verify()
+        with patch.object(companion.updater, "MAX_UNPACKED_BYTES", len(payload)), self.assertRaises(ValueError):
+            verify()
+        with self.assertRaises(sig.Refused):
+            verify(gzip.compress(raw[:1024]))
+        with self.assertRaises(sig.Refused):
+            verify(gzip.compress(raw[:512] + b"Y" + raw[513:]))
+        for names in (["x", "X"], ["x", "x"], ["a?"], ["x."], ["aux.txt"]):
+            with self.assertRaises(ValueError):
+                companion.safe_names(names)

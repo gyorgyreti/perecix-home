@@ -3,6 +3,13 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.123.1
+
+### 2026-12-30 – 07c2a
+
+- Stream offline controller package verification and reject incomplete archives.
+- A vezérlőcsomagok helyi ellenőrzése darabonként olvas, és elutasítja a hiányos archívumokat.
+
 ## 0.123.0
 
 Add offline verification of signed controller packages for all three desktop targets.
