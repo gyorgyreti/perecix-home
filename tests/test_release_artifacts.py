@@ -843,6 +843,83 @@ class Artifacts(unittest.TestCase):
             snapshot.assert_called_once()
             switch.assert_called_once_with("current", VERSION)
 
+    def test_controller_store_recovery(self):
+        from unittest.mock import Mock
+
+        from boot.update import machine
+        from server import controller_store as store
+        from tests.test_home_update import PowerCut
+
+        old = "1.2.2"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(machine, "sync_folder") as sync, \
+                patch.object(os, "sync", create=True), patch.object(os, "chown", create=True):
+            root = Path(tmp)
+            home = machine.Machine(root, Mock(), log=lambda message: None)
+            home.data.mkdir(parents=True)
+            home.own.mkdir()
+            source = root / "source"
+            source.mkdir()
+            self._companion(source)
+            store.admit(source, home.data, self.keys, VERSION)
+            self._change_version(root, source, old)
+            store.admit(source, home.data, self.keys, old)
+            packages = home.data / machine.STORE
+            aside = home.aside / machine.STORE
+            identity = packages.stat().st_ino
+            (home.data / "plugins").mkdir()
+            self.assertEqual(home._copied(), [])
+            home._copy_data()
+            self.assertFalse((home.snapshot / "data" / machine.STORE).exists())
+            home.tell(phase="back", version=VERSION, previous=old)
+            rename = os.rename
+
+            def interrupt(src, dst):
+                rename(src, dst)
+                raise PowerCut
+
+            with patch.object(os, "rename", interrupt):
+                for moved in (home.aside, home.data):
+                    with self.assertRaises(PowerCut):
+                        home.recover()
+                    self.assertTrue(moved.is_dir())
+            packages.mkdir()
+            with self.assertRaisesRegex(FileExistsError, "controller-packages"):
+                home.resume()
+            self.assertEqual(home.state()["phase"], "back")
+            self.assertEqual(aside.stat().st_ino, identity)
+            packages.rmdir()
+            with patch.object(machine, "link") as link:
+                home.resume()
+                link.assert_called_once_with(home.opt / "current", "releases/" + old)
+                home.recover()
+            sync.assert_any_call(home.aside)
+            sync.assert_any_call(home.data)
+            self.assertTrue((home.data / "plugins").is_dir())
+            self.assertEqual(packages.stat().st_ino, identity)
+            for version in (old, VERSION):
+                self.assertEqual(store.lookup(home.data, self.keys, version), packages / version)
+
+    def test_unsafe_controller_store(self):
+        import stat
+        from types import SimpleNamespace
+
+        from boot.update import machine
+
+        with tempfile.TemporaryDirectory() as tmp:
+            home = machine.Machine(tmp)
+            home.data.mkdir(parents=True)
+            home.aside.mkdir(parents=True)
+            source = home.aside / machine.STORE
+            source.mkdir()
+            lstat = Path.lstat
+            for unsafe in (source, home.data / machine.STORE):
+                with patch.object(Path, "lstat", lambda p, unsafe=unsafe: SimpleNamespace(st_mode=stat.S_IFLNK)
+                                  if p == unsafe else lstat(p)), self.assertRaisesRegex(OSError, "plain directory"):
+                    home._put_data_back()
+            with self.assertRaisesRegex(OSError, "Preserving"):
+                home.clean()
+            self.assertTrue(source.is_dir())
+
     def test_confirmed_importer(self):
         import stat
         from types import SimpleNamespace

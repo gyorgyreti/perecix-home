@@ -15,6 +15,7 @@ cut left. Nothing depends on the clock.
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -30,12 +31,23 @@ TRIES = 3            # starts of the machine that a new release may use up befor
 LIMIT_SECONDS = 600  # the longest a new release may take to answer (a slow card, a large database)
 STEADY_SECONDS = 60  # and this long it has to stay up
 RESTARTS = 5         # a new release that ends this many times does not get the whole limit
-KEPT = ("plugins",)              # large and made by download: neither copied nor put back, only kept
+STORE = "controller-packages"
+KEPT = ("plugins", STORE)  # keep large downloads in place across releases
 NOT_COPIED = KEPT + ("update",)  # `update`: where the home leaves the downloaded file and its requests
 SPARE = 300 * 2 ** 20
 UNITS = {"perecix-home.service": "current", "perecix-wifi.service": "current", "perecix-recover.service": "confirmed",
          "perecix-update.service": "confirmed", "perecix-update.path": "confirmed"}
 PORT = 80
+
+
+def _plain_directory(path):
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISDIR(mode):
+        raise OSError(f"Expected a plain directory: {path}")
+    return True
 
 
 def sync_folder(path):
@@ -350,13 +362,30 @@ class Machine:
     def _put_data_back(self):
         copy = self.snapshot / "data"
         if (self.snapshot / "complete").is_file() and copy.is_dir():
-            if self.data.exists():
-                shutil.rmtree(self.aside, ignore_errors=True)
+            if _plain_directory(self.data):
+                self._clear_aside()
                 os.rename(self.data, self.aside)
+            sync_folder(self.own)
+            sync_folder(self.data.parent)
             os.rename(copy, self.data)
+        if (self.snapshot / "complete").is_file():
             sync_folder(self.data.parent)
             sync_folder(self.snapshot)
+        # A restart may find either rename already complete. Never descend into the store.
+        if _plain_directory(self.aside):
+            if not _plain_directory(self.data):
+                raise OSError("Missing restored data directory")
+            source, target = self.aside / STORE, self.data / STORE
+            exists = _plain_directory(target)
+            if _plain_directory(source):
+                if exists:
+                    raise FileExistsError(f"Keeping {source}: target already exists at {target}")
+                os.rename(source, target)
+            sync_folder(self.data)
+            sync_folder(self.aside)
         for name in KEPT:
+            if name == STORE:
+                continue
             if (self.aside / name).is_dir() and not (self.data / name).exists():
                 os.rename(self.aside / name, self.data / name)
         if self.data.is_dir():
@@ -399,13 +428,19 @@ class Machine:
             self.go_back("did_not_start", start=False)  # the state was lost, the releases were not
         self.clean()
 
+    def _clear_aside(self):
+        if _plain_directory(self.aside):
+            if _plain_directory(self.aside / STORE):
+                raise OSError(f"Preserving unrestored {STORE} in {self.aside}")
+            shutil.rmtree(self.aside, ignore_errors=True)
+
     def clean(self):
         """Only what is in use stays, and the release before it."""
         if self.state().get("phase"):
             return
         self._drop_copy()
-        for folder in (self.aside, self.spool):
-            shutil.rmtree(folder, ignore_errors=True)
+        self._clear_aside()
+        shutil.rmtree(self.spool, ignore_errors=True)
         kept = {self.linked("current"), self.linked("confirmed"), (self.state().get("result") or {}).get("previous")}
         releases = self.opt / "releases"
         for folder in releases.iterdir() if releases.is_dir() else []:

@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.136.0
+
+- Home keeps signed controller packages across rollback and interrupted recovery without copying them into data snapshots.
+
 ## 0.135.0
 
 - Before stopping Home, the machine updater verifies the installed and proposed controller packages as the service user, including the new release's trust in its package.
