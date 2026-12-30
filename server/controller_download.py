@@ -75,13 +75,7 @@ def ensure(data_dir, version, *, opener=None):
         companion.require(runtimes.keys() == companion.RUNTIMES.keys())
         for value in runtimes.values():
             companion.require(isinstance(value, str) and sig.HASH.fullmatch(value))
-        pins = statement.get("downloads")
-        names = [companion.APP, *companion.RUNTIMES.values()]
-        companion.require(isinstance(pins, dict) and set(pins) == set(names))
-        for name, pin in pins.items():
-            companion.require(isinstance(pin, dict) and set(pin) == {"size", "sha256"})
-            companion.require(type(pin["size"]) is int and 0 < pin["size"] <= store.LIMITS[name])
-            companion.require(isinstance(pin["sha256"], str) and sig.HASH.fullmatch(pin["sha256"]))
-        for name in names:
+        pins = companion.download_pins(statement)
+        for name in (companion.APP, *companion.RUNTIMES.values()):
             _download(opener, base, folder / name, pins[name])
         return store.admit(folder, data_dir, keys, version)

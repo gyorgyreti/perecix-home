@@ -149,6 +149,20 @@ def require_version(version):
     require(isinstance(version, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version))
 
 
+def download_pins(statement):
+    """Installed companions require signed receipts for every original archive."""
+    pins = statement.get("downloads")
+    names = [APP, *RUNTIMES.values()]
+    require(isinstance(pins, dict) and set(pins) == set(names))
+    for name in names:
+        pin = pins[name]
+        limit = updater.MAX_APP_BYTES if name == APP else updater.MAX_RUNTIME_BYTES
+        require(isinstance(pin, dict) and set(pin) == {"size", "sha256"})
+        require(type(pin["size"]) is int and 0 < pin["size"] <= limit)
+        require(isinstance(pin["sha256"], str) and sig.HASH.fullmatch(pin["sha256"]))
+    return pins
+
+
 def verify(folder, trusted_keys, version, *, serving=False):
     """Return original byte receipts only after checking the whole signed set."""
     folder = Path(folder).absolute()
@@ -178,6 +192,8 @@ def verify(folder, trusted_keys, version, *, serving=False):
             require(reader.remaining == 0 and not reader.read(1))
             require(identity(os.fstat(stream.fileno())) == snapshots[path])
         files[name] = dict(size=size, sha256=reader.digest.hexdigest())
+        if name != sig.STATEMENT_FILE:
+            require(files[name] == downloads[name])
         if serving:
             pins[name] = (snapshots[path], reader.blocks)
         return data
@@ -185,6 +201,7 @@ def verify(folder, trusted_keys, version, *, serving=False):
     release = json.loads(read(sig.STATEMENT_FILE, 262144).decode("utf-8"))
     statement = sig.verify(release, trusted_keys, version)
     require(set(statement["runtimes"]) == set(RUNTIMES))
+    downloads = download_pins(statement)
     app = read(APP, updater.MAX_APP_BYTES, statement["app"])
     require(app.get("app/VERSION", b"").strip() == version.encode("ascii"))
     if not sig.parse_keys(app.get(sig.KEYS_IN_APP, b"").decode("utf-8")):

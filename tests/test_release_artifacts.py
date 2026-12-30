@@ -181,6 +181,17 @@ class Artifacts(unittest.TestCase):
         for platform, name in contract.RUNTIMES.items():
             shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
 
+        self._sign_companion(folder, sig.statement_of(sig.read_statement(folder)))
+
+    def _sign_companion(self, folder, body):
+        body["downloads"] = {
+            path.name: dict(size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            for path in folder.glob("*.tar.gz")
+        }
+        release = signer.signature_of(json.dumps(body), [self.private])
+        (folder / sig.STATEMENT_FILE).write_text(json.dumps(release))
+        return release
+
     def _installer_source(self, data, platform):
         from server import controller_store as store
 
@@ -194,8 +205,7 @@ class Artifacts(unittest.TestCase):
         (source / name).write_bytes(runtime)
         body = sig.statement_of(sig.read_statement(source))
         body["runtimes"][platform] = sig.contents_hash([("python.tar.gz", payload)])
-        release = signer.signature_of(json.dumps(body), [self.private])
-        (source / sig.STATEMENT_FILE).write_text(json.dumps(release))
+        release = self._sign_companion(source, body)
         app = (source / store.companion.APP).read_bytes()
         (data / "VERSION").write_text(VERSION)
         return source, name, release, app, runtime
@@ -391,8 +401,8 @@ class Artifacts(unittest.TestCase):
         statement = source / sig.STATEMENT_FILE
         body = json.loads(json.loads(statement.read_bytes())["statement"])
         body.update(version=newer, app=signer._contents(releases.app_entries()))
-        statement.write_text(json.dumps(signer.signature_of(json.dumps(body), [self.private])))
         (source / store.companion.APP).write_bytes(releases.app()["data"])
+        self._sign_companion(source, body)
         return statement
 
     def test_controller_download_startup(self):
@@ -457,6 +467,8 @@ class Artifacts(unittest.TestCase):
             pins = {name: dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest()) for name, raw in assets.items()}
             body = sig.statement_of(sig.read_statement(source))
 
+            body.pop("downloads")
+
             def signed(**changes):
                 return json.dumps(signer.signature_of(json.dumps(dict(body, **changes)), [self.private])).encode()
 
@@ -513,6 +525,31 @@ class Artifacts(unittest.TestCase):
             self.assertEqual(calls, [])
 
 
+    def test_installed_download_pins(self):
+        from server import controller_store as store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            body = sig.statement_of(sig.read_statement(source))
+            pins = body.pop("downloads")
+            name = store.companion.APP
+            pin = pins[name]
+            invalid = [body, dict(body, downloads={}), dict(body, downloads={**pins, "extra": pin})]
+            for change in (dict(size=True), dict(size=1.0), dict(size=0), dict(size=store.LIMITS[name] + 1),
+                           dict(size=pin["size"] + 1), dict(sha256=42), dict(sha256="A"*64),
+                           dict(sha256="0"*64), dict(extra=True)):
+                invalid.append(dict(body, downloads={**pins, name: {**pin, **change}}))
+            for statement in invalid:
+                signed = signer.signature_of(json.dumps(statement), [self.private])
+                (source / sig.STATEMENT_FILE).write_text(json.dumps(signed))
+                with self.assertRaises(ValueError):
+                    store.admit(source, data, self.keys, VERSION)
+            with self.assertRaises(FileNotFoundError):
+                store.lookup(data, self.keys, VERSION)
+
     def test_controller_store_lookup(self):
         from server import controller_store as store
 
@@ -541,7 +578,12 @@ class Artifacts(unittest.TestCase):
             with self.assertRaises(sig.Refused):
                 store.lookup(data, self.keys, newer)
             shutil.copyfile(statement, current / sig.STATEMENT_FILE)
-            (current / store.companion.APP).write_bytes(b"bad")
+            app = current / store.companion.APP
+            raw = app.read_bytes()
+            app.write_bytes(raw[:4] + bytes([raw[4] ^ 1]) + raw[5:])
+            with self.assertRaises(ValueError):
+                store.lookup(data, self.keys, newer, serving=True)
+            app.write_bytes(b"bad")
             with self.assertRaises(sig.Refused):
                 store.lookup(data, self.keys, newer)
             self.assertEqual(store.companion.verify(old, self.keys, VERSION), original)
@@ -647,7 +689,8 @@ class Artifacts(unittest.TestCase):
             raw = app.read_bytes()
             # Same signed content, distinct gzip header and byte inventory.
             app.write_bytes(raw[:4] + bytes([raw[4] ^ 1]) + raw[5:])
-            self.assertNotEqual(store.companion.verify(source, self.keys, VERSION), original)
+            with self.assertRaises(ValueError):
+                store.companion.verify(source, self.keys, VERSION)
             with self.assertRaises(ValueError):
                 admit()
             app.write_bytes(b"bad")
@@ -701,7 +744,8 @@ class Artifacts(unittest.TestCase):
             changed = bytearray(data)
             changed[4] ^= 1
             runtime.write_bytes(changed)
-            self.assertEqual(check()[runtime.name]["sha256"], hashlib.sha256(changed).hexdigest())
+            with self.assertRaises(ValueError):
+                check()
             runtime.write_bytes(data)
             for keys, version in (({}, VERSION), ({"other": bytes(32)}, VERSION), (self.keys, "1.2.4")):
                 with self.assertRaises(sig.Refused):
@@ -734,7 +778,7 @@ class Artifacts(unittest.TestCase):
                 release.write_text(json.dumps(signer.signature_of(json.dumps(statement), [self.private])))
                 with self.assertRaises(ValueError):
                     check()
-            shutil.copyfile(self.root / sig.STATEMENT_FILE, release)
+            release.write_text(json.dumps(signed))
             for kind in (tarfile.SYMTYPE, tarfile.LNKTYPE):
                 with tarfile.open(app, "w:gz") as archive:
                     link = tarfile.TarInfo("app/edge.py")
