@@ -97,11 +97,27 @@ def lookup(data_dir, trusted_keys, version, *, serving=False):
     return (target, files) if serving else target
 
 
+def import_offline(staging_dir, *, version, data_dir):
+    """Import from stationary staging as the central user. Propagate all failures."""
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        raise PermissionError("Root import refused / Rootként nem importálható")
+    companion.require_version(version)
+    companion.require(version != "0.0.0")
+    keys = sig.load_keys()
+    companion.require(bool(keys))
+    return admit(Path(staging_dir) / f"perecix-controller-{version}", data_dir, keys, version)
+
+
 def admit(source, data_dir, trusted_keys, version):
     """Publish once. The caller supplies stationary input and an independent keyring."""
     source = _directory(source)
     root = _directory(data_dir) / "controller-packages"
-    companion.require({p.name for p in source.iterdir()} == LIMITS.keys())
+    missing = set(LIMITS)
+    with os.scandir(source) as entries:
+        for entry in entries:
+            companion.require(entry.name in missing)
+            missing.remove(entry.name)
+    companion.require(not missing)
     root.mkdir(mode=0o700, exist_ok=True)
     _protected(root)
     _sync_directory(root.parent)

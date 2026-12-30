@@ -657,6 +657,71 @@ class Artifacts(unittest.TestCase):
             self.assertEqual(target.stat().st_ino, original.st_ino)
             self.assertEqual(list(root.iterdir()), [target])
 
+    def test_offline_import(self):
+        from server import controller_store as store
+
+        with patch.object(os, "geteuid", return_value=0, create=True):
+            with self.assertRaises(PermissionError):
+                store.import_offline(None, version=VERSION, data_dir=None)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sig, "load_keys", return_value=self.keys) as keys:
+            base = Path(tmp)
+            data = base / "data"
+            data.mkdir()
+            source = base / f"perecix-controller-{VERSION}"
+            source.mkdir()
+            self._companion(source)
+
+            def run(version=VERSION):
+                return store.import_offline(base, version=version, data_dir=data)
+
+            def reject(version=VERSION):
+                with self.assertRaises((ValueError, OSError, sig.Refused)):
+                    run(version)
+                self.assertFalse(list((data / "controller-packages").glob("*")))
+
+            reject("../1.2.3")
+            reject("1.2.4")
+            wrong = source.rename(base / "perecix-controller-1.2.4")
+            reject("1.2.4")
+            wrong.rename(source)
+            keys.return_value = {"unknown": next(iter(self.keys.values()))}
+            reject()
+            keys.return_value = {}
+            reject()
+            keys.return_value = self.keys
+            extra = source / "extra"
+            extra.touch()
+            reject()
+            extra.unlink()
+            app = source / store.companion.APP
+            saved = app.rename(base / "saved")
+            reject()
+            app.write_bytes(saved.read_bytes()[:-1])
+            reject()
+            app.unlink()
+            try:
+                app.symlink_to(saved)
+            except OSError:
+                # Simulate a link on Windows hosts without symlink privileges.
+                import stat
+                from types import SimpleNamespace
+
+                app.write_bytes(saved.read_bytes())
+                original = Path.lstat
+                link = SimpleNamespace(st_mode=stat.S_IFLNK)
+                with patch.object(Path, "lstat", lambda path: link if path == app else original(path)):
+                    reject()
+                app.unlink()
+            else:
+                reject()
+                app.unlink()
+            saved.rename(app)
+            with patch.dict(store.LIMITS, {app.name: 1}):
+                reject()
+            self.assertEqual(run(), store.lookup(data, self.keys, VERSION))
+            keys.assert_called_with()
+
     def test_controller_store(self):
         from server import controller_store as store
 
