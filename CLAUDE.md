@@ -123,3 +123,7 @@ document (these, `docs/*.md`, the drivers' `NOTES.md`) is in English with a Hung
   write the comparison into the driver's NOTES.md.
 - Capabilities come only from `drivers/_core/catalog.json` (it may only grow); values are checked there, not by hand.
 - Every driver brings a mock; the general driver test runs on every driver folder.
+
+## Shared Perecix release workflow
+
+The shared maintainer workflow is `../perecix-internal/kozos/ai-kiadasi-folyamat.md`. Read it before maintainer development or release work, together with the product-specific instructions. Use the Perecix Deploy MCP for authorized releases. If the private guide is unavailable, follow the public contribution documentation for ordinary development and do not initiate a Perecix release.
