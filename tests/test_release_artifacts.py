@@ -8,8 +8,8 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import tracemalloc
 import tempfile
+import tracemalloc
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -169,16 +169,81 @@ class Artifacts(unittest.TestCase):
         finally:
             extra.unlink()
 
+    def _companion(self, folder):
+        from server import controller_companion as companion
+
+        shutil.copyfile(self.root / sig.STATEMENT_FILE, folder / sig.STATEMENT_FILE)
+        shutil.copyfile(self.cache / contract.APP, folder / companion.APP)
+        for platform, name in contract.RUNTIMES.items():
+            shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
+
+    def test_controller_store(self):
+        from server import controller_store as store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            source = data / "source"
+            source.mkdir()
+            self._companion(source)
+            root = data / "controller-packages"
+            target = root / VERSION
+
+            def admit(keys=self.keys, version=VERSION):
+                return store.admit(source, data, keys, version)
+
+            def no_space(fd):
+                self.assertFalse(target.exists())
+                self.assertEqual(len(list(root.glob(".incoming-*"))), 1)
+                raise OSError(28, "No space")
+
+            with patch.object(store, "_sync_directory"), patch.object(store.os, "fsync", no_space):
+                with self.assertRaises(OSError):
+                    admit()
+            self.assertEqual(list(root.iterdir()), [])
+            self.assertEqual(admit(), target)
+            original = store.companion.verify(target, self.keys, VERSION)
+            inode = target.stat().st_ino
+            self.assertEqual(admit(), target)
+            self.assertEqual(target.stat().st_ino, inode)
+            for keys, version in (({"other": bytes(32)}, VERSION), (self.keys, "1.2.4")):
+                with self.assertRaises(sig.Refused):
+                    admit(keys, version)
+
+            app = source / store.companion.APP
+            raw = app.read_bytes()
+            # Same signed content, distinct gzip header and byte inventory.
+            app.write_bytes(raw[:4] + bytes([raw[4] ^ 1]) + raw[5:])
+            self.assertNotEqual(store.companion.verify(source, self.keys, VERSION), original)
+            with self.assertRaises(ValueError):
+                admit()
+            app.write_bytes(b"bad")
+            with self.assertRaises(sig.Refused):
+                admit()
+            app.unlink()
+            with self.assertRaises(ValueError):
+                admit()
+            other = data / "other"
+            other.write_bytes(raw)
+            app.hardlink_to(other)
+            with self.assertRaises(ValueError):
+                admit()
+            app.unlink()
+            app.write_bytes(raw)
+            self.assertEqual(list(root.iterdir()), [target])
+            self.assertEqual(store.companion.verify(target, self.keys, VERSION), original)
+            existing = target / app.name
+            existing.unlink()
+            with self.assertRaises(ValueError):
+                admit()
+            self.assertFalse(existing.exists())
+
     def test_companion(self):
         from server import controller_companion as companion
 
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
+            self._companion(folder)
             release = folder / sig.STATEMENT_FILE
-            shutil.copyfile(self.root / sig.STATEMENT_FILE, release)
-            shutil.copyfile(self.cache / contract.APP, folder / companion.APP)
-            for platform, name in contract.RUNTIMES.items():
-                shutil.copyfile(self.cache / name, folder / companion.RUNTIMES[platform])
 
             def check(keys=self.keys, version=VERSION):
                 return companion.verify(folder, keys, version)

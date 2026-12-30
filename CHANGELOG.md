@@ -3,6 +3,13 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.124.0
+
+### 2026-12-30 – 07c2b1
+
+- Store verified controller packages atomically by version and retain earlier versions.
+- Az ellenőrzött vezérlőcsomagokat verziónként, egyetlen lépésben tesszük elérhetővé. A korábbi verziók megmaradnak.
+
 ## 0.123.1
 
 ### 2026-12-30 – 07c2a
