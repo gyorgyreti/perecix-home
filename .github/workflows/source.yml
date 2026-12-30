@@ -1,0 +1,137 @@
+name: Source check
+run-name: Source ${{ inputs.run_id }} ${{ inputs.step_id }} ${{ inputs.step }} ${{ inputs.version }} ${{ inputs.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: Source check
+        type: choice
+        required: true
+        options: [python311, python313, windows, api]
+      run_id:
+        required: true
+        type: string
+      step_id:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  python311:
+    name: Source python311
+    if: github.repository == 'gyorgyreti/perecix-home' && inputs.step == 'python311'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify source identity
+        env:
+          SOURCE_INPUTS: ${{ toJSON(inputs) }}
+        run: python .github/verify_source.py python311
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python tests/full.py  # a test that stands still: every thread's stack in the log
+        env:
+          PYTHONIOENCODING: utf-8
+
+  python313:
+    name: Source python313
+    if: github.repository == 'gyorgyreti/perecix-home' && inputs.step == 'python313'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify source identity
+        env:
+          SOURCE_INPUTS: ${{ toJSON(inputs) }}
+        run: python .github/verify_source.py python313
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python tests/full.py  # a test that stands still: every thread's stack in the log
+        env:
+          PYTHONIOENCODING: utf-8
+
+  windows:
+    name: Source windows
+    if: github.repository == 'gyorgyreti/perecix-home' && inputs.step == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify source identity
+        env:
+          SOURCE_INPUTS: ${{ toJSON(inputs) }}
+        run: python .github/verify_source.py windows
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest tests.test_pairing tests.test_updates tests.test_release_signature
+        env:
+          PYTHONIOENCODING: utf-8
+
+  api:
+    name: Source api
+    if: github.repository == 'gyorgyreti/perecix-home' && inputs.step == 'api'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify source identity
+        env:
+          SOURCE_INPUTS: ${{ toJSON(inputs) }}
+        run: python .github/verify_source.py api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: npm ci
+      - name: TypeScript
+        run: |
+          npx tsc --noEmit -p central
+          npx tsc --noEmit -p devtool
+      - run: npm run build
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: E2E quick smoke
+        run: python tests/e2e_smoke.py --quick --headless --models API
+        env:
+          PYTHONIOENCODING: utf-8
