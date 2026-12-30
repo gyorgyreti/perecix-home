@@ -1,0 +1,164 @@
+"""Offline cross-check against the existing producers and installed verifiers."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from boot.update import package
+from controller import release_signature as sig
+from server.updates import Releases, _package
+from tests.test_release_signature import FILES, Maker, git
+from tools import release_artifacts as contract
+from tools import release_signing as signer
+
+VERSION = "1.2.3"
+HOME = (*FILES, "VERSION", "requirements-controller.txt")
+PLATFORMS = ("windows-x64", "macos-arm64", "macos-x64")
+
+
+class Artifacts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        base = Path(temp.name)
+        root = cls.root = base / "source"
+        cache = cls.cache = base / "cache"
+        maker = Maker(root)
+        private = cls.private = Ed25519PrivateKey.generate()
+        maker.keep([private])
+        cls.keys = sig.load_keys(root / FILES[1])
+        for name in HOME[2:]:
+            (root / name).write_bytes((VERSION if name == "VERSION" else "dependency").encode())
+        (root / "edge.py").write_bytes(b"pass")
+        git(root, "add", ".")
+        git(root, "commit", "-qm", "Fixture")
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        releases = Releases(root, FILES)
+        (cache / "data/controller").mkdir(parents=True)
+        (cache / "data/controller/app.tar.gz").write_bytes(releases.app()["data"])
+        for platform in PLATFORMS:
+            dist = root / "dist" / platform
+            (dist / "wheels").mkdir(parents=True)
+            (dist / "python.tar.gz").write_bytes(platform.encode())
+            (dist / "wheels/test.whl").write_bytes(b"wheel")
+            folder = cache / "data/controller" / platform
+            folder.mkdir()
+            (folder / "runtime.tar.gz").write_bytes(releases.runtime(platform)["data"])
+        boot = cache / "data/boot"
+        boot.mkdir()
+        (boot / "perecix-home.img").write_bytes(b"fixture")
+        payload = boot / "payload.tar.gz"
+        size = package.pack(payload, [("app/" + n, root / n) for n in HOME] + [("wheels/test.whl", dist / "wheels/test.whl")])
+        (boot / "payload.json").write_bytes(package.statement(VERSION, "3.13", payload, size).encode())
+        signer.sign([private], root, FILES, say=lambda *_: None)
+        cls.update, cls.sidecar = signer.sign_home([private], payload, root, root, HOME)
+        shutil.rmtree(root / "dist")
+        cls.pins = dict(sha=sha, version=VERSION, run_id="a"*32, producer_id="b"*32,
+                        root=root, app_files=FILES, home_files=HOME)
+        cls.manifest = cls.seal()
+        cls.pins["manifest_sha256"] = cls.manifest["manifest_sha256"]
+
+    @classmethod
+    def seal(cls):
+        files = {p.relative_to(cls.cache).as_posix(): dict(size=p.stat().st_size, sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+                 for p in cls.cache.rglob("*") if p.is_file()}
+        body = dict(schema=1, repo="perecix-home", platform="multi", step="build", kind="unsigned-build",
+                    files=files, **{k: cls.pins[k] for k in ("sha", "version", "run_id", "producer_id")})
+        return dict(body, manifest_sha256=hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest())
+
+    def verify(self, **changes):
+        contract.verify_outputs(self.root, self.keys, self.cache, self.manifest, **dict(self.pins, **changes))
+
+    def test_exact(self):
+        self.verify()
+        statement = sig.verify(sig.read_statement(self.root), self.keys, VERSION)
+        sig.check_app(statement, (self.cache / contract.APP).read_bytes(), 10000)
+        for platform in PLATFORMS:
+            sig.check_runtime(statement, platform, (self.cache / contract.RUNTIMES[platform]).read_bytes(), 10000)
+
+    def test_identity(self):
+        for field, value in dict(sha="0"*40, version="1.2.4", run_id="0"*32, producer_id="0"*32, manifest_sha256="0"*64).items():
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.verify(**{field: value})
+
+    def test_foreign_key(self):
+        with self.assertRaises(sig.Refused):
+            contract.verify_outputs(self.root, {"other": bytes(32)}, self.cache, self.manifest, **self.pins)
+
+    def test_changed_files(self):
+        for name in self.manifest["files"]:
+            path = self.cache / name
+            data = path.read_bytes()
+            try:
+                path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    self.verify()
+            finally:
+                path.write_bytes(data)
+
+    def test_outputs(self):
+        for path in (self.update, self.sidecar):
+            data = path.read_bytes()
+            try:
+                path.write_bytes(data[:-1] + b"!")
+                with self.assertRaises((sig.Refused, ValueError)):
+                    self.verify()
+            finally:
+                path.write_bytes(data)
+
+    def test_missing_platform(self):
+        path = self.cache / contract.RUNTIMES["windows-x64"]
+        data = path.read_bytes()
+        try:
+            path.unlink()
+            self.assert_invalid_inventory()
+        finally:
+            path.write_bytes(data)
+
+    def assert_invalid_inventory(self):
+        manifest = self.seal()
+        with self.assertRaises(ValueError):
+            contract.statements(self.cache, manifest, **dict(self.pins, manifest_sha256=manifest["manifest_sha256"]))
+
+    def test_invalid_archive_even_when_pinned(self):
+        path = self.cache / contract.APP
+        data = path.read_bytes()
+        entries = Releases(self.root, FILES).app_entries()
+        try:
+            for bad in (entries[:-1], entries + [entries[0]], entries + [("app/extra", self.root / "VERSION")],
+                        entries + [("../edge.py", self.root / "edge.py")]):
+                path.write_bytes(_package(bad))
+                with self.assertRaises((ValueError, sig.Refused)):
+                    manifest = self.seal()
+                    contract.statements(self.cache, manifest, **dict(self.pins, manifest_sha256=manifest["manifest_sha256"]))
+        finally:
+            path.write_bytes(data)
+
+    def test_signed_but_different_runtime(self):
+        path = self.root / sig.STATEMENT_FILE
+        data = path.read_bytes()
+        try:
+            statement = sig.statement_of(json.loads(data))
+            statement["runtimes"]["windows-x64"] = "0" * 64
+            other = signer.signature_of(json.dumps(statement, sort_keys=True), [self.private])
+            sig.verify(other, self.keys, VERSION)
+            path.write_bytes(json.dumps(other).encode())
+            with self.assertRaises(ValueError):
+                self.verify()
+        finally:
+            path.write_bytes(data)
+
+    def test_unexpected_cache_file(self):
+        extra = self.cache / "unexpected"
+        try:
+            extra.write_bytes(b"extra")
+            self.assert_invalid_inventory()
+        finally:
+            extra.unlink()
