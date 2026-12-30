@@ -31,8 +31,11 @@ Párhuzamosan futtatja:
   modellek (a nevek pontosan, ahogy a models.json-ban és a `MOCK_DEVICES`-ban).
 
 A `--no-e2e` csak az egységteszteket és a ruffot futtatja. A `--also test_x` hozzávesz egy lassú modult, ha a
-változtatásod a területét érinti. A CI (`.github/workflows/ci.yml`) minden pushra és pull requestre lefuttatja a
+változtatásod a területét érinti. A CI (`.github/workflows/ci.yml`) a Windows-vezérlő tesztjei mellett lefuttatja a
 ruffot, minden egységtesztet, a TypeScript-ellenőrzést és a buildet, valamint az e2e gyors smoke-ot.
+
+A CI ágak és címkék feltöltésekor, pull requestre és kézi indításkor fut. Csak a `deploy-home-source/**`
+mintára illeszkedő ágak feltöltése kivétel. Ezeket az ágakat a `source.yml` külön indított próbáihoz tartjuk fenn.
 
 Egy felületi változtatáshoz TypeScript-ellenőrzés, build és egy képernyőkép megnézése is jár:
 `npx tsc --noEmit -p central`, `npm run build`.

@@ -22,6 +22,9 @@ Minden dokumentum angolul van, mindegyik mellett magyar ikerpárral (`*.hu.md`):
 a funkciólista, `docs/devices-and-features.hu.md`, és a meghajtó-szabvány, `docs/driver-standard.hu.md`) és a meghajtók
 jegyzetei (`drivers/<id>/NOTES.hu.md`). A kettőt együtt módosítsd; az állapottábla (`docs/driver-status.md`) generált, csak angolul van.
 
+A CI ágak és címkék feltöltésekor, pull requestre és kézi indításkor fut. Csak a `deploy-home-source/**`
+mintára illeszkedő ágak feltöltése kivétel. Ezeket az ágakat a `source.yml` külön indított próbáihoz tartjuk fenn.
+
 ## Telepítés
 
 **Python 3.11** vagy újabb kell (a vezérlők 3.11-en futnak) és **Node.js 22** npm-mel. Windows, macOS és Linux

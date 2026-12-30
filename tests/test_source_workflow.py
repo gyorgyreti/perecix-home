@@ -1,3 +1,4 @@
+import fnmatch
 import json
 import runpy
 import unittest
@@ -29,6 +30,23 @@ class SourceWorkflow(unittest.TestCase):
                     verify(job, dict(env, SOURCE_INPUTS=changed), sha, "1.2.3")
             with self.assertRaises(SystemExit):
                 verify(job, env, "f" * 40, "1.2.3")
+
+    def test_ci_triggers(self):
+        ci = (GITHUB / "workflows/ci.yml").read_text(encoding="utf-8")
+        triggers = ci.split("\non:\n")[1].split("\n\n")[0]
+        self.assertEqual(triggers, """  push:
+    branches-ignore:
+      - 'deploy-home-source/**'
+    tags:
+      - '**'
+  pull_request:
+  workflow_dispatch:""")
+        branch, tag = triggers.split("'")[1::2]
+        for name in ("main", "feature/x", "deploy-home-source-other/x", "deploy-home-source"):
+            self.assertFalse(fnmatch.fnmatchcase(name, branch))
+        self.assertTrue(fnmatch.fnmatchcase("deploy-home-source/run/api/id/sha", branch))
+        for name in ("v1", "release/v1", "deploy-home-source/v1"):
+            self.assertTrue(fnmatch.fnmatchcase(name, tag))
 
     def test_ci_parity(self):
         ci = (GITHUB / "workflows/ci.yml").read_text(encoding="utf-8")

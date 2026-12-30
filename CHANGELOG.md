@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.122.4
+
+Skip duplicate CI on pushes to reserved source-check branches.
+
 ## 0.122.3
 
 Allow a single source check to run against a verified commit and version.

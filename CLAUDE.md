@@ -1,5 +1,11 @@
 # George Home – notes for Claude
 
+CI runs on branch and tag pushes, pull requests and manual dispatch. Only pushes to branches matching
+`deploy-home-source/**` are excluded. Reserve these branches for individual checks dispatched via `source.yml`.
+
+A CI ágak és címkék feltöltésekor, pull requestre és kézi indításkor fut. Csak a `deploy-home-source/**`
+mintára illeszkedő ágak feltöltése kivétel. Ezeket az ágakat a `source.yml` külön indított próbáihoz tartjuk fenn.
+
 ## Versions (semantic versioning)
 
 The software version is the `VERSION` file (e.g. `0.9.0`). Installed controllers update themselves to the central's
@@ -61,7 +67,7 @@ document (these, `docs/*.md`, the drivers' `NOTES.md`) is in English with a Hung
   - **Quick test, at every change** (at most 30 s): `.venv/bin/python tests/quick.py
     --models "<the simulated models being worked on>"` – the fast unit tests in parallel, the linter (ruff, rules in
     `pyproject.toml`: the code stays clean of its findings) and the e2e's quick smoke (sign-in, the overview, one
-    switched simulated plug, the models given). The CI (`.github/workflows/ci.yml`) runs the same on every push. The e2e starts its own throwaway George
+    switched simulated plug, the models given). The CI (`.github/workflows/ci.yml`) runs the same for normal pushes, tags, pull requests and manual runs. The e2e starts its own throwaway George
     Home (`tests/e2e_stack.py`: own folder and ports, a test admin, simulated controllers only, no real device) and
     stops it: no dev stack, no password; `--url http://127.0.0.1:8795/` runs it against the dev stack instead. A UI change also gets tsc + build + a
     screenshot. A unit module that makes it slower than 30 s goes into `SLOW` in `tests/quick.py` (`--also` runs it

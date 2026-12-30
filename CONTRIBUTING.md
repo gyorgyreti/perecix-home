@@ -22,6 +22,9 @@ Every document is in English, each with a Hungarian twin (`*.hu.md`): the ones a
 the feature list, `docs/devices-and-features.md`, and the driver standard, `docs/driver-standard.md`) and the drivers'
 notes (`drivers/<id>/NOTES.md`). Change both together; the status table (`docs/driver-status.md`) is generated, in English only.
 
+CI runs on branch and tag pushes, pull requests and manual dispatch. Only pushes to branches matching
+`deploy-home-source/**` are excluded. Reserve these branches for individual checks dispatched via `source.yml`.
+
 ## Setup
 
 You need **Python 3.11** or newer (the controllers run 3.11) and **Node.js 22** with npm. Windows, macOS and Linux

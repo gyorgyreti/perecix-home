@@ -32,7 +32,10 @@ In parallel it runs:
 
 `--no-e2e` runs only the unit tests and ruff. `--also test_x` adds a slow module when your change is in its area.
 The CI (`.github/workflows/ci.yml`) runs ruff, every unit test, the TypeScript check and build, and the e2e quick
-smoke on every push and pull request.
+smoke and the Windows controller tests.
+
+CI runs on branch and tag pushes, pull requests and manual dispatch. Only pushes to branches matching
+`deploy-home-source/**` are excluded. Reserve these branches for individual checks dispatched via `source.yml`.
 
 A UI change also gets the TypeScript check, a build and a look at a screenshot:
 `npx tsc --noEmit -p central`, `npm run build`.

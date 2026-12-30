@@ -1,10 +1,14 @@
-# Every push and pull request: the linter, every unit test (on the controllers' Python 3.11 and on a current one),
+# Normal pushes, tags, pull requests and manual runs: the linter, every unit test (on the controllers' Python 3.11 and on a current one),
 # the TypeScript check and build of the web apps, and the e2e's quick smoke on a throwaway Perecix Home of simulated
 # controllers (tests/e2e_stack.py: no real device, no dev stack).
 name: CI
 
 on:
   push:
+    branches-ignore:
+      - 'deploy-home-source/**'
+    tags:
+      - '**'
   pull_request:
   workflow_dispatch:
 
