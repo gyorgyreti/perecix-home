@@ -269,6 +269,9 @@ def run_trial(trial):
     def result(state, version):
         wait_for("The result", "cat /var/lib/perecix-update/state.json", '"result": {"state": "%s", "version": "%s"' % (state, version), 180)
 
+        if machine("sh /opt/trial_controllers.sh check 900.0.0 %s && echo verified" % version).strip() != "verified":
+            raise SystemExit("Missing or invalid trial controller package")
+
     try:
         trial.start()
         wait_for("The home", "curl -s -m 3 http://127.0.0.1/api/alive", '"controller": true', 180)
@@ -296,19 +299,24 @@ def run_trial(trial):
 UPDATE_STICK = r"""
     trap 'umount /mnt 2>/dev/null || true; [ -z "${loop:-}" ] || losetup -d "$loop"; rm -rf stick' EXIT
     rm -rf stick; mkdir -p stick kernel
-    OUT=/work/stick/updates python3 /src/boot/sample/updates.py
+    python3 /src/boot/sample/updates.py --stick
     # Two sticks as computers write them: one with other things only, one with the update in a partition.
     truncate -s 64M stick/other.img; mkfs.vfat stick/other.img >/dev/null; mcopy -i stick/other.img /src/README.md ::
     truncate -s 256M stick/update.img; echo "2048,,c" | sfdisk -q stick/update.img
     mkfs.vfat -F 32 --offset 2048 stick/update.img $((255 * 1024)) >/dev/null
     mcopy -i stick/update.img@@1M stick/updates/good.update ::perecix-home-900.0.0-linux-arm64.update
+    mcopy -s -i stick/update.img@@1M stick/updates/perecix-controller-900.0.0 ::
     cp --sparse=always perecix-home.img stick/card.img
     offset=$(( $(sfdisk -J stick/card.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])') * 512 ))
     mcopy -n -o -i stick/card.img@@$offset ::kernel8.img ::bcm2710-rpi-3-b-plus.dtb ::overlays/disable-bt.dtbo stick/
     fdtoverlay -i stick/bcm2710-rpi-3-b-plus.dtb -o stick/emulated.dtb stick/disable-bt.dtbo
     offset=$(sfdisk -J stick/card.img | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][1]["start"]*512)')
     loop=$(losetup -f --show -o $offset stick/card.img); mount "$loop" /mnt
-    cp stick/updates/release_keys.json /mnt/opt/perecix-home/current/app/controller/release_keys.json
+    cp /src/boot/sample/trial_controllers.sh /mnt/opt/
+    mkdir /mnt/opt/trial-controllers
+    mv stick/updates/release_keys.json stick/updates/perecix-controller-* /mnt/opt/trial-controllers/
+    chroot /mnt sh /opt/trial_controllers.sh seed
+    rm -rf /mnt/opt/trial-controllers
     cp /src/boot/sample/update_stick.sh /mnt/root/
     printf '[Service]\nExecStart=/bin/sh /root/update_stick.sh\n' > /mnt/etc/systemd/system/trial.service
     ln -s /etc/systemd/system/trial.service /mnt/etc/systemd/system/multi-user.target.wants/trial.service

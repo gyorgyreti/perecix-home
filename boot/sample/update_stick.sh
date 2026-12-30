@@ -22,5 +22,6 @@ ask look; wait_for '"found"' 60; say "$(state)"
 from=$(cut -d. -f1 /proc/uptime); ask install_stick; wait_for '"trying"' 360
 say "it starts the new release after $(($(cut -d. -f1 /proc/uptime) - from)) s"
 wait_for '"updated"' 180
+sh /opt/trial_controllers.sh check 900.0.0 || { say "STICK-TEST FAILED: controllers"; exit 1; }
 said="$(curl -s -m 20 http://127.0.0.1/api/alive) $(curl -s -m 20 http://127.0.0.1/api/setup)"; say "$(state) $said"
 case $said in *'"900.0.0"'*'"needed": false'*) say "STICK-TEST OK";; *) say "STICK-TEST FAILED";; esac

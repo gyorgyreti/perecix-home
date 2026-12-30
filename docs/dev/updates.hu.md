@@ -99,6 +99,8 @@ legfrissebbnek lennie, mert az otthon onnan olvassa a kis fájlt. A kiadás a tu
   válaszoló frissítés, és indulás 20 áramszünet lemezéről, kb. 5 perc alatt.
 - `python -m tools.boot_env update-stick`: a kép az emulátorban, a frissítés pendrive-on, hálózat nélkül.
 
+A próbák eldobható aláírókulccsal ellenőrzik a befogadást és a megőrzést. Az apró TEST-ONLY archívumokban nincs asztali futtatókörnyezet.
+
 A `PERECIX_BOOT_TAG=:név` saját képet és kötetet ad ezeknek, egy másik próba mellett.
 
 ## Amire nem terjed ki

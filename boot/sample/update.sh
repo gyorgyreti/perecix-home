@@ -20,8 +20,11 @@ mkdir -p /m; mount $disk /m
 if [ ! -d /m/root/updates ]; then
   python3 /src/boot/sample/updates.py
   mkdir /m/root/updates; mv updates/*.update /m/root/updates/
-  version=$(cat /m/opt/perecix-home/app/VERSION)
-  cp updates/release_keys.json "/m/opt/perecix-home/releases/$version/app/controller/release_keys.json"
+  cp /src/boot/sample/trial_controllers.sh /m/opt/
+  mkdir /m/opt/trial-controllers
+  mv updates/release_keys.json updates/perecix-controller-* /m/opt/trial-controllers/
+  chroot /m sh /opt/trial_controllers.sh seed 900.0.0 900.0.1 900.0.2
+  rm -rf /m/opt/trial-controllers
   rm -rf updates
   for unit in NetworkManager perecix-wifi rpi-resize rpi-eeprom-update sshd ssh bluetooth hciuart apt-daily.timer apt-daily-upgrade.timer \
       systemd-resolved wpa_supplicant ModemManager systemd-udevd systemd-udev-trigger systemd-modules-load systemd-timesyncd getty@tty1 \

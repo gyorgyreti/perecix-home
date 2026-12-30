@@ -98,6 +98,8 @@ one, because the home reads the small file from there. Publishing is the owner's
   that never answers, and a start from the disk of 20 power cuts, in about 5 minutes.
 - `python -m tools.boot_env update-stick`: the image in the emulator, with the update on a USB stick and no network.
 
+These trials check admission and retention with a disposable signing key. The tiny TEST-ONLY archives contain no desktop runtime.
+
 `PERECIX_BOOT_TAG=:name` gives these an image and a volume of their own, beside another trial.
 
 ## What it does not cover

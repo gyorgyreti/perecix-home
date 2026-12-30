@@ -49,6 +49,7 @@ look)
     now=$(cat /m/opt/perecix-home/app/VERSION); starts=1; : > /tmp/said
     recover || { echo "recover failed"; cat /tmp/said; bad=1; }
     while [ "$(cat /m/opt/perecix-home/app/VERSION)" = "${BROKEN:-}" ] && [ $starts -lt 6 ]; do starts=$((starts + 1)); recover || true; done
+    chroot /m sh /opt/trial_controllers.sh check 900.0.0 900.0.1 900.0.2 || bad=1
     then=$(cat /m/opt/perecix-home/app/VERSION)
     chroot /m setpriv --reuid=perecix --regid=perecix --clear-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service sh -c 'export PYTHONDONTWRITEBYTECODE=1 PATH=/usr/bin:/bin; cd /opt/perecix-home/app && ../venv/bin/python -m tools.home_machine /var/lib/perecix-home >/dev/null && exec sh boot/image/run.sh' > /tmp/log 2>&1 &
     said=
