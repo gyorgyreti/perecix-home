@@ -77,6 +77,11 @@ class System:
     def run(self, *command, **kwargs):
         return subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", **kwargs)
 
+    def check_controllers(self, running, candidate):
+        from boot.update import offline
+
+        offline.check_installed(running, candidate)
+
     def stop(self):
         self.run("systemctl", "stop", "perecix-home.service")
 
@@ -218,7 +223,7 @@ class Machine:
             return self._not_installed("install_failed")
         finally:
             shutil.rmtree(self.spool, ignore_errors=True)
-        self.change(version)
+        self.change(version, running)
 
     def _not_installed(self, code):
         self.log("the update is refused: %s" % code)
@@ -226,6 +231,8 @@ class Machine:
         self.clean()
 
     def _prepare(self, source, running):
+        if not parse_version(running) or self.linked("current") != running:
+            raise Refused("controller_download")
         keys = self.keys(running)
         found = package.check(package.read_head(source), keys, running, self.system.python)
         version = found["version"]
@@ -251,9 +258,15 @@ class Machine:
     def _copied(self):
         return [entry for entry in sorted(self.data.iterdir()) if entry.name not in NOT_COPIED] if self.data.is_dir() else []
 
-    def change(self, version):
+    def change(self, version, running):
         """The home stops, its data is copied, and it starts again from the new release."""
         previous = self.linked("current")
+        try:
+            if previous != running or self.linked("confirmed") != running:
+                raise ValueError("Release changed")
+            self.system.check_controllers(running, version)
+        except (OSError, ValueError, Refused, subprocess.SubprocessError):
+            return self._not_installed("controller_download")
         self.tell(phase="stopping", version=version, previous=previous, tries=0)
         self.system.stop()
         try:

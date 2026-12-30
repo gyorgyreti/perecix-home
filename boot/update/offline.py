@@ -103,6 +103,57 @@ def stage_package(folder, stage, version, keys):
     target.chmod(0o555)
 
 
+CHECK = (
+    "import os, sys; sys.path.insert(0, os.getcwd()); "
+    "from boot.update.offline import verify_installed; verify_installed(*sys.argv[1:])"
+)
+
+
+def verify_installed(running, candidate):
+    """Only this unprivileged process opens the controller store."""
+    if (os.geteuid(), os.getegid()) != account():
+        raise PermissionError
+    for version in (running, candidate):
+        companion.require_version(version)
+        companion.require(version != "0.0.0")
+    keys = sig.load_keys(OPT / "releases" / running / "app/controller" / sig.KEYS_FILE)
+    proposed = sig.load_keys(OPT / "releases" / candidate / "app/controller" / sig.KEYS_FILE)
+    companion.require(keys and proposed)
+    store.lookup(DATA, keys, running)
+    store.lookup(DATA, keys, candidate)
+    if proposed != keys:
+        store.lookup(DATA, proposed, candidate)
+
+
+def check_installed(running, candidate):
+    from controller.updater import newer, read_version
+
+    if os.geteuid() != 0:
+        raise PermissionError
+    companion.require_version(running)
+    companion.require_version(candidate)
+    companion.require(running != "0.0.0" and newer(candidate, running))
+    app, python = confirmed()
+    companion.require(app == OPT / "releases" / running / "app")
+    trusted(app / "VERSION")
+    companion.require(read_version(app) == running)
+    current = OPT / "current"
+    companion.require(current.lstat().st_uid == 0 and os.readlink(current) == "releases/" + running)
+    release = OPT / "releases" / candidate
+    trusted(release / ".ready")
+    trusted(release / "app/controller" / sig.KEYS_FILE)
+    run_as_service(app, python, account(), CHECK, running, candidate)
+
+
+def run_as_service(app, python, identity, entry, *args):
+    uid, gid = identity
+    subprocess.run(
+        [str(python), "-I", "-B", "-c", entry, *args],
+        cwd=app, env={}, user=uid, group=gid, extra_groups=(), umask=0o077,
+        stdin=subprocess.DEVNULL, check=True, timeout=600, shell=False,
+    )
+
+
 def transfer(folder, version):
     """Call inside the updater's private, read-only mount context. Errors propagate."""
     if os.geteuid() != 0:
@@ -119,10 +170,6 @@ def transfer(folder, version):
         stage_package(folder, stage, version, keys)
         stage.chmod(0o711)
         try:
-            subprocess.run(
-                [str(python), "-I", "-B", "-c", ENTRY, tmp, version],
-                cwd=app, env={}, user=uid, group=gid, extra_groups=(), umask=0o077,
-                stdin=subprocess.DEVNULL, check=True, timeout=600, shell=False,
-            )
+            run_as_service(app, python, (uid, gid), ENTRY, tmp, version)
         finally:
             stage.chmod(0o700)

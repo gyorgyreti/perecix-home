@@ -48,6 +48,10 @@ class FakeSystem:
     def run(self, *command, **kwargs):
         return machine_module.System.run(self, *command, **kwargs)
 
+    def check_controllers(self, running, candidate):
+        if running != self.home() or not (self.folder / "opt/perecix-home/releases" / candidate / ".ready").is_file():
+            raise ValueError("Unexpected release pair")
+
     def stop(self):
         self.running = None
 

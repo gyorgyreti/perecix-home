@@ -725,6 +725,124 @@ class Artifacts(unittest.TestCase):
             self.assertEqual(target.stat().st_ino, original.st_ino)
             self.assertEqual(list(root.iterdir()), [target])
 
+    def test_machine_controller_gate(self):
+        from contextlib import ExitStack
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        from boot.update import machine, offline
+        from server import controller_store as store
+        from tests.test_home_update import make_update
+
+        old = "1.2.2"
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            root = Path(tmp)
+            system = Mock(spec=machine.System, python="3.13")
+            system.check_controllers = machine.System().check_controllers
+            home = machine.Machine(root, system, log=lambda message: None)
+            app = home.release(old) / "app"
+            python = app.parent / "venv/bin/python"
+            (app / "controller").mkdir(parents=True)
+            (app / "VERSION").write_text(old, encoding="utf-8")
+            shutil.copyfile(self.root / FILES[1], app / "controller" / sig.KEYS_FILE)
+            home.data.mkdir(parents=True)
+            source = root / f"perecix-controller-{VERSION}"
+            source.mkdir()
+            self._companion(source)
+            enter = stack.enter_context
+            uid = os.geteuid() if hasattr(os, "geteuid") else 123
+            uid = uid or 123
+            enter(patch.object(offline, "OPT", home.opt))
+            enter(patch.object(offline, "DATA", home.data))
+            enter(patch.object(offline, "account", return_value=(uid, 456)))
+            enter(patch.object(offline, "confirmed", return_value=(app, python)))
+            enter(patch.object(offline, "trusted"))
+            enter(patch.object(machine, "sync_folder"))
+            enter(patch.object(os, "sync", create=True))
+            enter(patch.object(home, "_room"))
+            enter(patch.object(home, "linked", return_value=old))
+            snapshot = enter(patch.object(home, "_copy_data"))
+            switch = enter(patch.object(home, "point"))
+            enter(patch.object(home, "watch"))
+            lstat = Path.lstat
+            enter(patch.object(Path, "lstat", lambda p: SimpleNamespace(st_uid=0)
+                               if p == home.opt / "current" else lstat(p)))
+            enter(patch.object(os, "readlink", return_value="releases/" + old))
+            enter(patch.object(os, "geteuid", return_value=0, create=True))
+            enter(patch.object(os, "getegid", return_value=456, create=True))
+
+            def child(args, **opts):
+                self.assertEqual(args, [str(python), "-I", "-B", "-c", offline.CHECK, old, VERSION])
+                self.assertEqual(opts, dict(cwd=app, env={}, user=uid, group=456, extra_groups=(), umask=0o077,
+                                            stdin=subprocess.DEVNULL, check=True, timeout=600, shell=False))
+                self.assertTrue((home.release(VERSION) / ".ready").is_file())
+                system.try_out.assert_called_with(home.release(VERSION))
+                system.stop.assert_not_called()
+                snapshot.assert_not_called()
+                switch.assert_not_called()
+                with patch.object(os, "geteuid", return_value=uid), patch.object(sys, "argv", ["-c", old, VERSION]), \
+                        patch.object(sys, "path", sys.path.copy()):
+                    try:
+                        exec(args[4], {})
+                    except (ValueError, OSError, sig.Refused) as error:
+                        raise subprocess.CalledProcessError(1, args) from error
+
+            launch = enter(patch.object(subprocess, "run", side_effect=child))
+
+            def attempt(keys=(self.private,), failure="controller_download"):
+                update = make_update(root, VERSION, self.private, keys)
+                launch.reset_mock()
+                with update.open("rb") as stream:
+                    home.install(stream)
+                if failure:
+                    self.assertEqual(home.state()["result"], dict(state="refused", code=failure, version=VERSION))
+                    system.stop.assert_not_called()
+                    snapshot.assert_not_called()
+                    switch.assert_not_called()
+                if failure != "invalid_keys":
+                    launch.assert_called_once()
+
+            def publish(version):
+                with patch.object(os, "geteuid", return_value=uid), patch.object(sig, "load_keys", return_value=self.keys):
+                    return store.import_offline(root, version=version, data_dir=home.data)
+
+            attempt()
+            publish(VERSION)
+            attempt()
+            self._change_version(root, source, old)
+            source.rename(root / f"perecix-controller-{old}")
+            publish(old)
+            packages = home.data / "controller-packages"
+            (packages / VERSION).rename(root / "absent")
+            attempt()
+            (root / "absent").rename(packages / VERSION)
+            attempt((), "invalid_keys")
+            attempt((Ed25519PrivateKey.generate(),))
+            for version in (old, VERSION):
+                archive = packages / version / store.companion.APP
+                original = archive.read_bytes()
+                archive.write_bytes(original + b"x")
+                attempt()
+                archive.write_bytes(original)
+            manifest = packages / VERSION / sig.STATEMENT_FILE
+            original = manifest.read_bytes()
+            manifest.write_bytes((packages / old / sig.STATEMENT_FILE).read_bytes())
+            attempt()
+            manifest.write_bytes(original)
+            with patch.object(os, "getegid", return_value=0):
+                attempt()
+            with patch.object(home, "linked", side_effect=lambda name: old if name == "confirmed" else "1.2.1"):
+                launch.reset_mock()
+                with make_update(root, VERSION, self.private, (self.private,)).open("rb") as stream:
+                    home.install(stream)
+                self.assertEqual(home.state()["result"]["code"], "controller_download")
+                launch.assert_not_called()
+                system.stop.assert_not_called()
+            attempt(failure=None)
+            system.stop.assert_called_once()
+            snapshot.assert_called_once()
+            switch.assert_called_once_with("current", VERSION)
+
     def test_confirmed_importer(self):
         import stat
         from types import SimpleNamespace
