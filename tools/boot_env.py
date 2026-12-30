@@ -78,13 +78,7 @@ def workshop_beside(script, *options, check=False):
 def setup(_args=None):
     print("The workshop container…", flush=True)
     docker("build", "-q", "-t", WORKSHOP, str(BOOT / "docker"))
-    print("The Raspberry Pi image (about 560 MB)…", flush=True)
-    workshop("""
-        [ -f base.img ] && exit 0
-        [ -f base.img.xz ] || { curl -fsSL --retry 3 -o part "$URL"; mv part base.img.xz; }
-        echo "$SHA  base.img.xz" | sha256sum -c - || { rm base.img.xz; exit 1; }
-        xz -T0 -dc base.img.xz > part; mv part base.img; rm base.img.xz
-    """, "-e", "URL=" + PI_URL, "-e", "SHA=" + PI_SHA256)
+    base_image()
     if not has_image(HA_IMAGE):
         # Copied by skopeo and loaded from a file: an older Docker cannot unpack this image's layers by itself.
         print("Home Assistant %s (about 2 GB unpacked)…" % HA_VERSION, flush=True)
@@ -151,10 +145,47 @@ def payload(_args=None):
     return True
 
 
+def base_image(reuse=True):
+    print("The Raspberry Pi image (about 560 MB)…", flush=True)
+    workshop("""
+        [ "$REUSE" = yes ] && [ -f base.img ] && exit 0
+        [ -f base.img.xz ] || { curl -fsSL --retry 3 -o part "$URL"; mv part base.img.xz; }
+        echo "$SHA  base.img.xz" | sha256sum -c - || { rm base.img.xz; exit 1; }
+        xz -T0 -dc base.img.xz > part; mv part base.img; rm base.img.xz
+    """, "-e", "REUSE=" + ("yes" if reuse else "no"), "-e", "URL=" + PI_URL, "-e", "SHA=" + PI_SHA256)
+
+
+VERIFY_PAYLOAD = """
+    for file in payload.tar.gz payload.json payload.unpacked; do
+        test -f "$file" && test ! -L "$file" || exit 1
+    done
+    cmp payload.tar.gz /verified/payload.tar.gz
+    cmp payload.json /verified/payload.json
+    printf %s "$UNPACKED" | cmp - payload.unpacked
+"""
+
+
 def image(args=None):
-    payload()
-    workshop((BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix")),
-             "--privileged")
+    script = (BOOT / "image" / "customise.sh").read_text(encoding="utf-8").replace("$1", getattr(args, "name", "perecix"))
+    if getattr(args, "reuse_payload", False):
+        from boot.update import package
+        if not os.environ.get("PERECIX_BOOT_TAG"):
+            raise ValueError("A dedicated workshop is required")
+        found = json.loads((STATE / "payload.json").read_bytes())
+        size = found["unpacked"]
+        if type(size) is not int or size <= 0 or found != json.loads(package.statement(
+                (ROOT / "VERSION").read_text().strip(), found["python"], STATE / "payload.tar.gz", size)):
+            raise ValueError("Invalid cached payload")
+        options = ("-v", "%s:/verified:ro" % STATE, "-e", "UNPACKED=" + str(size))
+        docker("volume", "inspect", WORK, quiet=True)
+        docker("image", "inspect", WORKSHOP, quiet=True)
+        workshop(VERIFY_PAYLOAD, *options)
+        base_image(reuse=False)
+        workshop(VERIFY_PAYLOAD + script, *options, "--privileged")
+        workshop("test -s perecix-home.img && cp perecix-home.img /out/", "-v", "%s:/out" % STATE)
+    else:
+        payload()
+        workshop(script, "--privileged")
     return True
 
 
@@ -701,6 +732,8 @@ def main():
                       ("shell", shell)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)
+        if name == "image":
+            command.add_argument("--reuse-payload", action="store_true", help="verify the tagged volume against data/boot and export the image")
         if name in ("emulate", "check"):
             command.add_argument("--seconds", type=int, default=900, help="how long the image may take to start")
             command.add_argument("--base", action="store_true", help="the untouched Raspberry Pi image, not ours")

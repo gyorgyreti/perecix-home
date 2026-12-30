@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.122.1
+
+Avoid rebuilding an existing Pi payload when making an image. Export unsigned controller packages from the installer inputs.
+
 ## 0.122.0
 
 **Scenes and automations move between Perecix Home and Home Assistant, in both directions.** With the boot drive, and from a
