@@ -3,6 +3,11 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.133.0
+
+- Import verified controller packages during USB search, either for the
+  installed version alone or alongside a matching Home update.
+
 ## 0.132.0
 
 - Stage signed controller packages from a read-only USB mount and hand them

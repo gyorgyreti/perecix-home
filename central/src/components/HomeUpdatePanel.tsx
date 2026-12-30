@@ -97,6 +97,7 @@ export function HomeUpdatePanel({ api }: { api: CentralApi }) {
               <Typography variant="body2" color="text.secondary">{t('stickHint')}</Typography>
               {stick?.state === 'looking' && <Typography role="status">{t('stickLooking')}</Typography>}
               {stick?.state === 'none' && <Alert severity="warning">{reason(stick.code ?? 'unknown')}</Alert>}
+              {stick?.state === 'controllers' && <Alert severity="success">{t('stickControllers', { version: stick.version ?? '' })}</Alert>}
               {stick?.state === 'found' && <Alert severity="success">{t('stickFound', { version: stick.version ?? '' })}</Alert>}
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 {stick?.state === 'found' && <Button variant="contained" disabled={off} onClick={() => setConfirm('stick/install')}>{t('stickInstall')}</Button>}

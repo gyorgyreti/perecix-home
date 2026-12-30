@@ -685,7 +685,7 @@ class Artifacts(unittest.TestCase):
                     offline.confirmed()
 
     def test_stick_transport(self):
-        from contextlib import ExitStack, nullcontext
+        from contextlib import ExitStack, contextmanager
 
         from boot.update import offline, stick
 
@@ -710,6 +710,7 @@ class Artifacts(unittest.TestCase):
                 return folder
 
             def child(args, **opts):
+                self.assertTrue(active)
                 self.assertEqual(args, [str(python), "-I", "-B", "-c", offline.ENTRY, str(stages[-1]), VERSION])
                 self.assertEqual(opts, dict(cwd=app, env={}, user=123, group=456, extra_groups=(),
                                             umask=0o077, stdin=subprocess.DEVNULL, check=True, timeout=600, shell=False))
@@ -729,7 +730,18 @@ class Artifacts(unittest.TestCase):
             enter(patch.object(os, "getegid", return_value=456, create=True))
             keys = enter(patch.object(sig, "load_keys", return_value=self.keys))
             run = enter(patch.object(subprocess, "run", side_effect=child))
-            enter(patch.object(stick, "mounted", side_effect=lambda part: nullcontext(mount)))
+
+            @contextmanager
+            def mounted(part):
+                nonlocal active
+                active = True
+                try:
+                    yield mount
+                finally:
+                    active = False
+
+            active = False
+            enter(patch.object(stick, "mounted", side_effect=mounted))
 
             def attempt(version=VERSION):
                 try:
@@ -783,10 +795,53 @@ class Artifacts(unittest.TestCase):
                 attempt()
             self.assertFalse(list(data.iterdir()))
             run.side_effect = child
+            from boot.update import service
+            from server.home_update import HomeUpdate, NotNow
+
+            machine = service.Machine(base, system=SimpleNamespace(python="3.13"))
+            machine.keys = lambda version: self.keys
+            machine.own.mkdir(parents=True)
+            out = machine.own / "stick.update"
+            enter(patch.object(stick, "listed", return_value={"blockdevices": [
+                {"tran": "usb", "fstype": "vfat", "path": "fake"}]}))
+            enter(patch("boot.update.machine.sync_folder"))
+
+            def search(installed):
+                machine.linked = lambda name: installed
+                home = HomeUpdate(data, installed, "3.13", lambda: False, None, keys=self.keys, updater=machine.own)
+                out.write_bytes(b"stale")
+                home.look_on_stick()
+                request = home.inbox / "request.json"
+                op = json.loads(request.read_text(encoding="utf-8"))["op"]
+                request.unlink()  # stand in for the POSIX-only request reader
+                service.answer(machine, op)
+                self.assertFalse(active)
+                result = home.view()["stick"]
+                self.assertFalse(out.with_suffix(".partial").exists())
+                if result["state"] != "found":
+                    self.assertFalse(out.exists())
+                    with self.assertRaises(NotNow):
+                        home.install_from_stick()
+                return result
+
+            self.assertEqual(search("1.0.0")["state"], "none")
             keys.reset_mock()
-            attempt()
+            self.assertEqual(search(VERSION), {"state": "controllers", "version": VERSION})
             self.assertEqual([c.args for c in keys.call_args_list], [(app / "controller" / sig.KEYS_FILE,), ()])
             self.assertEqual((data / "controller-packages" / VERSION / archive.name).read_bytes(), original)
+
+            shutil.copyfile(self.update, mount / package.file_name(VERSION))
+            source.rename(mount / "perecix-controller-1.0.0")
+            self.assertEqual(search("1.0.0"), {"state": "none", "code": "controller_import"})
+            (mount / "perecix-controller-1.0.0").rename(source)
+            archive.write_bytes(original[:-1])
+            self.assertEqual(search("1.0.0")["state"], "none")
+            archive.write_bytes(original)
+            shutil.rmtree(data / "controller-packages")
+            self.assertEqual(search("1.0.0"), {"state": "found", "version": VERSION})
+            self.assertEqual(out.read_bytes(), self.update.read_bytes())
+            self.assertEqual((data / "controller-packages" / VERSION / archive.name).read_bytes(), original)
+            self.assertFalse(any(path.exists() for path in stages))
 
     def test_offline_import(self):
         from server import controller_store as store

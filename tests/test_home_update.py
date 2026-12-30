@@ -420,7 +420,9 @@ class StickTest(HomeUpdateCase):
         shutil.move(self.update(), folder)
         shutil.move(self.update(OLD), folder)
         (folder / "perecix-home-9.9.9-linux-arm64.update").write_bytes(b"not one")
-        self.assertEqual(self.look(machine, "/dev/broken", folder), {"state": "found", "version": NEW})
+        with unittest.mock.patch.object(stick, "import_controllers") as imported:
+            self.assertEqual(self.look(machine, "/dev/broken", folder), {"state": "found", "version": NEW})
+            imported.assert_called_once_with(folder, NEW)
         shutil.rmtree(folder)
         service.answer(machine, "install_stick")
         self.assert_home(machine, NEW)

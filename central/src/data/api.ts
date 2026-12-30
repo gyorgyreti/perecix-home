@@ -679,7 +679,7 @@ export type HomeUpdateState = { installed: false } | {
   failure: string | null;
   phase: 'asked' | 'checking' | 'installing' | 'stopping' | 'trying' | 'back' | null;
   to: string | null;
-  stick: { state: 'looking' | 'found' | 'none'; version?: string; code?: string } | null;
+  stick: { state: 'looking' | 'controllers' | 'found' | 'none'; version?: string; code?: string } | null;
   result: { state: 'updated' | 'went_back' | 'refused' | 'interrupted'; version?: string; previous?: string; code?: string } | null;
 };
 

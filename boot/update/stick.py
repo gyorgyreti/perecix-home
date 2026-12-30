@@ -1,7 +1,7 @@
 """An update file on a USB stick, for a home without internet: found, checked and copied; the stick is only read.
 
 Only FAT and exFAT sticks are looked at (what a computer writes by itself), mounted read-only where nobody else sees them,
-and only the files at their top with an update's name.
+with updates and matching controller folders at the top level.
 """
 
 import json
@@ -79,21 +79,41 @@ def look(folder, out, keys, installed, python):
         target.flush()
         os.fsync(target.fileno())
     with open(out, "rb") as file:  # the copy, whole: the stick may go now
-        package.check(package.read_head(file), keys, installed, python)
+        if package.check(package.read_head(file), keys, installed, python) != found:
+            raise Refused("not_as_signed")
         package.take_payload(file, found, os.devnull)
     return found["version"]
 
 
-def search(out, keys, installed, python, parts=None, mount=mounted):
-    """Every stick in turn, until one has an update for this home."""
+def search(out, keys, installed, python, parts=None, mount=None):
+    """Return the update version, or None for a controller-only import."""
+    mount = mount or mounted
+    out.unlink(missing_ok=True)
+    pending = out.with_suffix(".partial")
     parts = partitions(listed()) if parts is None else parts
     reasons = [] if parts else ["no_stick"]
     for part in parts:
         try:
             with mount(part) as folder:
-                return look(folder, out, keys, installed, python)
+                try:
+                    version = look(folder, pending, keys, installed, python)
+                except Refused as error:
+                    if str(error) not in ("no_file", "not_newer") or not (folder / f"perecix-controller-{installed}").exists():
+                        raise
+                    version = None
+                try:
+                    import_controllers(folder, version or installed)
+                except (Refused, ValueError, OSError, subprocess.SubprocessError, RecursionError, KeyError) as error:
+                    if isinstance(error, Refused) and str(error) == "no_room":
+                        raise
+                    raise Refused("controller_import") from error
+            if version:
+                pending.replace(out)
+            return version
         except Refused as error:
             reasons.append(str(error))
         except (OSError, subprocess.SubprocessError):
             reasons.append("unreadable_stick")
+        finally:
+            pending.unlink(missing_ok=True)
     raise Refused(next((reason for reason in reasons if reason != "no_file"), "no_file"))

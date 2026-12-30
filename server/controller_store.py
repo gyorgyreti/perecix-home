@@ -111,7 +111,7 @@ def lookup(data_dir, trusted_keys, version, *, serving=False):
 def import_offline(staging_dir, *, version, data_dir):
     """Import from stationary staging as the central user. Propagate all failures."""
     if hasattr(os, "geteuid") and os.geteuid() == 0:
-        raise PermissionError("Root import refused / RootkĂ©nt nem importĂˇlhatĂł")
+        raise PermissionError("Root import refused / Rootként nem importálható")
     companion.require_version(version)
     companion.require(version != "0.0.0")
     keys = sig.load_keys()

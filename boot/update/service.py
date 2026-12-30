@@ -13,6 +13,7 @@ import importlib
 import json
 import os
 import stat
+import subprocess
 import sys
 from contextlib import contextmanager
 
@@ -75,9 +76,11 @@ def answer(machine, op, search=stick.search):
         found.unlink(missing_ok=True)
         running = machine.linked("confirmed")
         try:
+            if not running or running != machine.linked("current"):
+                raise Refused("controller_import")
             version = search(found, machine.keys(running), running, machine.system.python)
-            machine.tell(stick={"state": "found", "version": version})
-        except (Refused, OSError, ValueError) as error:
+            machine.tell(stick={"state": "found" if version else "controllers", "version": version or running})
+        except (Refused, OSError, ValueError, subprocess.SubprocessError) as error:
             found.unlink(missing_ok=True)
             machine.tell(stick={"state": "none", "code": str(error) if isinstance(error, Refused) else "unreadable_stick"})
     elif op == "install_stick":
