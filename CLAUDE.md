@@ -1,5 +1,14 @@
 # George Home – notes for Claude
 
+For maintainer work read these two files of the private `perecix-internal` repository first, in this order. They hold
+the owner's standing rules (also when to commit, push, merge and release) and say which guide wins if two disagree;
+`AGENTS.md` says what to do when that repository is not there:
+
+1. `../perecix-internal/kozos/szabalyok.md`
+2. `../perecix-internal/kozos/ai-kiadasi-folyamat.md`
+
+Releases go only through the Perecix Deploy MCP or its page, and a Perecix Home release only with the owner's own approval.
+
 CI runs on branch and tag pushes, pull requests and manual dispatch. Only pushes to branches matching
 `deploy-home-source/**` are excluded. Reserve these branches for individual checks dispatched via `source.yml`.
 
@@ -52,7 +61,7 @@ document (these, `docs/*.md`, the drivers' `NOTES.md`) is in English with a Hung
 - **No manual steps on a controller machine:** treat every controller (the Mac too) as a random user's computer;
   dependencies come with the installer or the automatic update only.
 - **Never change system or security settings** (firewall, OS settings): tell the owner the steps.
-- Commit only when asked, on the working branch; push only when asked. Never commit keys, certificates, e-mail
+- Commit, push and merge by the shared rules (`szabalyok.md`, section 3). Never commit keys, certificates, e-mail
   addresses or real device ids (IP, MAC, serial, a device's own name): **the repository is public**, its history and
   its pull requests too. The real data stays out through `.gitignore`.
 - **Plans, reports, research notes, business and market material never go into this repository**, not even on a
@@ -123,13 +132,3 @@ document (these, `docs/*.md`, the drivers' `NOTES.md`) is in English with a Hung
   write the comparison into the driver's NOTES.md.
 - Capabilities come only from `drivers/_core/catalog.json` (it may only grow); values are checked there, not by hand.
 - Every driver brings a mock; the general driver test runs on every driver folder.
-
-## Shared Perecix release workflow
-
-The shared maintainer workflow is `../perecix-internal/kozos/ai-kiadasi-folyamat.md`. Read it before maintainer development or release work, together with the product-specific instructions. Use the Perecix Deploy MCP for authorized releases. If the private guide is unavailable, follow the public contribution documentation for ordinary development and do not initiate a Perecix release.
-
-## Finding the shared guide on a fresh checkout
-
-- Private maintainer repository: [perecix-internal](https://github.com/gyorgyreti/perecix-internal.git).
-- Canonical [shared guide on main](https://github.com/gyorgyreti/perecix-internal/blob/main/kozos/ai-kiadasi-folyamat.md).
-- If the sibling checkout is missing, an authorized maintainer can read the exact guide using authenticated GitHub access. If a local checkout is needed, clone the private repository into the parent workspace as `perecix-internal` (from that parent: `git clone https://github.com/gyorgyreti/perecix-internal.git perecix-internal`), only with the owner's permission and existing authorized access. Never overwrite an existing folder or unknown checkout, disclose credentials, or bypass a missing permission. If the private guide cannot be obtained, stop maintainer release work; public contribution remains possible.
