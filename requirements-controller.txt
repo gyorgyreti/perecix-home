@@ -1,5 +1,7 @@
 websockets==15.0.1
-cryptography==50.0.2
+# 48.0.1 is the last universal2 wheel. Later macOS wheels are arm64 only.
+cryptography==48.0.1; sys_platform == "darwin" and platform_machine == "x86_64"
+cryptography==50.0.2; sys_platform != "darwin" or platform_machine != "x86_64"
 tinytuya==1.21.1
 # Bluetooth LE (LED controllers, sensors): macOS and Windows (its WinRT backend); Linux would need dbus-fast in its
 # runtime. (Runtime 2: the first Bluetooth runtime was built without its packages on some Macs; a new id rebuilds it.)

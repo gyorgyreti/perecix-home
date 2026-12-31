@@ -965,6 +965,8 @@ class Artifacts(unittest.TestCase):
             python = app.parent / "venv/bin/python"
             temp = tempfile.TemporaryDirectory
             stages = []
+            # The simulated child creates the store as the actual test user on POSIX.
+            uid = getattr(os, "geteuid", lambda: 123)() or 123
 
             def private(**kwargs):
                 self.assertEqual(kwargs["dir"], "/tmp")
@@ -975,18 +977,18 @@ class Artifacts(unittest.TestCase):
             def child(args, **opts):
                 self.assertTrue(active)
                 self.assertEqual(args, [str(python), "-I", "-B", "-c", offline.ENTRY, str(stages[-1]), VERSION])
-                self.assertEqual(opts, dict(cwd=app, env={}, user=123, group=456, extra_groups=(),
+                self.assertEqual(opts, dict(cwd=app, env={}, user=uid, group=456, extra_groups=(),
                                             umask=0o077, stdin=subprocess.DEVNULL, check=True, timeout=600, shell=False))
                 self.assertEqual(set(stages[-1].iterdir()), {stages[-1] / source.name})
                 with patch.object(sys, "argv", ["-c", *args[-2:]]), patch.object(sys, "path", sys.path.copy()):
                     with self.assertRaises(PermissionError):
                         offline.receive(*args[-2:])
-                    with patch.object(os, "geteuid", return_value=123):
+                    with patch.object(os, "geteuid", return_value=uid):
                         exec(args[4], {})
 
             enter = stack.enter_context
             enter(patch.object(offline, "DATA", data))
-            enter(patch.object(offline, "account", return_value=(123, 456)))
+            enter(patch.object(offline, "account", return_value=(uid, 456)))
             enter(patch.object(offline, "confirmed", return_value=(app, python)))
             enter(patch.object(tempfile, "TemporaryDirectory", side_effect=private))
             enter(patch.object(os, "geteuid", return_value=0, create=True))
@@ -1303,7 +1305,8 @@ class Artifacts(unittest.TestCase):
                     link = tarfile.TarInfo("app/edge.py")
                     link.type, link.linkname = kind, "../outside"
                     archive.addfile(link)
-                with self.assertRaises(sig.Refused):
+                # tarfile versions expose the link either to Header.frombuf or to the regular-file check.
+                with self.assertRaises((sig.Refused, ValueError)):
                     check()
             app.write_bytes(original)
             signed["signatures"][0]["signature"] = "AAAA"

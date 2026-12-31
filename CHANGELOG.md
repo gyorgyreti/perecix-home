@@ -3,6 +3,11 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.136.4
+
+- Restore Intel Mac controller builds with the last universal2 cryptography wheel (48.0.1).
+- Stabilize camera retention and offline controller package tests across dates and Python environments.
+
 ## 0.136.3
 
 - Document dependency checks for isolated Deploy update trials.

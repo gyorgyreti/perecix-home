@@ -5,7 +5,9 @@ import sqlite3
 import sys
 import tempfile
 import threading
+import time
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -16,6 +18,13 @@ from server.camera_mirror import CameraMirror, merge  # noqa: E402
 from server.errors import ApiFailure  # noqa: E402
 
 CAMERA = "d-camera"
+
+
+def setUpModule():
+    # Clip IDs are Unix milliseconds. Keep even the continuous clip inside its retention window.
+    clock = patch("drivers._core.streams.time", wraps=time)
+    clock.start().time.return_value = 1796000400
+    unittest.addModuleCleanup(clock.stop)
 
 
 class Controllers:
