@@ -15,6 +15,7 @@ import math
 import os
 import socket
 import struct
+import sys
 import threading
 import time
 
@@ -537,6 +538,9 @@ class MockXiaomiConnection(Connection):
         super().__init__()
         self.target, self.device = target, device
         device.connection = self
+        # Pyodide has no native video session. Apply the same motor operations in memory.
+        if sys.platform == "emscripten":
+            self.motor_step = device.motor
         if isinstance(target, str) and target:
             device.ip = target.partition(":")[0]  # the account lists it where the driver looks for it
         self._connected = False

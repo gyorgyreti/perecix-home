@@ -716,6 +716,11 @@ class XiaomiDriver(Driver):
                 steps += [positive if amount > 0 else negative] * max(1, min(PTZ_STEPS, round(abs(amount) * PTZ_STEPS)))
         if not steps:
             return
+        motor_step = getattr(self.setup(device), "motor_step", None) if self._factory else None
+        if motor_step is not None:
+            for direction in steps:
+                motor_step(protocol.MOTOR_STEPS[direction])
+            return
         session = self._acquire(device, lens, "ptz")
         try:
             for index, direction in enumerate(steps):
