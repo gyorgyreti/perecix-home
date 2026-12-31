@@ -33,6 +33,7 @@ import urllib.request
 from pathlib import Path
 
 from boot.sample import rules as sample_rules
+from tools.workshop import pinned, verified_image
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOT = ROOT / "boot"
@@ -64,8 +65,15 @@ def has_image(name):
     return docker("image", "inspect", name, check=False, quiet=True).returncode == 0
 
 
+def deploy_volume():
+    return "perecix-boot-work" + os.environ["PERECIX_BOOT_TAG"].replace(":", "-")
+
+
 def workshop(script, *options, **kwargs):
     """Runs a shell script in the workshop, with the volume of the images at /work."""
+    if pinned():
+        image = verified_image(["docker"])
+        return docker("run", "--rm", "--pull=never", *options, "-v", deploy_volume() + ":/work", image, "sh", "-euc", script, **kwargs)
     return docker("run", "--rm", *options, "-v", WORK + ":/work", WORKSHOP, "sh", "-euc", script, **kwargs)
 
 
@@ -177,8 +185,12 @@ def image(args=None):
                 (ROOT / "VERSION").read_text().strip(), found["python"], STATE / "payload.tar.gz", size)):
             raise ValueError("Invalid cached payload")
         options = ("-v", "%s:/verified:ro" % STATE, "-e", "UNPACKED=" + str(size))
-        docker("volume", "inspect", WORK, quiet=True)
-        docker("image", "inspect", WORKSHOP, quiet=True)
+        if pinned():
+            verified_image(["docker"])
+            docker("volume", "inspect", deploy_volume(), quiet=True)
+        else:
+            docker("volume", "inspect", WORK, quiet=True)
+            docker("image", "inspect", WORKSHOP, quiet=True)
         workshop(VERIFY_PAYLOAD, *options)
         base_image(reuse=False)
         workshop(VERIFY_PAYLOAD + script, *options, "--privileged")
@@ -754,6 +766,8 @@ def main():
         if name in ("ha", "check"):
             command.add_argument("--fresh", action="store_true", help="forget the test home and make it again")
     args = parser.parse_args()
+    if pinned() and args.command not in ("payload", "image", "update"):
+        raise ValueError("Unsupported pinned workshop command")
     return 1 if args.run(args) is False else 0
 
 

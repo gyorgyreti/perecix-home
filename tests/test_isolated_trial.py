@@ -59,19 +59,48 @@ class Isolation(unittest.TestCase):
         with self.assertRaises(ValueError):
             trial.verify_inputs(self.boot, self.manifest)
 
+    def test_update_requires_guest_pin(self):
+        with (patch.object(trial, "guest"), patch.object(boot_env, "ROOT", self.root),
+              patch.object(sys, "argv", ["boot_env", "update", "--trial-id", self.key, "--manifest", str(self.manifest)]),
+              patch.dict(os.environ, PERECIX_BOOT_TAG=":deploy-" + self.key),
+              patch.object(subprocess, "check_output") as inspect, patch.object(trial, "scratch") as scratch):
+            os.environ.pop("HOME_WORKSHOP_ID", None)
+            with self.assertRaises(ValueError):
+                boot_env.main()
+            inspect.assert_not_called()
+            os.environ["HOME_WORKSHOP_ID"] = "sha256:" + "1" * 64
+            inspect.return_value = b"[]"
+            with self.assertRaises(ValueError):
+                boot_env.main()
+            scratch.assert_not_called()
+
     def test_cleanup(self):
+        image = "sha256:" + "1" * 64
+        tag = ":deploy-" + self.key
+        metadata = json.dumps([dict(Id=image, RepoTags=["perecix-boot/workshop" + tag],
+                                    Os="linux", Architecture="arm64")]).encode()
         with (patch.object(trial, "guest"), patch.object(trial, "scratch", return_value=self.root / "private"),
               patch.object(shutil, "disk_usage", return_value=Mock(free=33 << 30)),
-              patch.dict(os.environ, PERECIX_BOOT_TAG=":deploy-" + self.key),
-              patch.object(subprocess, "check_output", return_value="f" * 64) as start,
+              patch.dict(os.environ, PERECIX_BOOT_TAG=tag, HOME_WORKSHOP_ID=image),
+              patch.object(subprocess, "check_output", side_effect=[metadata, "f" * 64]) as start,
               patch.object(subprocess, "run") as run):
-            job = trial.Trial(self.key, self.manifest, self.root)
+            with (patch.object(boot_env, "ROOT", self.root), patch.object(boot_env, "run_trial", return_value=True) as execute,
+                  patch.object(sys, "argv", ["boot_env", "update", "--trial-id", self.key, "--manifest", str(self.manifest)])):
+                self.assertEqual(boot_env.main(), 0)
+            job = execute.call_args.args[0]
+            self.assertEqual(start.call_args.args[0], [*job.docker, "image", "inspect", image])
             job.clean()
             run.assert_not_called()
             job.start()
             self.assertIn(trial.trial_name(self.key), start.call_args.args[0])
             self.assertIn("--pull=never", start.call_args.args[0])
+            with patch.object(subprocess, "Popen") as child:
+                child.return_value.poll.return_value = 0
+                job.cuts("take", options=())
             job.clean()
+            for cmd in (start.call_args.args[0], child.call_args.args[0], run.call_args.args[0]):
+                self.assertEqual(cmd[cmd.index("sh") - 1], image)
+                self.assertIn("--pull=never", cmd)
             self.assertEqual(run.call_args_list[0].args[0][-3:], ["rm", "-f", "f" * 64])
             self.assertTrue(run.call_args.args[0][-1].endswith("update_clean.sh"))
             job.work.rename(self.root / "old")

@@ -10,6 +10,8 @@ import stat
 import subprocess
 from pathlib import Path
 
+from tools.workshop import verified_image
+
 
 def require(ok):
     if not ok:
@@ -51,8 +53,8 @@ class Trial:
     def __init__(self, key, manifest, root):
         self.name = trial_name(key)
         guest(key)
-        tag = os.environ.get("PERECIX_BOOT_TAG", "")
-        require(re.fullmatch(":deploy-[0-9a-f]{32}", tag))
+        self.docker = ["docker", "--host", "unix:///var/run/docker.sock"]
+        self.image = verified_image(self.docker)
         inputs = root / "data/boot"
         verify_inputs(inputs, manifest)
         self.work = scratch(self.name)
@@ -63,12 +65,10 @@ class Trial:
         self.identity = (info.st_dev, info.st_ino)
         self.cid = None
         self.children = []
-        self.docker = ["docker", "--host", "unix:///var/run/docker.sock"]
         self.options = ["--pull=never", "--network", "none", "--privileged",
                         "--mount", f"type=bind,src={self.work},dst=/work",
                         "--mount", f"type=bind,src={root},dst=/src,readonly",
                         "-e", "TRIAL_ID=" + key, "-e", f"WORK_ID={info.st_dev}:{info.st_ino}"]
-        self.image = "perecix-boot/workshop" + tag
 
     def command(self, script, *options):
         info = self.work.lstat()

@@ -63,23 +63,13 @@ lost or stolen.
 
 ## Signing a release
 
-After the commit that raises `VERSION`, on the machine that has the runtimes in `dist/`:
-
-```bash
-python -m tools.release_signing sign
-python -m tools.release_signing check
-```
-
-`sign` asks for the key: paste the line from Safe (it is not shown and not stored). Then commit `RELEASE.json`; this
-commit does not raise the version. `sign` refuses uncommitted files, an empty key list, and a key that is not in the
-list. It warns when a machine type that was signed last time is missing.
+Follow the [shared Perecix Deploy workflow](../../AGENTS.md). Check and build locally first. Home cannot start a run in read-only mode. Trial and publication require separate approvals. Only the owner signs locally. Never send the private key to an AI, MCP or a worker, or include it in arguments, logs or installation media.
 
 A version that is not signed is not lost: controllers refuse it and stay on theirs, and take it once it is signed or a
 later signed version comes. So in development not every version has to be signed, only the ones installed controllers
 should get. A controller run from the source is not concerned: it runs what is in its folder.
 
-The central must send the runtime that was signed: when it runs on another machine, copy `dist/` there, do not build it
-again (the packages may have newer versions by then).
+The installed central uses the original packages without rebuilding. See [installation and rollback](updates.md).
 
 ## Replacing a key
 
@@ -114,3 +104,4 @@ From the trusted Home checkout run `python -m server.controller_companion FOLDER
 Supply the expected version and trusted public key file independently of the transfer. No network or installation.
 The signature covers contents. Compare the printed sizes and SHA-256 hashes with the original build and signing
 receipts to confirm byte identity. Reject any error or mismatch.
+The signed `downloads` field also binds the exact size and SHA-256 of all four archives.

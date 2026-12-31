@@ -1,5 +1,6 @@
 """No daemon, downloads or signing keys."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -38,6 +39,46 @@ class UnsignedBuild(unittest.TestCase):
             with tarfile.open(out / target / "runtime.tar.gz") as runtime:
                 self.assertEqual(runtime.getnames(), ["python.tar.gz", "requirements-controller.txt", "wheels/test.whl"])
                 self.assertEqual(runtime.extractfile("python.tar.gz").read(), target.encode())
+
+    def test_pinned_image_cli(self):
+        image = "sha256:" + "a" * 64
+        tag = ":deploy-" + "b" * 32
+        row = dict(Id=image, Os="linux", Architecture="arm64", RepoTags=["perecix-boot/workshop" + tag])
+        archive = self.root / "payload.tar.gz"
+        archive.write_bytes(b"fixture")
+        (self.root / "payload.json").write_text(package.statement("1.2.3", "3.13", archive, 42))
+        with (patch.object(boot_env, "STATE", self.root), patch.object(boot_env, "ROOT", self.root),
+              patch.dict(os.environ, PERECIX_BOOT_TAG=tag), patch.object(subprocess, "run") as run,
+              patch.object(subprocess, "check_output") as inspect,
+              patch.object(sys, "argv", ["boot_env", "image", "--reuse-payload"])):
+            os.environ.pop("HOME_WORKSHOP_ID", None)
+            for bad in (None, "", image.upper(), image + "\n", image[:-1]):
+                if bad is not None:
+                    os.environ["HOME_WORKSHOP_ID"] = bad
+                with self.assertRaises(ValueError):
+                    boot_env.main()
+            inspect.assert_not_called()
+            os.environ["HOME_WORKSHOP_ID"] = image
+            for change in (dict(Id="sha256:" + "c" * 64), dict(RepoTags=["stale"]), dict(Architecture="amd64"), dict(Os="windows")):
+                inspect.return_value = json.dumps([row | change]).encode()
+                with self.assertRaises(ValueError):
+                    boot_env.main()
+            run.assert_not_called()
+            inspect.return_value = json.dumps([row]).encode()
+            self.assertEqual(boot_env.main(), 0)
+            with patch.object(sys, "argv", ["boot_env", "payload"]), patch.object(boot_env, "app_files", return_value=[]):
+                self.assertEqual(boot_env.main(), 0)
+            for call in inspect.call_args_list:
+                self.assertEqual(call.args[0], ["docker", "image", "inspect", image])
+            volume = "perecix-boot-work-" + tag[1:]
+            self.assertEqual(run.call_args_list[0].args[0], ["docker", "volume", "inspect", volume])
+            self.assertEqual(run.call_count, 7)
+            for call in run.call_args_list[1:]:
+                cmd = call.args[0]
+                self.assertEqual(cmd[:2], ["docker", "run"])
+                self.assertIn("--pull=never", cmd)
+                self.assertEqual(cmd[-4], image)
+                self.assertIn(volume + ":/work", cmd)
 
     def test_image_cli(self):
         archive = self.root / "payload.tar.gz"

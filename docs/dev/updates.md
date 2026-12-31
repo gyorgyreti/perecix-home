@@ -75,6 +75,10 @@ Beside it `perecix-home-linux-arm64.json` is the statement alone: the home reads
 
 ## Without internet
 
+Place `perecix-controller-<version>` with the [five original files](releases.md) at the root of the stick. After first boot, the admin USB scan can import just this folder for the current confirmed version.
+
+For online and USB installs the machine verifies the signed controller packages for both the confirmed and new versions before stopping. On failure the old version keeps running. The package store survives rollback. The central serves only packages for the running version.
+
 The admin downloads the file on a computer, copies it to the top folder of a FAT32 or exFAT stick, and asks for a look
 on the page. The updater reads only USB disks nothing is mounted from, mounts them read-only, and copies the newest good file. After
 that the stick can be pulled out.
@@ -94,20 +98,15 @@ one, because the home reads the small file from there. Publishing is the owner's
 ## Trying it
 
 - `tests/test_home_update.py`: the whole change in a temporary folder, with the power cut at every step.
-- `python -m tools.boot_env update`: the image with its real services in Docker. A good update, one that crashes and one
-  that never answers, and a start from the disk of 20 power cuts, in about 5 minutes.
+- `python -m tools.boot_env update --trial-id ID --manifest FILE` runs in a disposable ARM64 Linux guest. Deploy supplies the 32-digit hexadecimal ID, input manifest path and required `PERECIX_BOOT_TAG=:deploy-<workshop-id>`. Allow at least 32 GiB free. The guest must verify the imported image and set `HOME_WORKSHOP_ID=sha256:<64 lowercase hex digits>` before running the trial.
 - `python -m tools.boot_env update-stick`: the image in the emulator, with the update on a USB stick and no network.
 
 These trials check admission and retention with a disposable signing key. The tiny TEST-ONLY archives contain no desktop runtime.
-
-`PERECIX_BOOT_TAG=:name` gives these an image and a volume of their own, beside another trial.
 
 ## What it does not cover
 
 - **The operating system.** Raspberry Pi OS updates its own packages; those do not go back. A release that needs a newer
   system or another Python is refused: the boot drive installs it.
-- **Other controllers.** The image has no runtimes and no `RELEASE.json`, so a home from it cannot yet install or update
-  other controllers. Once it can, the update has to cope with one more thing: with three machines another one takes the
-  central's role while the home is stopped, and the new release would then wait for its own central in vain.
+- **Central failover** between machines needs a separate trial.
 - **The boot drive** does not update itself. It has to be made again.
 - **The last seconds before a power cut.** What the home saved in them can be lost, with or without an update.

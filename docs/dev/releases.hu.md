@@ -66,23 +66,13 @@ ha az első elvész vagy ellopják.
 
 ## Egy kiadás aláírása
 
-A `VERSION`-t emelő commit után, azon a gépen, ahol a runtime-ok a `dist/`-ben vannak:
-
-```bash
-python -m tools.release_signing sign
-python -m tools.release_signing check
-```
-
-A `sign` bekéri a kulcsot: illeszd be a sort a Safe-ből (nem látszik, és nem tárolja). Ezután commitold a
-`RELEASE.json`-t; ez a commit nem emel verziót. A `sign` nem fogad el nem commitolt fájlt, üres kulcslistát és olyan
-kulcsot, amely nincs a listán. Figyelmeztet, ha egy legutóbb még aláírt gépfajta hiányzik.
+Kövesd az [egységes Perecix Deploy folyamatot](../../AGENTS.md). Az ellenőrzés és a csomagkészítés helyben történik. Csak olvasható módban nincs indítás. A próba és a közzététel külön jóváhagyást igényel. Csak a tulajdonos írhat alá helyben. A privát kulcs soha ne kerüljön AI-hoz, MCP-be, Workerre, parancssori argumentumba, naplóba vagy a telepítőre.
 
 Az alá nem írt verzió nem vész el: a vezérlők elutasítják és maradnak a sajátjukon, majd felveszik, ha aláírod, vagy
 ha jön egy későbbi aláírt verzió. Fejlesztés közben tehát nem kell minden verziót aláírni, csak azt, amelyiket a
 telepített vezérlőknek szánod. A forráskódból futó vezérlőt ez nem érinti: azt futtatja, ami a mappájában van.
 
-A központnak azt a runtime-ot kell küldenie, amelyik alá van írva: ha másik gépen fut, másold oda a `dist/`-et, ne
-építsd újra (addigra a csomagoknak újabb verziója lehet).
+A telepített központ az eredeti csomagokat használja újraépítés nélkül. Lásd a [telepítést és visszaállítást](updates.hu.md).
 
 ## Kulcs cseréje
 
@@ -117,3 +107,4 @@ Megbízható Home forrásból futtasd a `python -m server.controller_companion F
 A várt verziót és a megbízható nyilvános kulcsfájlt az átadástól függetlenül add meg. Nincs hálózat vagy telepítés.
 Az aláírás a tartalmat igazolja. A bájtpontos egyezéshez vesd össze a kiírt méreteket és SHA-256 értékeket
 az eredeti építési és aláírási bizonylatokkal. Hiba vagy eltérés esetén állj meg.
+Az aláírt `downloads` mező a négy archívum pontos méretét és SHA-256 értékét is rögzíti.
