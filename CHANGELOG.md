@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.136.3
+
+- Document dependency checks for isolated Deploy update trials.
+
 ## 0.136.2
 
 - Pin the ARM64 workshop by image ID for Deploy builds and update trials.

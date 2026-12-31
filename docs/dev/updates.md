@@ -110,3 +110,12 @@ These trials check admission and retention with a disposable signing key. The ti
 - **Central failover** between machines needs a separate trial.
 - **The boot drive** does not update itself. It has to be made again.
 - **The last seconds before a power cut.** What the home saved in them can be lost, with or without an update.
+
+## Checking Deploy trial dependencies
+
+When changing the update trial, trace imports (including package initializers), shell includes and
+helper files from `python3 -m tools.boot_env update`. Compare the required repository paths with
+`SOURCES` in Deploy's `deploy/home_trial_stage.py`. Content changes at existing paths need no list
+change. For a new dependency, stop until its exact path is reviewed and listed. Never fall back to
+the checkout. Verify the staged trial in an isolated guest with only the sealed files and workshop.
+A missing dependency must fail the trial. Never run candidate code on the host.

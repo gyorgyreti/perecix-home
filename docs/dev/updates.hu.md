@@ -111,3 +111,13 @@ A próbák eldobható aláírókulccsal ellenőrzik a befogadást és a megőrz�
 - **A központ szerepének átadása** több gép között külön próbát igényel.
 - **A boot-pendrive** nem frissíti magát. Újra el kell készíteni.
 - **Az áramszünet előtti utolsó másodpercek.** Amit az otthon akkor mentett, elveszhet, frissítéssel és anélkül is.
+
+## A Deploy frissítési próba függőségeinek ellenőrzése
+
+A próba módosításakor a `python3 -m tools.boot_env update` parancstól indulva kövesd az importokat,
+a csomagok inicializálóit, a betöltött shellfájlokat és a segédfájlokat. Vesd össze az útvonalakat
+a Deploy `deploy/home_trial_stage.py` fájljának `SOURCES` listájával. Tartalmi változáskor a lista
+maradhat. Új függőségnél állj meg, amíg a pontos útvonalat át nem nézték és fel nem vették.
+A munkapéldányból ne pótolj fájlt. A próbát elkülönített vendéggépen ellenőrizd, csak a lezárt
+fájlokkal és a műhelyképpel. Hiányzó függőségnél a próba bukjon meg. A gazdagépen tilos
+a kiadásra jelölt kód futtatása.
