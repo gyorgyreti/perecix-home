@@ -3,6 +3,10 @@
 Semantic versioning (see `CLAUDE.md`). Installed controllers update to the central's version automatically. Older
 entries name plans and reports (`reports/`, `research_notes/`, some of `docs/`) that are not part of this repository.
 
+## 0.136.6
+
+- Print how many checks are done in the simulated run, the Dev Tool's run and the update trial, for Perecix Deploy.
+
 ## 0.136.5
 
 - Fix simulated pan and tilt for the Xiaomi C200 and Mi 360° Camera (1080p) in the Dev Tool's browser preview.
