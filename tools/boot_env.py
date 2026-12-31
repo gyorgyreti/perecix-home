@@ -260,10 +260,11 @@ def run_trial(trial):
     def look(*groups):
         """Side by side, each in a container of its own; before the next update, so the kept disks do not fill Docker's."""
         looks = [cuts("look", first, last, more=("-e", "BROKEN=900.0.1")) for first, last in groups]
-        for one in looks:
+        for one, (_, last) in zip(looks, groups):
             print(one.communicate()[0], end="", flush=True)
             if one.returncode:
                 raise SystemExit("Snapshot recovery failed")
+            print(f"PROGRESS cuts {last} 20", flush=True)  # Perecix Deploy shows the percentage from these lines
 
     def wait_for(what, script, answer, seconds):
         until = time.monotonic() + seconds

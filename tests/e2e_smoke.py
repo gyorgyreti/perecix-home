@@ -71,7 +71,22 @@ def why(error):
     return " ".join([lines[0], *[line.strip(" -") for line in lines[1:] if "waiting for" in line][:1]])
 
 
+reported = 0         # checks done
+told = 0.0           # when Perecix Deploy was last told so
+
+
+def progress(last=False):
+    """How many checks are done: Perecix Deploy shows the percentage from these lines (every two seconds at most)."""
+    global told
+    if last or time.monotonic() - told > 2:
+        told = time.monotonic()
+        print(f"PROGRESS smoke {reported}", flush=True)
+
+
 def report(ok, text):
+    global reported
+    reported += 1
+    progress()
     mark = "OK  " if ok else "FAILED"
     print(f"[{time.monotonic() - started:5.1f}s] {mark} {text}", flush=True)
     if not ok:
@@ -5662,6 +5677,7 @@ if __name__ == "__main__":
     code = main()
     if code:  # it did not run (e.g. an unknown model name): never "OK"
         sys.exit(code)
+    progress(last=True)
     print()
     if failures:
         print(f"RESULT: FAILED ({len(failures)} failed checks)")

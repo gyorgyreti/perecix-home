@@ -53,6 +53,8 @@ results = []
 def report(ok, text):
     results.append((ok, text))
     print(("  OK   " if ok else "  FAILED ") + text, flush=True)
+    if len(results) % 5 == 0:  # Perecix Deploy shows the percentage from these lines
+        print(f"PROGRESS devtool {len(results)}", flush=True)
 
 
 def port_open(port):
